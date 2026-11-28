@@ -883,3 +883,41 @@ test('TreeTable, fields in a selectable row: Space and Enter type in the note an
     await expect(selected).toHaveText('Selected: Documents');
     expect(await axeViolations(page, 'agl-treetable-rowfields-doc')).toEqual([]);
 });
+
+test('TreeTable, checkbox selection: each row checkbox is named for its state, and Space or Enter on the row checks it as a click does', async ({ page }) => {
+    await page.goto('/treetable');
+    await hydrated(page);
+
+    const demo = page.locator('agl-treetable-checkboxselection-doc');
+    const row = (name: string) => demo.getByRole('row').filter({ hasText: name });
+    const box = (name: string) => row(name).getByRole('checkbox');
+    const checked = demo.getByText(/^Checked:/);
+
+    // Every checkbox has a name before anything is checked.
+    for (const name of ['Reports', 'Sales', 'Stock', 'Settings']) {
+        await expect(box(name)).toHaveAccessibleName('Row Unselected');
+    }
+
+    // A click checks one child, and its branch shows as mixed.
+    await box('Sales').click();
+    await expect(box('Sales')).toBeChecked();
+    await expect(box('Sales')).toHaveAccessibleName('Row Selected');
+    await expect(box('Reports')).toHaveJSProperty('indeterminate', true);
+    await expect(checked).toHaveText('Checked: Sales');
+
+    // Space on the other child's row checks it, and with it the whole branch.
+    await row('Stock').focus();
+    await page.keyboard.press('Space');
+    await expect(box('Stock')).toBeChecked();
+    await expect(box('Reports')).toBeChecked();
+    await expect(box('Reports')).toHaveAccessibleName('Row Selected');
+    await expect(checked).toHaveText('Checked: Reports, Sales, Stock');
+
+    // Enter on the branch unchecks it and its children.
+    await row('Reports').focus();
+    await page.keyboard.press('Enter');
+    await expect(checked).toHaveText('Checked: none');
+    await expect(box('Sales')).not.toBeChecked();
+    await expect(box('Sales')).toHaveAccessibleName('Row Unselected');
+    expect(await axeViolations(page, 'agl-treetable-checkboxselection-doc')).toEqual([]);
+});
