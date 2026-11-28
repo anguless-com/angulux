@@ -3094,8 +3094,20 @@ export class TTSelectableRow extends BaseComponent {
         }
     }
 
+    /**
+     * In checkbox mode Enter and Space toggle the row the way a click on its checkbox does. With
+     * `selectionKeys` that means updating the keys, which the checkbox reads; the `selection`
+     * path alone left them, and the checkbox, unchanged, and the checkbox itself is not in the
+     * tab order, so a keyboard could not check a row at all.
+     */
     onEnterKey(event) {
-        if (this.tt.selectionMode === 'checkbox') {
+        if (this.tt.selectionMode === 'checkbox' && this.tt.selectionKeys) {
+            this.tt.toggleCheckbox({
+                originalEvent: event,
+                check: !this.tt.isNodeSelected(this.rowNode.node),
+                rowNode: this.rowNode
+            });
+        } else if (this.tt.selectionMode === 'checkbox') {
             this.tt.toggleNodeWithCheckbox({
                 originalEvent: event,
                 rowNode: this.rowNode

@@ -4338,3 +4338,67 @@ describe('TreeTable, a row checkbox', () => {
         expect(checkbox().getAttribute('aria-label')).toBe('Chosen');
     });
 });
+
+@Component({
+    imports: [TreeTableModule],
+    template: `
+        <agl-treetable [value]="nodes" dataKey="key" selectionMode="checkbox" [(selectionKeys)]="selectionKeys">
+            <ng-template #body let-rowNode let-rowData="rowData">
+                <tr [ttRow]="rowNode" [ttSelectableRow]="rowNode">
+                    <td><agl-treeTableToggler [rowNode]="rowNode" /><agl-treeTableCheckbox [value]="rowNode" />{{ rowData.name }}</td>
+                </tr>
+            </ng-template>
+        </agl-treetable>
+    `
+})
+class CheckboxKeysTreeTableHost {
+    nodes: TreeNode[] = [
+        { key: 'a', data: { name: 'Documents' }, expanded: true, children: [{ key: 'a1', data: { name: 'Work' } }, { key: 'a2', data: { name: 'Home' } }] },
+        { key: 'b', data: { name: 'Pictures' } }
+    ];
+    selectionKeys: Record<string, { checked?: boolean; partialChecked?: boolean }> = {};
+}
+
+describe('TreeTable, keyboard: a row checkbox with selectionKeys', () => {
+    let fixture: ComponentFixture<CheckboxKeysTreeTableHost>;
+    const row = (name: string) => (Array.from(fixture.nativeElement.querySelectorAll('tbody tr')) as HTMLElement[]).find((tr) => tr.textContent?.includes(name))!;
+    const checkbox = (name: string) => row(name).querySelector('input[type="checkbox"]') as HTMLInputElement;
+    const keys = () => fixture.componentInstance.selectionKeys;
+    const press = (el: Element, code: 'Space' | 'Enter') => {
+        const event = new KeyboardEvent('keydown', { key: code === 'Space' ? ' ' : 'Enter', code, bubbles: true, cancelable: true });
+        el.dispatchEvent(event);
+        return event;
+    };
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(CheckboxKeysTreeTableHost);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    for (const code of ['Space', 'Enter'] as const) {
+        it(`checks the row with ${code}, as a click on its checkbox does, and unchecks it with ${code} again`, async () => {
+            row('Pictures').focus();
+            expect(press(row('Pictures'), code).defaultPrevented).toBe(true);
+            await waitUntil(() => checkbox('Pictures').checked, fixture);
+            expect(keys()['b']).toEqual({ checked: true, partialChecked: false });
+
+            press(row('Pictures'), code);
+            await waitUntil(() => !checkbox('Pictures').checked, fixture);
+            expect(keys()['b']).toBeUndefined();
+        });
+    }
+
+    it('checks the children of a branch, and marks the branch partly checked from a child, as a click does', async () => {
+        press(row('Documents'), 'Space');
+        await waitUntil(() => checkbox('Work').checked && checkbox('Home').checked, fixture);
+        expect(keys()['a']).toEqual({ checked: true, partialChecked: false });
+
+        press(row('Home'), 'Space');
+        await waitUntil(() => !checkbox('Home').checked, fixture);
+        expect(keys()['a']).toEqual({ checked: false, partialChecked: true });
+        expect(checkbox('Documents').indeterminate).toBe(true);
+    });
+});
