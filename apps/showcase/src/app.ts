@@ -1,3 +1,4 @@
+import { ViewportScroller } from '@angular/common';
 import { Component, ElementRef, PendingTasks, afterRenderEffect, computed, inject, signal, viewChild } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -254,6 +255,11 @@ export class AppComponent {
     readonly sections = computed(() => navSections(this.matching()));
 
     constructor() {
+        // The router scrolls to a fragment too, after the browser has: a link to a heading in this
+        // page ("On this page") is scrolled twice. Its scroller ignores the heading's scroll margin
+        // and left the heading under the sticky header, so it keeps the same 80 px (scroll-mt-20) clear.
+        inject(ViewportScroller).setOffset([0, 80]);
+
         // Declared to Angular, not merely started. Prerendering serialises as soon as the
         // application is stable, and a bare promise is invisible to that check — the nav would
         // be rendered empty into every one of the 65 pages.

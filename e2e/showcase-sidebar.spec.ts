@@ -83,3 +83,49 @@ test('each page names itself in the tab, in the prerendered HTML and after a cli
     await page.locator('header a[href="/"]').click();
     await expect(page).toHaveTitle('angulux — documentation');
 });
+
+test('"On this page" scrolls within the page, keeps the heading below the header, and does so again on a second click', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/table');
+    await hydrated(page);
+
+    // The site has <base href="/">, so a bare "#table-sort" would load the home page.
+    const link = page.locator('agl-toc nav').getByRole('link', { name: 'Sort', exact: true });
+    await expect(link).toHaveAttribute('href', '/table#table-sort');
+
+    const heading = page.locator('#table-sort');
+    const header = page.locator('header.sticky').first();
+    // Measured once the page has stopped scrolling (ten frames with the same scrollY), so that a
+    // second scroll after the first, such as the router's, is part of what is measured.
+    const settledGapBelowHeader = async () => {
+        await page.evaluate(
+            () =>
+                new Promise<void>((resolve) => {
+                    let last = -1;
+                    let same = 0;
+                    const tick = () => {
+                        same = window.scrollY === last ? same + 1 : 0;
+                        last = window.scrollY;
+                        if (same >= 10) resolve();
+                        else requestAnimationFrame(tick);
+                    };
+                    requestAnimationFrame(tick);
+                })
+        );
+        const [h, top] = await Promise.all([heading.boundingBox(), header.boundingBox()]);
+        return h && top ? Math.round(h.y - (top.y + top.height)) : null;
+    };
+
+    await link.click();
+    await expect(page).toHaveURL(/\/table#table-sort$/);
+    await expect(page.locator('main h1').first()).not.toHaveText(/stay MIT/);
+    let gap = await settledGapBelowHeader();
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThan(120);
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await link.click();
+    gap = await settledGapBelowHeader();
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThan(120);
+});

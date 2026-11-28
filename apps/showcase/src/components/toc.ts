@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Component, DestroyRef, PLATFORM_ID, effect, inject, input, signal } from '@angular/core';
+import { Router } from '@angular/router';
 
 export interface TocEntry {
     /** The `id` of the heading this links to. */
@@ -26,7 +27,7 @@ export interface TocEntry {
                 <div class="pb-2 text-[11px] font-semibold uppercase tracking-wider text-faint">On this page</div>
                 @for (entry of entries(); track entry.id) {
                     <a
-                        [href]="'#' + entry.id"
+                        [href]="page() + '#' + entry.id"
                         class="block truncate rounded py-1 text-[13px] leading-snug no-underline"
                         [class]="entry.nested ? 'pl-3' : ''"
                         [class.text-brand]="active() === entry.id"
@@ -42,6 +43,17 @@ export interface TocEntry {
 })
 export class Toc {
     readonly entries = input.required<TocEntry[]>();
+
+    private readonly router = inject(Router);
+
+    /**
+     * The page's own path, in front of each link's fragment. The site has <base href="/">, so a
+     * bare "#id" resolves to the home page. With the path, the browser scrolls within the page and
+     * honours the heading's scroll margin under the header.
+     */
+    page(): string {
+        return this.router.url.split(/[?#]/)[0];
+    }
 
     readonly active = signal('');
 
