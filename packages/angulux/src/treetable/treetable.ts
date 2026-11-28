@@ -3245,7 +3245,7 @@ export class TTContextMenuRow extends BaseComponent {
     selector: 'agl-treeTableCheckbox, agl-treetable-checkbox, agl-tree-table-checkbox',
     standalone: false,
     template: `
-        <agl-checkbox [ngModel]="checked" [ngModelOptions]="{ standalone: true }" [pt]="ptm('pcRowCheckbox')" (onChange)="onClick($event)" [binary]="true" [disabled]="disabled" [indeterminate]="partialChecked" [styleClass]="cx('pcNodeCheckbox')" [tabIndex]="-1" [unstyled]="unstyled()">
+        <agl-checkbox [ngModel]="checked" [ngModelOptions]="{ standalone: true }" [pt]="ptm('pcRowCheckbox')" (onChange)="onClick($event)" [binary]="true" [disabled]="disabled" [indeterminate]="partialChecked" [styleClass]="cx('pcNodeCheckbox')" [tabIndex]="-1" [ariaLabel]="checkboxAriaLabel" [unstyled]="unstyled()">
             <ng-container *ngIf="tt._checkboxIconTemplate()">
                 <ng-template #icon >
                     <ng-template *ngTemplateOutlet="tt._checkboxIconTemplate(); context: { $implicit: checked, partialSelected: partialChecked }"></ng-template>
@@ -3301,6 +3301,17 @@ export class TTCheckbox extends BaseComponent {
             this.checked = this.tt.isSelected(this.rowNode.node);
             this.partialChecked = this.rowNode.node.partialSelected;
         }
+    }
+
+    /**
+     * Names the checkbox for its row's state, as Table names its row checkbox and
+     * TreeTableToggler its button: `aria.selectRow` ("Row Selected") while the row is checked
+     * and `aria.unselectRow` ("Row Unselected") while it is not. Without it the checkbox had
+     * no name at all.
+     */
+    get checkboxAriaLabel() {
+        const aria = this.config.translation?.aria;
+        return this.checked ? aria?.selectRow : aria?.unselectRow;
     }
 
     onClick(event: Event) {

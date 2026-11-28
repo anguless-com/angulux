@@ -4280,3 +4280,61 @@ describe('TreeTable, a row toggle button', () => {
         expect(toggle().getAttribute('aria-label')).toBe('Open');
     });
 });
+
+@Component({
+    imports: [TreeTableModule],
+    template: `
+        <agl-treetable [value]="nodes" dataKey="key" selectionMode="checkbox" [(selection)]="selected">
+            <ng-template #body let-rowNode let-rowData="rowData">
+                <tr [ttRow]="rowNode">
+                    <td><agl-treeTableToggler [rowNode]="rowNode" /><agl-treeTableCheckbox [value]="rowNode" />{{ rowData.name }}</td>
+                </tr>
+            </ng-template>
+        </agl-treetable>
+    `
+})
+class CheckboxTreeTableHost {
+    nodes: TreeNode[] = [
+        { key: 'a', data: { name: 'Documents' } },
+        { key: 'b', data: { name: 'Pictures' } }
+    ];
+    selected: TreeNode[] | null = null;
+}
+
+describe('TreeTable, a row checkbox', () => {
+    let fixture: ComponentFixture<CheckboxTreeTableHost>;
+    const checkbox = () => fixture.nativeElement.querySelector('tbody tr input[type="checkbox"]') as HTMLInputElement;
+    const named = (name: string) => waitUntil(() => checkbox().getAttribute('aria-label') === name, fixture);
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('has a name, for its row state: "Row Unselected" while the row is not checked, "Row Selected" while it is', async () => {
+        fixture = TestBed.createComponent(CheckboxTreeTableHost);
+        await fixture.whenStable();
+        expect(checkbox().getAttribute('aria-label')).toBe('Row Unselected');
+
+        checkbox().click();
+        await named('Row Selected');
+        expect(checkbox().checked).toBe(true);
+        expect(checkbox().getAttribute('aria-label')).toBe('Row Selected');
+
+        checkbox().click();
+        await named('Row Unselected');
+        expect(checkbox().getAttribute('aria-label')).toBe('Row Unselected');
+    });
+
+    it('takes both names from the translation', async () => {
+        TestBed.inject(AnguluxConfig).setTranslation({ aria: { selectRow: 'Chosen', unselectRow: 'Not chosen' } });
+        fixture = TestBed.createComponent(CheckboxTreeTableHost);
+        await fixture.whenStable();
+        expect(checkbox().getAttribute('aria-label')).toBe('Not chosen');
+
+        checkbox().click();
+        await named('Chosen');
+        expect(checkbox().getAttribute('aria-label')).toBe('Chosen');
+    });
+});
