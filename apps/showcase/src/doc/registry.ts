@@ -908,6 +908,12 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             load: () => import('./table/selection-doc').then((m) => m.SelectionDoc)
         },
         {
+            id: 'table-rowfields',
+            label: 'Fields in a selectable row',
+            description: 'A field or a button inside an aglSelectableRow keeps its own keys: the arrows, Home, End and Ctrl+A stay in the note, and Space presses the button. On the row itself, Space and Enter select it and the arrows move between rows.',
+            load: () => import('./table/rowfields-doc').then((m) => m.RowFieldsDoc)
+        },
+        {
             id: 'table-celledit',
             label: 'Cell editing',
             description: 'aglEditableColumn opens a cell editor on a click, or on Enter or F2 once Tab has reached the cell. Enter closes it with onEditComplete and Escape with onEditCancel, and both put focus back on the cell.',
@@ -944,6 +950,12 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             label: 'Double-click selection',
             description: 'ttSelectableRowDblClick selects a row on a double click, or on Enter or Space on the focused row; ttRow puts the rows in the tab order and moves between them with the arrow keys.',
             load: () => import('./treetable/doubleclick-doc').then((m) => m.DoubleClickDoc)
+        },
+        {
+            id: 'treetable-rowfields',
+            label: 'Fields in a selectable row',
+            description: 'A field or a button inside a ttSelectableRow keeps Space and Enter: a space goes into the note, and the button is pressed. On the row itself, Space and Enter select it.',
+            load: () => import('./treetable/rowfields-doc').then((m) => m.RowFieldsDoc)
         },
         {
             id: 'treetable-resize',

@@ -787,3 +787,99 @@ test('Site: the skip link moves focus to the content, and a click in the page do
     await expect(copy).not.toBeFocused();
     expect(await text.evaluate((clicked) => !!(clicked.compareDocumentPosition(document.activeElement!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
 });
+
+/**
+ * Waits until Angular has rendered what was just typed. The Clear button sets the note back to ''.
+ * Pressed in the same frame as the typing, before Angular has seen the typed text, the bound value
+ * is '' both before and after, so Angular has nothing to write and the field keeps the text. No
+ * one types and presses a button within one frame, so the tests wait for it. A zoneless
+ * application renders on the next animation frame.
+ */
+const angularHasRendered = (page: Page) => page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+
+test('Table, fields in a selectable row: the caret keys and Ctrl+A stay in the note, Space presses the button, and the row itself still selects', async ({ page }) => {
+    await page.goto('/table');
+    await hydrated(page);
+
+    const demo = page.locator('agl-table-rowfields-doc');
+    const row = (name: string) => demo.getByRole('row', { name: new RegExp(`^${name} `) });
+    const note = demo.getByRole('textbox', { name: 'Note on Black Watch' });
+    const clear = demo.getByRole('button', { name: 'Clear the note on Black Watch' });
+    const selected = demo.getByText(/^Selected:/);
+
+    // ArrowLeft moves the caret. ArrowDown, ArrowUp, Home and End stay in the note too, so what is
+    // typed next still lands there. Where they put the caret is the platform's: on macOS, Home and
+    // End do not move it at all.
+    await note.focus();
+    await page.keyboard.type('a b');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.type('X');
+    await expect(note).toHaveValue('aX b');
+    for (const key of ['ArrowDown', 'ArrowUp', 'Home', 'End']) await page.keyboard.press(key);
+    await page.keyboard.type('!');
+    await expect(note).toBeFocused();
+    await expect(note).toHaveValue(/^(?=.*!)(?=.*X).{5}$/);
+
+    // Ctrl+A or Cmd+A selects the note's text, not every row.
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('new');
+    await expect(note).toHaveValue('new');
+    await expect(selected).toHaveText('Selected: none');
+
+    // Space presses the button in the row, and does not select the row.
+    await angularHasRendered(page);
+    await page.keyboard.press('Tab');
+    await expect(clear).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(note).toHaveValue('');
+    await expect(selected).toHaveText('Selected: none');
+
+    // On the row itself, the keys still move between rows and select.
+    await row('Bamboo Watch').focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(row('Black Watch')).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(selected).toHaveText('Selected: Black Watch');
+    expect(await axeViolations(page, 'agl-table-rowfields-doc')).toEqual([]);
+});
+
+test('TreeTable, fields in a selectable row: Space and Enter type in the note and press the button, and the row itself still selects', async ({ page }) => {
+    await page.goto('/treetable');
+    await hydrated(page);
+
+    const demo = page.locator('agl-treetable-rowfields-doc');
+    const note = demo.getByRole('textbox', { name: 'Note on Documents' });
+    const clear = demo.getByRole('button', { name: 'Clear the note on Documents' });
+    const selected = demo.getByText(/^Selected:/);
+
+    // A space goes into the note, and Enter there does not select the row.
+    await note.focus();
+    await page.keyboard.type('a b');
+    await page.keyboard.press('Enter');
+    await expect(note).toHaveValue('a b');
+    await expect(selected).toHaveText('Selected: none');
+
+    // Enter presses the button, and so does Space, without selecting the row.
+    await angularHasRendered(page);
+    await page.keyboard.press('Tab');
+    await expect(clear).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(note).toHaveValue('');
+    await note.focus();
+    await page.keyboard.type('c');
+    await expect(note).toHaveValue('c');
+    await angularHasRendered(page);
+    await page.keyboard.press('Tab');
+    await expect(clear).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(note).toHaveValue('');
+    await expect(selected).toHaveText('Selected: none');
+
+    // Space on the row itself selects it. The row's name starts with its toggle button's.
+    const documents = demo.getByRole('row', { name: /Row (Collapsed|Expanded) Documents / });
+    await documents.focus();
+    await page.keyboard.press('Space');
+    await expect(selected).toHaveText('Selected: Documents');
+    expect(await axeViolations(page, 'agl-treetable-rowfields-doc')).toEqual([]);
+});
