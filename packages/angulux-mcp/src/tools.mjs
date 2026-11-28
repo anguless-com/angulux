@@ -99,11 +99,19 @@ function retiredSlotRoute(token, module) {
     return null;
 }
 
+/**
+ * The names in a selector list. Angular matches a declaration on any one of them, so
+ * `agl-checkbox, agl-checkBox, agl-check-box` is three selectors, not one: 28 declarations are
+ * written this way, and keyed by the whole string 81 real names were answered "does not exist".
+ */
+const selectorNames = (selector) => selector.split(',').map((name) => name.trim());
+
 export function createTools(corpus) {
     const allSelectors = new Map();
     for (const module of corpus.modules) {
         for (const declaration of module.declarations) {
-            if (declaration.selector) allSelectors.set(declaration.selector, { module, declaration });
+            if (!declaration.selector) continue;
+            for (const name of selectorNames(declaration.selector)) allSelectors.set(name, { module, declaration });
         }
     }
 
@@ -306,15 +314,17 @@ export function createTools(corpus) {
                 // place below, so the order a caller reads problems in does not change.
                 const module = moduleName === undefined ? undefined : corpus.moduleByName(moduleName);
 
-                if (selector !== undefined) {
-                    if (!allSelectors.has(selector)) {
-                        const retired = retiredSlotRoute(selector, module);
-                        const equivalent = anguluxEquivalent(selector);
+                // A list, as get_module prints it, is checked name by name, and only the names
+                // that miss are answered.
+                for (const name of selector === undefined ? [] : selectorNames(selector)) {
+                    if (!allSelectors.has(name)) {
+                        const retired = retiredSlotRoute(name, module);
+                        const equivalent = anguluxEquivalent(name);
                         problems.push(
                             retired ??
                                 (equivalent
-                                    ? `selector \`${selector}\` is PrimeNG's; angulux uses \`${equivalent}\``
-                                    : `selector \`${selector}\` does not exist in angulux`)
+                                    ? `selector \`${name}\` is PrimeNG's; angulux uses \`${equivalent}\``
+                                    : `selector \`${name}\` does not exist in angulux`)
                         );
                     }
                 }

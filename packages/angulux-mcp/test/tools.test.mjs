@@ -68,6 +68,46 @@ test('…and accepts the real one without complaint', () => {
     assert.deepEqual(call('check_usage', { selector: 'agl-button' }), { ok: true, problems: [] });
 });
 
+test('every selector the corpus declares is accepted, including each name in a selector list', () => {
+    // 28 declarations answer to a comma-separated list, `agl-checkbox, agl-checkBox,
+    // agl-check-box` among them, and Angular matches any one name in it. Keyed by the whole
+    // string, 81 of the 214 real names were answered "does not exist" — `agl-checkbox`,
+    // `agl-datepicker`, `agl-treetable` and `[aglTextarea]` with them — and a caller who does
+    // what the tool says stops using the component.
+    const rejected = [];
+    for (const module of corpus.modules) {
+        for (const declaration of module.declarations) {
+            if (!declaration.selector) continue;
+            for (const name of declaration.selector.split(',').map((part) => part.trim())) {
+                const result = call('check_usage', { selector: name });
+                if (!result.ok) rejected.push(`${module.name}/${declaration.name} ${name}: ${result.problems.join('; ')}`);
+            }
+        }
+    }
+    assert.deepEqual(rejected, []);
+});
+
+test('the whole selector list, as get_module prints it, is accepted too', () => {
+    assert.deepEqual(call('check_usage', { selector: 'agl-checkbox, agl-checkBox, agl-check-box' }), {
+        ok: true,
+        problems: []
+    });
+});
+
+test('a list with one unknown name is answered for that name only', () => {
+    const result = call('check_usage', { selector: 'agl-checkbox, p-datepicker' });
+
+    assert.equal(result.ok, false);
+    assert.deepEqual(result.problems, ["selector `p-datepicker` is PrimeNG's; angulux uses `agl-datepicker`"]);
+});
+
+test('the PrimeNG name of a component with several selectors is answered with the angulux one', () => {
+    const result = call('check_usage', { selector: 'p-checkbox' });
+
+    assert.equal(result.ok, false);
+    assert.deepEqual(result.problems, ["selector `p-checkbox` is PrimeNG's; angulux uses `agl-checkbox`"]);
+});
+
 test('an unscoped import specifier is rejected — it does not resolve', () => {
     const result = call('check_usage', { entrypoint: 'angulux/button' });
 
