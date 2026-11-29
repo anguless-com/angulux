@@ -3257,7 +3257,7 @@ export class TTContextMenuRow extends BaseComponent {
     selector: 'agl-treeTableCheckbox, agl-treetable-checkbox, agl-tree-table-checkbox',
     standalone: false,
     template: `
-        <agl-checkbox [ngModel]="checked" [ngModelOptions]="{ standalone: true }" [pt]="ptm('pcRowCheckbox')" (onChange)="onClick($event)" [binary]="true" [disabled]="disabled" [indeterminate]="partialChecked" [styleClass]="cx('pcNodeCheckbox')" [tabIndex]="-1" [ariaLabel]="checkboxAriaLabel" [unstyled]="unstyled()">
+        <agl-checkbox [ngModel]="checked" [ngModelOptions]="{ standalone: true }" [pt]="ptm('pcRowCheckbox')" (onChange)="onClick($event)" [binary]="true" [disabled]="disabled" [indeterminate]="partialChecked" [styleClass]="cx('pcNodeCheckbox')" [tabindex]="checkboxTabindex" [ariaLabel]="checkboxAriaLabel" [unstyled]="unstyled()">
             <ng-container *ngIf="tt._checkboxIconTemplate()">
                 <ng-template #icon >
                     <ng-template *ngTemplateOutlet="tt._checkboxIconTemplate(); context: { $implicit: checked, partialSelected: partialChecked }"></ng-template>
@@ -3271,6 +3271,9 @@ export class TTContextMenuRow extends BaseComponent {
 })
 export class TTCheckbox extends BaseComponent {
     hostName = 'TreeTable';
+
+    /** The row that Space and Enter check, when the checkbox is inside a ttSelectableRow. */
+    private selectableRow = inject(TTSelectableRow, { optional: true });
 
     @Input({ transform: booleanAttribute }) disabled: boolean | undefined;
 
@@ -3313,6 +3316,18 @@ export class TTCheckbox extends BaseComponent {
             this.checked = this.tt.isSelected(this.rowNode.node);
             this.partialChecked = this.rowNode.node.partialSelected;
         }
+    }
+
+    /**
+     * Out of the tab order inside a ttSelectableRow that can be selected, so the row is the
+     * table's one tab stop and Space or Enter on it checks the row. A row without
+     * ttSelectableRow has no keys of its own to check it, so there the checkbox keeps its tab
+     * stop, as 0 (agl-checkbox reads its tabindex as a number, and an unset one would render as
+     * "NaN"). The template used to pass `[tabIndex]`, which no input of agl-checkbox matches: the
+     * -1 went to its host element and every row checkbox stayed in the tab order.
+     */
+    get checkboxTabindex() {
+        return this.selectableRow?.isEnabled() ? -1 : 0;
     }
 
     /**

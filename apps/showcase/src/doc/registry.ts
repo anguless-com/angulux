@@ -948,7 +948,7 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
         {
             id: 'treetable-checkboxselection',
             label: 'Checkbox selection',
-            description: 'With selectionMode set to checkbox and selectionKeys bound, agl-treeTableCheckbox puts a checkbox in each row, named "Row Selected" or "Row Unselected" for its state. Checking a branch checks its children, a branch with only some of them checked shows as mixed, and Space or Enter on the focused row checks it as a click does.',
+            description: 'With selectionMode set to checkbox and selectionKeys bound, agl-treeTableCheckbox puts a checkbox in each row, named "Row Selected" or "Row Unselected" for its state. Checking a branch checks its children, a branch with only some of them checked shows as mixed, and Space or Enter on the focused row checks it as a click does. The checkboxes stay out of the tab order, so the rows are one tab stop for the whole table.',
             load: () => import('./treetable/checkboxselection-doc').then((m) => m.CheckboxSelectionDoc)
         },
         {

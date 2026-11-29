@@ -4402,3 +4402,26 @@ describe('TreeTable, keyboard: a row checkbox with selectionKeys', () => {
         expect(checkbox('Documents').indeterminate).toBe(true);
     });
 });
+
+describe('TreeTable, the tab order of a row checkbox', () => {
+    const inputTabindexes = (fixture: ComponentFixture<unknown>) =>
+        (Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('tbody input[type="checkbox"]')) as HTMLInputElement[]).map((input) => input.getAttribute('tabindex'));
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+    });
+
+    it('is out of the tab order in a ttSelectableRow, so the row is the one tab stop and Space or Enter on it checks the row', async () => {
+        const fixture = TestBed.createComponent(CheckboxKeysTreeTableHost);
+        await fixture.whenStable();
+        expect(inputTabindexes(fixture)).toEqual(['-1', '-1', '-1', '-1']);
+        fixture.destroy();
+    });
+
+    it('keeps its tab stop in a row without ttSelectableRow, which has no keys of its own to check it', async () => {
+        const fixture = TestBed.createComponent(CheckboxTreeTableHost);
+        await fixture.whenStable();
+        expect(inputTabindexes(fixture)).toEqual(['0', '0']);
+        fixture.destroy();
+    });
+});

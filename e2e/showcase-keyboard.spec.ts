@@ -919,6 +919,11 @@ test('TreeTable, checkbox selection: each row checkbox is named for its state, a
     await expect(checked).toHaveText('Checked: none');
     await expect(box('Sales')).not.toBeChecked();
     await expect(box('Sales')).toHaveAccessibleName('Row Unselected');
+
+    // The rows are the table's one tab stop: Tab from a row leaves the table instead of stopping on each checkbox.
+    await row('Sales').focus();
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('agl-treetable-checkboxselection-doc tbody'))).toBe(false);
     expect(await axeViolations(page, 'agl-treetable-checkboxselection-doc')).toEqual([]);
 });
 
