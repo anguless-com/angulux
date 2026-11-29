@@ -921,3 +921,47 @@ test('TreeTable, checkbox selection: each row checkbox is named for its state, a
     await expect(box('Sales')).toHaveAccessibleName('Row Unselected');
     expect(await axeViolations(page, 'agl-treetable-checkboxselection-doc')).toEqual([]);
 });
+
+test('Table, checkbox selection: the row and header checkboxes are named for their state from the start, and the names follow every change', async ({ page }) => {
+    await page.goto('/table');
+    await hydrated(page);
+
+    const demo = page.locator('agl-table-checkboxselection-doc');
+    const tasks = ['Write the agenda', 'Book the room', 'Send the invites', 'Order lunch'];
+    const all = demo.getByRole('columnheader').getByRole('checkbox');
+    const box = (task: string) => demo.getByRole('row').filter({ hasText: task }).getByRole('checkbox');
+    const selected = demo.getByText(/^Selected:/);
+
+    // Named before anything is checked.
+    await expect(all).toHaveAccessibleName('All items unselected');
+    for (const task of tasks) await expect(box(task)).toHaveAccessibleName('Row Unselected');
+
+    // Tab from the header checkbox to the rows, and Space checks one, then a second.
+    await all.focus();
+    await page.keyboard.press('Tab');
+    await expect(box('Write the agenda')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(box('Book the room')).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(box('Book the room')).toBeChecked();
+    await expect(box('Book the room')).toHaveAccessibleName('Row Selected');
+    await expect(box('Write the agenda')).toHaveAccessibleName('Row Unselected');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Space');
+    await expect(box('Send the invites')).toHaveAccessibleName('Row Selected');
+    await expect(selected).toHaveText('Selected: Book the room, Send the invites');
+
+    // Space again unchecks it, and the name goes back.
+    await page.keyboard.press('Space');
+    await expect(box('Send the invites')).toHaveAccessibleName('Row Unselected');
+
+    // The header checkbox checks every row, and unchecks them.
+    await all.click();
+    await expect(all).toHaveAccessibleName('All items selected');
+    for (const task of tasks) await expect(box(task)).toHaveAccessibleName('Row Selected');
+    await all.click();
+    await expect(all).toHaveAccessibleName('All items unselected');
+    for (const task of tasks) await expect(box(task)).toHaveAccessibleName('Row Unselected');
+    await expect(selected).toHaveText('Selected: none');
+    expect(await axeViolations(page, 'agl-table-checkboxselection-doc')).toEqual([]);
+});

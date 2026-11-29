@@ -908,6 +908,12 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             load: () => import('./table/selection-doc').then((m) => m.SelectionDoc)
         },
         {
+            id: 'table-checkboxselection',
+            label: 'Checkbox selection',
+            description: 'agl-tableCheckbox puts a checkbox in each row and agl-tableHeaderCheckbox one in the header that checks every row. Each is named for its state, "Row Selected" or "Row Unselected" and "All items selected" or "All items unselected", and the names change with it. The checkboxes are in the tab order, so Tab reaches them and Space checks them.',
+            load: () => import('./table/checkboxselection-doc').then((m) => m.CheckboxSelectionDoc)
+        },
+        {
             id: 'table-rowfields',
             label: 'Fields in a selectable row',
             description: 'A field or a button inside an aglSelectableRow keeps its own keys: the arrows, Home, End and Ctrl+A stay in the note, and Space presses the button. On the row itself, Space and Enter select it and the arrows move between rows.',
