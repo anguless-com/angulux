@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 
 import { SharedModule } from '@anguless/angulux/api';
+import { AnguluxConfig } from '@anguless/angulux/config';
 import { Select } from '@anguless/angulux/select';
 import { waitUntil } from '../spec-helpers';
 import { Table, TableModule, TableService } from './table';
@@ -1989,5 +1990,133 @@ describe('Table, keyboard: a column resizer', () => {
             expect(key(resizer('first'), k).defaultPrevented).withContext(k).toBe(false);
         }
         expect(th('first').offsetWidth).toBe(before);
+    });
+});
+
+@Component({
+    imports: [TableModule],
+    template: `
+        <agl-table [value]="products" dataKey="id" [(selection)]="selected">
+            <ng-template #header>
+                <tr>
+                    <th><agl-tableHeaderCheckbox /></th>
+                    <th>Name</th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-product>
+                <tr>
+                    <td><agl-tableCheckbox [value]="product" [ariaLabel]="product.label" /></td>
+                    <td>{{ product.name }}</td>
+                </tr>
+            </ng-template>
+        </agl-table>
+    `
+})
+class CheckboxTableHost {
+    products: { id: string; name: string; label?: string }[] = [
+        { id: 'a', name: 'Bamboo Watch' },
+        { id: 'b', name: 'Black Watch' },
+        { id: 'c', name: 'Blue Band', label: 'Select Blue Band' }
+    ];
+    selected: unknown[] = [];
+}
+
+describe('Table, the row and header checkboxes', () => {
+    let fixture: ComponentFixture<CheckboxTableHost>;
+    const boxes = () => Array.from(fixture.nativeElement.querySelectorAll('input[type="checkbox"]')) as HTMLInputElement[];
+    const header = () => boxes()[0];
+    const row = (i: number) => boxes()[i + 1];
+    const names = () => boxes().map((box) => box.getAttribute('aria-label'));
+    const named = (expected: (string | null)[]) => waitUntil(() => JSON.stringify(names()) === JSON.stringify(expected), fixture);
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('are named for their state from the start, and the names follow every change', async () => {
+        fixture = TestBed.createComponent(CheckboxTableHost);
+        await fixture.whenStable();
+        expect(names()).toEqual(['All items unselected', 'Row Unselected', 'Row Unselected', 'Select Blue Band']);
+
+        row(0).click();
+        await named(['All items unselected', 'Row Selected', 'Row Unselected', 'Select Blue Band']);
+        expect(names()).toEqual(['All items unselected', 'Row Selected', 'Row Unselected', 'Select Blue Band']);
+
+        row(1).click();
+        await named(['All items unselected', 'Row Selected', 'Row Selected', 'Select Blue Band']);
+        expect(names()).toEqual(['All items unselected', 'Row Selected', 'Row Selected', 'Select Blue Band']);
+
+        row(0).click();
+        await named(['All items unselected', 'Row Unselected', 'Row Selected', 'Select Blue Band']);
+        expect(names()).toEqual(['All items unselected', 'Row Unselected', 'Row Selected', 'Select Blue Band']);
+
+        header().click();
+        await named(['All items selected', 'Row Selected', 'Row Selected', 'Select Blue Band']);
+        expect(names()).toEqual(['All items selected', 'Row Selected', 'Row Selected', 'Select Blue Band']);
+
+        header().click();
+        await named(['All items unselected', 'Row Unselected', 'Row Unselected', 'Select Blue Band']);
+        expect(names()).toEqual(['All items unselected', 'Row Unselected', 'Row Unselected', 'Select Blue Band']);
+    });
+
+    it('take their names from the translation', async () => {
+        TestBed.inject(AnguluxConfig).setTranslation({ aria: { selectRow: 'Chosen', unselectRow: 'Not chosen', selectAll: 'All chosen', unselectAll: 'None chosen' } });
+        fixture = TestBed.createComponent(CheckboxTableHost);
+        await fixture.whenStable();
+        expect(names()).toEqual(['None chosen', 'Not chosen', 'Not chosen', 'Select Blue Band']);
+
+        header().click();
+        await named(['All chosen', 'Chosen', 'Chosen', 'Select Blue Band']);
+        expect(names()).toEqual(['All chosen', 'Chosen', 'Chosen', 'Select Blue Band']);
+    });
+});
+
+@Component({
+    imports: [TableModule],
+    template: `
+        <agl-table [value]="products" dataKey="id" selectionMode="single" [(selection)]="selected">
+            <ng-template #body let-product>
+                <tr>
+                    <td><agl-tableRadioButton [value]="product" /></td>
+                    <td>{{ product.name }}</td>
+                </tr>
+            </ng-template>
+        </agl-table>
+    `
+})
+class RadioTableHost {
+    products = [
+        { id: 'a', name: 'Bamboo Watch' },
+        { id: 'b', name: 'Black Watch' }
+    ];
+    selected: unknown = null;
+}
+
+describe('Table, the row radio buttons', () => {
+    let fixture: ComponentFixture<RadioTableHost>;
+    const radios = () => Array.from(fixture.nativeElement.querySelectorAll('input[type="radio"]')) as HTMLInputElement[];
+    const names = () => radios().map((radio) => radio.getAttribute('aria-label'));
+    const named = (expected: string[]) => waitUntil(() => JSON.stringify(names()) === JSON.stringify(expected), fixture);
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(RadioTableHost);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('are named for their state from the start, and the names follow every change', async () => {
+        expect(names()).toEqual(['Row Unselected', 'Row Unselected']);
+
+        radios()[0].click();
+        await named(['Row Selected', 'Row Unselected']);
+        expect(names()).toEqual(['Row Selected', 'Row Unselected']);
+
+        radios()[1].click();
+        await named(['Row Unselected', 'Row Selected']);
+        expect(names()).toEqual(['Row Unselected', 'Row Selected']);
     });
 });
