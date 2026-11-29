@@ -5057,7 +5057,7 @@ export class CellEditor extends BaseComponent {
 @Component({
     selector: 'agl-tableRadioButton',
     standalone: false,
-    template: `<agl-radioButton #rb [(ngModel)]="checked" [ngModelOptions]="{ standalone: true }" [disabled]="disabled()" [inputId]="inputId()" [name]="name()" [ariaLabel]="ariaLabel" [binary]="true" [value]="value" (onClick)="onClick($event)" [unstyled]="unstyled()" /> `,
+    template: `<agl-radioButton #rb [(ngModel)]="checked" [ngModelOptions]="{ standalone: true }" [disabled]="disabled()" [inputId]="inputId()" [name]="name()" [ariaLabel]="ariaLabel || stateAriaLabel" [binary]="true" [value]="value" (onClick)="onClick($event)" [unstyled]="unstyled()" /> `,
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None
 })
@@ -5085,9 +5085,19 @@ export class TableRadioButton extends BaseComponent {
         this.subscription = this.dataTable.tableService.selectionSource$.subscribe(() => {
             this.checked = this.dataTable.isSelected(this.value);
 
-            this.ariaLabel = this.ariaLabel || (this.dataTable.config.translation.aria ? (this.checked ? this.dataTable.config.translation.aria.selectRow : this.dataTable.config.translation.aria.unselectRow) : undefined);
             this.cd.markForCheck();
         });
+    }
+
+    /**
+     * The name for the row's state, `aria.selectRow` ("Row Selected") or `aria.unselectRow`
+     * ("Row Unselected"), when `ariaLabel` gives none. Read on every check, so it follows the
+     * state: it used to be set on the first change of selection and kept, so the control had no
+     * name until then and the first one after it.
+     */
+    get stateAriaLabel() {
+        const aria = this.config.translation.aria;
+        return this.checked ? aria?.selectRow : aria?.unselectRow;
     }
 
     onInit() {
@@ -5120,7 +5130,7 @@ export class TableRadioButton extends BaseComponent {
     selector: 'agl-tableCheckbox',
     standalone: false,
     template: `
-        <agl-checkbox [(ngModel)]="checked" [ngModelOptions]="{ standalone: true }" [binary]="true" (onChange)="onClick($event)" [required]="required()" [disabled]="disabled()" [inputId]="inputId()" [name]="name()" [ariaLabel]="ariaLabel" [unstyled]="unstyled()">
+        <agl-checkbox [(ngModel)]="checked" [ngModelOptions]="{ standalone: true }" [binary]="true" (onChange)="onClick($event)" [required]="required()" [disabled]="disabled()" [inputId]="inputId()" [name]="name()" [ariaLabel]="ariaLabel || stateAriaLabel" [unstyled]="unstyled()">
             @if (dataTable._checkboxIconTemplate(); as template) {
                 <ng-template #icon >
                     <ng-template *ngTemplateOutlet="template; context: { $implicit: checked }" />
@@ -5153,9 +5163,19 @@ export class TableCheckbox extends BaseComponent {
         super();
         this.subscription = this.dataTable.tableService.selectionSource$.subscribe(() => {
             this.checked = this.dataTable.isSelected(this.value);
-            this.ariaLabel = this.ariaLabel || (this.dataTable.config.translation.aria ? (this.checked ? this.dataTable.config.translation.aria.selectRow : this.dataTable.config.translation.aria.unselectRow) : undefined);
             this.cd.markForCheck();
         });
+    }
+
+    /**
+     * The name for the row's state, `aria.selectRow` ("Row Selected") or `aria.unselectRow`
+     * ("Row Unselected"), when `ariaLabel` gives none. Read on every check, so it follows the
+     * state: it used to be set on the first change of selection and kept, so the control had no
+     * name until then and the first one after it.
+     */
+    get stateAriaLabel() {
+        const aria = this.config.translation.aria;
+        return this.checked ? aria?.selectRow : aria?.unselectRow;
     }
 
     onInit() {
@@ -5186,7 +5206,7 @@ export class TableCheckbox extends BaseComponent {
     selector: 'agl-tableHeaderCheckbox',
     standalone: false,
     template: `
-        <agl-checkbox [pt]="ptm('pcCheckbox')" [(ngModel)]="checked" [ngModelOptions]="{ standalone: true }" (onChange)="onClick($event)" [binary]="true" [disabled]="isDisabled()" [inputId]="inputId()" [name]="name()" [ariaLabel]="ariaLabel" [unstyled]="unstyled()">
+        <agl-checkbox [pt]="ptm('pcCheckbox')" [(ngModel)]="checked" [ngModelOptions]="{ standalone: true }" (onChange)="onClick($event)" [binary]="true" [disabled]="isDisabled()" [inputId]="inputId()" [name]="name()" [ariaLabel]="ariaLabel || stateAriaLabel" [unstyled]="unstyled()">
             @if (dataTable._headerCheckboxIconTemplate(); as template) {
                 <ng-template #icon >
                     <ng-template *ngTemplateOutlet="template; context: { $implicit: checked }" />
@@ -5226,12 +5246,21 @@ export class TableHeaderCheckbox extends BaseComponent {
         super();
         this.valueChangeSubscription = this.dataTable.tableService.valueSource$.subscribe(() => {
             this.checked = this.updateCheckedState();
-            this.ariaLabel = this.ariaLabel || (this.dataTable.config.translation.aria ? (this.checked ? this.dataTable.config.translation.aria.selectAll : this.dataTable.config.translation.aria.unselectAll) : undefined);
         });
 
         this.selectionChangeSubscription = this.dataTable.tableService.selectionSource$.subscribe(() => {
             this.checked = this.updateCheckedState();
         });
+    }
+
+    /**
+     * The name for the state of the whole page, `aria.selectAll` ("All items selected") or
+     * `aria.unselectAll` ("All items unselected"), when `ariaLabel` gives none. It used to be set
+     * only when the value changed after the checkbox was created, so it usually had no name.
+     */
+    get stateAriaLabel() {
+        const aria = this.config.translation.aria;
+        return this.checked ? aria?.selectAll : aria?.unselectAll;
     }
 
     onInit() {
