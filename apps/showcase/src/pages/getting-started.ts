@@ -80,6 +80,14 @@ import { DEMO_SECTIONS } from '../doc/registry';
                             modules without demos are infrastructure — there is nothing to render.
                         </p>
                     </div>
+                    <div class="rounded-xl border border-line px-4 py-3">
+                        <div class="text-sm font-medium text-ink">Table and TreeTable are large: load them on a lazy route</div>
+                        <p class="mt-1 text-sm text-muted">
+                            A new Angular app stops <code class="code-chip">ng build</code> once its initial bundle passes 1 MB. Measured with 22.6.27, Table alone on the first
+                            page brings it to about 960 kB, and Table with TreeTable to about 1.07 MB, which fails. On a route with
+                            <code class="code-chip">loadComponent</code> the initial bundle stays near 424 kB, and the page with the tables loads as its own chunk.
+                        </p>
+                    </div>
                     <div class="rounded-xl border border-caution/40 bg-caution-soft px-4 py-3">
                         <div class="text-sm font-medium text-caution">Server-side rendering: do not assume it works</div>
                         <p class="mt-1 text-sm text-caution">

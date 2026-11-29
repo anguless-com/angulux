@@ -204,6 +204,15 @@ not published, kept in the open as a roadmap. Promoting one is a well-defined co
 `chart.js` is an optional peer, needed only by the chart module. There is no
 `@angular/cdk` peer — it was dropped on purpose; nothing in the warranted closure needs it.
 
+**Angular's default bundle budget.** A new `ng new` app fails `ng build` once its initial
+bundle passes 1 MB, and Table and TreeTable are large. Measured with 22.6.27 in a fresh
+Angular 22.3 app with the Lux preset: Table alone on the first page brings the initial bundle
+to about 960 kB, which builds with a warning, and Table with TreeTable to about 1.07 MB,
+which fails. Put the pages that use them on a lazy route (`loadComponent`): in the same app
+the initial bundle then drops to about 424 kB with no warning, and the page loads as its own
+chunk of about 645 kB. If they have to be on the first page, raise `maximumError` for the
+`initial` budget in `angular.json`.
+
 ## Packages
 
 | Package | Version | Purpose |
