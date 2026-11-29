@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, PLATFORM_ID, provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Theme } from '@anguless/angulux-styled';
 import { cn, getKeyValue } from '@anguless/angulux-utils';
 import { AnguluxConfig, provideAngulux } from '@anguless/angulux/config';
-import { BaseStyle } from '@anguless/angulux/base';
+import { Base, BaseStyle } from '@anguless/angulux/base';
 import { Button } from '../button/button';
 import { Checkbox } from '../checkbox/checkbox';
 import { Tag } from '../tag/tag';
@@ -120,6 +121,62 @@ describe('BaseComponent style loading', () => {
 
         expect(baseStylesheet()).toContain('--q-scrollbar-width');
         expect(baseStylesheet()).not.toContain('--p-scrollbar-width');
+    });
+});
+
+/**
+ * Style loading on a server. A server renders requests at the same time, each into a document of
+ * its own, while the record of loaded stylesheets was one module-level object shared by all of
+ * them. Another render marking a stylesheet loaded, at the moment this one asked, meant this
+ * page went out without it: four of six concurrent renders of the documentation home page did.
+ * The spies below stand for that other render.
+ */
+describe('BaseComponent style loading on a server', () => {
+    const theme = Theme as unknown as { _theme: unknown; _tokens: unknown };
+    let savedTheme: unknown;
+    let savedTokens: unknown;
+
+    beforeAll(() => {
+        savedTheme = theme._theme;
+        savedTokens = theme._tokens;
+    });
+
+    afterAll(() => {
+        theme._theme = savedTheme;
+        theme._tokens = savedTokens;
+        Theme.clearLoadedStyleNames();
+        Base.clearLoadedStyleNames();
+    });
+
+    /** Render a few components on the server platform into a document of their own, and list its stylesheets. */
+    const render = async () => {
+        const serverDocument = document.implementation.createHTMLDocument('server render');
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({
+            providers: [
+                provideZonelessChangeDetection(),
+                provideAngulux({ theme: { preset: {}, options: { prefix: 'p' } } }),
+                { provide: PLATFORM_ID, useValue: 'server' },
+                { provide: DOCUMENT, useValue: serverDocument }
+            ]
+        });
+        const fixture = TestBed.createComponent(ManyComponents);
+        fixture.componentInstance.grow(1);
+        await fixture.whenStable();
+        const names = Array.from(serverDocument.querySelectorAll('style[data-angulux-style-id]'), (style) => style.getAttribute('data-angulux-style-id')).sort();
+        fixture.destroy();
+        return names;
+    };
+
+    it('writes every stylesheet into its own document, though another render has just marked them all loaded', async () => {
+        Theme.clearLoadedStyleNames();
+        Base.clearLoadedStyleNames();
+        const alone = await render();
+        expect(alone).toEqual(jasmine.arrayContaining(['base', 'global-style']));
+
+        spyOn(Theme, 'isStyleNameLoaded').and.returnValue(true);
+        spyOn(Base, 'isStyleNameLoaded').and.returnValue(true);
+        expect(await render()).toEqual(alone);
     });
 });
 

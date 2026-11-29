@@ -33,6 +33,39 @@ function forgetBaseStylesOnThemeChange(): void {
     }
 }
 
+/** A registry of loaded stylesheet names: `Base` for the structural stylesheets, `Theme` for the themed ones. */
+type StyleNameRegistry = { isStyleNameLoaded(name: string): boolean; setLoadedStyleName(name: string): void };
+
+/**
+ * The stylesheets each server-side document already has, per registry.
+ *
+ * In a browser there is one document, and the module-level registries `Base` and `Theme` say which
+ * stylesheets it holds. A server renders requests at the same time, each into a document of its
+ * own, and a module-level registry is shared by all of them: one render set the marks, or cleared
+ * them, while another was writing, and that page went out with only the theme's global
+ * stylesheet. Four of six concurrent renders of the documentation home page did. On the server
+ * the names are therefore kept per document, for as long as the document lives.
+ */
+const SERVER_STYLE_NAMES = new WeakMap<Document, Map<StyleNameRegistry, Set<string>>>();
+
+function serverStyleNames(document: Document, registry: StyleNameRegistry): Set<string> {
+    const registries = SERVER_STYLE_NAMES.get(document) ?? new Map<StyleNameRegistry, Set<string>>();
+    const names = registries.get(registry) ?? new Set<string>();
+
+    SERVER_STYLE_NAMES.set(document, registries.set(registry, names));
+    return names;
+}
+
+/** Whether the component's document already has the stylesheet: per document on a server, as above. */
+function isStyleLoaded(component: BaseComponent, registry: StyleNameRegistry, name: string): boolean {
+    return isPlatformServer(component.platformId) ? serverStyleNames(component.document, registry).has(name) : registry.isStyleNameLoaded(name);
+}
+
+function setStyleLoaded(component: BaseComponent, registry: StyleNameRegistry, name: string): void {
+    if (isPlatformServer(component.platformId)) serverStyleNames(component.document, registry).add(name);
+    else registry.setLoadedStyleName(name);
+}
+
 /**
  * For a style's `classes` or `inlineStyles` object: the key of it that each requested name
  * resolves to. `getKeyValue` finds that key by lower-casing and stripping every key of the object
@@ -421,10 +454,10 @@ export class BaseComponent<PT = any> implements Lifecycle {
     private _load() {
         forgetBaseStylesOnThemeChange();
 
-        if (!Base.isStyleNameLoaded('base')) {
+        if (!isStyleLoaded(this, Base, 'base')) {
             this.baseStyle.loadBaseCSS(this.$styleOptions);
 
-            Base.setLoadedStyleName('base');
+            setStyleLoaded(this, Base, 'base');
         }
 
         // Outside the flag on purpose. `config.pt` is a signal an app can set at any time, and
@@ -453,47 +486,55 @@ export class BaseComponent<PT = any> implements Lifecycle {
         // for every component created, nearly always to find the stylesheet already loaded.
         const name = styleValue(this, 'name');
 
-        if (!Base.isStyleNameLoaded(name) && name) {
+        if (!isStyleLoaded(this, Base, name) && name) {
             this.baseComponentStyle.loadCSS(this.$styleOptions);
             this.$style.loadCSS(this.$styleOptions);
 
-            Base.setLoadedStyleName(this.$style.name);
+            setStyleLoaded(this, Base, name);
         }
     }
 
     private _loadThemeStyles() {
         if (this.$unstyled() || this.config?.theme() === 'none') return;
 
+        // Read once: each read of `$styleOptions` builds the object again, and of `$style` copies
+        // the style service. `name` is what `$style.name` returns, read without the copy.
+        const options = this.$styleOptions;
+
         // common
-        if (!Theme.isStyleNameLoaded('common')) {
+        if (!isStyleLoaded(this, Theme, 'common')) {
             const { primitive, semantic, global, style } = this.$style?.getCommonTheme?.() || {};
 
-            this.baseStyle.load(primitive?.css, { name: 'primitive-variables', ...this.$styleOptions });
-            this.baseStyle.load(semantic?.css, { name: 'semantic-variables', ...this.$styleOptions });
-            this.baseStyle.load(global?.css, { name: 'global-variables', ...this.$styleOptions });
-            this.baseStyle.loadBaseStyle({ name: 'global-style', ...this.$styleOptions }, style);
+            for (const [layer, tokens] of [
+                ['primitive', primitive],
+                ['semantic', semantic],
+                ['global', global]
+            ]) {
+                this.baseStyle.load(tokens?.css, { name: `${layer}-variables`, ...options });
+            }
+            this.baseStyle.loadBaseStyle({ name: 'global-style', ...options }, style);
 
-            Theme.setLoadedStyleName('common');
+            setStyleLoaded(this, Theme, 'common');
         }
 
         // component
         const name = styleValue(this, 'name');
 
-        if (!Theme.isStyleNameLoaded(name) && name) {
+        if (!isStyleLoaded(this, Theme, name) && name) {
             const { css, style } = this.$style?.getComponentTheme?.() || {};
 
-            this.$style?.load(css, { name: `${this.$style?.name}-variables`, ...this.$styleOptions });
-            this.$style?.loadStyle({ name: `${this.$style?.name}-style`, ...this.$styleOptions }, style);
+            this.$style?.load(css, { name: `${name}-variables`, ...options });
+            this.$style?.loadStyle({ name: `${name}-style`, ...options }, style);
 
-            Theme.setLoadedStyleName(this.$style?.name);
+            setStyleLoaded(this, Theme, name);
         }
 
         // layer order
-        if (!Theme.isStyleNameLoaded('layer-order')) {
+        if (!isStyleLoaded(this, Theme, 'layer-order')) {
             const layerOrder = this.$style?.getLayerOrderThemeCSS?.();
 
-            this.baseStyle.load(layerOrder, { name: 'layer-order', first: true, ...this.$styleOptions });
-            Theme.setLoadedStyleName('layer-order');
+            this.baseStyle.load(layerOrder, { name: 'layer-order', first: true, ...options });
+            setStyleLoaded(this, Theme, 'layer-order');
         }
     }
 
@@ -516,9 +557,7 @@ export class BaseComponent<PT = any> implements Lifecycle {
     }
 
     private _removeThemeListeners() {
-        this._offThemeChangeListener('_themeScopedListener');
-        this._offThemeChangeListener('_loadCoreStyles');
-        this._offThemeChangeListener('_load');
+        for (const id of ['_themeScopedListener', '_loadCoreStyles', '_load']) this._offThemeChangeListener(id);
     }
 
     private _offThemeChangeListener(id: string) {

@@ -35,3 +35,22 @@ test('the hydration wait can fail: a page whose scripts never load is not taken 
     expect(await page.locator('[ngh]').count()).toBeGreaterThan(0);
     await expect(hydrated(page, 3_000)).rejects.toThrow(/never took the server-rendered page over/);
 });
+
+/**
+ * A server renders requests at the same time, each into a document of its own. Which stylesheets
+ * a document already has was kept in module-level registries shared by all of them, so one render
+ * cleared the marks, or set them, while another was writing, and that page went out with only the
+ * theme's global stylesheet. Measured on the development server: six requests for "/" one at a
+ * time carried 35 stylesheets each; six at once carried 35, 1, 1, 1, 1 and 34. The preview on "/"
+ * hydrates only on hover, so its buttons stayed unstyled, 18px tall, and axe's target-size rule
+ * failed on them whenever the sweep ran beside another worker.
+ */
+test('server renders made at the same time each carry the stylesheets of the components they render', async ({ request }) => {
+    const stylesheets = async () => ((await (await request.get('/')).text()).match(/data-angulux-style-id="[^"]*"/g) ?? []).length;
+
+    const alone = await stylesheets();
+    expect(alone, 'a render on its own carries the component stylesheets').toBeGreaterThan(20);
+
+    const together = await Promise.all(Array.from({ length: 6 }, stylesheets));
+    expect(together).toEqual(Array.from({ length: 6 }, () => alone));
+});
