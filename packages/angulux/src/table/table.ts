@@ -5509,7 +5509,6 @@ export class ReorderableRow extends BaseComponent {
                 [currency]="currency"
                 [currencyDisplay]="currencyDisplay"
                 [useGrouping]="useGrouping"
-                [showButtons]="showButtons"
                 [filterOn]="filterOn"
                 [pt]="pt()"
                 [unstyled]="unstyled()"
