@@ -6161,7 +6161,11 @@ export class ColumnFilter extends BaseComponent {
 
     toggleMenu(event: Event) {
         this.overlayVisible = !this.overlayVisible;
-        this.renderOverlay.set(!this.renderOverlay());
+        // Opening renders the overlay; closing leaves it to the leave animation to stop rendering
+        // it, as Apply, Escape and a click outside do. Flipping renderOverlay here as well put it
+        // out of step with overlayVisible when the button was clicked during that animation, and
+        // from then on every click either removed the menu or rendered it hidden.
+        if (this.overlayVisible) this.renderOverlay.set(true);
         event.stopPropagation();
     }
 
@@ -6234,6 +6238,8 @@ export class ColumnFilter extends BaseComponent {
             }
         };
 
+        // An overlay reopened while it was leaving enters again without having left.
+        this.overlaySubscription?.unsubscribe();
         this.overlaySubscription = this.overlayService.clickObservable.subscribe(this.overlayEventListener);
 
         this.onShow.emit({ originalEvent: event as any });

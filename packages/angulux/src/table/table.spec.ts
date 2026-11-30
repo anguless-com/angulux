@@ -2234,6 +2234,87 @@ describe('Table, a date column filter', () => {
     });
 });
 
+@Component({
+    imports: [TableModule],
+    template: `
+        <agl-table [value]="products" dataKey="id">
+            <ng-template #header>
+                <tr>
+                    <th>Name <agl-columnFilter field="name" display="menu" [motionOptions]="{ duration: 200 }" /></th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-product>
+                <tr>
+                    <td>{{ product.name }}</td>
+                </tr>
+            </ng-template>
+        </agl-table>
+    `
+})
+class MenuFilterTableHost {
+    products = [
+        { id: 1, name: 'Laptop' },
+        { id: 2, name: 'Mouse' }
+    ];
+}
+
+describe('Table, the filter menu', () => {
+    let fixture: ComponentFixture<MenuFilterTableHost>;
+    const host = () => fixture.nativeElement.querySelector('agl-columnFilter agl-button') as HTMLElement;
+    const menuButton = () => host().querySelector('button') as HTMLButtonElement;
+    // The overlay is moved to the body while it is open.
+    const overlay = () => document.querySelector('[data-pc-section="filteroverlay"]') as HTMLElement | null;
+    const shown = () => !!overlay() && getComputedStyle(overlay()!).display !== 'none';
+    // The motion marks the element with data-phase="enter" or "leave" while it runs.
+    const moving = () => !!overlay()?.hasAttribute('data-phase');
+    const apply = () => Array.from(overlay()!.querySelectorAll('button')).find((button) => button.textContent?.trim() === 'Apply') as HTMLButtonElement;
+
+    /** Opens the menu, applies it, and clicks its button again while the menu is still leaving. */
+    async function clickDuringTheLeave() {
+        menuButton().click();
+        await waitUntil(() => shown() && !moving(), fixture);
+        apply().click();
+        await fixture.whenStable();
+        expect(overlay()?.getAttribute('data-phase')).withContext('the menu is leaving').toBe('leave');
+        menuButton().click();
+        await fixture.whenStable();
+    }
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(MenuFilterTableHost);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => {
+        fixture.destroy();
+        document.querySelectorAll('[data-pc-section="filteroverlay"]').forEach((element) => element.remove());
+    });
+
+    it('opens again when its button is clicked while it is still leaving', async () => {
+        await clickDuringTheLeave();
+        await waitUntil(() => shown() && !moving(), fixture);
+
+        expect(shown()).withContext('the menu is open').toBe(true);
+        expect(host().getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('still closes and opens from its button after that', async () => {
+        await clickDuringTheLeave();
+        await waitUntil(() => shown() && !moving(), fixture);
+
+        menuButton().click();
+        await waitUntil(() => !overlay(), fixture);
+        expect(overlay()).withContext('the menu is gone').toBeNull();
+        expect(host().getAttribute('aria-expanded')).toBe('false');
+
+        menuButton().click();
+        await waitUntil(() => shown() && !moving(), fixture);
+        expect(shown()).withContext('the menu is open').toBe(true);
+        expect(host().getAttribute('aria-expanded')).toBe('true');
+    });
+});
+
 describe('TableModule, in the injector of an app that imports it', () => {
     it('does not bring DatePicker, which only the date filter uses', () => {
         const reachable = new Set<unknown>();
