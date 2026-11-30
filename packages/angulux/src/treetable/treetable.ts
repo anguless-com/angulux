@@ -4035,6 +4035,11 @@ export class TreeTableToggler extends BaseComponent {
 }
 
 @NgModule({
+    // After the build, tools/build/trim-injector-imports.mjs takes out of this module's injector
+    // the imports that TreeTable itself does not render and that provide nothing and run no
+    // code: what the row checkbox, the toggler and the sort icon use. An app that renders none
+    // of those then does not carry them. tools/test/trim-injector-imports.test.mjs pins which
+    // ones go.
     imports: [
         CommonModule,
         PaginatorModule,

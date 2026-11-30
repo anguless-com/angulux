@@ -4,7 +4,7 @@
  *
  * Adapted from the upstream postbuild script (MIT).
  *
- * Three jobs, none of them optional if the package is going to be published:
+ * Four jobs, none of them optional if the package is going to be published:
  *
  * 1. Copy `LICENSE`, `NOTICE` and `README.md`. LICENSE keeps PrimeTek's copyright notice,
  *    which MIT requires; NOTICE carries the attribution and the trademark disclaimer;
@@ -26,12 +26,19 @@
  * 3. Refuse to emit metadata that publishes successfully and only then reveals the damage
  *    (see the publish-trap block at the end of this file).
  *
+ * 4. Take out of TableModule's and TreeTableModule's injector the imports that only their
+ *    optional parts use, each one proven to provide nothing and run no code
+ *    (`trim-injector-imports.mjs` says why the compiler leaves them there, and how the proof
+ *    is made). Without it every app that imports TableModule carries Button, Checkbox,
+ *    RadioButton, Badge and the filter icons, 71 kB for a bare table.
+ *
  * Usage: PKG_DIR=packages/angulux INPUT_DIR=src/ OUTPUT_DIR=dist/ node tools/build/postbuild.mjs
  */
 
 import fs from 'fs-extra';
 import path from 'path';
 import { resolvePath } from './build-helper.mjs';
+import { trimInjectors } from './trim-injector-imports.mjs';
 
 const { __root, __workspace, OUTPUT_PATH } = resolvePath(import.meta.url);
 
@@ -78,6 +85,28 @@ if (!fs.existsSync(readme)) {
 fs.copySync(readme, path.join(OUTPUT_PATH, 'README.md'));
 
 console.log(`✓ postbuild: copied LICENSE + NOTICE + README.md to ${OUTPUT_PATH}`);
+
+// ── Trim TableModule's and TreeTableModule's injector ──────────────────────────
+/* A parse that finds the output in a shape it does not expect throws, and the build stops:
+   shipping the package untrimmed would be silent, and it is what this step exists to prevent. */
+const fesm = path.join(OUTPUT_PATH, 'fesm2022');
+const fesmFiles = new Map(
+    fs
+        .readdirSync(fesm)
+        .filter((f) => f.endsWith('.mjs'))
+        .map((f) => [f, fs.readFileSync(path.join(fesm, f), 'utf8')])
+);
+let trimmed;
+try {
+    trimmed = trimInjectors(fesmFiles);
+} catch (error) {
+    console.error(`✗ postbuild: could not trim the injectors: ${error.message}`);
+    process.exit(1);
+}
+for (const [file, text] of trimmed.changed) fs.writeFileSync(path.join(fesm, file), text);
+for (const { module, removed } of trimmed.report) {
+    console.log(`✓ postbuild: ${module}'s injector no longer imports ${removed.length} entries only its optional parts use, none of which provides anything or runs code: ${removed.join(', ')}`);
+}
 
 // ── Resolve catalog:/workspace: in the artifact package.json ─────────────────
 /**
