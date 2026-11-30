@@ -204,15 +204,20 @@ not published, kept in the open as a roadmap. Promoting one is a well-defined co
 `chart.js` is an optional peer, needed only by the chart module. There is no
 `@angular/cdk` peer — it was dropped on purpose; nothing in the warranted closure needs it.
 
-**Angular's default bundle budget.** A new `ng new` app fails `ng build` once its initial
-bundle passes 1 MB, and Table and TreeTable are large. Measured with 22.6.27 in a fresh
-Angular 22.3 app with the Lux preset: Table alone on the first page brings the initial bundle
-to just under the limit (960 to 980 kB, depending on what else the app loads), which builds
-with a warning, and Table with TreeTable to about 1.07 MB, which fails. Put the pages that
-use them on a lazy route (`loadComponent`): in the same app the initial bundle then drops to
-about 424 kB with no warning, and the page loads as its own chunk of about 645 kB. If they
-have to be on the first page, raise `maximumError` for the `initial` budget in
-`angular.json`.
+**Angular's default bundle budget.** A new `ng new` app warns once its initial bundle passes
+500 kB and fails `ng build` once it passes 1 MB, and Table and TreeTable are large. Measured
+in a fresh Angular 22.3 app with the Lux preset:
+
+- From 22.6.29, Table alone on the first page brings the initial bundle to about 874 kB, and
+  Table with TreeTable to 961 to 966 kB. Both build with a warning.
+- Up to 22.6.28, `TableModule` also brought DatePicker, which only the date filter uses, about
+  100 kB more. Table alone came to 960 to 980 kB, and Table with TreeTable to about 1.07 MB,
+  which fails.
+
+Put the pages that use them on a lazy route (`loadComponent`): in the same app the initial
+bundle then drops to about 424 kB with no warning, and the page loads as its own chunk of
+about 545 kB (645 kB up to 22.6.28). If they have to be on the first page with 22.6.28 or
+earlier, raise `maximumError` for the `initial` budget in `angular.json`.
 
 ## Packages
 

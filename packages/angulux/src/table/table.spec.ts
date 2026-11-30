@@ -6,9 +6,10 @@ import { By } from '@angular/platform-browser';
 
 import { SharedModule } from '@anguless/angulux/api';
 import { AnguluxConfig } from '@anguless/angulux/config';
+import { DatePicker } from '@anguless/angulux/datepicker';
 import { Select } from '@anguless/angulux/select';
 import { waitUntil } from '../spec-helpers';
-import { Table, TableModule, TableService } from './table';
+import { ColumnFilter, Table, TableModule, TableService } from './table';
 
 describe('Table', () => {
     let component: Table;
@@ -2170,5 +2171,82 @@ describe('Table, column filters in the filter row', () => {
     it("show a number filter's step buttons as the column filter's showButtons says", () => {
         expect(stepButtons('steps')).toBe(2);
         expect(stepButtons('no-steps')).toBe(0);
+    });
+});
+
+@Component({
+    imports: [TableModule],
+    template: `
+        <agl-table [value]="events" dataKey="id">
+            <ng-template #header>
+                <tr>
+                    <th>Name</th>
+                    <th><agl-columnFilter type="date" field="day" display="row" placeholder="Pick a day" ariaLabel="Filter by day" [showMenu]="false" /></th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-event>
+                <tr>
+                    <td class="name">{{ event.name }}</td>
+                    <td>{{ event.day.toDateString() }}</td>
+                </tr>
+            </ng-template>
+        </agl-table>
+    `
+})
+class DateFilterTableHost {
+    events = [
+        { id: 1, name: 'Launch', day: new Date(2026, 10, 3) },
+        { id: 2, name: 'Review', day: new Date(2026, 10, 17) }
+    ];
+}
+
+describe('Table, a date column filter', () => {
+    let fixture: ComponentFixture<DateFilterTableHost>;
+    const names = () => Array.from(fixture.nativeElement.querySelectorAll('td.name')).map((cell) => (cell as HTMLElement).textContent?.trim());
+    const dateInput = () => fixture.nativeElement.querySelector('agl-columnFilterFormElement agl-datepicker input') as HTMLInputElement | null;
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(DateFilterTableHost);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it("shows a date picker with the filter's placeholder and name", () => {
+        expect(dateInput()).not.toBeNull();
+        expect(dateInput()!.getAttribute('placeholder')).toBe('Pick a day');
+        expect(dateInput()!.getAttribute('aria-label')).toBe('Filter by day');
+    });
+
+    it('filters the rows to the day typed into it, and clearing the filter empties it', async () => {
+        const input = dateInput()!;
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: '7', bubbles: true }));
+        input.value = '11/17/2026';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await waitUntil(() => names().join() === 'Review', fixture);
+        expect(names()).toEqual(['Review']);
+
+        (fixture.debugElement.query(By.directive(ColumnFilter)).componentInstance as ColumnFilter).clearFilter();
+        await waitUntil(() => names().length === 2 && dateInput()!.value === '', fixture);
+        expect(names()).toEqual(['Launch', 'Review']);
+        expect(dateInput()!.value).toBe('');
+    });
+});
+
+describe('TableModule, in the injector of an app that imports it', () => {
+    it('does not bring DatePicker, which only the date filter uses', () => {
+        const reachable = new Set<unknown>();
+        const walk = (entry: unknown): void => {
+            if (Array.isArray(entry)) return entry.forEach(walk);
+            if (reachable.has(entry)) return;
+            reachable.add(entry);
+            const imports = (entry as { ɵinj?: { imports?: unknown[] } } | null)?.ɵinj?.imports;
+            if (imports) walk(imports);
+        };
+        walk(TableModule);
+
+        expect(reachable.has(TableModule)).toBe(true);
+        expect(reachable.has(DatePicker)).toBe(false);
     });
 });

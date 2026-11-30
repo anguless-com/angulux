@@ -83,8 +83,9 @@ import { DEMO_SECTIONS } from '../doc/registry';
                     <div class="rounded-xl border border-line px-4 py-3">
                         <div class="text-sm font-medium text-ink">Table and TreeTable are large: load them on a lazy route</div>
                         <p class="mt-1 text-sm text-muted">
-                            A new Angular app stops <code class="code-chip">ng build</code> once its initial bundle passes 1 MB. Measured with 22.6.27, Table alone on the first
-                            page brings it to just under that, and Table with TreeTable to about 1.07 MB, which fails. On a route with
+                            A new Angular app warns once its initial bundle passes 500 kB and stops <code class="code-chip">ng build</code> once it passes 1 MB. From 22.6.29,
+                            Table with TreeTable on the first page brings it to about 961 kB, which builds with a warning. Up to 22.6.28 they came to about 1.07 MB, which
+                            fails, because <code class="code-chip">TableModule</code> also brought DatePicker. On a route with
                             <code class="code-chip">loadComponent</code> the initial bundle stays near 424 kB, and the page with the tables loads as its own chunk.
                         </p>
                     </div>

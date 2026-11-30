@@ -1,4 +1,4 @@
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { CommonModule, isPlatformBrowser, NgComponentOutlet } from '@angular/common';
 import {
     booleanAttribute,
     ChangeDetectionStrategy,
@@ -35,7 +35,7 @@ import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent'
 import { Bind, BindModule } from '@anguless/angulux/bind';
 import { Button, ButtonModule } from '@anguless/angulux/button';
 import { CheckboxChangeEvent, CheckboxModule } from '@anguless/angulux/checkbox';
-import { DatePickerModule } from '@anguless/angulux/datepicker';
+import { DatePicker } from '@anguless/angulux/datepicker';
 import { ConnectedOverlayScrollHandler, ɵaddClass, ɵclearSelection, ɵfind, ɵfindSingle, ɵfocus, ɵgetAttribute, ɵgetFirstFocusableElement, ɵgetFocusableElements, ɵgetHiddenElementOuterHeight, ɵgetHiddenElementOuterWidth, ɵgetOffset, ɵgetOuterHeight, ɵgetOuterWidth, ɵindex, ɵindexWithinGroup, ɵinvokeElementMethod, ɵisTouchDevice, ɵremoveClass, ɵsetAttribute, ɵsiblings } from '@anguless/angulux/dom';
 import { ArrowDownIcon } from '@anguless/angulux/icons/arrowdown';
 import { ArrowUpIcon } from '@anguless/angulux/icons/arrowup';
@@ -6486,16 +6486,11 @@ export class ColumnFilter extends BaseComponent {
                     [unstyled]="unstyled()"
                 />
 
-                <agl-datepicker
-                    [pt]="ptm('pcFilterDatePicker')"
-                    [ariaLabel]="ariaLabel"
+                <ng-container
                     *ngSwitchCase="'date'"
-                    [placeholder]="placeholder"
-                    [ngModel]="filterConstraint?.value" [ngModelOptions]="{ standalone: true }"
-                    (ngModelChange)="onModelChange($event)"
-                    appendTo="body"
-                    [unstyled]="unstyled()"
-                ></agl-datepicker>
+                    [ngComponentOutlet]="datePicker"
+                    [ngComponentOutletInputs]="{ pt: ptm('pcFilterDatePicker'), ariaLabel: ariaLabel, placeholder: placeholder, appendTo: 'body', unstyled: unstyled() }"
+                ></ng-container>
             </ng-container>
         </ng-template>
     `,
@@ -6512,6 +6507,43 @@ export class ColumnFilterFormElement extends BaseComponent<ColumnFilterPassThrou
 
     onAfterViewChecked(): void {
         this.bindDirectiveInstance.setAttrs(this.ptm('columnFilterFormElement'));
+        this.syncDatePicker();
+    }
+
+    /**
+     * The date input is created through `ngComponentOutlet` instead of being named in the template.
+     *
+     * Naming `agl-datepicker` here needed `DatePickerModule` in `TableModule`'s imports, and an
+     * NgModule's imports stay in its injector: every app that imported `TableModule` carried
+     * DatePicker, about 100 kB, with or without a date filter. Referenced from this component
+     * only, DatePicker goes when an app's build drops the component. `ngModel` cannot sit on an
+     * outlet, so `syncDatePicker` wires the value the way it did: the picker's changes go to
+     * `onModelChange`, and a new filter value is written into the picker after the check.
+     */
+    protected readonly datePicker = DatePicker;
+
+    @ViewChild(NgComponentOutlet) datePickerOutlet: NgComponentOutlet<DatePicker> | undefined;
+
+    private datePickerInstance: DatePicker | null = null;
+
+    private datePickerValue: unknown;
+
+    private syncDatePicker() {
+        const picker = this.datePickerOutlet?.componentInstance ?? null;
+        const value = this.filterConstraint?.value;
+
+        if (picker !== this.datePickerInstance) {
+            this.datePickerInstance = picker;
+            picker?.registerOnChange((changed: unknown) => {
+                this.datePickerValue = changed;
+                this.onModelChange(changed);
+            });
+        } else if (value === this.datePickerValue) {
+            return;
+        }
+
+        this.datePickerValue = value;
+        if (picker) Promise.resolve().then(() => picker.writeValue(value));
     }
 
     @Input() field: string | undefined;
@@ -6597,7 +6629,6 @@ export class ColumnFilterFormElement extends BaseComponent<ColumnFilterPassThrou
         SelectModule,
         FormsModule,
         ButtonModule,
-        DatePickerModule,
         InputNumberModule,
         BadgeModule,
         CheckboxModule,
