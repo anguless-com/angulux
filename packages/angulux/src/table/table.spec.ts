@@ -2120,3 +2120,55 @@ describe('Table, the row radio buttons', () => {
         expect(names()).toEqual(['Row Unselected', 'Row Selected']);
     });
 });
+
+@Component({
+    imports: [TableModule],
+    template: `
+        <agl-table [value]="products" dataKey="id">
+            <ng-template #header>
+                <tr>
+                    <th><agl-columnFilter field="name" display="row" placeholder="Filter by name" [showMenu]="false" /></th>
+                    <th class="steps"><agl-columnFilter type="numeric" field="price" display="row" ariaLabel="Filter by price" [showMenu]="false" /></th>
+                    <th class="no-steps"><agl-columnFilter type="numeric" field="stock" display="row" ariaLabel="Filter by stock" [showMenu]="false" [showButtons]="false" /></th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-product>
+                <tr>
+                    <td>{{ product.name }}</td>
+                    <td>{{ product.price }}</td>
+                    <td>{{ product.stock }}</td>
+                </tr>
+            </ng-template>
+        </agl-table>
+    `
+})
+class RowFilterTableHost {
+    products = [
+        { id: 1, name: 'Laptop', price: 10, stock: 3 },
+        { id: 2, name: 'Mouse', price: 5, stock: 0 }
+    ];
+}
+
+describe('Table, column filters in the filter row', () => {
+    let fixture: ComponentFixture<RowFilterTableHost>;
+    const stepButtons = (cell: string) => fixture.nativeElement.querySelectorAll(`th.${cell} agl-inputNumber button`).length;
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(RowFilterTableHost);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('render their inputs', () => {
+        const text = fixture.nativeElement.querySelector('agl-columnFilterFormElement input[placeholder="Filter by name"]') as HTMLInputElement | null;
+        expect(text).not.toBeNull();
+        expect(fixture.nativeElement.querySelectorAll('agl-columnFilterFormElement agl-inputNumber').length).toBe(2);
+    });
+
+    it("show a number filter's step buttons as the column filter's showButtons says", () => {
+        expect(stepButtons('steps')).toBe(2);
+        expect(stepButtons('no-steps')).toBe(0);
+    });
+});
