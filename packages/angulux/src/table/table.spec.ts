@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 
 import { SharedModule } from '@anguless/angulux/api';
+import { Button } from '@anguless/angulux/button';
 import { AnguluxConfig } from '@anguless/angulux/config';
 import { DatePicker } from '@anguless/angulux/datepicker';
 import { Select } from '@anguless/angulux/select';
@@ -2468,6 +2469,78 @@ describe('Table, selectable rows', () => {
         rows('agl-table.dbl')[0].dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
         await reach('agl-table.dbl', ['true', 'false', 'false']);
         expect(states('agl-table.dbl')).toEqual(['true', 'false', 'false']);
+    });
+});
+
+@Component({
+    imports: [TableModule, Button],
+    template: `
+        <agl-table [value]="products" dataKey="id" [expandedRowKeys]="expanded()">
+            <ng-template #body let-product>
+                <tr>
+                    <td class="native"><button type="button" [aglRowToggler]="product" [attr.aria-label]="'Details of ' + product.name">+</button></td>
+                    <td class="component"><agl-button [aglRowToggler]="product" [ariaLabel]="'More on ' + product.name" label="+" /></td>
+                    <td class="generic"><span [aglRowToggler]="product">{{ product.name }}</span></td>
+                </tr>
+            </ng-template>
+            <ng-template #expandedrow let-product>
+                <tr class="detail"><td colspan="3">Details of {{ product.name }}</td></tr>
+            </ng-template>
+        </agl-table>
+    `
+})
+class RowTogglerTableHost {
+    products = [
+        { id: 1, name: 'Laptop' },
+        { id: 2, name: 'Mouse' }
+    ];
+    expanded = signal<Record<string, boolean>>({});
+}
+
+describe('Table, a row toggler', () => {
+    let fixture: ComponentFixture<RowTogglerTableHost>;
+    const cells = (kind: string) => Array.from(fixture.nativeElement.querySelectorAll(`tbody td.${kind}`)) as HTMLElement[];
+    const native = () => cells('native').map((cell) => cell.querySelector('button')!);
+    const states = () => native().map((button) => button.getAttribute('aria-expanded'));
+    const reach = (expected: (string | null)[]) => waitUntil(() => JSON.stringify(states()) === JSON.stringify(expected), fixture);
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(RowTogglerTableHost);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('says whether its row is expanded, and follows each click', async () => {
+        expect(states()).toEqual(['false', 'false']);
+
+        native()[1].click();
+        await reach(['false', 'true']);
+        expect(states()).toEqual(['false', 'true']);
+        expect(fixture.nativeElement.querySelectorAll('tr.detail').length).toBe(1);
+
+        native()[1].click();
+        await reach(['false', 'false']);
+        expect(states()).toEqual(['false', 'false']);
+    });
+
+    it('follows rows the app expands', async () => {
+        fixture.componentInstance.expanded.set({ '1': true });
+        await reach(['true', 'false']);
+        expect(states()).toEqual(['true', 'false']);
+    });
+
+    it("puts it on the button inside an agl-button, and on no element that is not a button", async () => {
+        const component = cells('component')[0];
+        expect(component.querySelector('agl-button')!.hasAttribute('aria-expanded')).toBe(false);
+        expect(component.querySelector('agl-button button')!.getAttribute('aria-expanded')).toBe('false');
+        expect(fixture.nativeElement.querySelectorAll('tbody td.generic [aria-expanded]').length).toBe(0);
+
+        (component.querySelector('agl-button button') as HTMLButtonElement).click();
+        await waitUntil(() => component.querySelector('agl-button button')!.getAttribute('aria-expanded') === 'true', fixture);
+        expect(component.querySelector('agl-button button')!.getAttribute('aria-expanded')).toBe('true');
+        expect(states()).toEqual(['true', 'false']);
     });
 });
 
