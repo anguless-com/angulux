@@ -3845,7 +3845,9 @@ export class SortIcon extends BaseComponent {
     host: {
         '[class]': "cx('selectableRow')",
         '[tabindex]': 'setRowTabIndex()',
-        '[attr.data-p-selectable-row]': 'true'
+        '[attr.data-p-selectable-row]': 'true',
+        // As TreeTable's selectable row does. A row that cannot be selected says nothing.
+        '[attr.aria-selected]': 'isEnabled() ? !!selected : null'
     },
     providers: [TableStyle]
 })
@@ -4112,6 +4114,7 @@ export class SelectableRow extends BaseComponent {
         '[class]': 'cx("selectableRow")',
         '[tabindex]': 'setRowTabIndex()',
         '[attr.data-p-selectable-row]': 'true',
+        '[attr.aria-selected]': 'isEnabled() ? !!selected : null',
         '(keydown)': 'onKeyDown($event)'
     },
     providers: [TableStyle]
