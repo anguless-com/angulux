@@ -1017,10 +1017,10 @@ export class TreeTable extends BaseComponent<TreeTablePassThrough> implements Bl
             this.selectedKeys = {};
             if (Array.isArray(this._selection)) {
                 for (let node of this._selection) {
-                    this.selectedKeys[String(resolveFieldData(node.data, this.dataKey))] = 1;
+                    this.selectedKeys[this.selectionKey(node)] = 1;
                 }
             } else {
-                this.selectedKeys[String(resolveFieldData((<any>this._selection).data, this.dataKey))] = 1;
+                this.selectedKeys[this.selectionKey(<any>this._selection)] = 1;
             }
         }
     }
@@ -1541,7 +1541,7 @@ export class TreeTable extends BaseComponent<TreeTablePassThrough> implements Bl
             let rowNode = event.rowNode;
             let selected = this.isSelected((<any>rowNode).node);
             let metaSelection = this.rowTouched ? false : this.metaKeySelection;
-            let dataKeyValue = this.dataKey ? String(resolveFieldData((<TreeTableNode>rowNode.node).data, this.dataKey)) : null;
+            let dataKeyValue = this.dataKey ? this.selectionKey(<TreeTableNode>rowNode.node) : null;
 
             if (metaSelection) {
                 let keyboardEvent = <KeyboardEvent>event.originalEvent;
@@ -1682,7 +1682,7 @@ export class TreeTable extends BaseComponent<TreeTablePassThrough> implements Bl
             } else if (this.contextMenuSelectionMode === 'joint') {
                 this.preventSelectionSetterPropagation = true;
                 let selected = this.isSelected(node);
-                let dataKeyValue = this.dataKey ? String(resolveFieldData(node.data, this.dataKey)) : null;
+                let dataKeyValue = this.dataKey ? this.selectionKey(node) : null;
 
                 if (!selected) {
                     if (this.isSingleSelectionMode()) {
@@ -1778,7 +1778,7 @@ export class TreeTable extends BaseComponent<TreeTablePassThrough> implements Bl
         if (node.children && node.children.length) {
             let selectedChildCount: number = 0;
             let childPartialSelected: boolean = false;
-            let dataKeyValue = this.dataKey ? String(resolveFieldData(node.data, this.dataKey)) : null;
+            let dataKeyValue = this.dataKey ? this.selectionKey(node) : null;
 
             for (let child of node.children) {
                 if (this.isSelected(child)) selectedChildCount++;
@@ -1818,7 +1818,7 @@ export class TreeTable extends BaseComponent<TreeTablePassThrough> implements Bl
     propagateSelectionDown(node: TreeTableNode, select: boolean) {
         // legacy selection support, will be removed in v18
         let index = this.findIndexInSelection(node);
-        let dataKeyValue = this.dataKey ? String(resolveFieldData(node.data, this.dataKey)) : null;
+        let dataKeyValue = this.dataKey ? this.selectionKey(node) : null;
 
         if (select && index == -1) {
             this._selection = [...(this.selection || []), node];
@@ -1849,7 +1849,7 @@ export class TreeTable extends BaseComponent<TreeTablePassThrough> implements Bl
                 if (node.hasOwnProperty('checked')) {
                     return node['checked'];
                 } else {
-                    return this.selectedKeys[resolveFieldData(node.data, this.dataKey)] !== undefined;
+                    return this.selectedKeys[this.selectionKey(node)] !== undefined;
                 }
             } else {
                 if (Array.isArray(this.selection)) return this.findIndexInSelection(node) > -1;
@@ -1870,6 +1870,16 @@ export class TreeTable extends BaseComponent<TreeTablePassThrough> implements Bl
 
     nodeKey(node) {
         return resolveFieldData(node, this.dataKey) || resolveFieldData(node?.data, this.dataKey);
+    }
+
+    /**
+     * The key a selected row is kept under. Row selection read `dataKey` from the node's data only,
+     * while checkbox selection reads it from the node first (`nodeKey`), so `dataKey="key"`, the
+     * node's own key, checked boxes correctly and gave every row the same key, "undefined", in a
+     * row selection: a Ctrl+click on a second row unselected the first instead of adding to it.
+     */
+    private selectionKey(node: TreeTableNode): string {
+        return String(this.nodeKey(node));
     }
 
     toggleCheckbox(event) {
@@ -1952,7 +1962,9 @@ export class TreeTable extends BaseComponent<TreeTablePassThrough> implements Bl
     }
 
     equals(node1: TreeTableNode, node2: TreeTableNode) {
-        return this.compareSelectionBy === 'equals' ? equals(node1, node2) : equals(node1.data, node2.data, this.dataKey);
+        if (this.compareSelectionBy === 'equals') return equals(node1, node2);
+
+        return this.dataKey ? this.selectionKey(node1) === this.selectionKey(node2) : equals(node1.data, node2.data);
     }
 
     filter(value: string | string[], field: string, matchMode: string) {
