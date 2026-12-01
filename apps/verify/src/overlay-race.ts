@@ -7,7 +7,8 @@ import { SelectModule } from '@anguless/angulux/select';
 /**
  * Panels that open with an enter motion, closed again before that motion starts.
  * e2e/overlay-race.spec.ts opens and closes each one a set number of frames apart, and requires
- * the panel to end closed.
+ * the panel to end closed. It also closes each one and opens it again while it is leaving, and
+ * requires the panel to end open.
  *
  * Select and DatePicker are driven by two clicks on their trigger. MultiSelect ignores a second
  * click within 150 ms of the first, so it is driven through its own show() and hide(), which the
