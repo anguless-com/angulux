@@ -92,7 +92,7 @@
       "path",
       "retention-days"
     ],
-    "amannn/action-semantic-pull-request@c5e23b7e584519ee15caa684cf60d056aa9f035f": [
+    "amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5": [
       "disallowScopes",
       "githubBaseUrl",
       "headerPattern",
@@ -107,7 +107,7 @@
       "validateSingleCommitMatchesPrTitle",
       "wip"
     ],
-    "github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea": [
+    "github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934": [
       "add-snippets",
       "category",
       "check_name",
@@ -127,7 +127,7 @@
       "upload-database",
       "wait-for-processing"
     ],
-    "github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea": [
+    "github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934": [
       "analysis-kinds",
       "build-mode",
       "check-run-id",
@@ -154,7 +154,7 @@
       "tools",
       "trap-caching"
     ],
-    "github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea": [
+    "github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934": [
       "category",
       "checkout_path",
       "matrix",
