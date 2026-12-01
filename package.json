@@ -84,7 +84,7 @@
         "@axe-core/playwright": "catalog:",
         "@playwright/test": "1.65.1",
         "@types/jasmine": "7.0.0",
-        "@types/node": "26.6.6",
+        "@types/node": "26.6.11",
         "angular-eslint": "catalog:",
         "chart.js": "catalog:",
         "cross-env": "10.1.0",
