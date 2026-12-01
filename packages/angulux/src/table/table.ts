@@ -4284,6 +4284,21 @@ export class RowToggler extends BaseComponent {
         }
     }
 
+    /**
+     * A button that shows and hides a row's details says whether they are shown. The state goes on
+     * the button: the host when it is one, or the button an agl-button renders inside it. An element
+     * that is not a button gets nothing, since aria-expanded is not allowed there.
+     */
+    onAfterViewChecked() {
+        const host = this.el.nativeElement as HTMLElement;
+        const button = host.matches('button, [role="button"]') ? host : host.querySelector('button');
+        const expanded = String(this.dataTable.isRowExpanded(this.data));
+
+        if (button && button.getAttribute('aria-expanded') !== expanded) {
+            button.setAttribute('aria-expanded', expanded);
+        }
+    }
+
     isEnabled() {
         return this.aglRowTogglerDisabled !== true;
     }
