@@ -72,6 +72,66 @@ for (const { name, trigger, panel } of CASES) {
     });
 }
 
+/**
+ * The other way round: a panel opened again while its leave motion runs must end open, and its
+ * trigger must still close and open it afterwards.
+ *
+ * A table's column filter menu broke for good that way (#360): its toggle flipped a second flag
+ * that only the end of the leave was meant to clear, and from then on each click either removed
+ * the menu or rendered it hidden. A sweep of every overlay on the showcase found no other one
+ * doing it; this keeps the ones that share Overlay and its motion from starting.
+ */
+for (const { name, trigger, panel } of CASES) {
+    test(`${name}: closed and opened again while it is leaving, the panel ends open and still closes and opens`, async ({ page }) => {
+        const errors: string[] = [];
+        page.on('pageerror', (e) => errors.push(e.message));
+        await page.goto('/overlay-race');
+        await expect(page.locator('#race-datepicker .p-datepicker-dropdown')).toBeVisible();
+
+        const open = () => (trigger ? page.locator(trigger).click() : page.evaluate(() => (window as unknown as W).__aglMultiSelect.show()));
+        const close = () => (trigger ? page.locator(trigger).click() : page.evaluate(() => (window as unknown as W).__aglMultiSelect.hide()));
+
+        const ended: string[] = [];
+        for (const frames of [2, 6, 10]) {
+            await open();
+            await expect(page.locator(panel)).toBeVisible();
+            // Longer than the enter motion, so the close below starts a full leave.
+            await page.waitForTimeout(400);
+
+            const leaving = await page.evaluate(
+                async ({ trigger, panel, frames }) => {
+                    const el = trigger ? document.querySelector<HTMLElement>(trigger)! : null;
+                    const api = (window as unknown as W).__aglMultiSelect;
+                    el ? el.click() : api.hide();
+                    for (let i = 0; i < frames; i++) await new Promise((r) => requestAnimationFrame(r));
+                    // Still in the page, so the leave has not finished.
+                    const present = !!document.querySelector(panel);
+                    el ? el.click() : api.show();
+                    return present;
+                },
+                { trigger: trigger ?? null, panel, frames }
+            );
+            expect(leaving, `${frames} frame(s) after the close, the panel is still leaving`).toBe(true);
+
+            // Longer than any enter or leave motion, so what is measured is where the panel came to rest.
+            await page.waitForTimeout(700);
+            if (!(await page.locator(panel).isVisible())) ended.push(`${frames} frame(s) apart: the panel is closed`);
+
+            // Its trigger still closes it and opens it.
+            if (await page.locator(panel).isVisible()) await close();
+            await expect(page.locator(panel)).toBeHidden();
+            await page.waitForTimeout(300);
+        }
+        expect(ended).toEqual([]);
+
+        await open();
+        await expect(page.locator(panel)).toBeVisible();
+        await close();
+        await expect(page.locator(panel)).toBeHidden();
+        expect(errors).toEqual([]);
+    });
+}
+
 test('the MultiSelect panel says where it is appended, as the Select panel does', async ({ page }) => {
     // It read `overlay-[Input Signal: undefined]`: the input was joined into the string, not read.
     await page.goto('/overlay-race');
