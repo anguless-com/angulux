@@ -2327,6 +2327,85 @@ describe('Table, the filter menu', () => {
     });
 });
 
+@Component({
+    imports: [TableModule],
+    template: `
+        <agl-table [value]="products" [columns]="cols" [reorderableColumns]="true" dataKey="id" (onColReorder)="reordered = $event">
+            <ng-template #header let-columns>
+                <tr>
+                    <th>#</th>
+                    @for (col of columns; track col.field) {
+                        <th aglReorderableColumn>{{ col.header }}</th>
+                    }
+                </tr>
+            </ng-template>
+            <ng-template #body let-product let-columns="columns">
+                <tr>
+                    <td>{{ product.id }}</td>
+                    @for (col of columns; track col.field) {
+                        <td>{{ product[col.field] }}</td>
+                    }
+                </tr>
+            </ng-template>
+        </agl-table>
+    `
+})
+class ReorderColumnsTableHost {
+    products = [{ id: 1, name: 'Laptop', price: 10, stock: 3 }];
+    cols: { field: 'name' | 'price' | 'stock'; header: string }[] = [
+        { field: 'name', header: 'Name' },
+        { field: 'price', header: 'Price' },
+        { field: 'stock', header: 'Stock' }
+    ];
+    reordered: { dragIndex?: number; dropIndex?: number } | undefined;
+}
+
+describe('Table, reordering columns by dragging a header', () => {
+    let fixture: ComponentFixture<ReorderColumnsTableHost>;
+    const headers = () => Array.from(fixture.nativeElement.querySelectorAll('thead th[aglReorderableColumn]')).map((th) => (th as HTMLElement).textContent?.trim());
+    const header = (text: string) => Array.from(fixture.nativeElement.querySelectorAll('thead th[aglReorderableColumn]')).find((th) => (th as HTMLElement).textContent?.trim() === text) as HTMLElement;
+
+    /** What a browser sends for a drag of one header onto the left or right half of another. */
+    function drag(from: HTMLElement, onto: HTMLElement, side: 'left' | 'right') {
+        const dataTransfer = new DataTransfer();
+        const box = onto.getBoundingClientRect();
+        const clientX = side === 'left' ? box.left + 2 : box.right - 2;
+        const at = { bubbles: true, cancelable: true, dataTransfer, clientX, clientY: box.top + 2 };
+        from.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        from.dispatchEvent(new DragEvent('dragstart', at));
+        onto.dispatchEvent(new DragEvent('dragenter', at));
+        onto.dispatchEvent(new DragEvent('dragover', at));
+        onto.dispatchEvent(new DragEvent('drop', at));
+        from.dispatchEvent(new DragEvent('dragend', at));
+    }
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(ReorderColumnsTableHost);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('puts a header dropped on the left half of another before it, and the cells follow', async () => {
+        drag(header('Stock'), header('Name'), 'left');
+        await waitUntil(() => headers().join() === 'Stock,Name,Price', fixture);
+
+        expect(headers()).toEqual(['Stock', 'Name', 'Price']);
+        const cells = Array.from(fixture.nativeElement.querySelectorAll('tbody td')).map((td) => (td as HTMLElement).textContent?.trim());
+        expect(cells).toEqual(['1', '3', 'Laptop', '10']);
+        expect(fixture.componentInstance.reordered).toEqual(jasmine.objectContaining({ dragIndex: 2, dropIndex: 0 }));
+    });
+
+    it('puts a header dropped on the right half of another after it', async () => {
+        drag(header('Name'), header('Price'), 'right');
+        await waitUntil(() => headers().join() === 'Price,Name,Stock', fixture);
+
+        expect(headers()).toEqual(['Price', 'Name', 'Stock']);
+        expect(fixture.componentInstance.reordered).toEqual(jasmine.objectContaining({ dragIndex: 0, dropIndex: 1 }));
+    });
+});
+
 describe('TableModule, in the injector of an app that imports it', () => {
     it('does not bring DatePicker, which only the date filter uses', () => {
         const reachable = new Set<unknown>();

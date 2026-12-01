@@ -2711,8 +2711,11 @@ export class Table<RowData = any> extends BaseComponent<TablePassThrough> implem
     onColumnDrop(event: Event, dropColumn: any) {
         event.preventDefault();
         if (this.draggedColumn) {
-            let dragIndex = ɵindexWithinGroup(this.draggedColumn, 'preorderablecolumn');
-            let dropIndex = ɵindexWithinGroup(dropColumn, 'preorderablecolumn');
+            // The headers are counted by the attribute that marks them, `aglReorderableColumn`, which the
+            // document stores in lower case. The upstream name, `preorderablecolumn`, matched none of them:
+            // both indexes came out 0 and no drop was ever allowed.
+            let dragIndex = ɵindexWithinGroup(this.draggedColumn, 'aglreorderablecolumn');
+            let dropIndex = ɵindexWithinGroup(dropColumn, 'aglreorderablecolumn');
             let allowDrop = dragIndex != dropIndex;
             if (allowDrop && ((dropIndex - dragIndex == 1 && this.dropPosition === -1) || (dragIndex - dropIndex == 1 && this.dropPosition === 1))) {
                 allowDrop = false;
