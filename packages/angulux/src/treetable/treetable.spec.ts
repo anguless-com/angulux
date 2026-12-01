@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ViewChild, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewChild, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -4424,4 +4424,68 @@ describe('TreeTable, the tab order of a row checkbox', () => {
         expect(inputTabindexes(fixture)).toEqual(['0', '0']);
         fixture.destroy();
     });
+});
+
+@Component({
+    imports: [TreeTableModule],
+    template: `
+        <agl-treeTable [value]="nodes" [dataKey]="dataKey" selectionMode="multiple" [metaKeySelection]="true" [selection]="selected()" (selectionChange)="selected.set($any($event))">
+            <ng-template #body let-rowNode let-rowData="rowData">
+                <tr [ttRow]="rowNode" [ttSelectableRow]="rowNode">
+                    <td>{{ rowData.name }}</td>
+                </tr>
+            </ng-template>
+        </agl-treeTable>
+    `
+})
+class SelectionByKeyHost {
+    dataKey = 'key';
+    nodes: TreeNode[] = [
+        { key: 'a', data: { id: 1, name: 'Alpha' } },
+        { key: 'b', data: { id: 2, name: 'Bravo' } },
+        { key: 'c', data: { id: 3, name: 'Charlie' } }
+    ];
+    selected = signal<TreeNode[]>([]);
+}
+
+describe('TreeTable, row selection by dataKey', () => {
+    let fixture: ComponentFixture<SelectionByKeyHost>;
+    const rows = () => Array.from(fixture.nativeElement.querySelectorAll('tbody tr')) as HTMLTableRowElement[];
+    const click = (i: number, ctrlKey = false) => rows()[i].dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey }));
+    const selected = () => fixture.componentInstance.selected().map((node) => node.key);
+    const marked = () => rows().map((row) => row.getAttribute('aria-selected'));
+
+    async function setUp(dataKey: string) {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(SelectionByKeyHost);
+        fixture.componentInstance.dataKey = dataKey;
+        await fixture.whenStable();
+    }
+
+    afterEach(() => fixture.destroy());
+
+    for (const dataKey of ['key', 'id']) {
+        const where = dataKey === 'key' ? "the node's own key, as checkbox selection reads it" : "a field of the node's data";
+        it(`adds and removes rows with Ctrl+click when dataKey names ${where}`, async () => {
+            await setUp(dataKey);
+            click(0);
+            await waitUntil(() => selected().join() === 'a', fixture);
+            click(1, true);
+            await waitUntil(() => selected().join() === 'a,b', fixture);
+            expect(selected()).toEqual(['a', 'b']);
+            expect(marked()).toEqual(['true', 'true', 'false']);
+
+            click(0, true);
+            await waitUntil(() => selected().join() === 'b', fixture);
+            expect(selected()).toEqual(['b']);
+            expect(marked()).toEqual(['false', 'true', 'false']);
+        });
+
+        it(`marks only the rows the app selects when dataKey names ${where}`, async () => {
+            await setUp(dataKey);
+            fixture.componentInstance.selected.set([fixture.componentInstance.nodes[2]]);
+            await waitUntil(() => marked().join() === 'false,false,true', fixture);
+            expect(marked()).toEqual(['false', 'false', 'true']);
+        });
+    }
 });
