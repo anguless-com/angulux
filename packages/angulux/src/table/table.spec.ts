@@ -2313,6 +2313,18 @@ describe('Table, the filter menu', () => {
         expect(shown()).withContext('the menu is open').toBe(true);
         expect(host().getAttribute('aria-expanded')).toBe('true');
     });
+
+    it('opens from its button with Alt+Down, and closes with Escape', async () => {
+        menuButton().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true, cancelable: true }));
+        await waitUntil(() => shown() && !moving(), fixture);
+        expect(shown()).withContext('the menu is open').toBe(true);
+        expect(host().getAttribute('aria-expanded')).toBe('true');
+
+        menuButton().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        await waitUntil(() => !overlay(), fixture);
+        expect(overlay()).withContext('the menu is gone').toBeNull();
+        expect(host().getAttribute('aria-expanded')).toBe('false');
+    });
 });
 
 describe('TableModule, in the injector of an app that imports it', () => {

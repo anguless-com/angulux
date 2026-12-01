@@ -6184,7 +6184,10 @@ export class ColumnFilter extends BaseComponent {
                     }
                     event.preventDefault();
                 } else if (event.altKey) {
+                    // The overlay is in the page only while renderOverlay is set: without it,
+                    // Alt+Down marked the menu open and showed nothing.
                     this.overlayVisible = true;
+                    this.renderOverlay.set(true);
                     event.preventDefault();
                 }
                 break;
