@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection, SimpleChange } from '@angular/core';
+import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection, signal, SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -2403,6 +2403,71 @@ describe('Table, reordering columns by dragging a header', () => {
 
         expect(headers()).toEqual(['Price', 'Name', 'Stock']);
         expect(fixture.componentInstance.reordered).toEqual(jasmine.objectContaining({ dragIndex: 0, dropIndex: 1 }));
+    });
+});
+
+@Component({
+    imports: [TableModule],
+    template: `
+        <agl-table [value]="products" dataKey="id" selectionMode="multiple" [selection]="selected()" (selectionChange)="selected.set($event)">
+            <ng-template #body let-product let-i="rowIndex">
+                <tr [aglSelectableRow]="product" [aglSelectableRowIndex]="i" [aglSelectableRowDisabled]="product.locked">
+                    <td>{{ product.name }}</td>
+                </tr>
+            </ng-template>
+        </agl-table>
+        <agl-table class="dbl" [value]="products" dataKey="id" selectionMode="single" [selection]="picked()" (selectionChange)="picked.set($event)">
+            <ng-template #body let-product let-i="rowIndex">
+                <tr [aglSelectableRowDblClick]="product" [aglSelectableRowIndex]="i">
+                    <td>{{ product.name }}</td>
+                </tr>
+            </ng-template>
+        </agl-table>
+    `
+})
+class SelectableRowsTableHost {
+    products = [
+        { id: 1, name: 'Laptop', locked: false },
+        { id: 2, name: 'Mouse', locked: false },
+        { id: 3, name: 'Locked', locked: true }
+    ];
+    selected = signal<{ id: number }[]>([]);
+    picked = signal<{ id: number } | null>(null);
+}
+
+describe('Table, selectable rows', () => {
+    let fixture: ComponentFixture<SelectableRowsTableHost>;
+    const rows = (table: string) => Array.from(fixture.nativeElement.querySelectorAll(`${table} tbody tr`)) as HTMLTableRowElement[];
+    const states = (table: string) => rows(table).map((row) => row.getAttribute('aria-selected'));
+    const reach = (table: string, expected: (string | null)[]) => waitUntil(() => JSON.stringify(states(table)) === JSON.stringify(expected), fixture);
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(SelectableRowsTableHost);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('say whether they are selected from the start, and a row that cannot be selected says nothing', () => {
+        expect(states('agl-table:not(.dbl)')).toEqual(['false', 'false', null]);
+        expect(states('agl-table.dbl')).toEqual(['false', 'false', 'false']);
+    });
+
+    it('follow a click, and a selection set by the app', async () => {
+        rows('agl-table:not(.dbl)')[1].click();
+        await reach('agl-table:not(.dbl)', ['false', 'true', null]);
+        expect(states('agl-table:not(.dbl)')).toEqual(['false', 'true', null]);
+
+        fixture.componentInstance.selected.set([fixture.componentInstance.products[0]]);
+        await reach('agl-table:not(.dbl)', ['true', 'false', null]);
+        expect(states('agl-table:not(.dbl)')).toEqual(['true', 'false', null]);
+    });
+
+    it('follow a double click on a row selected that way', async () => {
+        rows('agl-table.dbl')[0].dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+        await reach('agl-table.dbl', ['true', 'false', 'false']);
+        expect(states('agl-table.dbl')).toEqual(['true', 'false', 'false']);
     });
 });
 
