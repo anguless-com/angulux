@@ -1514,4 +1514,31 @@ describe('InputNumber', () => {
             });
         });
     });
+    describe('reading back a number in a locale with its own digits', () => {
+        let reader: InputNumber;
+
+        beforeEach(() => {
+            reader = TestBed.createComponent(InputNumber).componentInstance;
+        });
+
+        function read(options: Partial<Pick<InputNumber, 'locale' | 'mode' | 'currency'>>, value: number) {
+            Object.assign(reader, { mode: 'decimal', ...options });
+            reader.constructParser();
+            return reader.parseValue(reader.formatValue(value));
+        }
+
+        it('keeps every digit one', () => {
+            // The digit one was taken for the prefix, and the first one in the text was deleted.
+            expect(read({ locale: 'ar-EG' }, 10)).toBe(10);
+            expect(read({ locale: 'ar-EG' }, 1111)).toBe(1111);
+            expect(read({ locale: 'fa-IR' }, 1234.5)).toBe(1234.5);
+            expect(read({ locale: 'bn-BD' }, 15)).toBe(15);
+            expect(read({ locale: 'mr-IN', mode: 'currency', currency: 'INR' }, 1001)).toBe(1001);
+        });
+
+        it('reads Latin digits as before', () => {
+            expect(read({ locale: 'en-US' }, 1111)).toBe(1111);
+            expect(read({ locale: 'de-DE', mode: 'currency', currency: 'EUR' }, 1234.5)).toBe(1234.5);
+        });
+    });
 });

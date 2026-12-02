@@ -27,7 +27,7 @@ describe('InputNumber properties', () => {
         fixture.detectChanges();
     });
 
-    const LOCALES = ['en-US', 'en-GB', 'en-IN', 'de-DE', 'de-CH', 'fr-FR', 'fr-CH', 'es-ES', 'it-IT', 'pt-BR', 'nl-NL', 'sv-SE', 'nb-NO', 'da-DK', 'fi-FI', 'pl-PL', 'cs-CZ', 'ru-RU', 'tr-TR', 'ja-JP', 'zh-CN', 'ko-KR', 'vi-VN', 'hi-IN', 'th-TH'];
+    const LOCALES = ['en-US', 'en-GB', 'en-IN', 'de-DE', 'de-CH', 'fr-FR', 'fr-CH', 'es-ES', 'it-IT', 'pt-BR', 'nl-NL', 'sv-SE', 'nb-NO', 'da-DK', 'fi-FI', 'pl-PL', 'cs-CZ', 'ru-RU', 'tr-TR', 'ja-JP', 'zh-CN', 'ko-KR', 'vi-VN', 'hi-IN', 'th-TH', 'bn-BD', 'mr-IN', 'ne-NP', 'my-MM'];
     const CURRENCIES = ['USD', 'EUR', 'JPY', 'CHF', 'GBP', 'INR', 'BRL', 'SEK', 'VND', 'KWD'];
 
     type Config = { locale: string; mode: 'decimal' | 'currency'; currency: string; useGrouping: boolean; minFractionDigits: number; maxFractionDigits: number; prefix?: string; suffix?: string };

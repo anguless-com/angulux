@@ -586,7 +586,11 @@ export class InputNumber extends BaseInput<InputNumberPassThrough> {
                 currency: this.currency,
                 currencyDisplay: this.currencyDisplay
             });
-            this.prefixChar = formatter.format(1).split('1')[0];
+            // Split at the locale's own digit one. Splitting at "1" found no "1" in locales that write
+            // their own digits ("\u0661" in ar-EG), so the whole of "\u0661" became the prefix, and
+            // reading a value then deleted its first digit one: 10 read back as 0.
+            const one = new Intl.NumberFormat(this.locale, { useGrouping: false }).format(1);
+            this.prefixChar = formatter.format(1).split(one)[0];
         }
 
         return new RegExp(`${this.escapeRegExp(this.prefixChar || '')}`, 'g');
@@ -603,7 +607,8 @@ export class InputNumber extends BaseInput<InputNumberPassThrough> {
                 minimumFractionDigits: 0,
                 maximumFractionDigits: 0
             });
-            this.suffixChar = formatter.format(1).split('1')[1];
+            const one = new Intl.NumberFormat(this.locale, { useGrouping: false }).format(1);
+            this.suffixChar = formatter.format(1).split(one)[1];
         }
 
         return new RegExp(`${this.escapeRegExp(this.suffixChar || '')}`, 'g');
