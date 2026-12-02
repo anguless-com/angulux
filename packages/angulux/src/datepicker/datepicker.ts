@@ -3522,7 +3522,10 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
             month = 1;
             day = doy;
             do {
-                dim = this.getDaysCountInMonth(year, month - 1);
+                // getDaysCountInMonth takes (month, year). The jQuery UI code this was ported from
+                // passed (year, month), and the order survived the port: every day-of-year date
+                // after the first month was read as another day, or thrown out as invalid.
+                dim = this.getDaysCountInMonth(month - 1, year);
                 if (day <= dim) {
                     break;
                 }

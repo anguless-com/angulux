@@ -2162,4 +2162,19 @@ describe('DatePicker', () => {
             expect(hosts.filter((h) => h.hasAttribute('aria-label')).length).toBe(0);
         });
     });
+    describe('reading a day-of-year date', () => {
+        it('reads the day it names, in every month and in leap years', () => {
+            // Day 60 of 2041 was read as March 4; day 61 of 2040 was rejected as invalid.
+            expect(component.parseDate('2041-060', 'yy-oo').toDateString()).toBe(new Date(2041, 2, 1).toDateString());
+            expect(component.parseDate('2040-061', 'yy-oo').toDateString()).toBe(new Date(2040, 2, 1).toDateString());
+            expect(component.parseDate('2041-365', 'yy-oo').toDateString()).toBe(new Date(2041, 11, 31).toDateString());
+            expect(component.parseDate('2040-366', 'yy-oo').toDateString()).toBe(new Date(2040, 11, 31).toDateString());
+            expect(component.parseDate('15/2041', 'o/yy').toDateString()).toBe(new Date(2041, 0, 15).toDateString());
+        });
+
+        it('reads back the day-of-year text it writes', () => {
+            const day = new Date(2041, 6, 4);
+            expect(component.parseDate(component.formatDate(day, 'yy-oo'), 'yy-oo').toDateString()).toBe(day.toDateString());
+        });
+    });
 });
