@@ -1192,18 +1192,25 @@ export class TreeTable extends BaseComponent<TreeTablePassThrough> implements Bl
         let value2 = resolveFieldData(node2.data, multiSortMeta[index].field);
         let result: number = 0;
 
+        // The comparison single sort makes (sortNodes), so a column sorts the same way in both
+        // modes: an empty cell first, two strings by locale with their digits read as numbers,
+        // anything else by < and >. A tie, two dates of the same instant included, goes to the
+        // next column.
+        //
+        // This had three faults. The string test was a new `if`, not an `else if`, so it
+        // overwrote the result for an empty cell: an empty cell against 0 or false gave 1 both
+        // ways round. A string met an empty cell in `localeCompare`, which reads null as the word
+        // "null", so empty cells sorted among the words starting with n. And a tie was detected
+        // with `==`, which compares two Date objects by reference, so rows on the same day were
+        // never ordered by the next column. Array.prototype.sort leaves the order undefined for
+        // a comparator like that.
         if (value1 == null && value2 != null) result = -1;
         else if (value1 != null && value2 == null) result = 1;
         else if (value1 == null && value2 == null) result = 0;
-        if (typeof value1 == 'string' || value1 instanceof String) {
-            if (value1.localeCompare && value1 != value2) {
-                return multiSortMeta[index].order * value1.localeCompare(value2, undefined, { numeric: true });
-            }
-        } else {
-            result = value1 < value2 ? -1 : 1;
-        }
+        else if ((typeof value1 === 'string' || value1 instanceof String) && (typeof value2 === 'string' || value2 instanceof String)) result = String(value1).localeCompare(String(value2), undefined, { numeric: true });
+        else result = value1 < value2 ? -1 : value1 > value2 ? 1 : 0;
 
-        if (value1 == value2) {
+        if (result === 0) {
             return multiSortMeta.length - 1 > index ? this.multisortField(node1, node2, multiSortMeta, index + 1) : 0;
         }
 

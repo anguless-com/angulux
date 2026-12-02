@@ -120,11 +120,13 @@ describe('TreeTable properties', () => {
     });
 
     describe('multiple sort', () => {
-        /** The values one column holds: one type per column, every cell filled. */
+        /** The values one column holds: one type per column, plus empty cells. Dates are fresh objects, so equal days are different objects. */
+        const empty = fc.constantFrom(null, undefined);
         const columns: { name: string; value: fc.Arbitrary<unknown> }[] = [
-            { name: 'numbers', value: fc.integer({ min: -3, max: 3 }) },
-            { name: 'strings', value: fc.constantFrom('a', 'B', 'c', 'item 2', 'item 10', 'null', 'zeta', '\u00c5ngstr\u00f6m') },
-            { name: 'booleans', value: fc.boolean() }
+            { name: 'numbers', value: fc.oneof(fc.integer({ min: -3, max: 3 }), empty) },
+            { name: 'strings', value: fc.oneof(fc.constantFrom('a', 'B', 'c', 'item 2', 'item 10', 'null', 'zeta', '\u00c5ngstr\u00f6m'), empty) },
+            { name: 'dates', value: fc.oneof(fc.integer({ min: 0, max: 3 }).map((d) => new Date(2026, 0, 1 + d)), empty) },
+            { name: 'booleans', value: fc.oneof(fc.boolean(), empty) }
         ];
         const order = fc.constantFrom(1, -1);
         const node = (value: unknown, second: unknown = 0, id = 0): TreeNode => ({ data: { id, value, second } });
