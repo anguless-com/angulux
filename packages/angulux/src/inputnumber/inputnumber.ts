@@ -645,7 +645,11 @@ export class InputNumber extends BaseInput<InputNumberPassThrough> {
     parseValue(text: any) {
         const suffixRegex = this._suffix ? new RegExp(this._suffix, '') : /(?:)/;
         const prefixRegex = this._prefix ? new RegExp(this._prefix, '') : /(?:)/;
-        const currencyRegex = this._currency ? new RegExp(this._currency as RegExp | string, '') : /(?:)/;
+        // The currency pattern is a class of the symbol's characters, so it has to keep its `g` flag
+        // to remove all of them. Without it only the first went: "CHF" left "HF", "US$" left "S$",
+        // and the text no longer read as a number whenever the symbol was not already removed as
+        // the locale's own prefix or suffix (an app `prefix`/`suffix`, de-CH's "CHF-5.00").
+        const currencyRegex = this._currency ? new RegExp(this._currency as RegExp | string, 'g') : /(?:)/;
 
         let filteredText = text
             .replace(suffixRegex, '')

@@ -1566,4 +1566,34 @@ describe('InputNumber', () => {
             expect(read({ locale: 'he-IL', mode: 'currency', currency: 'ILS' }, 1234.5)).toBe(1234.5);
         });
     });
+    describe('reading back a currency amount', () => {
+        let reader: InputNumber;
+
+        beforeEach(() => {
+            reader = TestBed.createComponent(InputNumber).componentInstance;
+        });
+
+        function read(options: Partial<Pick<InputNumber, 'locale' | 'currency' | 'prefix' | 'suffix'>>, value: number) {
+            Object.assign(reader, { mode: 'currency', ...options });
+            reader.constructParser();
+            return reader.parseValue(reader.formatValue(value));
+        }
+
+        it('reads a symbol of several letters next to an app prefix or suffix', () => {
+            // Only the first letter of the symbol was removed, so these read as null.
+            expect(read({ locale: 'en-US', currency: 'CHF', prefix: 'Total: ' }, 1234.5)).toBe(1234.5);
+            expect(read({ locale: 'pt-BR', currency: 'USD', prefix: '~ ' }, 1234.5)).toBe(1234.5);
+            expect(read({ locale: 'sv-SE', currency: 'SEK', suffix: ' /h' }, 1234.5)).toBe(1234.5);
+        });
+
+        it('reads a negative amount in de-CH, which puts the minus after the symbol', () => {
+            expect(read({ locale: 'de-CH', currency: 'CHF' }, -5)).toBe(-5);
+            expect(read({ locale: 'de-CH', currency: 'BRL' }, -0.01)).toBe(-0.01);
+        });
+
+        it('reads what it read before: a symbol the locale already writes as its prefix', () => {
+            expect(read({ locale: 'en-US', currency: 'CHF' }, 1234.5)).toBe(1234.5);
+            expect(read({ locale: 'en-US', currency: 'USD', prefix: 'Total: ' }, 1234.5)).toBe(1234.5);
+        });
+    });
 });

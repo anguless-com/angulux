@@ -35,7 +35,7 @@ describe('InputNumber properties', () => {
     const config: fc.Arbitrary<Config> = fc
         .record({
             locale: fc.constantFrom(...LOCALES),
-            mode: fc.constantFrom<'decimal' | 'currency'>('decimal'),
+            mode: fc.constantFrom<'decimal' | 'currency'>('decimal', 'currency'),
             currency: fc.constantFrom(...CURRENCIES),
             useGrouping: fc.boolean(),
             maxFractionDigits: fc.integer({ min: 0, max: 6 }),
