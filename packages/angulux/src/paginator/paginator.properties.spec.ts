@@ -81,9 +81,8 @@ describe('Paginator properties', () => {
         );
     });
 
-    it('moves to a page that exists when the rows of the current page go away', async () => {
-        // The record count drops, but no further than the end of the page before the current one.
-        const drop = position.chain((p) => fc.tuple(fc.constant(p), fc.integer({ min: Math.max(0, (p.page - 1) * p.rows + 1), max: p.totalRecords })));
+    it('moves to a page that exists when the record count drops, by any amount', async () => {
+        const drop = position.chain((p) => fc.tuple(fc.constant(p), fc.integer({ min: 0, max: p.totalRecords })));
         await holdsAsync(
             fc.asyncProperty(drop, async ([{ totalRecords, rows, page }, fewer]) => {
                 set({ totalRecords, rows, first: page * rows });

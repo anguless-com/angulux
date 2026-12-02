@@ -478,7 +478,10 @@ export class Paginator extends BaseComponent<PaginatorPassThrough> {
     updateFirst(): void {
         const page = this.getPage();
         if (page > 0 && this.totalRecords && this.first >= this.totalRecords) {
-            Promise.resolve(null).then(() => this.changePage(page - 1));
+            // To the last page there is. This moved to `page - 1`, which exists only when the
+            // count dropped by less than a page: past that, `changePage` refused it, and the
+            // paginator stayed on a page beyond the end ("10 of 5"), under an empty table.
+            Promise.resolve(null).then(() => this.changePage(this.getPageCount() - 1));
         }
     }
 
