@@ -147,6 +147,19 @@ describe('FilterService properties', () => {
         });
     });
 
+    describe('a numeric filter value', () => {
+        it('is matched as text by the four text matchers, as "contains" already did, never thrown on', () => {
+            // A filter set through the API (`table.filter(12, 'code', 'startsWith')`) or bound to a
+            // number input arrives as a number. ("equals" compares with == first, so it is not a
+            // pure text match: an empty cell == 0. That is a separate question, not asserted here.)
+            holds(
+                fc.property(fc.oneof(cell, fc.integer()), fc.integer({ min: 0 }), (value, filter) =>
+                    ['startsWith', 'contains', 'notContains', 'endsWith'].every((rule) => match(rule, value, filter) === match(rule, value, String(filter)))
+                )
+            );
+        });
+    });
+
     describe('filter() over rows', () => {
         const row = fc.record({ name: cell, code: cell });
 
