@@ -265,9 +265,14 @@ export class FilterService {
             if (value === undefined || value === null) {
                 return false;
             }
-            value.setHours(0, 0, 0, 0);
 
-            return value.getTime() > filter.getTime();
+            // The day of the value, compared with the filter's. It is taken from a copy: `value` is a
+            // field of the application's row, and setting its hours here wrote 00:00:00.000 into the
+            // row, where it stayed after the filter was cleared.
+            const day = new Date(value.getTime());
+            day.setHours(0, 0, 0, 0);
+
+            return day.getTime() > filter.getTime();
         }
     };
 
