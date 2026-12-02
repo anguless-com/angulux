@@ -26,8 +26,8 @@ describe('DatePicker properties', () => {
         await fixture.whenStable();
     });
 
-    /** Formats built from the tokens parseDate reads: numbers, names, literals, the epoch. */
-    const FORMATS = ['mm/dd/yy', 'dd/mm/yy', 'yy-mm-dd', 'dd.mm.yy', 'd/m/yy', 'd M yy', 'M d, yy', 'MM d, yy', 'D, d M yy', 'DD, MM dd, yy', "'day' d 'of' MM yy", "d 'o''clock' MM yy", '@', 'mm/dd/y'];
+    /** Formats built from every token parseDate reads: numbers, names, day of year, literals, the epoch. */
+    const FORMATS = ['mm/dd/yy', 'dd/mm/yy', 'yy-mm-dd', 'dd.mm.yy', 'd/m/yy', 'd M yy', 'M d, yy', 'MM d, yy', 'D, d M yy', 'DD, MM dd, yy', "'day' d 'of' MM yy", "d 'o''clock' MM yy", 'yy-oo', 'o/yy', '@', 'mm/dd/y'];
 
     /**
      * Dates a picker shows: four-digit years; for the two-digit-year format, the century window
