@@ -156,4 +156,19 @@ describe('FilterService', () => {
             expect(service.filters.equals('\u0439', '\u0438')).toBeFalse();
         });
     });
+    describe('dateAfter', () => {
+        it('compares days without writing to the date of the row', () => {
+            // It set the hours of the row's own Date to 00:00:00.000, so a filtered table changed
+            // the application's data, and the change outlived the filter.
+            const when = new Date(2026, 0, 11, 15, 30);
+            expect(service.filters.dateAfter(when, new Date(2026, 0, 10))).toBeTrue();
+            expect(when.getHours()).toBe(15);
+            expect(when.getMinutes()).toBe(30);
+        });
+
+        it('still compares by day: a time later on the filter day is not after it', () => {
+            expect(service.filters.dateAfter(new Date(2026, 0, 10, 23, 59), new Date(2026, 0, 10))).toBeFalse();
+            expect(service.filters.dateAfter(new Date(2026, 0, 11, 0, 0), new Date(2026, 0, 10))).toBeTrue();
+        });
+    });
 });

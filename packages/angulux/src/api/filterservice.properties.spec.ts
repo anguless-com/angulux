@@ -127,6 +127,26 @@ describe('FilterService properties', () => {
         });
     });
 
+    describe('every matcher', () => {
+        const TEXT_RULES = ['startsWith', 'contains', 'notContains', 'endsWith'];
+        const RULES = [...TEXT_RULES, 'equals', 'notEquals', 'in', 'between', 'lt', 'lte', 'gt', 'gte', 'is', 'isNot', 'before', 'after', 'dateIs', 'dateIsNot', 'dateBefore', 'dateAfter'];
+
+        it('leaves the row value and the filter value as they were', () => {
+            // A matcher reads a cell of the application's data. Writing to it would change the
+            // data behind the table, and it would still be changed after the filter is cleared.
+            holds(
+                fc.property(fc.constantFrom(...RULES), dateTime, day, (rule, value, filter) => {
+                    const before = [value.getTime(), filter.getTime()];
+                    // Each matcher gets the filter value its column filter sends: text to the text
+                    // matchers, a list to "in", a pair to "between", and the date itself otherwise.
+                    const filterValue = TEXT_RULES.includes(rule) ? String(filter.getFullYear()) : rule === 'in' ? [filter] : rule === 'between' ? [filter, filter] : filter;
+                    match(rule, value, filterValue);
+                    return value.getTime() === before[0] && filter.getTime() === before[1];
+                })
+            );
+        });
+    });
+
     describe('filter() over rows', () => {
         const row = fc.record({ name: cell, code: cell });
 
