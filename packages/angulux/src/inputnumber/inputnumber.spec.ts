@@ -1541,4 +1541,29 @@ describe('InputNumber', () => {
             expect(read({ locale: 'de-DE', mode: 'currency', currency: 'EUR' }, 1234.5)).toBe(1234.5);
         });
     });
+    describe('reading back a negative number in a right-to-left locale', () => {
+        let reader: InputNumber;
+
+        beforeEach(() => {
+            reader = TestBed.createComponent(InputNumber).componentInstance;
+        });
+
+        function read(options: Partial<Pick<InputNumber, 'locale' | 'mode' | 'currency'>>, value: number) {
+            Object.assign(reader, { mode: 'decimal', ...options });
+            reader.constructParser();
+            return reader.parseValue(reader.formatValue(value));
+        }
+
+        it('reads the minus sign behind the bidi mark Intl writes before it', () => {
+            // The mark became a second minus, "--5", which read as null.
+            expect(read({ locale: 'ar-EG' }, -5)).toBe(-5);
+            expect(read({ locale: 'fa-IR' }, -12.5)).toBe(-12.5);
+            expect(read({ locale: 'he-IL', mode: 'currency', currency: 'ILS' }, -5)).toBe(-5);
+        });
+
+        it('reads positive numbers in those locales as before', () => {
+            expect(read({ locale: 'ar-EG' }, 5)).toBe(5);
+            expect(read({ locale: 'he-IL', mode: 'currency', currency: 'ILS' }, 1234.5)).toBe(1234.5);
+        });
+    });
 });
