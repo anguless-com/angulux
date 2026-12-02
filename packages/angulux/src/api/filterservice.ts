@@ -24,7 +24,9 @@ export class FilterService {
 
     public filters: { [rule: string]: Function } = {
         startsWith: (value: any, filter: any, filterLocale?: any): boolean => {
-            if (filter === undefined || filter === null || filter.trim() === '') {
+            // A number arrives here from `table.filter(12, 'code', 'startsWith')` or a numeric input.
+            // `filter.trim()` threw for it; `contains` checks the type first, and so does this now.
+            if (filter === undefined || filter === null || (typeof filter === 'string' && filter.trim() === '')) {
                 return true;
             }
 
@@ -69,7 +71,8 @@ export class FilterService {
         },
 
         endsWith: (value: any, filter: any, filterLocale?: any): boolean => {
-            if (filter === undefined || filter === null || filter.trim() === '') {
+            // Same guard as `startsWith`: a numeric filter value is matched as text, not thrown on.
+            if (filter === undefined || filter === null || (typeof filter === 'string' && filter.trim() === '')) {
                 return true;
             }
 

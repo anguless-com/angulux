@@ -171,4 +171,20 @@ describe('FilterService', () => {
             expect(service.filters.dateAfter(new Date(2026, 0, 11, 0, 0), new Date(2026, 0, 10))).toBeTrue();
         });
     });
+    describe('startsWith and endsWith with a numeric filter value', () => {
+        it('match it as text instead of throwing, as contains does', () => {
+            // `filter.trim()` threw "filter.trim is not a function" for a number.
+            expect(service.filters.startsWith(1207, 12)).toBeTrue();
+            expect(service.filters.startsWith(3127, 12)).toBeFalse();
+            expect(service.filters.endsWith(3127, 7)).toBeTrue();
+            expect(service.filters.endsWith(1250, 7)).toBeFalse();
+            expect(service.filters.contains(3127, 12)).toBeTrue();
+        });
+
+        it('filter rows by it', () => {
+            const parts = [{ code: 1207 }, { code: 1250 }, { code: 3127 }, { code: 9912 }];
+            expect(service.filter(parts, ['code'], 12, 'startsWith').map((p) => p.code)).toEqual([1207, 1250]);
+            expect(service.filter(parts, ['code'], 7, 'endsWith').map((p) => p.code)).toEqual([1207, 3127]);
+        });
+    });
 });
