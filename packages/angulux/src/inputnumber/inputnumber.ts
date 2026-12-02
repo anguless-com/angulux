@@ -652,6 +652,10 @@ export class InputNumber extends BaseInput<InputNumberPassThrough> {
             .replace(prefixRegex, '')
             .trim()
             .replace(/\s/g, '')
+            // Bidi marks are not whitespace. Intl writes one before the minus sign in Arabic and
+            // Hebrew ("\u061c-5", "\u200e-5"), and the minus pattern, built from that same text,
+            // turned it into a second minus.
+            .replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
             .replace(currencyRegex, '')
             .replace(this._group, '')
             .replace(this._minusSign, '-')
