@@ -124,6 +124,21 @@ test('a deprecated input is flagged with its replacement, not silently accepted'
     assert.match(result.problems.join('\n'), /deprecat/i);
 });
 
+test('an input a declaration inherits is an input, not a missing one', () => {
+    // InputNumber reads `min`, `max` and `step` from BaseInput, Password reads `disabled` from
+    // BaseEditableHolder. Answered "not an input", a model removes a binding that works.
+    assert.deepEqual(call('check_usage', { module: 'inputnumber', inputs: ['min', 'max', 'step', 'showButtons'] }), { ok: true, problems: [] });
+    assert.deepEqual(call('check_usage', { module: 'password', inputs: ['disabled', 'invalid', 'feedback'] }), { ok: true, problems: [] });
+    assert.deepEqual(call('check_usage', { module: 'datepicker', inputs: ['required', 'name', 'minDate'] }), { ok: true, problems: [] });
+});
+
+test('an inherited input is still checked: a name no class in the chain declares is reported', () => {
+    const result = call('check_usage', { module: 'password', inputs: ['readonly', 'disabled'] });
+
+    assert.equal(result.ok, false);
+    assert.deepEqual(result.problems, ['`readonly` is not an input of any declaration in `password`']);
+});
+
 test('an input that does not exist is reported as not existing', () => {
     const result = call('check_usage', { module: 'button', inputs: ['definitelyNotAnInput'] });
 

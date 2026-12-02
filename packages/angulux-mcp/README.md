@@ -101,6 +101,11 @@ That last case is why the corpus is keyed by declaration rather than by module: 
 name can exist twice with different deprecation status, and collapsing them would let whichever
 came last silently decide the answer.
 
+An input a declaration inherits is checked as its own. `check_usage({ module: 'inputnumber',
+inputs: ['min'] })` is clean: InputNumber extends BaseInput, which declares `min`. `get_module`
+lists a declaration's own inputs and names the class it `extends`; the inherited inputs are in
+that class's module (`baseinput`, `baseeditableholder`, `basecomponent`).
+
 It also answers the two mistakes that make no noise at all — template slots:
 
 ```

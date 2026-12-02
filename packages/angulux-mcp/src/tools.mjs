@@ -108,12 +108,36 @@ const selectorNames = (selector) => selector.split(',').map((name) => name.trim(
 
 export function createTools(corpus) {
     const allSelectors = new Map();
+    const declarationsByName = new Map();
     for (const module of corpus.modules) {
         for (const declaration of module.declarations) {
+            declarationsByName.set(declaration.name, declaration);
             if (!declaration.selector) continue;
             for (const name of selectorNames(declaration.selector)) allSelectors.set(name, { module, declaration });
         }
     }
+
+    /**
+     * A declaration's inputs, its own first, then those of each class it extends. InputNumber's
+     * `min`, `max` and `step` are declared on BaseInput and `disabled` on BaseEditableHolder: read
+     * from the declaration alone, a template that binds them was answered "not an input", and a
+     * model that trusts the answer removes a working binding.
+     */
+    const inputsOf = (declaration) => {
+        const found = [];
+        const seen = new Set();
+        const names = new Set();
+        for (let current = declaration; current && !seen.has(current.name); current = current.extends ? declarationsByName.get(current.extends) : undefined) {
+            seen.add(current.name);
+            for (const input of current.inputs) {
+                // A class that declares an input again replaces the one it inherits.
+                if (names.has(input.name)) continue;
+                names.add(input.name);
+                found.push({ input, from: current });
+            }
+        }
+        return found;
+    };
 
     /** Given a PrimeNG-shaped selector, the angulux one — if the library actually has it. */
     const anguluxEquivalent = (selector) => {
@@ -361,10 +385,14 @@ export function createTools(corpus) {
                     // exactly the distinction the corpus is keyed by declaration to preserve,
                     // and whichever one happened to be last would silently decide the verdict.
                     const declaredBy = new Map();
-                    for (const { declaration, member, kind } of membersOf(module)) {
-                        if (kind !== 'input') continue;
-                        if (!declaredBy.has(member.name)) declaredBy.set(member.name, []);
-                        declaredBy.get(member.name).push({ declaration, input: member });
+                    for (const declaration of module.declarations) {
+                        for (const { input, from } of inputsOf(declaration)) {
+                            if (!declaredBy.has(input.name)) declaredBy.set(input.name, []);
+                            // An input two declarations inherit from one base is one input: its
+                            // verdict is the base's, so it is reported once.
+                            if (declaredBy.get(input.name).some((site) => site.declaration === from)) continue;
+                            declaredBy.get(input.name).push({ declaration: from, input });
+                        }
                     }
 
                     for (const name of inputs) {
