@@ -19,6 +19,13 @@ concurrency:
     group: ci-${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+# Every job has a time limit well above its longest successful run of the last twelve on
+# main: under 1 minute for the gates, 3 for build and unit tests, 17 for the browser gate
+# (limit 45). Without one, GitHub waits six hours, and because main never cancels a run in
+# progress, one hung step holds back the run of every later commit: on 2026-12-02 a
+# `pnpm install` that never returned kept main's CI queued for almost two hours, until the
+# run was cancelled by hand.
+
 permissions:
     contents: read
 
@@ -29,6 +36,7 @@ jobs:
     gates:
         name: Gates (21)
         runs-on: ubuntu-latest
+        timeout-minutes: 10
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
@@ -55,6 +63,7 @@ jobs:
     dco:
         name: DCO sign-off
         runs-on: ubuntu-latest
+        timeout-minutes: 5
         if: github.event_name == 'pull_request'
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -89,6 +98,7 @@ jobs:
     build:
         name: Build and unit tests
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         needs: gates
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -182,6 +192,7 @@ jobs:
     browser-gate:
         name: Browser gate
         runs-on: ubuntu-latest
+        timeout-minutes: 45
         needs: build
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -259,6 +270,7 @@ jobs:
     ci-ok:
         name: CI
         runs-on: ubuntu-latest
+        timeout-minutes: 5
         # dco is skipped on push (it only has meaning for a pull request); a skipped
         # dependency is not a failure, so this stays correct on both event types.
         needs: [gates, dco, build, browser-gate]
