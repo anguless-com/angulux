@@ -1,5 +1,5 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection, SimpleChange, ViewChild } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -1409,3 +1409,60 @@ class TestDynamicPaginatorComponent {
         }, 500);
     }
 }
+
+describe('Paginator when the record count drops', () => {
+    let paginator: Paginator;
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+        paginator = TestBed.createComponent(Paginator).componentInstance;
+        paginator.currentPageReportTemplate = '{currentPage} of {totalPages}, {first} to {last} of {totalRecords}';
+    });
+
+    /** Sets the inputs the way Angular does: the fields, then one `onChanges` call naming them. */
+    function set(inputs: { totalRecords?: number; rows?: number; first?: number }): void {
+        const changes: Record<string, SimpleChange> = {};
+        for (const [name, value] of Object.entries(inputs)) {
+            (paginator as unknown as Record<string, unknown>)[name] = value;
+            changes[name] = new SimpleChange(undefined, value, false);
+        }
+        paginator.onChanges(changes);
+    }
+
+    const settle = async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+    };
+
+    it('moves from page 10 to page 5 when 100 records become 50', async () => {
+        const pages: number[] = [];
+        paginator.onPageChange.subscribe((state) => pages.push(state.page as number));
+        set({ totalRecords: 100, rows: 10, first: 90 });
+        set({ totalRecords: 50 });
+        await settle();
+        expect(paginator.first).toBe(40);
+        expect(paginator.currentPageReport).toBe('5 of 5, 41 to 50 of 50');
+        expect(pages).toEqual([4]);
+    });
+
+    it('moves to the only page left when one record remains', async () => {
+        set({ totalRecords: 9, rows: 1, first: 2 });
+        set({ totalRecords: 1 });
+        await settle();
+        expect(paginator.first).toBe(0);
+    });
+
+    it('still moves back one page when only the last page goes', async () => {
+        set({ totalRecords: 100, rows: 10, first: 90 });
+        set({ totalRecords: 90 });
+        await settle();
+        expect(paginator.first).toBe(80);
+    });
+
+    it('stays on its page when that page still exists', async () => {
+        set({ totalRecords: 100, rows: 10, first: 80 });
+        set({ totalRecords: 85 });
+        await settle();
+        expect(paginator.first).toBe(80);
+    });
+});
