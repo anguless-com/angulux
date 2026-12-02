@@ -1,8 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePickerModule } from '@anguless/angulux/datepicker';
 import { InputNumberModule } from '@anguless/angulux/inputnumber';
 import { TableModule } from '@anguless/angulux/table';
+import { TreeTableModule } from '@anguless/angulux/treetable';
+import { SortMeta, TreeNode } from '@anguless/angulux/api';
 
 /**
  * Scenes for defects the property tests found (`packages/angulux/src/**\/*.properties.spec.ts`),
@@ -21,6 +23,9 @@ import { TableModule } from '@anguless/angulux/table';
  *   and `endsWith`.
  * - `filter-accents`: a table of names with Vietnamese letters, a decomposed accent and a comma,
  *   searched with plain ASCII.
+ * - `treetable-multisort`: tree tables sorted by several columns, one with dates where two rows
+ *   fall on the same day, one with an empty cell beside a tree table sorted by that column alone.
+ * - `table-paginator-shrink`: a paginated table on its last page that loses half its rows.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
@@ -41,7 +46,7 @@ interface Person {
 
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, DatePickerModule, InputNumberModule, TableModule],
+    imports: [FormsModule, DatePickerModule, InputNumberModule, TableModule, TreeTableModule],
     template: `
         <h1>angulux — invariants</h1>
         @switch (kase) {
@@ -143,6 +148,59 @@ interface Person {
                     </agl-table>
                 </section>
             }
+            @case ('treetable-multisort') {
+                <section id="sec-treetable-multisort">
+                    <h2>Files by day, then by name</h2>
+                    <agl-treetable id="tms-dates" [value]="files" sortMode="multiple" [multiSortMeta]="byDayThenName">
+                        <ng-template #body let-rowNode let-rowData="rowData">
+                            <tr [ttRow]="rowNode" [attr.data-row]="rowData.id">
+                                <td>{{ rowData.name }}</td>
+                                <td>{{ rowData.modified.toDateString() }}</td>
+                            </tr>
+                        </ng-template>
+                    </agl-treetable>
+
+                    <h2>Notes by title, multiple sort mode</h2>
+                    <agl-treetable id="tms-empty" [value]="notesMultiple" sortMode="multiple" [multiSortMeta]="byTitle">
+                        <ng-template #body let-rowNode let-rowData="rowData">
+                            <tr [ttRow]="rowNode" [attr.data-row]="rowData.id">
+                                <td>{{ rowData.title ?? '(no title)' }}</td>
+                            </tr>
+                        </ng-template>
+                    </agl-treetable>
+
+                    <h2>Notes by title, single sort mode</h2>
+                    <agl-treetable id="tms-single" [value]="notesSingle" sortField="title" [sortOrder]="1">
+                        <ng-template #body let-rowNode let-rowData="rowData">
+                            <tr [ttRow]="rowNode" [attr.data-row]="rowData.id">
+                                <td>{{ rowData.title ?? '(no title)' }}</td>
+                            </tr>
+                        </ng-template>
+                    </agl-treetable>
+                </section>
+            }
+            @case ('table-paginator-shrink') {
+                <section id="sec-table-paginator-shrink">
+                    <button id="tps-keep" type="button" (click)="keepFifty()">keep the first 50 orders</button>
+                    <agl-table [value]="orders()" dataKey="id" [paginator]="true" [rows]="10" [first]="90" [showCurrentPageReport]="true" currentPageReportTemplate="{first} to {last} of {totalRecords}">
+                        <ng-template #header>
+                            <tr>
+                                <th>Order</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #body let-order>
+                            <tr [attr.data-order]="order.id">
+                                <td>{{ order.id }}</td>
+                            </tr>
+                        </ng-template>
+                        <ng-template #emptymessage>
+                            <tr>
+                                <td>No orders on this page</td>
+                            </tr>
+                        </ng-template>
+                    </agl-table>
+                </section>
+            }
         }
     `
 })
@@ -182,6 +240,33 @@ export class Invariants {
         { id: 'jose', name: 'Jose\u0301 Garci\u0301a' },
         { id: 'hans', name: 'M\u00fcller, Hans' }
     ];
+
+    /** Two rows on the same day are different Date objects, as rows from a server always are. */
+    readonly files: TreeNode[] = [
+        { data: { id: 'delta', name: 'Delta', modified: new Date(2026, 0, 2) } },
+        { data: { id: 'alpha', name: 'Alpha', modified: new Date(2026, 0, 2) } },
+        { data: { id: 'bravo', name: 'Bravo', modified: new Date(2026, 0, 1) } },
+        { data: { id: 'charlie', name: 'Charlie', modified: new Date(2026, 0, 2) } }
+    ];
+    readonly byDayThenName: SortMeta[] = [
+        { field: 'modified', order: 1 },
+        { field: 'name', order: 1 }
+    ];
+
+    /** The same notes twice: a tree table sorts the array it is given, in place. */
+    readonly notesMultiple: TreeNode[] = this.notes();
+    readonly notesSingle: TreeNode[] = this.notes();
+    readonly byTitle: SortMeta[] = [{ field: 'title', order: 1 }];
+
+    readonly orders = signal(Array.from({ length: 100 }, (_, i) => ({ id: `o${i + 1}` })));
+
+    notes(): TreeNode[] {
+        return [{ data: { id: 'zeta', title: 'zeta' } }, { data: { id: 'none', title: null } }, { data: { id: 'alpha', title: 'alpha' } }, { data: { id: 'omega', title: 'omega' } }];
+    }
+
+    keepFifty(): void {
+        this.orders.update((orders) => orders.slice(0, 50));
+    }
 
     time(when: Date): string {
         return `${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}`;
