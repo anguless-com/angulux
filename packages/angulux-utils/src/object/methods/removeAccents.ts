@@ -1,8 +1,20 @@
-export default function removeAccents(str: string): string {
-    // Regular expression to check for any accented characters 'Latin-1 Supplement' and 'Latin Extended-A'
-    const accentCheckRegex = /[\xC0-\xFF\u0100-\u017E]/;
+// A Latin letter followed by the combining marks it carries once decomposed (NFD).
+const LATIN_LETTER_WITH_MARKS = /([A-Za-z])[\u0300-\u036f]+/g;
 
-    if (str && accentCheckRegex.test(str)) {
+export default function removeAccents(str: string): string {
+    // Plain ASCII has no accent to remove, and is returned as it came.
+    if (!str || !/[^\x00-\x7f]/.test(str)) {
+        return str;
+    }
+
+    // Every Latin letter loses its accents, whatever block it is in and however it was typed:
+    // Vietnamese and Romanian letters (Latin Extended-B and Additional) and accents typed as
+    // combining marks used to come through untouched, so "nguyen" did not find "Nguy\u1ec5n".
+    // Marks on any other script are kept, then recomposed by NFC.
+    str = str.normalize('NFD').replace(LATIN_LETTER_WITH_MARKS, '$1').normalize('NFC');
+
+    // The letters below do not decompose (a stroke, a ligature, a dotless i), so they are mapped.
+    if (/[\xC0-\xFF\u0100-\u017E]/.test(str)) {
         const accentsMap: { [key: string]: RegExp } = {
             A: /[\xC0-\xC5\u0100\u0102\u0104]/g,
             AE: /[\xC6]/g,
@@ -30,13 +42,14 @@ export default function removeAccents(str: string): string {
             a: /[\xE0-\xE5\u0101\u0103\u0105]/g,
             ae: /[\xE6]/g,
             c: /[\xE7\u0107\u0109\u010B\u010D]/g,
-            d: /[\u010F\u0111]/g,
+            d: /[\xF0\u010F\u0111]/g,
             e: /[\xE8-\xEB\u0113\u0115\u0117\u0119\u011B]/g,
             g: /[\u011D\u011F\u0121\u0123]/g,
+            h: /[\u0125\u0127]/g,
             i: /[\xEC-\xEF\u0129\u012B\u012D\u012F\u0131]/g,
             ij: /[\u0133]/g,
             j: /[\u0135]/g,
-            k: /[\u0137,\u0138]/g,
+            k: /[\u0137\u0138]/g,
             l: /[\u013A\u013C\u013E\u0140\u0142]/g,
             n: /[\xF1\u0144\u0146\u0148\u014B]/g,
             p: /[\xFE]/g,

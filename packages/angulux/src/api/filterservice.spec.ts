@@ -130,4 +130,30 @@ describe('FilterService', () => {
             expect(service.filter(rows, ['name'], 'alpha', 'notEquals').map((r) => r.name)).toEqual(['beta', 'gamma']);
         });
     });
+    describe('accents', () => {
+        // Escaped so the source stays ASCII: Nguyen, Tran Thi Binh with their Vietnamese letters,
+        // Jose with an acute typed as a combining mark, and Muller with an umlaut.
+        const NGUYEN = 'Nguy\u1ec5n V\u0103n An';
+        const BINH = 'Tr\u1ea7n Th\u1ecb B\u00ecnh';
+        const JOSE = 'Jose\u0301 Garci\u0301a';
+        const MULLER = 'M\u00fcller, Hans';
+
+        it('are ignored on Vietnamese letters and on accents typed as combining marks', () => {
+            expect(service.filters.contains(NGUYEN, 'nguyen')).toBeTrue();
+            expect(service.filters.startsWith(BINH, 'tran thi')).toBeTrue();
+            expect(service.filters.contains(JOSE, 'jose garcia')).toBeTrue();
+            expect(service.filters.equals('Ng\u00f4 Quy\u1ec1n', 'ngo quyen')).toBeTrue();
+        });
+
+        it('leave a comma a comma in text that has an accent', () => {
+            // The accent table mapped "," to "k" in any text with an accent.
+            expect(service.filters.contains(MULLER, ', h')).toBeTrue();
+            expect(service.filters.contains(MULLER, 'k h')).toBeFalse();
+        });
+
+        it('are still kept apart from letters of other scripts', () => {
+            // Only Latin letters lose their marks: a Cyrillic short i is not an i.
+            expect(service.filters.equals('\u0439', '\u0438')).toBeFalse();
+        });
+    });
 });

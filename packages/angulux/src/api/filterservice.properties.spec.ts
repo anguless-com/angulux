@@ -73,13 +73,23 @@ describe('FilterService properties', () => {
             );
         });
 
+        // Every Latin letter that decomposes into a base letter and accents: Latin-1 Supplement,
+        // Latin Extended-A and -B, Latin Extended Additional (Vietnamese), and the same accents typed
+        // as combining marks. Built from code points so the source stays plain ASCII.
+        const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => String.fromCharCode(from + i));
+        const marks = range(0x300, 0x36f);
+        const precomposed = [...range(0xc0, 0x24f), ...range(0x1e00, 0x1eff)].filter((c) => /^[A-Za-z][\u0300-\u036f]+$/.test(c.normalize('NFD')));
+        const combined = fc.tuple(fc.constantFrom(...'aeiouycnsztdAEIOUYCNSZTD'), fc.constantFrom(...marks)).map(([base, mark]) => base + mark);
+        const accented = fc.string({ unit: fc.oneof(fc.constantFrom(...precomposed), combined), minLength: 1, maxLength: 10 });
+
         it('ignores accents, as it strips them from both sides', () => {
-            // The precomposed letters of Latin-1 Supplement, U+00C0 to U+00FF, which the matcher's
-            // accent table covers. Built from code points so the source stays plain ASCII.
-            const letters = Array.from({ length: 0xff - 0xc0 + 1 }, (_, i) => String.fromCharCode(0xc0 + i)).filter((c) => c !== '\u00d7' && c !== '\u00f7');
-            const accented = fc.string({ unit: fc.constantFrom(...letters), minLength: 1, maxLength: 10 });
             const plain = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '');
             holds(fc.property(accented, (value) => match('equals', value, plain(value)) && match('startsWith', value, plain(value)) && match('contains', plain(value), value)));
+        });
+
+        it('leaves punctuation and digits alone in text that has accents', () => {
+            const plainText = fc.string({ unit: fc.constantFrom(...' ,.;:-_/()0123456789abc'), minLength: 1, maxLength: 6 }).filter((s) => s.trim() !== '');
+            holds(fc.property(accented, plainText, accented, (head, middle, tail) => match('contains', head + middle + tail, middle)));
         });
     });
 
