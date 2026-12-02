@@ -14,6 +14,7 @@ import { TableModule } from '@anguless/angulux/table';
  *   as `CHF-5.00`.
  * - `inputnumber-rtl`: negative numbers in two right-to-left locales, where Intl writes a bidi mark
  *   before the minus sign.
+ * - `inputnumber-digits`: numbers with the digit one in two locales that write their own digits.
  * - `datepicker-day-of-year`: a picker in the day-of-year format `yy-oo`.
  * - `filter-date-after`: a table of visits with times of day, filtered with `dateAfter`.
  * - `filter-number`: a table of numeric part codes, filtered with a number through `startsWith`
@@ -64,6 +65,17 @@ interface Person {
                     <label for="inr-hebrew">Change, Hebrew</label>
                     <agl-inputnumber inputId="inr-hebrew" mode="currency" currency="ILS" locale="he-IL" [(ngModel)]="hebrew" />
                     <output id="inr-hebrew-value">{{ hebrew }}</output>
+                </section>
+            }
+            @case ('inputnumber-digits') {
+                <section id="sec-inputnumber-digits">
+                    <label for="ind-arabic">Count, Arabic (Egypt)</label>
+                    <agl-inputnumber inputId="ind-arabic" locale="ar-EG" [(ngModel)]="arabicCount" />
+                    <output id="ind-arabic-value">{{ arabicCount }}</output>
+
+                    <label for="ind-bengali">Count, Bengali</label>
+                    <agl-inputnumber inputId="ind-bengali" locale="bn-BD" [(ngModel)]="bengaliCount" />
+                    <output id="ind-bengali-value">{{ bengaliCount }}</output>
                 </section>
             }
             @case ('datepicker-day-of-year') {
@@ -142,6 +154,9 @@ export class Invariants {
 
     arabic: number | null = -5;
     hebrew: number | null = -5;
+
+    arabicCount: number | null = 10;
+    bengaliCount: number | null = 15;
 
     dayOfYear: Date | null = null;
 
