@@ -2178,3 +2178,69 @@ describe('DatePicker', () => {
         });
     });
 });
+
+@Component({
+    imports: [DatePicker, FormsModule],
+    template: `
+        <div id="dp-box" style="height: 80px; overflow: auto">
+            <agl-datepicker [(ngModel)]="day" />
+            <div style="height: 400px"></div>
+        </div>
+    `
+})
+class ScrollBoxDatePickerHost {
+    day: Date | null = null;
+}
+
+describe('DatePicker in a scrolling box', () => {
+    let fixture: ComponentFixture<ScrollBoxDatePickerHost>;
+    let picker: DatePicker;
+    let box: HTMLElement;
+    let panel: HTMLElement;
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [ScrollBoxDatePickerHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(ScrollBoxDatePickerHost);
+        await fixture.whenStable();
+        picker = fixture.debugElement.query(By.directive(DatePicker)).componentInstance;
+        box = fixture.nativeElement.querySelector('#dp-box');
+        // The panel where an open picker keeps it by default (appendTo 'self'): inside its host,
+        // so inside the box. Motion does not run in the test bed, so it is put there by hand.
+        panel = document.createElement('div');
+        panel.innerHTML = '<span tabindex="0">15</span>';
+        picker.el.nativeElement.appendChild(panel);
+        picker.overlay = panel;
+        picker.overlayVisible = true;
+        picker.bindScrollListener();
+    });
+
+    afterEach(() => {
+        picker.unbindScrollListener();
+        panel.remove();
+    });
+
+    it('stays open when the box scrolls because focus moved into the calendar', () => {
+        // The browser scrolls the box to bring the focused cell into view. The first ArrowDown in
+        // a dialog closed the calendar this way.
+        (panel.firstElementChild as HTMLElement).focus();
+        box.dispatchEvent(new Event('scroll'));
+
+        expect(picker.overlayVisible).toBe(true);
+    });
+
+    it('closes when the box scrolls while focus is on the input', () => {
+        picker.inputfieldViewChild!.nativeElement.focus();
+        box.dispatchEvent(new Event('scroll'));
+
+        expect(picker.overlayVisible).toBe(false);
+    });
+
+    it('closes when the box scrolls under a panel that is not inside it, even with focus in the panel', () => {
+        // appendTo 'body': the box scrolls the input away from a panel that stays where it was.
+        document.body.appendChild(panel);
+        (panel.firstElementChild as HTMLElement).focus();
+        box.dispatchEvent(new Event('scroll'));
+
+        expect(picker.overlayVisible).toBe(false);
+    });
+});

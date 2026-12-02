@@ -124,6 +124,15 @@ if (path.startsWith('/upstream-zone')) {
             })
         )
         .catch((err) => console.error(err));
+} else if (path.startsWith('/probes')) {
+    /* Defects a browser probe of a consumer app found (probes.ts, e2e/probe-<case>.spec.ts), one per `?case=`. */
+    import('./probes')
+        .then(({ Probes }) =>
+            bootstrapApplication(Probes, {
+                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Aura } })]
+            })
+        )
+        .catch((err) => console.error(err));
 } else if (path.startsWith('/speed')) {
     /* The scenes tools/measure-speed.mjs times (speed.ts), one per `?scene=`. */
     import('./speed')
