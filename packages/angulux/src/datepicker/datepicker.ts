@@ -3683,7 +3683,16 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
 
     bindScrollListener() {
         if (!this.scrollHandler) {
-            this.scrollHandler = new ConnectedOverlayScrollHandler(this.el?.nativeElement, () => {
+            this.scrollHandler = new ConnectedOverlayScrollHandler(this.el?.nativeElement, (event: Event) => {
+                // A box that holds the panel scrolls it along with the input, so the panel is still
+                // where it belongs. The browser scrolls such a box itself when focus moves into the
+                // calendar and a cell has to come into view: closing then took the calendar away
+                // from every keyboard user in a dialog or any other scrolling box, the first
+                // ArrowDown closed it. Any other scroll closes it as before.
+                const box = event?.target as Node | null;
+                if (this.overlay && box?.contains?.(this.overlay) && this.overlay.contains(this.document.activeElement)) {
+                    return;
+                }
                 if (this.overlayVisible) {
                     this.hideOverlay();
                 }
