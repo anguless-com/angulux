@@ -40,6 +40,10 @@ catalog:
     # devDependency only. MPL-2.0, like lightningcss already in this tree: used as a tool,
     # never modified, never shipped.
     '@axe-core/playwright': 4.14.1
+    # Property-based tests in the library's spec suite (`*.properties.spec.ts`): generated inputs
+    # against stated invariants, shrunk to the smallest counterexample. Root devDependency only;
+    # it never reaches a built package. MIT, as is its one dependency, pure-rand.
+    'fast-check': 4.11.0
 
 # ---------------------------------------------------------------------------
 # angular22 catalog — two groups, two opposite rules:

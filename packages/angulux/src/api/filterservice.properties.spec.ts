@@ -1,0 +1,133 @@
+import { TestBed } from '@angular/core/testing';
+import { provideZonelessChangeDetection } from '@angular/core';
+import * as fc from 'fast-check';
+import { FilterService } from './filterservice';
+
+/** Runs a property and fails the spec with fast-check's report: the seed and the shrunk counterexample. */
+function holds<T>(property: fc.IProperty<T>): void {
+    const details = fc.check(property, { numRuns: 200 });
+    expect(details.failed).withContext(fc.defaultReportMessage(details) ?? '').toBeFalse();
+}
+
+/**
+ * Properties of the column-filter matchers, checked against generated input.
+ *
+ * `filterservice.spec.ts` pins single cases. These state what must hold for EVERY input, the way
+ * a user of the table relies on it without reading the code: "not contains" is the opposite of
+ * "contains", a value starts with its own prefix, filtering never edits the rows, and so on.
+ * fast-check generates the inputs and, on failure, shrinks them to the smallest counterexample.
+ */
+describe('FilterService properties', () => {
+    let service: FilterService;
+    let match: (rule: string, value: unknown, filter: unknown) => boolean;
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), FilterService] });
+        service = TestBed.inject(FilterService);
+        match = (rule, value, filter) => service.filters[rule](value, filter, undefined);
+    });
+
+    /** Text a user types into a filter: never blank, since a blank filter is an inactive one. */
+    const typed = fc.string({ minLength: 1, maxLength: 12 }).filter((s) => s.trim() !== '');
+    /** Text in a cell, including the empty string. */
+    const cell = fc.string({ maxLength: 16 });
+    /** A local calendar day in a plausible range, at a random time of that day. */
+    const dateTime = fc.date({ min: new Date(1950, 0, 1), max: new Date(2100, 0, 1), noInvalidDate: true });
+    /** What a date picker hands a column filter: a day at local midnight. */
+    const day = dateTime.map((d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()));
+    const finite = fc.double({ noNaN: true, noDefaultInfinity: true });
+
+    describe('the text matchers', () => {
+        it('"not contains" is the opposite of "contains" for every present value', () => {
+            holds(fc.property(cell, typed, (value, filter) => match('notContains', value, filter) === !match('contains', value, filter)));
+        });
+
+        it('"not equals" is the opposite of "equals" for every present value', () => {
+            holds(fc.property(cell, typed, (value, filter) => match('notEquals', value, filter) === !match('equals', value, filter)));
+        });
+
+        it('a value that starts or ends with the filter also contains it', () => {
+            holds(
+                fc.property(cell, typed, (value, filter) => {
+                    const contains = match('contains', value, filter);
+                    return (!match('startsWith', value, filter) || contains) && (!match('endsWith', value, filter) || contains);
+                })
+            );
+        });
+
+        it('a value starts with its own beginning, ends with its own end and contains its own middle', () => {
+            holds(
+                fc.property(typed, cell, typed, cell, typed, (head, gap1, middle, gap2, tail) => {
+                    const value = head + gap1 + middle + gap2 + tail;
+                    return match('startsWith', value, head) && match('contains', value, middle) && match('endsWith', value, tail) && match('equals', value, value);
+                })
+            );
+        });
+
+        it('ignores letter case, as the filter row promises by lower-casing both sides', () => {
+            const letters = fc.string({ unit: fc.constantFrom(...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 '), minLength: 1, maxLength: 12 }).filter((s) => s.trim() !== '');
+            holds(
+                fc.property(letters, letters, (value, filter) =>
+                    ['startsWith', 'contains', 'notContains', 'endsWith', 'equals', 'notEquals'].every((rule) => match(rule, value.toUpperCase(), filter.toLowerCase()) === match(rule, value.toLowerCase(), filter.toUpperCase()))
+                )
+            );
+        });
+
+        it('ignores accents, as it strips them from both sides', () => {
+            // The precomposed letters of Latin-1 Supplement, U+00C0 to U+00FF, which the matcher's
+            // accent table covers. Built from code points so the source stays plain ASCII.
+            const letters = Array.from({ length: 0xff - 0xc0 + 1 }, (_, i) => String.fromCharCode(0xc0 + i)).filter((c) => c !== '\u00d7' && c !== '\u00f7');
+            const accented = fc.string({ unit: fc.constantFrom(...letters), minLength: 1, maxLength: 10 });
+            const plain = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '');
+            holds(fc.property(accented, (value) => match('equals', value, plain(value)) && match('startsWith', value, plain(value)) && match('contains', plain(value), value)));
+        });
+    });
+
+    describe('the number matchers', () => {
+        it('"less than" is the opposite of "greater than or equal", and "greater than" of "less than or equal"', () => {
+            holds(fc.property(finite, finite, (value, filter) => match('lt', value, filter) === !match('gte', value, filter) && match('gt', value, filter) === !match('lte', value, filter)));
+        });
+
+        it('"between" holds exactly when the value is at or above the low end and at or below the high end', () => {
+            holds(
+                fc.property(finite, finite, finite, (value, a, b) => {
+                    const [low, high] = a <= b ? [a, b] : [b, a];
+                    return match('between', value, [low, high]) === (match('gte', value, low) && match('lte', value, high));
+                })
+            );
+        });
+
+        it('"in" holds exactly when the list holds an equal value', () => {
+            holds(fc.property(fc.integer({ min: 0, max: 9 }), fc.array(fc.integer({ min: 0, max: 9 }), { minLength: 1, maxLength: 5 }), (value, list) => match('in', value, list) === list.includes(value)));
+        });
+    });
+
+    describe('the date matchers', () => {
+        it('put a date-time on exactly one side of a day: before it, on it, or after it', () => {
+            holds(
+                fc.property(dateTime, day, (value, filter) => {
+                    const sides = ['dateBefore', 'dateIs', 'dateAfter'].filter((rule) => match(rule, new Date(value.getTime()), filter));
+                    return sides.length === 1;
+                })
+            );
+        });
+
+        it('"date is not" is the opposite of "date is"', () => {
+            holds(fc.property(dateTime, day, (value, filter) => match('dateIsNot', value, filter) === !match('dateIs', value, filter)));
+        });
+    });
+
+    describe('filter() over rows', () => {
+        const row = fc.record({ name: cell, code: cell });
+
+        it('keeps, in their order, exactly the rows where some field matches', () => {
+            holds(
+                fc.property(fc.array(row, { maxLength: 12 }), typed, fc.constantFrom('startsWith', 'contains', 'notContains', 'endsWith', 'equals', 'notEquals'), (rows, filter, rule) => {
+                    const kept = service.filter(rows, ['name', 'code'], filter, rule);
+                    const expected = rows.filter((r) => match(rule, r.name, filter) || match(rule, r.code, filter));
+                    return kept.length === expected.length && kept.every((r, i) => r === expected[i]);
+                })
+            );
+        });
+    });
+});
