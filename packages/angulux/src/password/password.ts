@@ -464,7 +464,9 @@ export const Password_VALUE_ACCESSOR: any = {
             [pt]="ptm('pcInputText')"
             [unstyled]="unstyled()"
         />
-        <ng-container *ngIf="showClear && value != null">
+        <!-- No clear icon on a disabled field, as in Select, MultiSelect and DatePicker: the icon
+             emptied a field the user could not otherwise change. -->
+        <ng-container *ngIf="showClear && value != null && !$disabled()">
             <svg data-p-icon="times" *ngIf="!clearIconTemplate()" [class]="cx('clearIcon')" (click)="clear()" [aglBind]="ptm('clearIcon')" />
             <span (click)="clear()" [class]="cx('clearIcon')" [aglBind]="ptm('clearIcon')">
                 <ng-template *ngTemplateOutlet="clearIconTemplate()"></ng-template>

@@ -2534,3 +2534,47 @@ describe('Password PassThrough Tests', () => {
         });
     });
 });
+
+@Component({
+    imports: [Password, FormsModule, ReactiveFormsModule],
+    template: `
+        <agl-password id="pw-enabled" [showClear]="true" [feedback]="false" [(ngModel)]="enabled" />
+        <agl-password id="pw-disabled" [showClear]="true" [feedback]="false" [disabled]="true" [(ngModel)]="disabled" />
+        <agl-password id="pw-control" [showClear]="true" [feedback]="false" [formControl]="control" />
+    `
+})
+class ClearIconPasswordHost {
+    enabled: string | null = 'one';
+    disabled: string | null = 'two';
+    control = new FormControl<string | null>({ value: 'three', disabled: true });
+}
+
+describe('Password clear icon', () => {
+    let fixture: ComponentFixture<ClearIconPasswordHost>;
+    const icons = (id: string) => Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(`#${id} .p-password-clear-icon`));
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [ClearIconPasswordHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(ClearIconPasswordHost);
+        await fixture.whenStable();
+    });
+
+    it('is offered on a field the user can change, and empties it', async () => {
+        expect(icons('pw-enabled').length).toBeGreaterThan(0);
+        icons('pw-enabled')[0].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        await fixture.whenStable();
+
+        expect(fixture.componentInstance.enabled).toBeNull();
+    });
+
+    it('is not offered on a disabled field, so its value stays', () => {
+        // The icon emptied the field: "two" became null, through a field the user cannot change.
+        expect(icons('pw-disabled')).toEqual([]);
+        expect(fixture.componentInstance.disabled).toBe('two');
+    });
+
+    it('is not offered on a field whose form control is disabled', () => {
+        expect(icons('pw-control')).toEqual([]);
+        expect(fixture.componentInstance.control.value).toBe('three');
+    });
+});

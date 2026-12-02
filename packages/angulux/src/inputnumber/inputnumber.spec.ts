@@ -1597,3 +1597,53 @@ describe('InputNumber', () => {
         });
     });
 });
+
+@Component({
+    imports: [InputNumber, FormsModule, ReactiveFormsModule],
+    template: `
+        <agl-inputnumber id="in-enabled" [showClear]="true" [(ngModel)]="enabled" />
+        <agl-inputnumber id="in-disabled" [showClear]="true" [disabled]="true" [(ngModel)]="disabled" />
+        <agl-inputnumber id="in-readonly" [showClear]="true" [readonly]="true" [(ngModel)]="readonly" />
+        <agl-inputnumber id="in-control" [showClear]="true" [formControl]="control" />
+    `
+})
+class ClearIconInputNumberHost {
+    enabled: number | null = 1;
+    disabled: number | null = 2;
+    readonly: number | null = 3;
+    control = new FormControl<number | null>({ value: 4, disabled: true });
+}
+
+describe('InputNumber clear icon', () => {
+    let fixture: ComponentFixture<ClearIconInputNumberHost>;
+    const icon = (id: string) => (fixture.nativeElement as HTMLElement).querySelector(`#${id} .p-inputnumber-clear-icon`) as HTMLElement | null;
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [ClearIconInputNumberHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(ClearIconInputNumberHost);
+        await fixture.whenStable();
+    });
+
+    it('is offered on a field the user can change, and empties it', async () => {
+        expect(icon('in-enabled')).toBeTruthy();
+        icon('in-enabled')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        await fixture.whenStable();
+
+        expect(fixture.componentInstance.enabled).toBeNull();
+    });
+
+    it('is not offered on a disabled field, so its value stays', () => {
+        // The icon emptied the field: 2 became null, through a field the user cannot change.
+        expect(icon('in-disabled')).toBeNull();
+        expect(fixture.componentInstance.disabled).toBe(2);
+    });
+
+    it('is not offered on a read-only field', () => {
+        expect(icon('in-readonly')).toBeNull();
+    });
+
+    it('is not offered on a field whose form control is disabled', () => {
+        expect(icon('in-control')).toBeNull();
+        expect(fixture.componentInstance.control.value).toBe(4);
+    });
+});

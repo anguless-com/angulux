@@ -1,7 +1,9 @@
 import { Component, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DatePickerModule } from '@anguless/angulux/datepicker';
 import { DialogModule } from '@anguless/angulux/dialog';
+import { InputNumberModule } from '@anguless/angulux/inputnumber';
+import { PasswordModule } from '@anguless/angulux/password';
 
 /**
  * Scenes for defects a browser probe of a fresh consumer app found in a published version, one
@@ -10,12 +12,15 @@ import { DialogModule } from '@anguless/angulux/dialog';
  * - `datepicker-keyboard`: a date picker inside a modal dialog at the top of the page, whose
  *   content is too short for the calendar, and one inside a box that scrolls, low in the box. Both
  *   calendars open below the edge of their box, which scrolls when focus moves into the calendar.
+ * - `clear-icons`: fields with `showClear` and a value: a number that is disabled, one that is
+ *   read-only, a password that is disabled, a number bound to a form control the page disables,
+ *   and a number the user can change.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, DatePickerModule, DialogModule],
+    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule],
     template: `
         <h1>angulux — probe findings</h1>
         @switch (kase) {
@@ -35,6 +40,27 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     </div>
                 </section>
             }
+            @case ('clear-icons') {
+                <section id="sec-clear-icons">
+                    <label for="ci-number">Quantity</label>
+                    <agl-inputnumber id="ci-number-field" inputId="ci-number" [showClear]="true" [(ngModel)]="quantity" />
+                    <output id="ci-number-value">{{ quantity ?? 'null' }}</output>
+
+                    <label for="ci-number-disabled">Quantity, disabled</label>
+                    <agl-inputnumber id="ci-number-disabled-field" inputId="ci-number-disabled" [showClear]="true" [disabled]="true" [(ngModel)]="locked" />
+
+                    <label for="ci-number-readonly">Quantity, read-only</label>
+                    <agl-inputnumber id="ci-number-readonly-field" inputId="ci-number-readonly" [showClear]="true" [readonly]="true" [(ngModel)]="shown" />
+
+                    <label for="ci-password-disabled">Password, disabled</label>
+                    <agl-password id="ci-password-disabled-field" inputId="ci-password-disabled" [showClear]="true" [feedback]="false" [disabled]="true" [(ngModel)]="secret" />
+
+                    <label for="ci-form">Amount, in a form</label>
+                    <agl-inputnumber id="ci-form-field" inputId="ci-form" [showClear]="true" [formControl]="amount" />
+                    <output id="ci-form-value">{{ amountValue() }}</output>
+                    <button id="ci-form-toggle" type="button" (click)="amount.disable()">Disable the form</button>
+                </section>
+            }
         }
     `
 })
@@ -44,4 +70,15 @@ export class Probes {
     readonly dialog = signal(false);
     due: Date | null = null;
     start: Date | null = null;
+
+    quantity: number | null = 5;
+    locked: number | null = 42;
+    shown: number | null = 7;
+    secret: string | null = 'secret';
+    readonly amount = new FormControl<number | null>(12);
+    readonly amountValue = signal<number | null>(12);
+
+    constructor() {
+        this.amount.valueChanges.subscribe((value) => this.amountValue.set(value));
+    }
 }

@@ -93,7 +93,9 @@ export const INPUTNUMBER_VALUE_ACCESSOR: any = {
             [fluid]="hasFluid"
             [attr.data-p]="dataP"
         />
-        <ng-container *ngIf="buttonLayout != 'vertical' && showClear && value">
+        <!-- No clear icon on a disabled or read-only field, as in Select, MultiSelect and DatePicker:
+             the icon emptied a field the user could not otherwise change. -->
+        <ng-container *ngIf="buttonLayout != 'vertical' && showClear && value && !$disabled() && !readonly">
             <svg data-p-icon="times" *ngIf="!clearIconTemplate()" [aglBind]="ptm('clearIcon')" [class]="cx('clearIcon')" (click)="clear()" />
             <span *ngIf="clearIconTemplate()" [aglBind]="ptm('clearIcon')" (click)="clear()" [class]="cx('clearIcon')">
                 <ng-template *ngTemplateOutlet="clearIconTemplate()"></ng-template>
