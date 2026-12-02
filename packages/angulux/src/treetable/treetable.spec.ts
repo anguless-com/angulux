@@ -4489,3 +4489,62 @@ describe('TreeTable, row selection by dataKey', () => {
         });
     }
 });
+
+describe('TreeTable multiple sort compares values as single sort does', () => {
+    let treetable: TreeTable;
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({ imports: [TreeTableModule], providers: [provideZonelessChangeDetection()] });
+        treetable = TestBed.createComponent(TreeTable).componentInstance;
+    });
+
+    const rows = (field: string, values: unknown[]): TreeNode[] => values.map((value, i) => ({ data: { id: i, [field]: value } }));
+    const column = (nodes: TreeNode[], field: string) => nodes.map((node) => node.data[field]);
+
+    function sortMultiple(nodes: TreeNode[], meta: { field: string; order: number }[]): TreeNode[] {
+        treetable.sortMode = 'multiple';
+        treetable.multiSortMeta = meta;
+        treetable.value = nodes;
+        treetable.sortMultiple();
+        return treetable.value as TreeNode[];
+    }
+
+    function sortSingle(nodes: TreeNode[], field: string, order: number): TreeNode[] {
+        treetable.sortField = field;
+        treetable.sortOrder = order;
+        treetable.sortNodes(nodes);
+        return nodes;
+    }
+
+    it('orders rows on the same day by the next column', () => {
+        const files: TreeNode[] = [
+            { data: { name: 'Delta', modified: new Date(2026, 0, 2) } },
+            { data: { name: 'Alpha', modified: new Date(2026, 0, 2) } },
+            { data: { name: 'Bravo', modified: new Date(2026, 0, 1) } },
+            { data: { name: 'Charlie', modified: new Date(2026, 0, 2) } }
+        ];
+        const sorted = sortMultiple(files, [
+            { field: 'modified', order: 1 },
+            { field: 'name', order: 1 }
+        ]);
+        expect(column(sorted, 'name')).toEqual(['Bravo', 'Alpha', 'Charlie', 'Delta']);
+    });
+
+    it('puts an empty cell among strings where single sort puts it, in both directions', () => {
+        const titles = ['zeta', null, 'alpha', 'omega'];
+        for (const order of [1, -1]) {
+            const single = column(sortSingle(rows('title', titles), 'title', order), 'title');
+            expect(column(sortMultiple(rows('title', titles), [{ field: 'title', order }]), 'title')).toEqual(single);
+        }
+        expect(column(sortMultiple(rows('title', titles), [{ field: 'title', order: 1 }]), 'title')).toEqual([null, 'alpha', 'omega', 'zeta']);
+    });
+
+    it('puts an empty cell first among numbers and booleans, 0 and false included', () => {
+        expect(column(sortMultiple(rows('n', [0, null, -1, 2, undefined]), [{ field: 'n', order: 1 }]), 'n').slice(2)).toEqual([-1, 0, 2]);
+        expect(column(sortMultiple(rows('b', [true, null, false]), [{ field: 'b', order: 1 }]), 'b')).toEqual([null, false, true]);
+    });
+
+    it('still orders strings by locale with their digits read as numbers', () => {
+        expect(column(sortMultiple(rows('label', ['item 10', 'item 2', 'item 1']), [{ field: 'label', order: 1 }]), 'label')).toEqual(['item 1', 'item 2', 'item 10']);
+    });
+});
