@@ -638,6 +638,71 @@ describe('Drawer', () => {
         });
     });
 
+    describe('Escape with a layer above the drawer', () => {
+        let host: ComponentFixture<TestDrawerBasicComponent>;
+        let layer: HTMLElement;
+        const drawerRoot = () => document.querySelector<HTMLElement>('[data-p-open]');
+        const escape = () => {
+            const event = new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true });
+            Object.defineProperty(event, 'which', { value: 27 });
+            document.dispatchEvent(event);
+        };
+
+        beforeEach(async () => {
+            host = TestBed.createComponent(TestDrawerBasicComponent);
+            host.componentInstance.visible = true;
+            host.changeDetectorRef.markForCheck();
+            await waitUntil(() => !!drawerRoot(), host, 3000);
+            // What a menu, a popover or a password meter opened from inside the drawer puts on the
+            // page: an element with an inline z-index handed out after the drawer's.
+            layer = document.createElement('div');
+            layer.style.zIndex = String(parseInt(drawerRoot()!.style.zIndex, 10) + 2);
+            document.body.appendChild(layer);
+        });
+
+        afterEach(() => layer.remove());
+
+        it('stays open while a panel opened from inside it is layered above, and closes on the next Escape once it is gone', async () => {
+            // The panel answers this Escape itself. The drawer closed under it as well: the
+            // listener closes it on the spot, so `visible` would already be false here.
+            escape();
+            await host.whenStable();
+            expect(host.componentInstance.visible).withContext('drawer after the first Escape').toBe(true);
+            expect(drawerRoot()).not.toBeNull();
+
+            layer.remove();
+            escape();
+            await waitUntil(() => !drawerRoot(), host, 3000);
+
+            expect(host.componentInstance.visible).toBe(false);
+        });
+
+        it('closes while only a toast or a tooltip is layered above', async () => {
+            layer.remove();
+            layer = document.createElement('agl-toast');
+            layer.style.zIndex = '99999';
+            document.body.appendChild(layer);
+            const tip = document.createElement('div');
+            tip.className = 'p-tooltip';
+            tip.style.zIndex = '99999';
+            layer.appendChild(tip);
+
+            escape();
+            await waitUntil(() => !drawerRoot(), host, 3000);
+
+            expect(host.componentInstance.visible).toBe(false);
+        });
+
+        it('closes while the layer above is already leaving', async () => {
+            layer.setAttribute('data-phase', 'leave');
+
+            escape();
+            await waitUntil(() => !drawerRoot(), host, 3000);
+
+            expect(host.componentInstance.visible).toBe(false);
+        });
+    });
+
     describe('Template Support', () => {
         it('should support aglTemplate header template', async () => {
             const testFixture = TestBed.createComponent(TestDrawerTemplatesComponent);

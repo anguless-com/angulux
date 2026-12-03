@@ -4,6 +4,8 @@ import { DatePickerModule } from '@anguless/angulux/datepicker';
 import { DialogModule } from '@anguless/angulux/dialog';
 import { InputNumberModule } from '@anguless/angulux/inputnumber';
 import { PasswordModule } from '@anguless/angulux/password';
+import { DrawerModule } from '@anguless/angulux/drawer';
+import { MenuModule } from '@anguless/angulux/menu';
 
 /**
  * Scenes for defects a browser probe of a fresh consumer app found in a published version, one
@@ -15,12 +17,14 @@ import { PasswordModule } from '@anguless/angulux/password';
  * - `clear-icons`: fields with `showClear` and a value: a number that is disabled, one that is
  *   read-only, a password that is disabled, a number bound to a form control the page disables,
  *   and a number the user can change.
+ * - `drawer-escape`: a drawer holding a button that opens a popup menu, and a password with its
+ *   strength meter. Each answers Escape itself while it is open.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule],
+    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule],
     template: `
         <h1>angulux — probe findings</h1>
         @switch (kase) {
@@ -61,6 +65,17 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <button id="ci-form-toggle" type="button" (click)="amount.disable()">Disable the form</button>
                 </section>
             }
+            @case ('drawer-escape') {
+                <section id="sec-drawer-escape">
+                    <button id="de-open" type="button" (click)="drawer.set(true)">Open the drawer</button>
+                    <agl-drawer header="Filters" [visible]="drawer()" (visibleChange)="drawer.set($event)">
+                        <button id="de-menu-button" type="button" (click)="actions.toggle($event)">Actions</button>
+                        <agl-menu #actions [model]="actionItems" [popup]="true" />
+                        <label for="de-password">Password</label>
+                        <agl-password inputId="de-password" [(ngModel)]="drawerPassword" />
+                    </agl-drawer>
+                </section>
+            }
         }
     `
 })
@@ -77,6 +92,10 @@ export class Probes {
     secret: string | null = 'secret';
     readonly amount = new FormControl<number | null>(12);
     readonly amountValue = signal<number | null>(12);
+
+    readonly drawer = signal(false);
+    readonly actionItems = [{ label: 'Export' }, { label: 'Archive' }];
+    drawerPassword: string | null = null;
 
     constructor() {
         this.amount.valueChanges.subscribe((value) => this.amountValue.set(value));
