@@ -81,6 +81,8 @@ export class RadioControlRegistry {
     standalone: true,
     imports: [CommonModule, AutoFocus, SharedModule, BindModule],
     template: `
+        <!-- A read-only radio cancels its click, which undoes the browser's own check. Otherwise the
+             handler returns null, never false: Angular reads false as preventDefault. -->
         <input
             #input
             [attr.id]="inputId"
@@ -99,6 +101,7 @@ export class RadioControlRegistry {
             (focus)="onInputFocus($event)"
             (blur)="onInputBlur($event)"
             (change)="onChange($event)"
+            (click)="readonly() ? $event.preventDefault() : null"
             [aglAutoFocus]="autofocus"
             [aglBind]="ptm('input')"
         />
@@ -147,6 +150,11 @@ export class RadioButton extends BaseEditableHolder<RadioButtonPassThrough> {
      * @group Props
      */
     @Input() ariaLabelledBy: string | undefined;
+    /**
+     * When present, the user cannot select this button. A click and the arrow keys leave the group as it was.
+     * @group Props
+     */
+    readonly = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute });
     /**
      * Used to define a string that labels the input element.
      * @group Props
@@ -221,7 +229,7 @@ export class RadioButton extends BaseEditableHolder<RadioButtonPassThrough> {
     }
 
     onChange(event) {
-        if (!this.$disabled()) {
+        if (!this.$disabled() && !this.readonly()) {
             this.select(event);
         }
     }

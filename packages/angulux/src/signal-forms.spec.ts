@@ -917,6 +917,107 @@ describe('The readonly rule under [formField]', () => {
     });
 });
 
+@Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [FormField, ColorPicker, DatePicker, Password, RadioButton, SelectButton, ToggleButton],
+    template: `
+        <agl-datepicker id="ro-due" [formField]="f.due" [showClear]="true" />
+        <agl-datepicker id="ro-check-in" [formField]="f.checkIn" [inline]="true" [showTime]="true" [showButtonBar]="true" />
+        <agl-password id="ro-secret" [formField]="f.secret" [showClear]="true" />
+        <agl-colorpicker id="ro-colour" [formField]="f.colour" />
+        <agl-colorpicker id="ro-tone" [formField]="f.tone" [inline]="true" />
+        <agl-selectbutton id="ro-size" [formField]="f.size" [options]="sizes" />
+        <agl-togglebutton id="ro-express" [formField]="f.express" />
+        <agl-radiobutton id="ro-aisle" [formField]="f.seat" value="aisle" />
+        <agl-radiobutton id="ro-window" [formField]="f.seat" value="window" />
+    `
+})
+class ReadonlyRuleNewInputsHost {
+    sizes = ['S', 'M', 'L'];
+    locked = signal(false);
+    model = signal({ due: new Date(2026, 2, 10), checkIn: new Date(2026, 2, 12, 14, 0), secret: 'secret', colour: '#336699', tone: '#336699', size: 'M', express: true, seat: 'aisle' });
+    f = form(this.model, (p) => {
+        readonly(p, () => this.locked());
+    });
+}
+
+describe('The readonly rule on the controls that gained a readonly input', () => {
+    let fixture: ComponentFixture<ReadonlyRuleNewInputsHost>;
+    const el = () => fixture.nativeElement as HTMLElement;
+    const q = <T extends Element = HTMLElement>(selector: string) => el().querySelector<T>(selector)!;
+    const component = <T>(type: Type<T>, id: string): T => fixture.debugElement.queryAll(By.directive(type)).find((d) => d.nativeElement.id === id)!.componentInstance;
+    const snapshot = () => JSON.stringify(fixture.componentInstance.model(), (key, value) => (typeof value === 'string' && /^\d{4}-\d\d-\d\dT/.test(value) ? value : value));
+    const day = (n: number) => [...el().querySelectorAll<HTMLElement>('#ro-check-in td:not(.p-datepicker-other-month) span.p-datepicker-day')].find((d) => d.textContent!.trim() === String(n))!;
+    const key = (target: Element, k: string) => target.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: k, bubbles: true }));
+
+    // Every way in the user has, on each control. The values must not move while the rule is on.
+    async function tryEverything(): Promise<void> {
+        const due = component(DatePicker, 'ro-due');
+        q('#ro-due input').click();
+        due.showOverlay();
+        day(20).click();
+        key(q('#ro-check-in .p-datepicker-hour-picker button'), 'Enter');
+        q<HTMLElement>('#ro-check-in .p-datepicker-buttonbar button:last-of-type').click();
+        q('#ro-secret input').dispatchEvent(new Event('focus'));
+        q('#ro-colour input').click();
+        const area = q('#ro-tone .p-colorpicker-color-selector').getBoundingClientRect();
+        q('#ro-tone .p-colorpicker-color-selector').dispatchEvent(new MouseEvent('mousedown', { clientX: area.left + area.width * 0.9, clientY: area.top + area.height * 0.1, bubbles: true }));
+        document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+        key(q('#ro-tone .p-colorpicker-color-handle'), 'ArrowRight');
+        (el().querySelectorAll<HTMLElement>('#ro-size agl-togglebutton')[2]).click();
+        q('#ro-express').click();
+        q<HTMLInputElement>('#ro-window input').click();
+        await settled(fixture);
+    }
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [ReadonlyRuleNewInputsHost], providers: [provideZonelessChangeDetection(), provideAngulux()] }).compileComponents();
+        fixture = TestBed.createComponent(ReadonlyRuleNewInputsHost);
+        await settled(fixture);
+    });
+
+    it('reaches DatePicker, Password, ColorPicker, SelectButton, ToggleButton and RadioButton, which show it', async () => {
+        fixture.componentInstance.locked.set(true);
+        await settled(fixture);
+
+        // They had no readonly input, so the rule did not reach them and the fields took edits.
+        const readonlyOf = (instance: { readonly?: unknown }) => (typeof instance.readonly === 'function' ? instance.readonly() : instance.readonly);
+        expect([DatePicker, Password, ColorPicker, SelectButton, ToggleButton, RadioButton].map((type) => fixture.debugElement.queryAll(By.directive(type)).every((d) => readonlyOf(d.componentInstance) === true))).toEqual([true, true, true, true, true, true]);
+        expect(q('#ro-due input').hasAttribute('readonly')).withContext('date input').toBeTrue();
+        expect(el().querySelectorAll('#ro-due .p-datepicker-clear-icon').length).withContext('date clear icon').toBe(0);
+        expect(q('#ro-secret input').hasAttribute('readonly')).withContext('password input').toBeTrue();
+        expect(el().querySelectorAll('#ro-secret .p-password-clear-icon').length).withContext('password clear icon').toBe(0);
+        expect([...el().querySelectorAll('#ro-tone [role=slider]')].map((h) => h.getAttribute('aria-readonly'))).toEqual(['true', 'true']);
+    });
+
+    it('takes no change from the user while the rule is on: no panel opens and no value moves', async () => {
+        const before = snapshot();
+        fixture.componentInstance.locked.set(true);
+        await settled(fixture);
+        const hour = component(DatePicker, 'ro-check-in').currentHour;
+
+        await tryEverything();
+
+        expect(snapshot()).toBe(before);
+        expect(component(DatePicker, 'ro-due').overlayVisible).withContext('date panel').toBeFalsy();
+        expect(component(Password, 'ro-secret').overlayVisible).withContext('password meter').toBeFalsy();
+        expect(component(ColorPicker, 'ro-colour').overlayVisible).withContext('colour panel').toBeFalsy();
+        expect(component(DatePicker, 'ro-check-in').currentHour).withContext('time shown').toBe(hour);
+        // The browser checks a radio before its click is handled; a read-only one cancels that.
+        expect([q<HTMLInputElement>('#ro-aisle input').checked, q<HTMLInputElement>('#ro-window input').checked]).toEqual([true, false]);
+    });
+
+    it('the same moves change every value once the rule is off', async () => {
+        const before = JSON.parse(snapshot());
+
+        await tryEverything();
+
+        const after = JSON.parse(snapshot());
+        const moved = Object.keys(before).filter((k) => JSON.stringify(before[k]) !== JSON.stringify(after[k]));
+        expect(moved.sort()).toEqual(['checkIn', 'express', 'seat', 'size', 'tone'].sort());
+    });
+});
+
 describe('The invalid state under Reactive Forms', () => {
     beforeEach(() => {
         TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), provideAngulux()] });

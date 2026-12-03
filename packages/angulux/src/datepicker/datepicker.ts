@@ -95,7 +95,7 @@ const DATEPICKER_INSTANCE = new InjectionToken<DatePicker>('DATEPICKER_INSTANCE'
                 (click)="onInputClick()"
                 (blur)="onInputBlur($event)"
                 [attr.required]="$required() ? '' : undefined"
-                [attr.readonly]="readonlyInput ? '' : undefined"
+                [attr.readonly]="readonlyInput || readonly() ? '' : undefined"
                 [attr.disabled]="$disabled() ? '' : undefined"
                 (input)="onUserInput($event)"
                 [ngStyle]="inputStyle"
@@ -111,7 +111,7 @@ const DATEPICKER_INSTANCE = new InjectionToken<DatePicker>('DATEPICKER_INSTANCE'
                 [pt]="ptm('pcInputText')"
                 [unstyled]="unstyled()"
             />
-            <ng-container *ngIf="showClear && !$disabled() && inputfieldViewChild?.nativeElement?.value">
+            <ng-container *ngIf="showClear && !$disabled() && !readonly() && inputfieldViewChild?.nativeElement?.value">
                 <svg data-p-icon="times" *ngIf="!clearIconTemplate()" [class]="cx('clearIcon')" [aglBind]="ptm('inputIcon')" (click)="clear()" />
                 <span *ngIf="clearIconTemplate()" [class]="cx('clearIcon')" [aglBind]="ptm('inputIcon')" (click)="clear()">
                     <ng-template *ngTemplateOutlet="clearIconTemplate()"></ng-template>
@@ -644,6 +644,11 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
      * @group Props
      */
     @Input({ transform: booleanAttribute }) readonlyInput: boolean | undefined;
+    /**
+     * When present, the value cannot be changed: the input is read-only, the calendar does not open, and an inline calendar takes no date or time. Moving between months still works.
+     * @group Props
+     */
+    readonly = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute });
     /**
      * The cutoff year for determining the century for a date.
      * @group Props
@@ -1601,7 +1606,7 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
     }
 
     onDateSelect(event: Event, dateMeta: any) {
-        if (this.$disabled() || !dateMeta.selectable) {
+        if (this.$disabled() || this.readonly() || !dateMeta.selectable) {
             event.preventDefault();
             return;
         }
@@ -2780,6 +2785,7 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
     }
 
     incrementHour(event: any) {
+        if (this.readonly()) return event.preventDefault();
         // The step runs on a 24-hour clock, and constrainTime() clamps the result and returns what
         // the picker displays (#168). On a 12-hour clock it used to run on the displayed hour and
         // flip AM/PM only when it passed exactly 12, so a two-hour step back from 1 PM landed on
@@ -2803,14 +2809,14 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
     }
 
     onTimePickerElementMouseDown(event: Event, type: number, direction: number) {
-        if (!this.$disabled()) {
+        if (!this.$disabled() && !this.readonly()) {
             this.repeat(event, null, type, direction);
             event.preventDefault();
         }
     }
 
     onTimePickerElementMouseUp(event: Event) {
-        if (!this.$disabled()) {
+        if (!this.$disabled() && !this.readonly()) {
             this.clearTimePickerTimer();
             this.updateTime();
         }
@@ -2860,6 +2866,7 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
     }
 
     decrementHour(event: any) {
+        if (this.readonly()) return event.preventDefault();
         const twelve = this.hourFormat == '12';
         const current = twelve ? this.convertTo24Hour(this.currentHour ?? 0, !!this.pm) : (this.currentHour ?? 0);
         const next = (((current - this.stepHour) % 24) + 24) % 24;
@@ -2868,6 +2875,7 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
     }
 
     incrementMinute(event: any) {
+        if (this.readonly()) return event.preventDefault();
         let newMinute = (this.currentMinute ?? 0) + this.stepMinute;
         newMinute = newMinute > 59 ? newMinute - 60 : newMinute;
         [this.currentHour, this.currentMinute, this.currentSecond] = this.constrainTime(this.currentHour || 0, newMinute, this.currentSecond!, this.pm!);
@@ -2875,6 +2883,7 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
     }
 
     decrementMinute(event: any) {
+        if (this.readonly()) return event.preventDefault();
         let newMinute = (this.currentMinute ?? 0) - this.stepMinute;
         newMinute = newMinute < 0 ? 60 + newMinute : newMinute;
         [this.currentHour, this.currentMinute, this.currentSecond] = this.constrainTime(this.currentHour || 0, newMinute, this.currentSecond || 0, this.pm!);
@@ -2882,6 +2891,7 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
     }
 
     incrementSecond(event: any) {
+        if (this.readonly()) return event.preventDefault();
         let newSecond = <any>this.currentSecond + this.stepSecond;
         newSecond = newSecond > 59 ? newSecond - 60 : newSecond;
         [this.currentHour, this.currentMinute, this.currentSecond] = this.constrainTime(this.currentHour || 0, this.currentMinute || 0, newSecond, this.pm!);
@@ -2889,6 +2899,7 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
     }
 
     decrementSecond(event: any) {
+        if (this.readonly()) return event.preventDefault();
         let newSecond = <any>this.currentSecond - this.stepSecond;
         newSecond = newSecond < 0 ? 60 + newSecond : newSecond;
         [this.currentHour, this.currentMinute, this.currentSecond] = this.constrainTime(this.currentHour || 0, this.currentMinute || 0, newSecond, this.pm!);
@@ -2929,6 +2940,7 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
     }
 
     toggleAMPM(event: any) {
+        if (this.readonly()) return event.preventDefault();
         const newPM = !this.pm;
         this.pm = newPM;
         [this.currentHour, this.currentMinute, this.currentSecond] = this.constrainTime(this.currentHour || 0, this.currentMinute || 0, this.currentSecond || 0, newPM);
@@ -3067,7 +3079,7 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
     }
 
     showOverlay() {
-        if (!this.overlayVisible) {
+        if (!this.overlayVisible && !this.readonly()) {
             this.updateUI();
 
             if (!this.touchUI) {
@@ -3587,6 +3599,7 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
     }
 
     onClearButtonClick(event: any) {
+        if (this.readonly()) return;
         this.updateModel(null);
         this.updateInputfield();
         this.hideOverlay();

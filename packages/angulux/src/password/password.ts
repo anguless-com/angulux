@@ -455,6 +455,7 @@ export const Password_VALUE_ACCESSOR: any = {
             [attr.minlength]="minlength()"
             [attr.required]="$required() ? '' : undefined"
             [attr.disabled]="$disabled() ? '' : undefined"
+            [attr.readonly]="readonly() ? '' : undefined"
             [invalid]="$invalid()"
             (input)="onInput($event)"
             (focus)="onInputFocus($event)"
@@ -464,9 +465,9 @@ export const Password_VALUE_ACCESSOR: any = {
             [pt]="ptm('pcInputText')"
             [unstyled]="unstyled()"
         />
-        <!-- No clear icon on a disabled field, as in Select, MultiSelect and DatePicker: the icon
-             emptied a field the user could not otherwise change. -->
-        <ng-container *ngIf="showClear && value != null && !$disabled()">
+        <!-- No clear icon on a disabled or read-only field, as in Select, MultiSelect and
+             DatePicker: the icon emptied a field the user could not otherwise change. -->
+        <ng-container *ngIf="showClear && value != null && !$disabled() && !readonly()">
             <svg data-p-icon="times" *ngIf="!clearIconTemplate()" [class]="cx('clearIcon')" (click)="clear()" [aglBind]="ptm('clearIcon')" />
             <span (click)="clear()" [class]="cx('clearIcon')" [aglBind]="ptm('clearIcon')">
                 <ng-template *ngTemplateOutlet="clearIconTemplate()"></ng-template>
@@ -645,6 +646,11 @@ export class Password extends BaseInput<PasswordPassThrough> {
      */
     @Input({ transform: booleanAttribute }) showClear: boolean = false;
     /**
+     * When present, the value cannot be changed: the input is read-only, with no clear icon and no strength meter. The show-password toggle still works.
+     * @group Props
+     */
+    readonly = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute });
+    /**
      * When present, it specifies that the component should automatically get focus on load.
      * @group Props
      */
@@ -782,7 +788,7 @@ export class Password extends BaseInput<PasswordPassThrough> {
 
     onInputFocus(event: Event) {
         this.focused = true;
-        if (this.feedback) {
+        if (this.feedback && !this.readonly()) {
             this.overlayVisible = true;
         }
 
@@ -800,7 +806,7 @@ export class Password extends BaseInput<PasswordPassThrough> {
     }
 
     onKeyUp(event: KeyboardEvent) {
-        if (this.feedback) {
+        if (this.feedback && !this.readonly()) {
             let value = (event.target as HTMLInputElement).value;
             this.updateUI(value);
 

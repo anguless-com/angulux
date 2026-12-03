@@ -51,6 +51,7 @@ export const SELECTBUTTON_VALUE_ACCESSOR: any = {
                 [onLabel]="this.getOptionLabel(option)"
                 [offLabel]="this.getOptionLabel(option)"
                 [disabled]="$disabled() || isOptionDisabled(option)"
+                [readonly]="readonly()"
                 (onChange)="onOptionSelect($event, option, i)"
                 [allowEmpty]="getAllowEmpty()"
                 [size]="size()"
@@ -125,6 +126,11 @@ export class SelectButton extends BaseEditableHolder<SelectButtonPassThrough> im
      * @group Props
      */
     @Input({ transform: booleanAttribute }) multiple: boolean | undefined;
+    /**
+     * When present, the selection cannot be changed.
+     * @group Props
+     */
+    readonly = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute });
     /**
      * Whether selection can not be cleared.
      * @group Props
@@ -220,7 +226,7 @@ export class SelectButton extends BaseEditableHolder<SelectButtonPassThrough> im
     }
 
     onOptionSelect(event, option, index) {
-        if (this.$disabled() || this.isOptionDisabled(option)) {
+        if (this.$disabled() || this.readonly() || this.isOptionDisabled(option)) {
             return;
         }
 

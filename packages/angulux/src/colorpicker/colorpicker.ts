@@ -109,6 +109,7 @@ const COLORPICKER_INSTANCE = new InjectionToken<ColorPicker>('COLORPICKER_INSTAN
                                     [attr.aria-valuenow]="value.s"
                                     [attr.aria-valuetext]="inputBgColor"
                                     [attr.aria-disabled]="$disabled() || null"
+                                    [attr.aria-readonly]="readonly() || null"
                                     (keydown)="onHandleKeydown($event, false)"
                                 ></div>
                             </div>
@@ -126,6 +127,7 @@ const COLORPICKER_INSTANCE = new InjectionToken<ColorPicker>('COLORPICKER_INSTAN
                                 aria-valuemax="360"
                                 [attr.aria-valuenow]="hueValue"
                                 [attr.aria-disabled]="$disabled() || null"
+                                [attr.aria-readonly]="readonly() || null"
                                 (keydown)="onHandleKeydown($event, true)"
                             ></div>
                         </div>
@@ -175,6 +177,11 @@ export class ColorPicker extends BaseEditableHolder<ColorPickerPassThrough> impl
      * @group Props
      */
     @Input({ transform: booleanAttribute }) inline: boolean | undefined;
+    /**
+     * When present, the colour cannot be changed: the panel does not open, and an inline picker takes no drag and no arrow key.
+     * @group Props
+     */
+    readonly = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute });
     /**
      * Format to use in value binding.
      * @group Props
@@ -322,7 +329,7 @@ export class ColorPicker extends BaseEditableHolder<ColorPickerPassThrough> impl
     }
 
     onHueMousedown(event: MouseEvent) {
-        if (this.$disabled()) {
+        if (this.$disabled() || this.readonly()) {
             return;
         }
 
@@ -334,7 +341,7 @@ export class ColorPicker extends BaseEditableHolder<ColorPickerPassThrough> impl
     }
 
     onHueDragStart(event: TouchEvent) {
-        if (this.$disabled()) {
+        if (this.$disabled() || this.readonly()) {
             return;
         }
 
@@ -343,7 +350,7 @@ export class ColorPicker extends BaseEditableHolder<ColorPickerPassThrough> impl
     }
 
     onColorDragStart(event: TouchEvent) {
-        if (this.$disabled()) {
+        if (this.$disabled() || this.readonly()) {
             return;
         }
 
@@ -368,7 +375,7 @@ export class ColorPicker extends BaseEditableHolder<ColorPickerPassThrough> impl
     }
 
     onColorMousedown(event: MouseEvent) {
-        if (this.$disabled()) {
+        if (this.$disabled() || this.readonly()) {
             return;
         }
 
@@ -468,6 +475,7 @@ export class ColorPicker extends BaseEditableHolder<ColorPickerPassThrough> impl
     }
 
     show() {
+        if (this.readonly()) return;
         this.overlayVisible = true;
         this.cd.markForCheck();
     }
@@ -543,7 +551,7 @@ export class ColorPicker extends BaseEditableHolder<ColorPickerPassThrough> impl
             return;
         }
 
-        if (move) {
+        if (move && !this.readonly()) {
             const n = event.shiftKey ? 10 : 1;
             const { h, s, b } = this.value;
             this.value = this.validateHSB(hue ? { h: h + move[2] * n, s, b } : { h, s: s + move[0] * n, b: b + move[1] * n });
