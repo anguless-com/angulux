@@ -162,7 +162,16 @@ export class Checkbox extends BaseEditableHolder<CheckboxPassThrough> {
      * When present, it specifies that the component cannot be edited.
      * @group Props
      */
-    @Input({ transform: booleanAttribute }) readonly: boolean | undefined;
+    @Input({ transform: booleanAttribute }) get readonly(): boolean | undefined {
+        return this._readonly();
+    }
+    set readonly(value: boolean | undefined) {
+        this._readonly.set(value);
+    }
+    // Signal Forms' readonly rule sets this input outside a template binding, which leaves this
+    // OnPush view unchecked: the field went on being drawn as one the user can change. Held in a
+    // signal, the template redraws whoever sets it.
+    private _readonly = signal<boolean | undefined>(undefined);
     /**
      * When present, it specifies that the component should automatically get focus on load.
      * @group Props

@@ -13,6 +13,7 @@ import {
     NgModule,
     numberAttribute,
     Output,
+    signal,
     SimpleChanges,
     TemplateRef,
     ViewChild,
@@ -299,7 +300,16 @@ export class InputNumber extends BaseInput<InputNumberPassThrough> {
      * When present, it specifies that an input field is read-only.
      * @group Props
      */
-    @Input({ transform: booleanAttribute }) readonly: boolean | undefined;
+    @Input({ transform: booleanAttribute }) get readonly(): boolean | undefined {
+        return this._readonly();
+    }
+    set readonly(value: boolean | undefined) {
+        this._readonly.set(value);
+    }
+    // Signal Forms' readonly rule sets this input outside a template binding, which leaves this
+    // OnPush view unchecked: the field went on being drawn as one the user can change. Held in a
+    // signal, the template redraws whoever sets it.
+    private _readonly = signal<boolean | undefined>(undefined);
     /**
      * Determines whether the input field is empty.
      * @group Props
