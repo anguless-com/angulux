@@ -389,4 +389,97 @@ describe('Overlay', () => {
             });
         });
     });
+
+    describe('in a box that scrolls', () => {
+        @Component({
+            imports: [Overlay],
+            template: `
+                <div id="ov-box" style="height: 80px; overflow: auto">
+                    <input id="ov-field" aria-label="Fruit" />
+                    <agl-overlay target="@prev" [visible]="false"></agl-overlay>
+                    <div style="height: 400px"></div>
+                </div>
+                <button id="ov-elsewhere" type="button">Elsewhere</button>
+            `
+        })
+        class ScrollBoxOverlayHost {}
+
+        let fixture: ComponentFixture<ScrollBoxOverlayHost>;
+        let overlay: Overlay;
+        let box: HTMLElement;
+        let field: HTMLInputElement;
+        let panel: HTMLElement;
+        let hide: jasmine.Spy;
+        const key = (target: Element) => target.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', code: 'ArrowDown', bubbles: true }));
+        const scroll = () => box.dispatchEvent(new Event('scroll'));
+        const nextFrames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+        beforeEach(async () => {
+            await TestBed.configureTestingModule({ imports: [ScrollBoxOverlayHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+            fixture = TestBed.createComponent(ScrollBoxOverlayHost);
+            await fixture.whenStable();
+            overlay = fixture.debugElement.query(By.directive(Overlay)).componentInstance;
+            box = fixture.nativeElement.querySelector('#ov-box');
+            field = fixture.nativeElement.querySelector('#ov-field');
+            // The panel where an open overlay keeps it with appendTo 'self': inside its host, so
+            // inside the box. Motion does not run in the test bed, so it is put there by hand.
+            panel = document.createElement('div');
+            panel.innerHTML = '<input aria-label="Filter" />';
+            overlay.el.nativeElement.appendChild(panel);
+            spyOnProperty(overlay, 'overlayEl', 'get').and.returnValue(panel);
+            hide = spyOn(overlay, 'hide');
+            overlay.bindListeners();
+        });
+
+        afterEach(() => {
+            overlay.unbindListeners();
+            panel.remove();
+        });
+
+        it('stays open when a key in the field scrolls the box that holds the panel', () => {
+            // ArrowDown brings the next option into view, and the browser scrolls the box as well.
+            // A Select or a MultiSelect low in a dialog closed on the first option out of view.
+            key(field);
+            scroll();
+
+            expect(hide).not.toHaveBeenCalled();
+        });
+
+        it('stays open when a key in the panel scrolls the box that holds it', () => {
+            key(panel.querySelector('input')!);
+            scroll();
+
+            expect(hide).not.toHaveBeenCalled();
+        });
+
+        it('closes when the box scrolls with no key pressed, as a wheel scrolls it', () => {
+            scroll();
+
+            expect(hide).toHaveBeenCalled();
+        });
+
+        it('closes when the box scrolls a frame after the key', async () => {
+            key(field);
+            await nextFrames();
+            scroll();
+
+            expect(hide).toHaveBeenCalled();
+        });
+
+        it('closes when the box scrolls after a key pressed elsewhere on the page', () => {
+            key(fixture.nativeElement.querySelector('#ov-elsewhere'));
+            scroll();
+
+            expect(hide).toHaveBeenCalled();
+        });
+
+        it('closes when the box scrolls under a panel that is not inside it, even right after a key', () => {
+            // appendTo 'body': the box scrolls the field away from a panel that stays where it was.
+            document.body.appendChild(panel);
+            key(field);
+            scroll();
+
+            expect(hide).toHaveBeenCalled();
+        });
+    });
 });
