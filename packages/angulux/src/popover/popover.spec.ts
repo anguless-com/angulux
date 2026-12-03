@@ -892,3 +892,83 @@ describe('Popover', () => {
         });
     });
 });
+
+@Component({
+    imports: [Popover],
+    template: `
+        <button id="pt-before" type="button">Before</button>
+        <button id="pt-trigger" type="button" (click)="popover.toggle($event)">Add a note</button>
+        <input id="pt-after" aria-label="After" />
+        <agl-popover #popover [appendTo]="appendTo">
+            <input id="pt-first" aria-label="Note" />
+            <button id="pt-middle" type="button">Middle</button>
+            <button id="pt-last" type="button">Done</button>
+        </agl-popover>
+    `
+})
+class TabOutPopoverHost {
+    @ViewChild('popover') popover!: Popover;
+    appendTo: 'body' | 'self' = 'body';
+}
+
+describe('Popover: Tab out of the panel', () => {
+    let fixture: ComponentFixture<TabOutPopoverHost>;
+    const byId = (id: string) => document.getElementById(id) as HTMLElement;
+    const tab = (from: string, shiftKey = false) => {
+        const event = new KeyboardEvent('keydown', { key: 'Tab', code: 'Tab', shiftKey, bubbles: true, cancelable: true });
+        byId(from).focus();
+        byId(from).dispatchEvent(event);
+        return event;
+    };
+
+    async function open(appendTo: 'body' | 'self' = 'body') {
+        await TestBed.configureTestingModule({ imports: [TabOutPopoverHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(TabOutPopoverHost);
+        fixture.componentInstance.appendTo = appendTo;
+        await fixture.whenStable();
+        byId('pt-trigger').click();
+        await waitUntil(() => !!byId('pt-last') && fixture.componentInstance.popover.overlayVisible, fixture, 3000);
+    }
+
+    afterEach(() => fixture?.destroy());
+
+    it('Tab past the last control closes the panel and leaves focus on its trigger for the Tab to move on from', async () => {
+        // Appended to the body, the panel comes last in the document: the browser went on past the
+        // end of the page, which in a modal dialog is behind its mask. Now the Tab is not cancelled:
+        // the browser moves on from the trigger, to the control after it (a synthetic event moves
+        // nothing, so the e2e test checks where focus lands).
+        await open();
+        const event = tab('pt-last');
+
+        expect(event.defaultPrevented).toBeFalse();
+        expect(fixture.componentInstance.popover.overlayVisible).toBeFalse();
+        expect(document.activeElement).toBe(byId('pt-trigger'));
+    });
+
+    it('Shift+Tab before the first control closes the panel and goes back to its trigger', async () => {
+        await open();
+        const event = tab('pt-first', true);
+
+        expect(event.defaultPrevented).toBeTrue();
+        expect(fixture.componentInstance.popover.overlayVisible).toBeFalse();
+        expect(document.activeElement).toBe(byId('pt-trigger'));
+    });
+
+    it('Tab between the controls inside the panel is left to the browser', async () => {
+        await open();
+        const forward = tab('pt-middle');
+        const back = tab('pt-middle', true);
+
+        expect([forward.defaultPrevented, back.defaultPrevented]).toEqual([false, false]);
+        expect(fixture.componentInstance.popover.overlayVisible).toBeTrue();
+    });
+
+    it('does the same for a panel kept next to its trigger', async () => {
+        await open('self');
+        const event = tab('pt-last');
+
+        expect(event.defaultPrevented).toBeFalse();
+        expect(fixture.componentInstance.popover.overlayVisible).toBeFalse();
+        expect(document.activeElement).toBe(byId('pt-trigger'));
+    });
+});
