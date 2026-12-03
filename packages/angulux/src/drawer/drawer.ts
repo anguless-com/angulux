@@ -358,15 +358,16 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
     }
 
     /**
-     * Whether no dialog or other drawer is layered above this one. Only those two are asked,
-     * because they answer Escape themselves: a toast or a tooltip also holds a higher z-index,
-     * and neither is a reason for the drawer to stay. One that is already leaving does not count:
-     * it keeps its z-index until its animation ends, and the second of two quick Escapes would be
-     * lost on it. With `autoZIndex` off the drawer has no
-     * layer of its own to compare, so it answers yes.
+     * Whether nothing that answers Escape itself is layered above this drawer, the same question
+     * the dialog asks: a dialog or another drawer, and the panel of a menu, a popover, a password
+     * or a colour picker opened from inside it. Asking only for a dialog or a drawer let one Escape
+     * close the panel and the drawer under it. A toast and a tooltip also hold a higher z-index and
+     * answer no key, so they do not count, and neither does a layer already leaving: it keeps its
+     * z-index until its animation ends, and the second of two quick Escapes would be lost on it.
+     * With `autoZIndex` off the drawer has no layer of its own to compare, so it answers yes.
      */
     private isTopmost(): boolean {
-        return !this.autoZIndex || ![...this.document.querySelectorAll(':is(.p-dialog,.p-drawer):not([data-phase=leave])')].some((layer) => ZIndexUtils.get(layer) > ZIndexUtils.get(this.container));
+        return !this.autoZIndex || ![...this.document.querySelectorAll<HTMLElement>('[style*=z-index]:not(agl-toast,.p-tooltip,[data-phase=leave])')].some((layer) => ZIndexUtils.get(layer) > ZIndexUtils.get(this.container));
     }
 
     /**
