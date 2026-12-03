@@ -409,6 +409,25 @@ export class Overlay extends BaseComponent {
 
     private documentKeyboardListener: VoidListener;
 
+    /**
+     * True from a key pressed in the field or in the panel until the next frame's animation frame
+     * callbacks. The browser runs a frame's scroll steps before those callbacks, so the scroll a key
+     * caused (an option brought into view) arrives while this is still set.
+     */
+    private keyed = false;
+
+    /**
+     * Notes a key pressed in the field or in the panel, for the scroll listener. Bound in the
+     * capture phase: Select and MultiSelect stop the arrow keys once they have handled them.
+     */
+    private onKey = (event: KeyboardEvent) => {
+        const origin = event.target as Node;
+        if (this.targetEl?.contains(origin) || this.overlayEl?.contains(origin)) {
+            this.keyed = true;
+            requestAnimationFrame(() => (this.keyed = false));
+        }
+    };
+
     private parentDragSubscription: Subscription | null = null;
 
     private window: Window | null;
@@ -604,6 +623,7 @@ export class Overlay extends BaseComponent {
         this.bindDocumentClickListener();
         this.bindDocumentResizeListener();
         this.bindDocumentKeyboardListener();
+        this.document.defaultView?.addEventListener('keydown', this.onKey, true);
     }
 
     unbindListeners() {
@@ -611,6 +631,7 @@ export class Overlay extends BaseComponent {
         this.unbindDocumentClickListener();
         this.unbindDocumentResizeListener();
         this.unbindDocumentKeyboardListener();
+        this.document.defaultView?.removeEventListener('keydown', this.onKey, true);
         this.unbindParentDragListener();
     }
 
@@ -634,6 +655,14 @@ export class Overlay extends BaseComponent {
     bindScrollListener() {
         if (!this.scrollHandler) {
             this.scrollHandler = new ConnectedOverlayScrollHandler(this.targetEl, (event: any) => {
+                // A key moves the focused option, and the browser scrolls every box on the way to
+                // bring it into view, the box that holds this panel too. That box carries the panel
+                // with its field, so the panel stays open. Any other scroll closes it as before.
+                const box = event?.target as Node | null;
+                if (this.keyed && this.overlayEl && box?.contains?.(this.overlayEl)) {
+                    return;
+                }
+
                 const valid = this.listener ? this.listener(event, { type: 'scroll', mode: this.overlayMode, valid: true }) : true;
 
                 valid && this.hide(event, true);

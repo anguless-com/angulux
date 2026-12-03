@@ -26,6 +26,9 @@ import { SelectModule } from '@anguless/angulux/select';
  * - `readonly-rule`: a Signal Form whose readonly rule a checkbox on the page turns on after the
  *   fields are shown: a Select and a MultiSelect with clear icons and chips, a number with a clear
  *   icon, and a checkbox.
+ * - `overlay-keyboard`: a MultiSelect and a Select low in a modal dialog whose content is short,
+ *   and a Select low in a box that scrolls. Their panels open below the edge of the box, which
+ *   scrolls as the arrow keys bring the next option into view.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
@@ -97,6 +100,30 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <output id="rr-value">{{ tripValue() }}</output>
                 </section>
             }
+            @case ('overlay-keyboard') {
+                <section id="sec-overlay-keyboard">
+                    <button id="ok-open" type="button" (click)="fruitDialog.set(true)">Open the dialog</button>
+                    <agl-dialog header="Pick fruit" [modal]="true" position="top" [contentStyle]="{ height: '160px' }" [visible]="fruitDialog()" (visibleChange)="fruitDialog.set($event)">
+                        <div style="height: 90px"></div>
+                        <label for="ok-multi">Fruits</label>
+                        <agl-multiselect inputId="ok-multi" [options]="fruits" [(ngModel)]="pickedFruits" />
+                        <output id="ok-multi-value">{{ pickedFruits.join(',') || 'none' }}</output>
+                        <div style="height: 40px"></div>
+                        <label for="ok-select">Fruit</label>
+                        <agl-select inputId="ok-select" [options]="fruits" [(ngModel)]="fruit" />
+                        <output id="ok-select-value">{{ fruit ?? 'null' }}</output>
+                        <div style="height: 300px"></div>
+                    </agl-dialog>
+
+                    <div id="ok-box" style="height: 160px; overflow: auto; border: 1px solid">
+                        <div style="height: 100px"></div>
+                        <label for="ok-boxed">Fruit</label>
+                        <agl-select inputId="ok-boxed" [options]="fruits" [(ngModel)]="boxedFruit" />
+                        <output id="ok-boxed-value">{{ boxedFruit ?? 'null' }}</output>
+                        <div style="height: 400px"></div>
+                    </div>
+                </section>
+            }
         }
     `
 })
@@ -113,6 +140,12 @@ export class Probes {
     secret: string | null = 'secret';
     readonly amount = new FormControl<number | null>(12);
     readonly amountValue = signal<number | null>(12);
+
+    readonly fruitDialog = signal(false);
+    readonly fruits = ['Apple', 'Apricot', 'Avocado', 'Banana', 'Blackberry', 'Blueberry', 'Cherry', 'Coconut', 'Cranberry', 'Date', 'Fig', 'Grape', 'Guava', 'Kiwi', 'Lemon', 'Lime', 'Mango', 'Melon'];
+    pickedFruits: string[] = [];
+    fruit: string | null = null;
+    boxedFruit: string | null = null;
 
     readonly formLocked = signal(false);
     readonly cities = ['Rome', 'Paris', 'Lisbon'];
