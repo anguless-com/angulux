@@ -1,7 +1,7 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "f4c9147b269c7df7ef792f0a5df70218a1f63006d349c79a407853fc84218a4d",
+        "sourceHash": "57ad9c0350d83e62d22ad2db45bcf23b337158862a71023d76fd085c433215e7",
         "closureCount": 65
     },
     "modules": [
@@ -2109,6 +2109,17 @@
                             "signal": false
                         },
                         {
+                            "name": "readonly",
+                            "field": "readonly",
+                            "type": "boolean | undefined",
+                            "description": "When present, the colour cannot be changed: the panel does not open, and an inline picker takes no drag and no arrow key.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
                             "name": "format",
                             "field": "format",
                             "type": "'hex' | 'rgb' | 'hsb'",
@@ -2908,6 +2919,17 @@
                             "defaultDeclared": false,
                             "deprecated": null,
                             "signal": false
+                        },
+                        {
+                            "name": "readonly",
+                            "field": "readonly",
+                            "type": "boolean | undefined",
+                            "description": "When present, the value cannot be changed: the input is read-only, the calendar does not open, and an inline calendar takes no date or time. Moving between months still works.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": true
                         },
                         {
                             "name": "shortYearCutoff",
@@ -9801,6 +9823,17 @@
                             "signal": false
                         },
                         {
+                            "name": "readonly",
+                            "field": "readonly",
+                            "type": "boolean | undefined",
+                            "description": "When present, the value cannot be changed: the input is read-only, with no clear icon and no strength meter. The show-password toggle still works.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
                             "name": "autofocus",
                             "field": "autofocus",
                             "type": "boolean | undefined",
@@ -10366,6 +10399,17 @@
                             "defaultDeclared": false,
                             "deprecated": null,
                             "signal": false
+                        },
+                        {
+                            "name": "readonly",
+                            "field": "readonly",
+                            "type": "boolean | undefined",
+                            "description": "When present, the user cannot select this button. A click and the arrow keys leave the group as it was.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": true
                         },
                         {
                             "name": "ariaLabel",
@@ -11876,6 +11920,17 @@
                             "defaultDeclared": false,
                             "deprecated": null,
                             "signal": false
+                        },
+                        {
+                            "name": "readonly",
+                            "field": "readonly",
+                            "type": "boolean | undefined",
+                            "description": "When present, the selection cannot be changed.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": true
                         },
                         {
                             "name": "allowEmpty",
@@ -16628,6 +16683,17 @@
                             "defaultDeclared": false,
                             "deprecated": null,
                             "signal": false
+                        },
+                        {
+                            "name": "readonly",
+                            "field": "readonly",
+                            "type": "boolean | undefined",
+                            "description": "When present, the state cannot be changed.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": true
                         },
                         {
                             "name": "size",

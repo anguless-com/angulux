@@ -10,6 +10,10 @@ import { MenuModule } from '@anguless/angulux/menu';
 import { CheckboxModule } from '@anguless/angulux/checkbox';
 import { MultiSelectModule } from '@anguless/angulux/multiselect';
 import { SelectModule } from '@anguless/angulux/select';
+import { ColorPickerModule } from '@anguless/angulux/colorpicker';
+import { RadioButtonModule } from '@anguless/angulux/radiobutton';
+import { SelectButtonModule } from '@anguless/angulux/selectbutton';
+import { ToggleButtonModule } from '@anguless/angulux/togglebutton';
 
 /**
  * Scenes for defects a browser probe of a fresh consumer app found in a published version, one
@@ -29,12 +33,16 @@ import { SelectModule } from '@anguless/angulux/select';
  * - `overlay-keyboard`: a MultiSelect and a Select low in a modal dialog whose content is short,
  *   and a Select low in a box that scrolls. Their panels open below the edge of the box, which
  *   scrolls as the arrow keys bring the next option into view.
+ * - `readonly-controls`: a Signal Form whose readonly rule a checkbox on the page turns on, over the
+ *   controls that had no readonly input: a date picker with a clear icon and an inline one with a
+ *   time and a button bar, a password with its meter, a colour picker and an inline one, a select
+ *   button, a toggle button and two radio buttons.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule],
+    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule],
     template: `
         <h1>angulux — probe findings</h1>
         @switch (kase) {
@@ -124,6 +132,28 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     </div>
                 </section>
             }
+            @case ('readonly-controls') {
+                <section id="sec-readonly-controls">
+                    <label><input id="rc-lock" type="checkbox" [checked]="bookingLocked()" (change)="bookingLocked.set(!bookingLocked())" /> Read-only</label>
+                    <label for="rc-due">Due</label>
+                    <agl-datepicker id="rc-due-field" inputId="rc-due" [formField]="booking.due" [showClear]="true" [showIcon]="true" />
+                    <span id="rc-check-in-label">Check-in</span>
+                    <agl-datepicker id="rc-check-in-field" [formField]="booking.checkIn" [inline]="true" [showTime]="true" [showButtonBar]="true" ariaLabelledBy="rc-check-in-label" />
+                    <label for="rc-secret">Password</label>
+                    <agl-password id="rc-secret-field" inputId="rc-secret" [formField]="booking.secret" [showClear]="true" />
+                    <label for="rc-colour">Colour</label>
+                    <agl-colorpicker id="rc-colour-field" inputId="rc-colour" [formField]="booking.colour" />
+                    <span id="rc-tone-label">Tone</span>
+                    <agl-colorpicker id="rc-tone-field" [formField]="booking.tone" [inline]="true" />
+                    <span id="rc-size-label">Size</span>
+                    <agl-selectbutton id="rc-size-field" [formField]="booking.size" [options]="sizes" ariaLabelledBy="rc-size-label" />
+                    <label for="rc-express">Express</label>
+                    <agl-togglebutton id="rc-express-field" inputId="rc-express" [formField]="booking.express" onLabel="Express" offLabel="Standard" />
+                    <agl-radiobutton inputId="rc-aisle" [formField]="booking.seat" value="aisle" /><label for="rc-aisle">Aisle</label>
+                    <agl-radiobutton inputId="rc-window" [formField]="booking.seat" value="window" /><label for="rc-window">Window</label>
+                    <output id="rc-value">{{ bookingValue() }}</output>
+                </section>
+            }
         }
     `
 })
@@ -140,6 +170,14 @@ export class Probes {
     secret: string | null = 'secret';
     readonly amount = new FormControl<number | null>(12);
     readonly amountValue = signal<number | null>(12);
+
+    readonly bookingLocked = signal(false);
+    readonly sizes = ['Small', 'Medium', 'Large'];
+    readonly bookingModel = signal({ due: new Date(2026, 2, 10), checkIn: new Date(2026, 2, 12, 14, 0), secret: 'secret', colour: '#336699', tone: '#336699', size: 'Medium', express: true, seat: 'aisle' });
+    readonly booking = form(this.bookingModel, (path) => {
+        readonly(path, () => this.bookingLocked());
+    });
+    readonly bookingValue = () => JSON.stringify(this.bookingModel());
 
     readonly fruitDialog = signal(false);
     readonly fruits = ['Apple', 'Apricot', 'Avocado', 'Banana', 'Blackberry', 'Blueberry', 'Cherry', 'Coconut', 'Cranberry', 'Date', 'Fig', 'Grape', 'Guava', 'Kiwi', 'Lemon', 'Lime', 'Mango', 'Melon'];

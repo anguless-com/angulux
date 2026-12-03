@@ -133,10 +133,11 @@ test('an input a declaration inherits is an input, not a missing one', () => {
 });
 
 test('an inherited input is still checked: a name no class in the chain declares is reported', () => {
-    const result = call('check_usage', { module: 'password', inputs: ['readonly', 'disabled'] });
+    // `maxDate` belongs to DatePicker; no class in Password's chain declares it.
+    const result = call('check_usage', { module: 'password', inputs: ['maxDate', 'disabled'] });
 
     assert.equal(result.ok, false);
-    assert.deepEqual(result.problems, ['`readonly` is not an input of any declaration in `password`']);
+    assert.deepEqual(result.problems, ['`maxDate` is not an input of any declaration in `password`']);
 });
 
 test('an input that does not exist is reported as not existing', () => {

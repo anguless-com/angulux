@@ -100,7 +100,7 @@ export class ToggleButton extends BaseEditableHolder<ToggleButtonPassThrough> {
 
     @HostListener('click', ['$event'])
     toggle(event: Event) {
-        if (!this.$disabled() && !(this.allowEmpty === false && this.checked)) {
+        if (!this.$disabled() && !this.readonly() && !(this.allowEmpty === false && this.checked)) {
             this.checked = !this.checked;
             this.writeModelValue(this.checked);
             this.onModelChange(this.checked);
@@ -169,6 +169,11 @@ export class ToggleButton extends BaseEditableHolder<ToggleButtonPassThrough> {
      * @group Props
      */
     @Input({ transform: booleanAttribute }) autofocus: boolean | undefined;
+    /**
+     * When present, the state cannot be changed.
+     * @group Props
+     */
+    readonly = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute });
     /**
      * Defines the size of the component.
      * @group Props
