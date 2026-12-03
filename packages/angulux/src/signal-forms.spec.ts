@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection, signal, Type, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { disabled, FieldTree, form, FormField, minLength, required, submit } from '@angular/forms/signals';
+import { disabled, FieldTree, form, FormField, minLength, readonly, required, submit } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 
 import { Checkbox } from '@anguless/angulux/checkbox';
@@ -856,6 +856,64 @@ describe('Form control inputs that [formField] writes by name', () => {
         expect(shown(true, undefined, false)).toBeFalse();
         expect(shown(true, false, undefined)).toBeFalse();
         expect(shown(false, true, true)).toBeFalse();
+    });
+});
+
+@Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [FormField, Checkbox, InputNumber, MultiSelect, Select],
+    template: `
+        <agl-select [formField]="f.city" [options]="options" [showClear]="true" />
+        <agl-multiselect [formField]="f.cities" [options]="options" display="chip" [showClear]="true" />
+        <agl-inputnumber [formField]="f.count" [showClear]="true" />
+        <agl-checkbox [formField]="f.agreed" [binary]="true" />
+    `
+})
+class ReadonlyRuleHost {
+    options = OPTIONS;
+    locked = signal(false);
+    model = signal({ city: 'Rome' as string | null, cities: ['Rome', 'Paris'], count: 4 as number | null, agreed: true });
+    f = form(this.model, (p) => {
+        readonly(p, () => this.locked());
+    });
+}
+
+describe('The readonly rule under [formField]', () => {
+    let fixture: ComponentFixture<ReadonlyRuleHost>;
+    const el = () => fixture.nativeElement as HTMLElement;
+    const drawn = () => ({
+        selectClear: el().querySelectorAll('agl-select .p-select-clear-icon').length,
+        multiClear: el().querySelectorAll('agl-multiselect .p-multiselect-clear-icon').length,
+        chipRemove: el().querySelectorAll('agl-multiselect .p-multiselect-chip-icon, agl-multiselect .p-chip-remove-icon').length,
+        countClear: el().querySelectorAll('agl-inputnumber .p-inputnumber-clear-icon').length,
+        countReadonly: el().querySelector<HTMLInputElement>('agl-inputnumber input')!.readOnly,
+        agreedReadonly: el().querySelector('agl-checkbox input')!.hasAttribute('readonly')
+    });
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [ReadonlyRuleHost], providers: [provideZonelessChangeDetection(), provideAngulux()] }).compileComponents();
+        fixture = TestBed.createComponent(ReadonlyRuleHost);
+        await settled(fixture);
+    });
+
+    it('redraws a field the rule makes read-only after it is shown: no clear icon, no chip removal, no typing', async () => {
+        expect(drawn()).toEqual({ selectClear: 1, multiClear: 1, chipRemove: 2, countClear: 1, countReadonly: false, agreedReadonly: false });
+
+        // The rule sets each control's `readonly` outside a template binding. The value reached
+        // the control, but its OnPush view was not checked again, so it was drawn as editable.
+        fixture.componentInstance.locked.set(true);
+        await settled(fixture);
+
+        expect(drawn()).toEqual({ selectClear: 0, multiClear: 0, chipRemove: 0, countClear: 0, countReadonly: true, agreedReadonly: true });
+    });
+
+    it('draws the field as editable again when the rule lets go', async () => {
+        fixture.componentInstance.locked.set(true);
+        await settled(fixture);
+        fixture.componentInstance.locked.set(false);
+        await settled(fixture);
+
+        expect(drawn()).toEqual({ selectClear: 1, multiClear: 1, chipRemove: 2, countClear: 1, countReadonly: false, agreedReadonly: false });
     });
 });
 

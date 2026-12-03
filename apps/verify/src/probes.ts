@@ -1,11 +1,15 @@
 import { Component, signal } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { form, FormField, readonly } from '@angular/forms/signals';
 import { DatePickerModule } from '@anguless/angulux/datepicker';
 import { DialogModule } from '@anguless/angulux/dialog';
 import { InputNumberModule } from '@anguless/angulux/inputnumber';
 import { PasswordModule } from '@anguless/angulux/password';
 import { DrawerModule } from '@anguless/angulux/drawer';
 import { MenuModule } from '@anguless/angulux/menu';
+import { CheckboxModule } from '@anguless/angulux/checkbox';
+import { MultiSelectModule } from '@anguless/angulux/multiselect';
+import { SelectModule } from '@anguless/angulux/select';
 
 /**
  * Scenes for defects a browser probe of a fresh consumer app found in a published version, one
@@ -19,12 +23,15 @@ import { MenuModule } from '@anguless/angulux/menu';
  *   and a number the user can change.
  * - `drawer-escape`: a drawer holding a button that opens a popup menu, and a password with its
  *   strength meter. Each answers Escape itself while it is open.
+ * - `readonly-rule`: a Signal Form whose readonly rule a checkbox on the page turns on after the
+ *   fields are shown: a Select and a MultiSelect with clear icons and chips, a number with a clear
+ *   icon, and a checkbox.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule],
+    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule],
     template: `
         <h1>angulux — probe findings</h1>
         @switch (kase) {
@@ -76,6 +83,20 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     </agl-drawer>
                 </section>
             }
+            @case ('readonly-rule') {
+                <section id="sec-readonly-rule">
+                    <label><input id="rr-lock" type="checkbox" [checked]="formLocked()" (change)="formLocked.set(!formLocked())" /> Read-only</label>
+                    <label for="rr-city">City</label>
+                    <agl-select id="rr-city-field" inputId="rr-city" [formField]="trip.city" [options]="cities" [showClear]="true" />
+                    <label for="rr-stops">Stops</label>
+                    <agl-multiselect id="rr-stops-field" inputId="rr-stops" [formField]="trip.stops" [options]="cities" display="chip" [showClear]="true" />
+                    <label for="rr-nights">Nights</label>
+                    <agl-inputnumber id="rr-nights-field" inputId="rr-nights" [formField]="trip.nights" [showClear]="true" />
+                    <label for="rr-insured">Insured</label>
+                    <agl-checkbox inputId="rr-insured" [formField]="trip.insured" [binary]="true" />
+                    <output id="rr-value">{{ tripValue() }}</output>
+                </section>
+            }
         }
     `
 })
@@ -92,6 +113,14 @@ export class Probes {
     secret: string | null = 'secret';
     readonly amount = new FormControl<number | null>(12);
     readonly amountValue = signal<number | null>(12);
+
+    readonly formLocked = signal(false);
+    readonly cities = ['Rome', 'Paris', 'Lisbon'];
+    readonly tripModel = signal({ city: 'Rome' as string | null, stops: ['Rome', 'Paris'], nights: 4 as number | null, insured: true });
+    readonly trip = form(this.tripModel, (path) => {
+        readonly(path, () => this.formLocked());
+    });
+    readonly tripValue = () => JSON.stringify(this.tripModel());
 
     readonly drawer = signal(false);
     readonly actionItems = [{ label: 'Export' }, { label: 'Archive' }];
