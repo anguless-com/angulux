@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import { TabList } from './tablist';
 import { Tabs } from './tabs';
 import { TabsModule } from './tabs.module';
+import { waitUntil } from '../spec-helpers';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -1198,5 +1199,69 @@ describe('Tab: keys it does not use', () => {
         document.removeEventListener('keydown', listen);
 
         expect(seen).toEqual(['Escape', 's']);
+    });
+});
+
+@Component({
+    imports: [TabsModule],
+    styles: `
+        .narrow-tabs {
+            width: 360px;
+        }
+    `,
+    template: `
+        <div class="narrow-tabs">
+            <agl-tabs [value]="1" [scrollable]="true">
+                <agl-tablist>
+                    @for (n of numbers; track n) {
+                        <agl-tab [value]="n">Tab number {{ n }}</agl-tab>
+                    }
+                </agl-tablist>
+            </agl-tabs>
+        </div>
+    `
+})
+class NavigatorsOverTabsHost {
+    numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+}
+
+describe('Tab: scrolled out from under the navigator buttons', () => {
+    it('brings a tab reached with the arrow keys fully into view, beside the next or the previous button', async () => {
+        // The buttons lie over the edges of the scrolling content. A tab scrolled into view stopped
+        // at the edge, under a button, and stayed half hidden while it had focus.
+        await TestBed.configureTestingModule({ imports: [NavigatorsOverTabsHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        const fixture = TestBed.createComponent(NavigatorsOverTabsHost);
+        await fixture.whenStable();
+        const root = fixture.nativeElement as HTMLElement;
+        const tabs = Array.from(root.querySelectorAll<HTMLElement>('[role=tab]'));
+        const viewport = () => root.querySelector('[role=tablist]')!.parentElement!.getBoundingClientRect();
+        const navigators = () => Array.from(root.querySelectorAll<HTMLElement>('[data-pc-group-section=navigator]')).map((button) => button.getBoundingClientRect());
+        const clear = (tab: HTMLElement) => {
+            const box = tab.getBoundingClientRect();
+            const view = viewport();
+            return box.left >= view.left - 1 && box.right <= view.right + 1 && navigators().every((nav) => box.right <= nav.left + 1 || box.left >= nav.right - 1);
+        };
+        const press = async (code: string) => {
+            (document.activeElement as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: code, code, bubbles: true, cancelable: true }));
+            await fixture.whenStable();
+        };
+
+        // The case this is about: the next button is drawn over the content, not beside it.
+        await waitUntil(() => navigators().length === 1, fixture);
+        expect(navigators().length).withContext('navigator buttons at the start').toBe(1);
+        expect(navigators()[0].left).withContext('the next button lies over the content').toBeLessThan(viewport().right - 1);
+
+        tabs[0].focus();
+        for (let i = 0; i < 4; i++) await press('ArrowRight');
+        expect(document.activeElement).toBe(tabs[4]);
+        await waitUntil(() => clear(tabs[4]), fixture);
+        expect(clear(tabs[4])).withContext('tab 5, reached with ArrowRight, clear of the next button').toBe(true);
+
+        await press('End');
+        await waitUntil(() => clear(tabs[9]), fixture);
+        for (let i = 0; i < 4; i++) await press('ArrowLeft');
+        expect(document.activeElement).toBe(tabs[5]);
+        await waitUntil(() => clear(tabs[5]), fixture);
+        expect(clear(tabs[5])).withContext('tab 6, reached with ArrowLeft from the end, clear of the previous button').toBe(true);
     });
 });

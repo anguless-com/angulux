@@ -213,6 +213,7 @@ export class Tab extends BaseComponent<TabPassThrough> {
     }
 
     scrollInView(element) {
+        this.pcTabList?.padScroll();
         element?.scrollIntoView?.({ block: 'nearest' });
     }
 
