@@ -51,7 +51,7 @@ const TOAST_INSTANCE = new InjectionToken<Toast>('TOAST_INSTANCE');
             [class]="cn(cx('message'), message?.styleClass)"
             (mouseenter)="onMouseEnter()"
             (mouseleave)="onMouseLeave()"
-            (focusin)="onFocusIn()"
+            (focusin)="onFocusIn($event)"
             (focusout)="onFocusOut()"
             role="alert"
             aria-live="assertive"
@@ -180,6 +180,9 @@ export class ToastItem extends BaseComponent<ToastPassThrough> {
 
     private focused = false;
 
+    /** Where keyboard focus was before it came into the message: it goes back there on close. */
+    private returnFocus: HTMLElement | null = null;
+
     constructor(private zone: NgZone) {
         super();
 
@@ -227,9 +230,13 @@ export class ToastItem extends BaseComponent<ToastPassThrough> {
         this.resumeTimeout();
     }
 
-    onFocusIn() {
+    onFocusIn(event: FocusEvent) {
         this.focused = true;
         this.clearTimeout();
+        const from = event.relatedTarget as HTMLElement | null;
+        if (from && !(event.currentTarget as HTMLElement).contains(from)) {
+            this.returnFocus = from;
+        }
     }
 
     onFocusOut() {
@@ -247,6 +254,12 @@ export class ToastItem extends BaseComponent<ToastPassThrough> {
         this.isClosing = true;
         this.clearTimeout();
         this.visible.set(false);
+        // Closed from the keyboard, the message took focus with it, and focus fell to <body>: a
+        // keyboard user had to start again from the top of the page. It goes back where it was.
+        const message = (event.target as HTMLElement | null)?.closest?.('[role=alert]');
+        if (message?.contains(this.document.activeElement) && this.returnFocus?.isConnected) {
+            this.returnFocus.focus();
+        }
         event.preventDefault();
     };
 

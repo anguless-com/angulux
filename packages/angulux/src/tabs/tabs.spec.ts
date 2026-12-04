@@ -1162,3 +1162,41 @@ describe('Tabs', () => {
         });
     });
 });
+
+@Component({
+    imports: [TabsModule],
+    template: `
+        <agl-tabs value="a">
+            <agl-tablist>
+                <agl-tab value="a">Alpha</agl-tab>
+                <agl-tab value="b">Bravo</agl-tab>
+            </agl-tablist>
+            <agl-tabpanels>
+                <agl-tabpanel value="a">Alpha panel</agl-tabpanel>
+                <agl-tabpanel value="b">Bravo panel</agl-tabpanel>
+            </agl-tabpanels>
+        </agl-tabs>
+    `
+})
+class KeysThroughTabsHost {}
+
+describe('Tab: keys it does not use', () => {
+    it('lets Escape and other keys it does not use go on to the page, and keeps the keys it uses', async () => {
+        // Every key was stopped at the tab: Escape never reached a dialog or a drawer around the
+        // tabs, which stayed open while focus was on a tab, and app shortcuts never fired.
+        await TestBed.configureTestingModule({ imports: [KeysThroughTabsHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        const fixture = TestBed.createComponent(KeysThroughTabsHost);
+        await fixture.whenStable();
+        const tab = (fixture.nativeElement as HTMLElement).querySelector('[role=tab]') as HTMLElement;
+        const seen: string[] = [];
+        const listen = (event: KeyboardEvent) => seen.push(event.key);
+        document.addEventListener('keydown', listen);
+
+        for (const [key, code] of [['Escape', 'Escape'], ['ArrowRight', 'ArrowRight'], ['Home', 'Home'], ['s', 'KeyS']]) {
+            tab.dispatchEvent(new KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true }));
+        }
+        document.removeEventListener('keydown', listen);
+
+        expect(seen).toEqual(['Escape', 's']);
+    });
+});

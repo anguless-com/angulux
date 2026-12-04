@@ -55,6 +55,8 @@ const CONFIRMDIALOG_INSTANCE = new InjectionToken<ConfirmDialog>('CONFIRMDIALOG_
             [modal]="option('modal')"
             [header]="option('header')"
             [closeOnEscape]="option('closeOnEscape')"
+            [focusOnShow]="option('defaultFocus') !== 'none'"
+            [initialFocus]="focusSelector()"
             [blockScroll]="option('blockScroll')"
             [appendTo]="$appendTo()"
             [position]="position"
@@ -498,6 +500,29 @@ export class ConfirmDialog extends BaseComponent<ConfirmDialogPassThrough> imple
         return [cxClass, optionClass].filter(Boolean).join(' ');
     }
 
+    /**
+     * The control the inner dialog focuses once it has entered, for `defaultFocus`. That used to be
+     * getElementToFocus(), which nothing called and whose class names no button carries, so the
+     * dialog focused its first control, the reject button: Enter rejected a confirmation whose
+     * `defaultFocus` is 'accept', the default.
+     */
+    focusSelector(): string | undefined {
+        switch (this.option('defaultFocus')) {
+            case 'reject':
+                return '.p-confirmdialog-reject-button';
+            case 'close':
+                return '.p-dialog-close-button button, button.p-dialog-close-button';
+            case 'none':
+                return undefined;
+            default:
+                return '.p-confirmdialog-accept-button';
+        }
+    }
+
+    /**
+     * @deprecated Not called: the inner dialog focuses the control `focusSelector()` names. Kept for
+     * API compatibility.
+     */
     getElementToFocus() {
         if (!this.dialog?.el?.nativeElement) return;
 
