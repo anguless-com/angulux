@@ -25,6 +25,8 @@ export class BasicDoc {
             message: 'Delete this record?',
             header: 'Confirm',
             icon: 'pi pi-exclamation-triangle',
+            // A destructive action: the dialog opens on No, so Enter keeps the record.
+            defaultFocus: 'reject',
             accept: () => this.result.set('accepted'),
             reject: () => this.result.set('rejected')
         });
