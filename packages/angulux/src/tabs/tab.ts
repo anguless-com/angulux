@@ -126,7 +126,10 @@ export class Tab extends BaseComponent<TabPassThrough> {
                 break;
 
             default:
-                break;
+                // A key the tab does not use goes on. Stopped here, Escape never reached the
+                // dialog or the drawer around the tabs, which stayed open, and an app's own
+                // shortcuts never reached their listeners.
+                return;
         }
 
         event.stopPropagation();

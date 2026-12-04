@@ -2349,3 +2349,51 @@ describe('Toast: keyboard focus in a message pauses its timer, as hover does', (
         expect(message()).toBeNull();
     });
 });
+
+@Component({
+    imports: [Toast],
+    template: `
+        <button id="ts-before" type="button">Show</button>
+        <agl-toast />
+    `,
+    providers: [MessageService]
+})
+class ToastFocusHost {
+    messageService = inject(MessageService);
+}
+
+describe('Toast: closing from the keyboard', () => {
+    it('hands focus back to where it was before it came into the message', async () => {
+        // Focus fell to <body> once the message was gone: a keyboard user started again from the
+        // top of the page.
+        await TestBed.configureTestingModule({ imports: [ToastFocusHost], providers: [provideZonelessChangeDetection(), provideAngulux()] }).compileComponents();
+        const fixture = TestBed.createComponent(ToastFocusHost);
+        await fixture.whenStable();
+        fixture.componentInstance.messageService.add({ severity: 'warn', summary: 'Check', detail: 'Something to check', sticky: true });
+        await waitUntil(() => !!document.querySelector('[role=alert] button'), fixture, 3000);
+        const before = document.getElementById('ts-before') as HTMLButtonElement;
+        const close = document.querySelector('[role=alert] button') as HTMLButtonElement;
+
+        before.focus();
+        close.focus();
+        close.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
+        await fixture.whenStable();
+
+        expect(document.activeElement).toBe(before);
+    });
+
+    it('leaves focus alone when the message is closed with the pointer from elsewhere', async () => {
+        await TestBed.configureTestingModule({ imports: [ToastFocusHost], providers: [provideZonelessChangeDetection(), provideAngulux()] }).compileComponents();
+        const fixture = TestBed.createComponent(ToastFocusHost);
+        await fixture.whenStable();
+        fixture.componentInstance.messageService.add({ severity: 'warn', summary: 'Check', detail: 'Something to check', sticky: true });
+        await waitUntil(() => !!document.querySelector('[role=alert] button'), fixture, 3000);
+        const before = document.getElementById('ts-before') as HTMLButtonElement;
+        before.focus();
+
+        (document.querySelector('[role=alert] button') as HTMLButtonElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        await fixture.whenStable();
+
+        expect(document.activeElement).toBe(before);
+    });
+});

@@ -86,7 +86,9 @@ const P_CLASS = /(['"])\.p-[a-zA-Z0-9_-]+/g;
 // with the square of the rows).
 // 530 → 531 on 2026-11-23: one in `drawer.ts`. `.p-drawer-header` keeps the close button from
 // being the first thing focused when a modal drawer opens.
-const P_CLASS_BASELINE = 531;
+// 531 → 534 on 2026-12-04: three in `confirmdialog.ts`. `focusSelector()` names the accept, reject
+// and close buttons for `defaultFocus`, which the inner dialog focuses through `initialFocus`.
+const P_CLASS_BASELINE = 534;
 
 const SKIP_DIRS = new Set(['node_modules', 'dist', '.angular', 'attic', 'ref', '.git']);
 const SRC_DIRS = ['packages', 'apps/verify'];

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, TemplateRef, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, TemplateRef, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
@@ -6,6 +6,7 @@ import { ConfirmationService } from '@anguless/angulux/api';
 import { Button } from '@anguless/angulux/button';
 import { Dialog } from '@anguless/angulux/dialog';
 import { ConfirmDialog } from './confirmdialog';
+import { settled, waitUntil } from '../spec-helpers';
 
 // Basic ConfirmDialog Component Test
 @Component({
@@ -1642,5 +1643,64 @@ describe('ConfirmDialog: one confirmation does not inherit another', () => {
 
         expect(afterIt).toEqual(jasmine.objectContaining({ header: 'Leave', accept: 'Leave', danger: false, reject: true }));
         fixture.destroy();
+    });
+});
+
+@Component({
+    imports: [ConfirmDialog],
+    template: `
+        <button id="cf-open" type="button" (click)="open()">Save</button>
+        <agl-confirmdialog [defaultFocus]="defaultFocus" />
+    `,
+    providers: [ConfirmationService]
+})
+class DefaultFocusConfirmHost {
+    defaultFocus: 'accept' | 'reject' | 'close' | 'none' = 'accept';
+    private confirmationService = inject(ConfirmationService);
+    open() {
+        this.confirmationService.confirm({ header: 'Save the changes?', message: 'They replace the saved version.', accept: () => {}, reject: () => {} });
+    }
+}
+
+describe('ConfirmDialog: defaultFocus', () => {
+    async function openWith(defaultFocus: DefaultFocusConfirmHost['defaultFocus']) {
+        await TestBed.configureTestingModule({ imports: [DefaultFocusConfirmHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        const fixture = TestBed.createComponent(DefaultFocusConfirmHost);
+        fixture.componentInstance.defaultFocus = defaultFocus;
+        await fixture.whenStable();
+        const opener = document.getElementById('cf-open') as HTMLButtonElement;
+        opener.focus();
+        opener.click();
+        await waitUntil(() => !!document.querySelector('[role=alertdialog]') && (defaultFocus === 'none' || !!document.activeElement?.closest('[role=alertdialog]')), fixture, 3000);
+        return { fixture, opener };
+    }
+
+    it('focuses the accept button by default, so Enter accepts', async () => {
+        // getElementToFocus() was never called and named classes no button carries: the dialog
+        // focused its first control, the reject button, and Enter rejected.
+        await openWith('accept');
+
+        expect(document.activeElement?.classList.contains('p-confirmdialog-accept-button')).withContext(document.activeElement?.outerHTML.slice(0, 120) ?? 'none').toBeTrue();
+    });
+
+    it('focuses the reject button with defaultFocus reject', async () => {
+        await openWith('reject');
+
+        expect(document.activeElement?.classList.contains('p-confirmdialog-reject-button')).toBeTrue();
+    });
+
+    it('focuses the close button with defaultFocus close', async () => {
+        await openWith('close');
+
+        expect(document.activeElement?.classList.contains('p-dialog-close-button')).withContext(document.activeElement?.outerHTML.slice(0, 120) ?? 'none').toBeTrue();
+    });
+
+    it('moves no focus with defaultFocus none', async () => {
+        const { fixture, opener } = await openWith('none');
+        // The dialog would move focus inside a moment after it has entered; give it that moment.
+        await settled(fixture, 3000);
+        await waitUntil(() => !!document.activeElement?.closest('[role=alertdialog]'), fixture, 1500);
+
+        expect(document.activeElement).toBe(opener);
     });
 });

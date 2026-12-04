@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { form, FormField, readonly } from '@angular/forms/signals';
 import { DatePickerModule } from '@anguless/angulux/datepicker';
@@ -15,6 +15,10 @@ import { RadioButtonModule } from '@anguless/angulux/radiobutton';
 import { SelectButtonModule } from '@anguless/angulux/selectbutton';
 import { ToggleButtonModule } from '@anguless/angulux/togglebutton';
 import { PopoverModule } from '@anguless/angulux/popover';
+import { ConfirmDialogModule } from '@anguless/angulux/confirmdialog';
+import { TabsModule } from '@anguless/angulux/tabs';
+import { ToastModule } from '@anguless/angulux/toast';
+import { ConfirmationService, MessageService } from '@anguless/angulux/api';
 
 /**
  * Scenes for defects a browser probe of a fresh consumer app found in a published version, one
@@ -40,12 +44,15 @@ import { PopoverModule } from '@anguless/angulux/popover';
  *   button, a toggle button and two radio buttons.
  * - `popover-tab`: a popover appended to the body, as it is by default, opened from a button inside
  *   a modal dialog, with a field after the button in the dialog.
+ * - `tabs-confirm-toast`: tabs in a modal dialog, a button that asks for a confirmation with the
+ *   default `defaultFocus`, and a button that shows a sticky toast.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule, PopoverModule],
+    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule, PopoverModule, ConfirmDialogModule, TabsModule, ToastModule],
+    providers: [ConfirmationService, MessageService],
     template: `
         <h1>angulux — probe findings</h1>
         @switch (kase) {
@@ -172,6 +179,28 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     </agl-dialog>
                 </section>
             }
+            @case ('tabs-confirm-toast') {
+                <section id="sec-tabs-confirm-toast">
+                    <agl-toast />
+                    <agl-confirmdialog />
+                    <button id="tct-open" type="button" (click)="settingsDialog.set(true)">Open the settings</button>
+                    <agl-dialog header="Settings" [modal]="true" [visible]="settingsDialog()" (visibleChange)="settingsDialog.set($event)">
+                        <agl-tabs value="general">
+                            <agl-tablist>
+                                <agl-tab value="general">General</agl-tab>
+                                <agl-tab value="privacy">Privacy</agl-tab>
+                            </agl-tablist>
+                            <agl-tabpanels>
+                                <agl-tabpanel value="general"><p>General settings</p></agl-tabpanel>
+                                <agl-tabpanel value="privacy"><p>Privacy settings</p></agl-tabpanel>
+                            </agl-tabpanels>
+                        </agl-tabs>
+                    </agl-dialog>
+                    <button id="tct-save" type="button" (click)="askToSave()">Save</button>
+                    <output id="tct-result">{{ saveResult() }}</output>
+                    <button id="tct-notify" type="button" (click)="notify()">Notify</button>
+                </section>
+            }
         }
     `
 })
@@ -188,6 +217,24 @@ export class Probes {
     secret: string | null = 'secret';
     readonly amount = new FormControl<number | null>(12);
     readonly amountValue = signal<number | null>(12);
+
+    readonly settingsDialog = signal(false);
+    readonly saveResult = signal('none');
+    private readonly confirmations = inject(ConfirmationService);
+    private readonly messages = inject(MessageService);
+
+    askToSave() {
+        this.confirmations.confirm({
+            header: 'Save the changes?',
+            message: 'They replace the saved version.',
+            accept: () => this.saveResult.set('accepted'),
+            reject: () => this.saveResult.set('rejected')
+        });
+    }
+
+    notify() {
+        this.messages.add({ severity: 'warn', summary: 'Check', detail: 'Something to check', sticky: true });
+    }
 
     readonly taskDialog = signal(false);
 
