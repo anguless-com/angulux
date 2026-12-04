@@ -14,6 +14,7 @@ import { ColorPickerModule } from '@anguless/angulux/colorpicker';
 import { RadioButtonModule } from '@anguless/angulux/radiobutton';
 import { SelectButtonModule } from '@anguless/angulux/selectbutton';
 import { ToggleButtonModule } from '@anguless/angulux/togglebutton';
+import { PopoverModule } from '@anguless/angulux/popover';
 
 /**
  * Scenes for defects a browser probe of a fresh consumer app found in a published version, one
@@ -37,12 +38,14 @@ import { ToggleButtonModule } from '@anguless/angulux/togglebutton';
  *   controls that had no readonly input: a date picker with a clear icon and an inline one with a
  *   time and a button bar, a password with its meter, a colour picker and an inline one, a select
  *   button, a toggle button and two radio buttons.
+ * - `popover-tab`: a popover appended to the body, as it is by default, opened from a button inside
+ *   a modal dialog, with a field after the button in the dialog.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule],
+    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule, PopoverModule],
     template: `
         <h1>angulux — probe findings</h1>
         @switch (kase) {
@@ -154,6 +157,21 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <output id="rc-value">{{ bookingValue() }}</output>
                 </section>
             }
+            @case ('popover-tab') {
+                <section id="sec-popover-tab">
+                    <button id="pt-open" type="button" (click)="taskDialog.set(true)">Open the dialog</button>
+                    <agl-dialog header="Edit the task" [modal]="true" [visible]="taskDialog()" (visibleChange)="taskDialog.set($event)">
+                        <button id="pt-note" type="button" (click)="note.toggle($event)">Add a note</button>
+                        <label for="pt-due">Due</label>
+                        <input id="pt-due" />
+                        <agl-popover #note>
+                            <label for="pt-text">Note</label>
+                            <input id="pt-text" />
+                            <button id="pt-done" type="button" (click)="note.hide()">Done</button>
+                        </agl-popover>
+                    </agl-dialog>
+                </section>
+            }
         }
     `
 })
@@ -170,6 +188,8 @@ export class Probes {
     secret: string | null = 'secret';
     readonly amount = new FormControl<number | null>(12);
     readonly amountValue = signal<number | null>(12);
+
+    readonly taskDialog = signal(false);
 
     readonly bookingLocked = signal(false);
     readonly sizes = ['Small', 'Medium', 'Large'];

@@ -829,7 +829,7 @@
         },
         "packages/angulux/src/popover/popover.ts": {
             "@angular-eslint/prefer-host-metadata-property": 1,
-            "@angular-eslint/template/click-events-have-key-events": 2,
+            "@angular-eslint/template/click-events-have-key-events": 1,
             "@angular-eslint/template/interactive-supports-focus": 1,
             "@angular-eslint/template/prefer-style-binding": 1,
             "@typescript-eslint/no-explicit-any": 18,

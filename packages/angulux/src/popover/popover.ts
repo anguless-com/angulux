@@ -53,6 +53,7 @@ const POPOVER_INSTANCE = new InjectionToken<Popover>('POPOVER_INSTANCE');
                 [style]="sx('root')"
                 [ngStyle]="style"
                 (click)="onOverlayClick($event)"
+                (keydown)="onKeydown($event)"
                 role="dialog"
                 [attr.aria-label]="ariaLabel"
                 [attr.aria-labelledBy]="ariaLabelledBy"
@@ -442,6 +443,22 @@ export class Popover extends BaseComponent<PopoverPassThrough> {
         }
         if (target && typeof target.focus === 'function' && target.isConnected) {
             target.focus();
+        }
+    }
+
+    /**
+     * Tab past the last control of the panel, or Shift+Tab before the first, leaves it as if the
+     * panel sat right after its target. The panel closes and hands focus back to the target; Tab
+     * then goes on from there to the next control, and Shift+Tab stops on the target. Appended to
+     * the body, as it is by default, the panel comes last in the document, so the browser went on
+     * to the end of the page, which in a modal dialog is behind its mask, where the dialog's focus
+     * trap never sees it.
+     */
+    onKeydown(event: KeyboardEvent) {
+        const inside = this.container && getFocusableElements(this.container);
+        if (event.key === 'Tab' && inside && this.target && (!inside.length || this.document.activeElement === inside[event.shiftKey ? 0 : inside.length - 1])) {
+            event.shiftKey && event.preventDefault();
+            this.hide();
         }
     }
 
