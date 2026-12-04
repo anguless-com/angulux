@@ -132,6 +132,10 @@ test('an input a declaration inherits is an input, not a missing one', () => {
     assert.deepEqual(call('check_usage', { module: 'datepicker', inputs: ['required', 'name', 'minDate'] }), { ok: true, problems: [] });
 });
 
+test('a model() is an input: [(value)] on Tabs is a binding, not a missing name', () => {
+    assert.deepEqual(call('check_usage', { module: 'tabs', inputs: ['value', 'scrollable'] }), { ok: true, problems: [] });
+});
+
 test('an inherited input is still checked: a name no class in the chain declares is reported', () => {
     // `maxDate` belongs to DatePicker; no class in Password's chain declares it.
     const result = call('check_usage', { module: 'password', inputs: ['maxDate', 'disabled'] });

@@ -15265,6 +15265,17 @@
                     "description": "Defines valid properties in Tab component.",
                     "inputs": [
                         {
+                            "name": "value",
+                            "field": "value",
+                            "type": "number | string | undefined",
+                            "description": "Value of tab.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
                             "name": "disabled",
                             "field": "disabled",
                             "type": "",
@@ -15276,7 +15287,17 @@
                             "signal": true
                         }
                     ],
-                    "outputs": [],
+                    "outputs": [
+                        {
+                            "name": "valueChange",
+                            "field": "value",
+                            "type": "number | string | undefined",
+                            "description": "Value of tab.",
+                            "group": "Props",
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
                     "slots": []
                 },
                 {
@@ -15319,9 +15340,30 @@
                             "defaultDeclared": true,
                             "deprecated": null,
                             "signal": true
+                        },
+                        {
+                            "name": "value",
+                            "field": "value",
+                            "type": "string | number | undefined",
+                            "description": "Value of the active tab.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
                         }
                     ],
-                    "outputs": [],
+                    "outputs": [
+                        {
+                            "name": "valueChange",
+                            "field": "value",
+                            "type": "string | number | undefined",
+                            "description": "Value of the active tab.",
+                            "group": "Props",
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
                     "slots": [
                         {
                             "name": "content",
@@ -15348,6 +15390,17 @@
                     "extends": "BaseComponent",
                     "description": "Tabs facilitates seamless switching between different views.",
                     "inputs": [
+                        {
+                            "name": "value",
+                            "field": "value",
+                            "type": "string | number | undefined",
+                            "description": "Value of the active tab.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        },
                         {
                             "name": "scrollable",
                             "field": "scrollable",
@@ -15404,7 +15457,17 @@
                             "signal": true
                         }
                     ],
-                    "outputs": [],
+                    "outputs": [
+                        {
+                            "name": "valueChange",
+                            "field": "value",
+                            "type": "string | number | undefined",
+                            "description": "Value of the active tab.",
+                            "group": "Props",
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
                     "slots": []
                 }
             ]
