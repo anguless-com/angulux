@@ -179,6 +179,15 @@ export class TabList extends BaseComponent<TabListPassThrough> {
         _content.scrollLeft = isRTL(_content) ? -1 * scrollLeft : scrollLeft;
     }
 
+    /**
+     * Makes a scroll into view stop short of the navigator buttons. They lie over the edges of
+     * the content, so a tab the arrow keys brought into view stopped at the edge, half under one.
+     */
+    padScroll() {
+        const nav = (this.prevButton ?? this.nextButton)?.nativeElement;
+        this.content.nativeElement.style.scrollPaddingInline = nav ? nav.offsetWidth + 'px' : '';
+    }
+
     updateButtonState() {
         const _content = this.content?.nativeElement;
         const _list = this.el?.nativeElement;

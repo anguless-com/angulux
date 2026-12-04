@@ -46,6 +46,7 @@ import { ConfirmationService, MessageService } from '@anguless/angulux/api';
  *   a modal dialog, with a field after the button in the dialog.
  * - `tabs-confirm-toast`: tabs in a modal dialog, a button that asks for a confirmation with the
  *   default `defaultFocus`, and a button that shows a sticky toast.
+ * - `tabs-scroll`: scrollable tabs with navigator buttons, ten tabs in a box too narrow for them.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
@@ -201,6 +202,17 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <button id="tct-notify" type="button" (click)="notify()">Notify</button>
                 </section>
             }
+            @case ('tabs-scroll') {
+                <section id="sec-tabs-scroll" style="width: 420px">
+                    <agl-tabs [value]="1" [scrollable]="true">
+                        <agl-tablist>
+                            @for (n of tabNumbers; track n) {
+                                <agl-tab [value]="n">Tab number {{ n }}</agl-tab>
+                            }
+                        </agl-tablist>
+                    </agl-tabs>
+                </section>
+            }
         }
     `
 })
@@ -217,6 +229,8 @@ export class Probes {
     secret: string | null = 'secret';
     readonly amount = new FormControl<number | null>(12);
     readonly amountValue = signal<number | null>(12);
+
+    readonly tabNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
     readonly settingsDialog = signal(false);
     readonly saveResult = signal('none');
