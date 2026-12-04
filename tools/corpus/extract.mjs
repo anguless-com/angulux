@@ -104,7 +104,7 @@ function docFor(node, text) {
     return block ? parseJsDoc(text.slice(block.pos, block.end)) : { ...EMPTY_DOC };
 }
 
-/** `x = input<T>()` / `input.required<T>()` / `output<T>()` — the signal-based style. */
+/** `x = input<T>()` / `input.required<T>()` / `output<T>()` / `model<T>()` — the signal-based style. */
 function signalCall(node, names) {
     if (!ts.isPropertyDeclaration(node) || !node.initializer) return null;
     if (!ts.isCallExpression(node.initializer)) return null;
@@ -242,6 +242,19 @@ export function extractFile(filePath) {
                     const { description, deprecated } = doc;
                     slots.push({ name: first.text, field: name, description, deprecated });
                 }
+                continue;
+            }
+
+            // `value = model<T>()` is Angular's two-way binding: an input under the member's name
+            // and an output under that name plus `Change`, which `[(value)]` binds. Read as neither,
+            // Tabs, Tab and TabPanel lost `value` from the corpus, and `check_usage` answered that
+            // `[(value)]` on agl-tabs binds nothing.
+            const modelCall = signalCall(member, ['model']);
+            if (modelCall) {
+                const input = { ...published(name, aliasOf(member, 'Input', modelCall, sourceFile)), type: typeTextOf(member, sourceFile, modelCall), ...doc, signal: true };
+                const { description, group, deprecated } = doc;
+                inputs.push(input);
+                outputs.push({ name: `${input.name}Change`, field: name, type: input.type, description, group, deprecated, signal: true });
                 continue;
             }
 

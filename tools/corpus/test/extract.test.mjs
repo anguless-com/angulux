@@ -201,3 +201,20 @@ test('the base class is recorded without its type arguments', () => {
     assert.equal(find('Button').extends, 'BaseComponent');
     assert.equal(extractFile(AUTOFOCUS)[0].extends, 'BaseComponent');
 });
+
+test('a model() is an input under its name and an output under the name plus Change', () => {
+    // Tabs, Tab and TabPanel publish `value = model()`. Read as neither an input nor an output,
+    // `value` was missing from the corpus and `[(value)]` on agl-tabs was answered "not an input".
+    const TABS = resolve(repoRoot, 'packages/angulux/src/tabs/tabs.ts');
+    const tabs = extractFile(TABS).find((d) => d.name === 'Tabs');
+    const models = (readFileSync(TABS, 'utf8').match(/=\s*model(\.required)?[<(]/g) || []).length;
+
+    const input = tabs.inputs.find((i) => i.name === 'value');
+    const output = tabs.outputs.find((o) => o.name === 'valueChange');
+
+    assert.ok(models > 0, 'tabs.ts is expected to contain a model()');
+    assert.equal(input?.signal, true);
+    assert.equal(input?.type, 'string | number | undefined');
+    assert.deepEqual([output?.field, output?.type, output?.signal], ['value', 'string | number | undefined', true]);
+});
+
