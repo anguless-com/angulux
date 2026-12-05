@@ -1486,6 +1486,7 @@ describe('Chip', () => {
         @for (tag of tags(); track tag) {
             <agl-chip [label]="tag" [removable]="true" (onRemove)="drop(tag)" />
         }
+        <button id="chip-after" type="button">After</button>
     `
 })
 class ChipFocusHost {
@@ -1507,23 +1508,29 @@ describe('Chip: removing from the keyboard', () => {
 
     afterEach(() => fixture.destroy());
 
-    it('hands focus back to where it came from, even when the list drops the chip', async () => {
+    it('moves focus on to the next stop, even when the list drops the chip', async () => {
         // Focus fell to <body> with the chip: a keyboard user started again from the top of the page.
-        const before = fixture.nativeElement.querySelector('#chip-before') as HTMLButtonElement;
-        before.focus();
         remove('red').focus();
         remove('red').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
         await fixture.whenStable();
 
         expect(fixture.componentInstance.tags()).toEqual(['green']);
-        expect(document.activeElement).toBe(before);
+        expect(document.activeElement).toBe(remove('green'));
 
-        remove('green').focus();
         remove('green').dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true }));
         await fixture.whenStable();
 
         expect(fixture.componentInstance.tags()).toEqual([]);
-        expect(document.activeElement).toBe(before);
+        expect(document.activeElement).toBe(fixture.nativeElement.querySelector('#chip-after'));
+    });
+
+    it('moves focus back to the stop before when nothing follows the chip', async () => {
+        (fixture.nativeElement.querySelector('#chip-after') as HTMLElement).hidden = true;
+        remove('green').focus();
+        remove('green').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        await fixture.whenStable();
+
+        expect(document.activeElement).toBe(remove('red'));
     });
 
     it('leaves focus alone when the chip is removed with the pointer from elsewhere', async () => {

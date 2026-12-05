@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, contentChild, EventEmitter, inject, InjectionToken, input, Input, NgModule, Output, signal, TemplateRef, ViewEncapsulation } from '@angular/core';
 import { MotionOptions } from '@anguless/angulux-motion';
+import { getFocusableElements } from '@anguless/angulux-utils';
 import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
@@ -77,8 +78,7 @@ const MESSAGE_INSTANCE = new InjectionToken<Message>('MESSAGE_INSTANCE');
         '[class.p-message-leave-active]': '!visible()',
         // A closed message only collapses to nothing on screen; inert takes its close button out of
         // the tab order and the message out of the accessibility tree (upstream 22.1.5).
-        '[attr.inert]': '!visible() ? "" : null',
-        '(focusin)': 'onFocusIn($event)'
+        '[attr.inert]': '!visible() ? "" : null'
     }
 })
 export class Message extends BaseComponent<MessagePassThrough> {
@@ -223,8 +223,6 @@ export class Message extends BaseComponent<MessagePassThrough> {
 
     private lifeTimer: ReturnType<typeof setTimeout> | undefined;
 
-    private returnFocus: HTMLElement | null = null;
-
     onInit() {
         if (this.life) {
             // It closed without a word: an app that drops a closed message from its list kept every
@@ -237,11 +235,6 @@ export class Message extends BaseComponent<MessagePassThrough> {
         clearTimeout(this.lifeTimer);
     }
 
-    onFocusIn(event: FocusEvent) {
-        const from = event.relatedTarget as HTMLElement | null;
-        if (from && !this.el.nativeElement.contains(from)) this.returnFocus = from;
-    }
-
     /**
      * Closes the message.
      * @param {Event} event - Browser event.
@@ -249,8 +242,8 @@ export class Message extends BaseComponent<MessagePassThrough> {
      */
     public close(event: Event) {
         // Closed from the keyboard, the message went inert with focus inside it, and focus fell to
-        // <body>: a keyboard user started again from the top of the page. It goes back where it was.
-        if (this.el.nativeElement.contains(this.document.activeElement) && this.returnFocus?.isConnected) this.returnFocus.focus({ preventScroll: true });
+        // <body>: a keyboard user started again from the top of the page. Focus goes on to the next stop.
+        keepFocusPlace(this.el.nativeElement, this.document);
         this.visible.set(false);
         this.onClose.emit({ originalEvent: event });
     }
@@ -263,6 +256,18 @@ export class Message extends BaseComponent<MessagePassThrough> {
             [this.size as string]: this.size
         });
     }
+}
+
+/**
+ * Before `host` hides with focus inside it, focus goes on to the element Tab would reach next, or to
+ * the one before it at the end of the page. Elements that are hidden or inside an inert container
+ * are passed over.
+ */
+function keepFocusPlace(host: HTMLElement, document: Document) {
+    if (!host.contains(document.activeElement)) return;
+    const stops = (getFocusableElements(document.body) as HTMLElement[]).filter((el) => !host.contains(el) && el.getClientRects().length && !el.closest('[inert]'));
+    const next = stops.find((el) => host.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) ?? stops.reverse().find((el) => host.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING);
+    next?.focus();
 }
 
 @NgModule({

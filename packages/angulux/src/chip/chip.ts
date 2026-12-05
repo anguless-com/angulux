@@ -14,6 +14,7 @@ import {
     TemplateRef,
     ViewEncapsulation
 } from '@angular/core';
+import { getFocusableElements } from '@anguless/angulux-utils';
 import { SharedModule, TranslationKeys } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
@@ -85,8 +86,7 @@ const CHIP_INSTANCE = new InjectionToken<Chip>('CHIP_INSTANCE');
         '[class]': "cn(cx('root'), styleClass)",
         '[style]': "sx('root')",
         '[attr.aria-label]': 'label',
-        '[attr.data-p]': 'dataP',
-        '(focusin)': 'onFocusIn($event)'
+        '[attr.data-p]': 'dataP'
     },
     hostDirectives: [Bind]
 })
@@ -213,17 +213,10 @@ export class Chip extends BaseComponent<ChipPassThrough> {
         }
     }
 
-    private returnFocus: HTMLElement | null = null;
-
-    onFocusIn(event: FocusEvent) {
-        const from = event.relatedTarget as HTMLElement | null;
-        if (from && !this.el.nativeElement.contains(from)) this.returnFocus = from;
-    }
-
     close(event: MouseEvent) {
         // Removed from the keyboard, the chip took focus with it and focus fell to <body>: a
-        // keyboard user started again from the top of the page. It goes back where it came from.
-        if (this.el.nativeElement.contains(this.document.activeElement) && this.returnFocus?.isConnected) this.returnFocus.focus({ preventScroll: true });
+        // keyboard user started again from the top of the page. Focus goes on to the next stop.
+        keepFocusPlace(this.el.nativeElement, this.document);
         this.visible = false;
         this.onRemove.emit(event);
     }
@@ -245,6 +238,18 @@ export class Chip extends BaseComponent<ChipPassThrough> {
             removable: this.removable
         });
     }
+}
+
+/**
+ * Before `host` hides with focus inside it, focus goes on to the element Tab would reach next, or to
+ * the one before it at the end of the page. Elements that are hidden or inside an inert container
+ * are passed over.
+ */
+function keepFocusPlace(host: HTMLElement, document: Document) {
+    if (!host.contains(document.activeElement)) return;
+    const stops = (getFocusableElements(document.body) as HTMLElement[]).filter((el) => !host.contains(el) && el.getClientRects().length && !el.closest('[inert]'));
+    const next = stops.find((el) => host.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) ?? stops.reverse().find((el) => host.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING);
+    next?.focus();
 }
 
 @NgModule({

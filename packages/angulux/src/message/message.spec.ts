@@ -1802,6 +1802,7 @@ describe('Message', () => {
         @if (shown()) {
             <agl-message severity="info" [closable]="true" [life]="life()" (onClose)="closed.push($event.originalEvent.type)">Saved</agl-message>
         }
+        <button id="msg-after" type="button">After</button>
     `
 })
 class MessageCloseHost {
@@ -1861,14 +1862,23 @@ describe('Message: closing by itself and from the keyboard', () => {
         });
     });
 
-    it('hands focus back to where it was before it came into the message', async () => {
+    it('moves focus on to the next stop when it closes with focus inside', async () => {
         // The closed message goes inert with focus inside it, and focus fell to <body>: a keyboard
         // user started again from the top of the page.
         await fixture.whenStable();
-        const before = fixture.nativeElement.querySelector('#msg-before') as HTMLButtonElement;
-        before.focus();
         closeButton().focus();
         closeButton().click();
+        await fixture.whenStable();
+
+        expect(fixture.componentInstance.closed).toEqual(['click']);
+        expect(document.activeElement).toBe(fixture.nativeElement.querySelector('#msg-after'));
+    });
+
+    it('leaves focus alone when it closes with focus elsewhere', async () => {
+        await fixture.whenStable();
+        const before = fixture.nativeElement.querySelector('#msg-before') as HTMLButtonElement;
+        before.focus();
+        closeButton().dispatchEvent(new MouseEvent('click', { bubbles: true }));
         await fixture.whenStable();
 
         expect(fixture.componentInstance.closed).toEqual(['click']);
