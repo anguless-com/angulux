@@ -63,6 +63,9 @@ import { ConfirmationService, MenuItem, MessageService } from '@anguless/angulux
  * - `menu-split-avatar`: a popup menu kept beside the button that opens it, with a button after it;
  *   a split button with no `expandAriaLabel` whose `onMenuHide` the page counts, with a button after
  *   it; an inline tiered menu; an avatar with an image and no name, and one with a name.
+ * - `select-color-tab`: a Select and a MultiSelect with no header, each with a list long enough to
+ *   scroll, and a ColorPicker, each named by a label for its inputId with its panel kept beside it
+ *   and a button after it; a Password with its strength meter.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
@@ -269,6 +272,21 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <agl-avatar id="msa-named" [image]="photo" ariaLabel="Ann" />
                 </section>
             }
+            @case ('select-color-tab') {
+                <section id="sec-select-color-tab">
+                    <label for="sct-select">Trip city</label>
+                    <agl-select inputId="sct-select" [options]="manyCities" [(ngModel)]="tripCity" placeholder="Pick a city" />
+                    <button id="sct-after-select" type="button">After the city</button>
+                    <label for="sct-multi">Stops</label>
+                    <agl-multiselect inputId="sct-multi" [options]="manyCities" [(ngModel)]="tripStops" [showHeader]="false" />
+                    <button id="sct-after-multi" type="button">After the stops</button>
+                    <label for="sct-color">Background</label>
+                    <agl-colorpicker inputId="sct-color" [(ngModel)]="tripColour" />
+                    <button id="sct-after-color" type="button">After the colour</button>
+                    <label for="sct-password">New password</label>
+                    <agl-password inputId="sct-password" [(ngModel)]="tripSecret" [feedback]="true" />
+                </section>
+            }
             @case ('tabs-scroll') {
                 <section id="sec-tabs-scroll" style="width: 420px">
                     <agl-tabs [value]="1" [scrollable]="true">
@@ -374,6 +392,12 @@ export class Probes {
 
     readonly formLocked = signal(false);
     readonly cities = ['Rome', 'Paris', 'Lisbon'];
+    // Long enough that the open list scrolls: Chrome lets the keyboard reach a scroller.
+    readonly manyCities = ['Amsterdam', 'Athens', 'Berlin', 'Bern', 'Dublin', 'Lisbon', 'London', 'Madrid', 'Oslo', 'Paris', 'Prague', 'Rome'];
+    tripCity: string | null = null;
+    tripStops: string[] = [];
+    tripColour = '336699';
+    tripSecret: string | null = null;
     readonly tripModel = signal({ city: 'Rome' as string | null, stops: ['Rome', 'Paris'], nights: 4 as number | null, insured: true });
     readonly trip = form(this.tripModel, (path) => {
         readonly(path, () => this.formLocked());

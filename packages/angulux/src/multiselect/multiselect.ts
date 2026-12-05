@@ -115,6 +115,8 @@ export const MULTISELECT_VALUE_ACCESSOR: any = {
         '[attr.aria-setsize]': 'ariaSetSize',
         '[attr.aria-posinset]': 'ariaPosInset',
         '[attr.aria-selected]': 'selected',
+        // A disabled option, or one past selectionLimit, was read as one the user could choose (upstream).
+        '[attr.aria-disabled]': 'disabled || null',
         '[attr.data-p-selected]': 'selected',
         '[attr.data-p-focused]': 'focused',
         '[attr.data-p-highlight]': 'selected',
@@ -1838,12 +1840,16 @@ export class MultiSelect extends BaseEditableHolder<MultiSelectPassThrough> {
 
                 event.preventDefault();
             } else {
+                // As in Select: the closing panel is inert before the browser's Tab moves on, or focus
+                // went into it (a focus guard, or the list when it scrolls) and fell to the page body.
+                const panel = this.overlayVisible ? (this.overlayViewChild?.overlayEl as HTMLElement | undefined) : undefined;
                 if (this.focusedOptionIndex() !== -1) {
                     const option = this.visibleOptions()[this.focusedOptionIndex()];
 
                     !this.isSelected(option) && this.onOptionSelect({ originalEvent: event, option });
                 }
 
+                panel && (panel.inert = true);
                 this.overlayVisible && this.hide(this.filter);
             }
         }

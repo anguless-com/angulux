@@ -537,7 +537,11 @@ export class Overlay extends BaseComponent {
     container = signal<any>(undefined);
 
     onOverlayBeforeEnter(event: MotionEvent) {
-        if (this.overlayEl) this.overlayEl.style.pointerEvents = '';
+        if (this.overlayEl) {
+            this.overlayEl.style.pointerEvents = '';
+            // Select and MultiSelect make a panel closed by Tab inert, so the browser's Tab skips it.
+            this.overlayEl.inert = false;
+        }
         this.handleEvents('onBeforeShow', { overlay: this.overlayEl, target: this.targetEl, mode: this.overlayMode });
         this.container.set(this.overlayEl || event.element);
         this.show(this.overlayEl, true);

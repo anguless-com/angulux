@@ -83,6 +83,7 @@ export const SELECT_VALUE_ACCESSOR: any = {
             [attr.aria-setsize]="ariaSetSize"
             [attr.aria-posinset]="ariaPosInset"
             [attr.aria-selected]="selected"
+            [attr.aria-disabled]="disabled || null"
             [attr.data-p-focused]="focused"
             [attr.data-p-highlight]="selected"
             [attr.data-p-selected]="selected"
@@ -196,8 +197,8 @@ export class SelectItem extends BaseComponent {
             [attr.aria-disabled]="$disabled()"
             [attr.id]="inputId"
             role="combobox"
-            [attr.aria-label]="ariaLabel || (label() === 'p-emptylabel' ? undefined : label())"
-            [attr.aria-labelledby]="ariaLabelledBy"
+            [attr.aria-label]="ariaLabel || (labelForId() || label() === 'p-emptylabel' ? undefined : label())"
+            [attr.aria-labelledby]="ariaLabelledBy || (ariaLabel ? undefined : labelForId())"
             [attr.aria-haspopup]="'listbox'"
             [attr.aria-expanded]="overlayVisible ?? false"
             [attr.aria-controls]="overlayVisible ? id + '_list' : null"
@@ -1212,6 +1213,21 @@ export class Select extends BaseInput<SelectPassThrough> implements AfterViewIni
         }
         this.updatePlaceHolderForFloatingLabel();
         this.bindLabelClickListener();
+        this.findLabelFor();
+    }
+
+    /**
+     * The id of a label naming inputId, which then names the combobox. The non-editable Select's
+     * inputId sits on a span, which a label cannot name natively, so the combobox was named by its
+     * aria-label, the placeholder or the chosen option, and the label was never read (upstream).
+     * A label without an id gets one.
+     */
+    labelForId = signal<string | undefined>(undefined);
+
+    private findLabelFor() {
+        if (!isPlatformBrowser(this.platformId) || !this.inputId || this.editable) return;
+        const label = this.document.querySelector(`label[for="${CSS.escape(this.inputId)}"]`);
+        if (label) this.labelForId.set((label.id ||= this.id + '_label'));
     }
 
     private labelClickListener: (() => void) | null = null;
@@ -1502,6 +1518,8 @@ export class Select extends BaseInput<SelectPassThrough> implements AfterViewIni
     }
 
     onInputFocus(event: Event) {
+        // A label drawn after the Select, in another view, is there by the time it takes focus.
+        this.labelForId() || this.findLabelFor();
         if (this.$disabled()) {
             // For ScreenReaders
             return;
@@ -1919,10 +1937,17 @@ export class Select extends BaseInput<SelectPassThrough> implements AfterViewIni
                 // Focus was moved into the panel, so the Tab is handled here.
                 event.stopPropagation();
             } else {
+                // The panel sits right after the combobox unless it is appended elsewhere, and it stayed
+                // in the tab order while it left: the browser's Tab went to its first focus guard, or to
+                // its list when the list scrolls (Chrome lets the keyboard reach a scroller), and focus
+                // fell to the page body when the panel was removed. It is inert from here; the overlay
+                // lifts that when it opens again. Read before picking the option, which closes it.
+                const panel = this.overlayVisible ? (this.overlayViewChild?.overlayEl as HTMLElement | undefined) : undefined;
                 if (this.focusedOptionIndex() !== -1 && this.overlayVisible) {
                     const option = this.visibleOptions()[this.focusedOptionIndex()];
                     this.onOptionSelect(event, option);
                 }
+                panel && (panel.inert = true);
                 this.overlayVisible && this.hide(this.filter);
             }
         }

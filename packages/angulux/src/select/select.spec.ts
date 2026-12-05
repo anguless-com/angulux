@@ -4246,3 +4246,88 @@ describe('Select — position of an option in the set', () => {
         expect(instance.getAriaPosInset(options.length + 3)).toBe(options.length + 3 - 3 + 1);
     });
 });
+
+/*
+ * A consumer-app probe on 22.7.4 found that a label naming inputId did not name the combobox, which
+ * is a span; that Tab from the open list, with the panel kept beside the combobox, went into the
+ * closing panel (a focus guard, or the list when it scrolls) and fell to the page body when the panel
+ * was removed; and that a disabled option was not marked as one.
+ */
+@Component({
+    imports: [Select, FormsModule],
+    template: `
+        <label for="sel-label-in">Country</label>
+        <agl-select inputId="sel-label-in" [options]="options" [(ngModel)]="value" optionLabel="name" optionDisabled="off" placeholder="Pick one" />
+        <button id="sel-after" type="button">After</button>
+        <label id="own-id" for="sel-named">Region label</label>
+        <agl-select inputId="sel-named" ariaLabel="Region" [options]="options" [(ngModel)]="value" optionLabel="name" />
+        <agl-select inputId="sel-unlabelled" [options]="options" [(ngModel)]="value" optionLabel="name" placeholder="Pick one" />
+    `
+})
+class TestSelectLabelTabComponent {
+    value: unknown = null;
+    options = [{ name: 'Brazil' }, { name: 'Chile', off: true }];
+}
+
+describe('Select — named by its label, and Tab from the open list', () => {
+    let fixture: ComponentFixture<TestSelectLabelTabComponent>;
+    const el = <T extends HTMLElement>(selector: string) => (fixture.nativeElement as HTMLElement).querySelector(selector) as T;
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [TestSelectLabelTabComponent], providers: [provideZonelessChangeDetection()] });
+        fixture = TestBed.createComponent(TestSelectLabelTabComponent);
+        await fixture.whenStable();
+    });
+
+    it('is named by a label for its inputId, not by the placeholder', () => {
+        const label = el<HTMLLabelElement>('label[for="sel-label-in"]');
+        const combobox = el('#sel-label-in');
+
+        expect(label.id).withContext('the label gets an id').not.toBe('');
+        expect(combobox.getAttribute('aria-labelledby')).toBe(label.id);
+        expect(combobox.getAttribute('aria-label')).withContext('the placeholder no longer names it').toBeNull();
+    });
+
+    it('keeps ariaLabel over a label, and the placeholder when there is no label', () => {
+        expect(el('#sel-named').getAttribute('aria-label')).toBe('Region');
+        expect(el('#sel-named').getAttribute('aria-labelledby')).toBeNull();
+        expect(el<HTMLLabelElement>('#own-id').id).withContext('an id of its own is kept').toBe('own-id');
+        expect(el('#sel-unlabelled').getAttribute('aria-label')).toBe('Pick one');
+        expect(el('#sel-unlabelled').getAttribute('aria-labelledby')).toBeNull();
+    });
+
+    it('marks a disabled option with aria-disabled', async () => {
+        const host = el('#sel-label-in').closest('agl-select') as HTMLElement;
+        el('#sel-label-in').click();
+        await waitUntil(() => host.querySelectorAll('[role="listbox"] [role="option"]').length === 2, fixture);
+        const options = Array.from(host.querySelectorAll('[role="listbox"] [role="option"]'));
+
+        expect(options.map((option) => option.getAttribute('aria-disabled'))).toEqual([null, 'true']);
+    });
+
+    // Its focus guards, and its list when the list scrolls, were stops the browser's Tab went to.
+    // Tab with an option focused picks it, and that closed the panel before this was looked at.
+    it('takes the closing panel out of the tab order before Tab moves on, and puts it back when it opens again', async () => {
+        const combobox = el('#sel-label-in');
+        const host = combobox.closest('agl-select') as HTMLElement;
+        const listbox = () => host.querySelector('[role="listbox"]');
+        const inert = () => !!listbox()?.closest('[inert]');
+        combobox.click();
+        await waitUntil(() => !!listbox(), fixture);
+
+        expect(inert()).withContext('open').toBe(false);
+
+        combobox.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown', key: 'ArrowDown', bubbles: true }));
+        combobox.dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab', key: 'Tab', bubbles: true }));
+
+        expect(inert()).withContext('closing, at once').toBe(true);
+        expect(fixture.componentInstance.value).withContext('the focused option is picked').toEqual({ name: 'Brazil' });
+        await waitUntil(() => !listbox(), fixture);
+        expect(combobox.getAttribute('aria-expanded')).toBe('false');
+
+        combobox.click();
+        await waitUntil(() => !!listbox() && !inert(), fixture);
+        expect(listbox()).withContext('open again').not.toBeNull();
+        expect(inert()).withContext('open again').toBe(false);
+    });
+});

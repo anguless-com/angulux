@@ -2578,3 +2578,43 @@ describe('Password clear icon', () => {
         expect(fixture.componentInstance.control.value).toBe('three');
     });
 });
+
+/*
+ * A consumer-app probe on 22.7.4: the strength the panel shows while the user types was never
+ * announced. It is now a status region.
+ */
+@Component({
+    imports: [Password, FormsModule],
+    template: `<agl-password inputId="pw-strength" [(ngModel)]="value" [feedback]="true" />`
+})
+class StrengthStatusPasswordHost {
+    value: string | null = null;
+}
+
+describe('Password strength', () => {
+    it('is read out through a status region as it changes', async () => {
+        TestBed.configureTestingModule({ imports: [StrengthStatusPasswordHost], providers: [provideZonelessChangeDetection()] });
+        const fixture = TestBed.createComponent(StrengthStatusPasswordHost);
+        await fixture.whenStable();
+        const instance = fixture.debugElement.query(By.directive(Password)).componentInstance as Password;
+        const field = (fixture.nativeElement as HTMLElement).querySelector('#pw-strength') as HTMLInputElement;
+        // Other specs leave overlays in the page, so this reads every status region.
+        const said = () => Array.from(document.querySelectorAll('[role="status"]')).map((region) => region.textContent?.trim());
+
+        // The meter follows keyup, as typing does.
+        field.dispatchEvent(new Event('focus'));
+        field.value = 'ab';
+        field.dispatchEvent(new Event('input'));
+        field.dispatchEvent(new KeyboardEvent('keyup', { key: 'b', bubbles: true }));
+        await waitUntil(() => said().includes(instance.weakText()), fixture);
+
+        expect(said()).withContext('weak').toContain(instance.weakText());
+
+        field.value = 'Cd12345!xyZab';
+        field.dispatchEvent(new Event('input'));
+        field.dispatchEvent(new KeyboardEvent('keyup', { key: 'b', bubbles: true }));
+        await waitUntil(() => said().includes(instance.strongText()), fixture);
+
+        expect(said()).withContext('strong').toContain(instance.strongText());
+    });
+});

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewChecked, booleanAttribute, ChangeDetectionStrategy, Component, computed, ElementRef, EventEmitter, forwardRef, inject, InjectionToken, input, Input, NgModule, Output, TemplateRef, ViewChild, ViewEncapsulation } from '@angular/core';
+import { AfterViewChecked, booleanAttribute, ChangeDetectionStrategy, Component, computed, ElementRef, EventEmitter, forwardRef, inject, InjectionToken, input, Input, NgModule, Output, signal, TemplateRef, ViewChild, ViewEncapsulation } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { MotionOptions } from '@anguless/angulux-motion';
@@ -68,7 +68,7 @@ const COLORPICKER_INSTANCE = new InjectionToken<ColorPicker>('COLORPICKER_INSTAN
             (focus)="onInputFocus()"
             [attr.id]="inputId"
             [style.backgroundColor]="inputBgColor"
-            [attr.aria-label]="ariaLabel"
+            [attr.aria-label]="labelled() ? null : ariaLabel"
             [aglAutoFocus]="autofocus"
             [aglBind]="ptm('preview')"
         />
@@ -525,8 +525,16 @@ export class ColorPicker extends BaseEditableHolder<ColorPickerPassThrough> impl
                 event.preventDefault();
                 break;
 
-            case 'Escape':
             case 'Tab':
+                // The panel sits right after the input unless it is appended elsewhere, and the
+                // browser's Tab went into it while it closed: focus fell to the page body when it
+                // was removed. Its handles leave the tab order first, as in DatePicker.
+                this.colorHandleViewChild && (this.colorHandleViewChild.nativeElement.tabIndex = -1);
+                this.hueHandleViewChild && (this.hueHandleViewChild.nativeElement.tabIndex = -1);
+                this.hide();
+                break;
+
+            case 'Escape':
                 this.hide();
                 break;
 
@@ -767,7 +775,15 @@ export class ColorPicker extends BaseEditableHolder<ColorPickerPassThrough> impl
             this.updateColorSelector();
             this.updateUI();
         }
+        this.labelled.set(!!this.inputViewChild?.nativeElement.labels?.length);
     }
+
+    /**
+     * Whether a label of the app's own names the input, with for= or around it. The default
+     * aria-label then stays off: it won over the label, so every ColorPicker was read as "Select a
+     * color" whatever its label said (upstream).
+     */
+    labelled = signal(false);
 
     /**
      * @override
