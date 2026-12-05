@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DebugElement, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DebugElement, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SharedModule } from '@anguless/angulux/api';
@@ -1792,5 +1792,86 @@ describe('Message', () => {
             expect(callOrder.indexOf('onInit')).toBeLessThan(callOrder.indexOf('onAfterContentInit'));
             expect(callOrder.indexOf('onAfterContentInit')).toBeLessThan(callOrder.indexOf('onAfterViewInit'));
         });
+    });
+});
+
+@Component({
+    imports: [Message],
+    template: `
+        <button id="msg-before" type="button">Before</button>
+        @if (shown()) {
+            <agl-message severity="info" [closable]="true" [life]="life()" (onClose)="closed.push($event.originalEvent.type)">Saved</agl-message>
+        }
+    `
+})
+class MessageCloseHost {
+    life = signal<number | undefined>(undefined);
+    shown = signal(true);
+    closed: string[] = [];
+}
+
+describe('Message: closing by itself and from the keyboard', () => {
+    let fixture: ComponentFixture<MessageCloseHost>;
+    const closeButton = () => fixture.nativeElement.querySelector('agl-message button') as HTMLButtonElement;
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [MessageCloseHost], providers: [provideZonelessChangeDetection(), provideAngulux()] }).compileComponents();
+        fixture = TestBed.createComponent(MessageCloseHost);
+    });
+
+    afterEach(() => fixture.destroy());
+
+    describe('life', () => {
+        beforeEach(() => jasmine.clock().install());
+        afterEach(() => jasmine.clock().uninstall());
+
+        it('says so once when life runs out, so a list can drop the message', () => {
+            // It closed without a word: an app that drops a closed message from its list kept every
+            // message that ran out.
+            fixture.componentInstance.life.set(800);
+            fixture.detectChanges();
+
+            jasmine.clock().tick(799);
+            expect(fixture.componentInstance.closed).toEqual([]);
+            jasmine.clock().tick(1);
+            expect(fixture.componentInstance.closed).toEqual(['life']);
+            jasmine.clock().tick(5000);
+            expect(fixture.componentInstance.closed).toEqual(['life']);
+        });
+
+        it('does not say so again when the user closed it before life ran out', () => {
+            fixture.componentInstance.life.set(800);
+            fixture.detectChanges();
+
+            closeButton().click();
+            jasmine.clock().tick(1000);
+
+            expect(fixture.componentInstance.closed).toEqual(['click']);
+        });
+
+        it('says nothing once it is gone from the page', () => {
+            fixture.componentInstance.life.set(800);
+            fixture.detectChanges();
+
+            fixture.componentInstance.shown.set(false);
+            fixture.detectChanges();
+            jasmine.clock().tick(1000);
+
+            expect(fixture.componentInstance.closed).toEqual([]);
+        });
+    });
+
+    it('hands focus back to where it was before it came into the message', async () => {
+        // The closed message goes inert with focus inside it, and focus fell to <body>: a keyboard
+        // user started again from the top of the page.
+        await fixture.whenStable();
+        const before = fixture.nativeElement.querySelector('#msg-before') as HTMLButtonElement;
+        before.focus();
+        closeButton().focus();
+        closeButton().click();
+        await fixture.whenStable();
+
+        expect(fixture.componentInstance.closed).toEqual(['click']);
+        expect(document.activeElement).toBe(before);
     });
 });

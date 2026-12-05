@@ -160,6 +160,8 @@ export class Textarea extends BaseModelHolder<TextareaPassThrough> {
         this.updateState();
     }
 
+    private lastHeight: string | undefined;
+
     resize(event?: Event) {
         this.el.nativeElement.style.height = 'auto';
         this.el.nativeElement.style.height = this.el.nativeElement.scrollHeight + 'px';
@@ -171,7 +173,13 @@ export class Textarea extends BaseModelHolder<TextareaPassThrough> {
             this.el.nativeElement.style.overflow = 'hidden';
         }
 
-        this.onResize.emit(event || {});
+        // Every change-detection pass ends here through onAfterViewChecked, and each one emitted: a
+        // handler that wrote a signal the page shows started another pass, until Angular stopped the
+        // loop with NG0103. Only a height that changed is a resize.
+        if (event || this.el.nativeElement.style.height !== this.lastHeight) {
+            this.lastHeight = this.el.nativeElement.style.height;
+            this.onResize.emit(event || {});
+        }
     }
 
     updateState() {

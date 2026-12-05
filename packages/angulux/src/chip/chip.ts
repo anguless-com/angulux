@@ -85,7 +85,8 @@ const CHIP_INSTANCE = new InjectionToken<Chip>('CHIP_INSTANCE');
         '[class]': "cn(cx('root'), styleClass)",
         '[style]': "sx('root')",
         '[attr.aria-label]': 'label',
-        '[attr.data-p]': 'dataP'
+        '[attr.data-p]': 'dataP',
+        '(focusin)': 'onFocusIn($event)'
     },
     hostDirectives: [Bind]
 })
@@ -212,13 +213,25 @@ export class Chip extends BaseComponent<ChipPassThrough> {
         }
     }
 
+    private returnFocus: HTMLElement | null = null;
+
+    onFocusIn(event: FocusEvent) {
+        const from = event.relatedTarget as HTMLElement | null;
+        if (from && !this.el.nativeElement.contains(from)) this.returnFocus = from;
+    }
+
     close(event: MouseEvent) {
+        // Removed from the keyboard, the chip took focus with it and focus fell to <body>: a
+        // keyboard user started again from the top of the page. It goes back where it came from.
+        if (this.el.nativeElement.contains(this.document.activeElement) && this.returnFocus?.isConnected) this.returnFocus.focus({ preventScroll: true });
         this.visible = false;
         this.onRemove.emit(event);
     }
 
     onKeydown(event) {
-        if (event.key === 'Enter' || event.key === 'Backspace') {
+        // The remove icon is a role="button", and a button answers Space as well as Enter.
+        if (event.key === 'Enter' || event.key === 'Backspace' || event.key === ' ') {
+            event.preventDefault();
             this.close(event);
         }
     }

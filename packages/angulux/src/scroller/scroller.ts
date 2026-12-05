@@ -664,11 +664,34 @@ export class Scroller extends BaseComponent<VirtualScrollerPassThrough> {
             setTimeout(() => {
                 this.setSpacerSize();
                 this.setSize();
+                this.clampFirst();
                 this.calculateOptions();
                 this.calculateAutoSize();
                 this.cd.detectChanges();
             }, 1);
         }
+    }
+
+    /**
+     * The items shrank below the rendered range while the list was scrolled far down (a filter,
+     * fewer results): the content stayed translated past the end of the new list, so nothing
+     * rendered and no scroll position was left to correct it. The range starts at the last full view.
+     */
+    clampFirst() {
+        const { numItemsInViewport } = this.calculateNumItems();
+        const clamp = (first: number, count: number, num: number) => Math.min(first, Math.max(0, count - num));
+        const count = this._items?.length ?? 0;
+        if (this.both) {
+            const rows = clamp(this.first.rows, count, numItemsInViewport.rows);
+            const cols = clamp(this.first.cols, (this._columns || this._items?.[0])?.length ?? 0, numItemsInViewport.cols);
+            if (rows === this.first.rows && cols === this.first.cols) return;
+            this.first = { rows, cols };
+        } else {
+            const first = clamp(this.first, count, numItemsInViewport);
+            if (first === this.first) return;
+            this.first = first;
+        }
+        this.setContentPosition(null);
     }
 
     setContentEl(el?: HTMLElement) {

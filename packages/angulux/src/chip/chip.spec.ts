@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
@@ -538,10 +538,21 @@ describe('Chip', () => {
             spyOn(component, 'onRemove');
             const removeIconElement = fixture.debugElement.query(By.css('[data-pc-section="removeicon"]'));
 
-            const spaceEvent = new KeyboardEvent('keydown', { key: ' ' });
-            removeIconElement.nativeElement.dispatchEvent(spaceEvent);
+            const letterEvent = new KeyboardEvent('keydown', { key: 'a' });
+            removeIconElement.nativeElement.dispatchEvent(letterEvent);
 
             expect(component.onRemove).not.toHaveBeenCalled();
+        });
+
+        it('removes on Space, as a role="button" does, without scrolling the page', async () => {
+            spyOn(component, 'onRemove');
+            const removeIconElement = fixture.debugElement.query(By.css('[data-pc-section="removeicon"]'));
+
+            const spaceEvent = new KeyboardEvent('keydown', { key: ' ', cancelable: true });
+            removeIconElement.nativeElement.dispatchEvent(spaceEvent);
+
+            expect(component.onRemove).toHaveBeenCalled();
+            expect(spaceEvent.defaultPrevented).toBe(true);
         });
     });
 
@@ -890,10 +901,17 @@ describe('Chip', () => {
             chipComponent.onKeydown(backspaceEvent);
             expect(chipComponent.close).toHaveBeenCalledWith(backspaceEvent as any);
 
-            // Test other key (should not trigger close)
+            // Test Space key (two events compare equal, so check the very one)
             const spaceEvent = new KeyboardEvent('keydown', { key: ' ' });
             (chipComponent.close as jasmine.Spy).calls.reset();
             chipComponent.onKeydown(spaceEvent);
+            expect(chipComponent.close).toHaveBeenCalledTimes(1);
+            expect((chipComponent.close as jasmine.Spy).calls.mostRecent().args[0]).toBe(spaceEvent);
+
+            // Test other key (should not trigger close)
+            const tabEvent = new KeyboardEvent('keydown', { key: 'Tab' });
+            (chipComponent.close as jasmine.Spy).calls.reset();
+            chipComponent.onKeydown(tabEvent);
             expect(chipComponent.close).not.toHaveBeenCalled();
         });
     });
@@ -1458,5 +1476,63 @@ describe('Chip', () => {
             const hidden = style.inlineStyles.root({ instance: { visible: false } } as any) as any;
             expect(hidden.display).toBe('none');
         });
+    });
+});
+
+@Component({
+    imports: [Chip],
+    template: `
+        <button id="chip-before" type="button">Before</button>
+        @for (tag of tags(); track tag) {
+            <agl-chip [label]="tag" [removable]="true" (onRemove)="drop(tag)" />
+        }
+    `
+})
+class ChipFocusHost {
+    tags = signal(['red', 'green']);
+    drop(tag: string) {
+        this.tags.update((tags) => tags.filter((t) => t !== tag));
+    }
+}
+
+describe('Chip: removing from the keyboard', () => {
+    let fixture: ComponentFixture<ChipFocusHost>;
+    const remove = (tag: string) => fixture.nativeElement.querySelector(`agl-chip[aria-label="${tag}"] [data-pc-section="removeicon"]`) as HTMLElement;
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [ChipFocusHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(ChipFocusHost);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('hands focus back to where it came from, even when the list drops the chip', async () => {
+        // Focus fell to <body> with the chip: a keyboard user started again from the top of the page.
+        const before = fixture.nativeElement.querySelector('#chip-before') as HTMLButtonElement;
+        before.focus();
+        remove('red').focus();
+        remove('red').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        await fixture.whenStable();
+
+        expect(fixture.componentInstance.tags()).toEqual(['green']);
+        expect(document.activeElement).toBe(before);
+
+        remove('green').focus();
+        remove('green').dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true }));
+        await fixture.whenStable();
+
+        expect(fixture.componentInstance.tags()).toEqual([]);
+        expect(document.activeElement).toBe(before);
+    });
+
+    it('leaves focus alone when the chip is removed with the pointer from elsewhere', async () => {
+        const before = fixture.nativeElement.querySelector('#chip-before') as HTMLButtonElement;
+        before.focus();
+        remove('green').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        await fixture.whenStable();
+
+        expect(fixture.componentInstance.tags()).toEqual(['red']);
+        expect(document.activeElement).toBe(before);
     });
 });

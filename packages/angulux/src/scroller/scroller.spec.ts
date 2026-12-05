@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DebugElement, input, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DebugElement, input, provideZonelessChangeDetection, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
@@ -4325,5 +4325,75 @@ describe('Scroller', () => {
                 }
             });
         });
+    });
+});
+
+const manyItems = (n: number) => Array.from({ length: n }, (_, i) => `Item ${i}`);
+
+@Component({
+    imports: [Scroller],
+    template: `
+        <agl-scroller [items]="items()" [itemSize]="40" scrollHeight="200px">
+            <ng-template #item let-item>
+                <div class="row" style="height: 40px">{{ item }}</div>
+            </ng-template>
+        </agl-scroller>
+    `
+})
+class ScrollerShrinkHost {
+    items = signal(manyItems(10000));
+    scroller = viewChild.required(Scroller);
+}
+
+describe('Scroller: the items shrink while the list is scrolled far down', () => {
+    let fixture: ComponentFixture<ScrollerShrinkHost>;
+    const rows = () => Array.from(fixture.nativeElement.querySelectorAll('.row') as NodeListOf<HTMLElement>).map((r) => r.textContent!.trim());
+    const viewport = () => fixture.componentInstance.scroller().elementViewChild!.nativeElement as HTMLElement;
+    const shown = () => {
+        const box = viewport().getBoundingClientRect();
+        return Array.from(fixture.nativeElement.querySelectorAll('.row') as NodeListOf<HTMLElement>)
+            .filter((r) => {
+                const b = r.getBoundingClientRect();
+                return b.bottom > box.top + 1 && b.top < box.bottom - 1;
+            })
+            .map((r) => r.textContent!.trim());
+    };
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [ScrollerShrinkHost], providers: [provideZonelessChangeDetection(), provideAngulux()] }).compileComponents();
+        fixture = TestBed.createComponent(ScrollerShrinkHost);
+        await fixture.whenStable();
+        await waitUntil(() => rows().includes('Item 0'), fixture);
+        fixture.componentInstance.scroller().scrollToIndex(5000);
+        await waitUntil(() => shown().includes('Item 5000'), fixture);
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('shows what is left when fewer items remain than the rows scrolled past', async () => {
+        // The content stayed translated past the end of the five items, and the list showed nothing.
+        fixture.componentInstance.items.set(manyItems(5));
+        // The rows of the old list fill the viewport until the new one renders: wait for the first row.
+        await waitUntil(() => shown()[0] === 'Item 0', fixture);
+
+        expect(shown()).toEqual(['Item 0', 'Item 1', 'Item 2', 'Item 3', 'Item 4']);
+    });
+
+    it('shows the end of the list when it shrinks to fewer items than the rows scrolled past', async () => {
+        fixture.componentInstance.items.set(manyItems(3000));
+        await waitUntil(() => shown().includes('Item 2999'), fixture);
+
+        expect(shown().at(-1)).toBe('Item 2999');
+        expect(shown().length).toBeGreaterThanOrEqual(5);
+    });
+
+    it('keeps the place when the rows on screen are still there', async () => {
+        fixture.componentInstance.items.set(manyItems(8000));
+        const spacer = () => fixture.componentInstance.scroller().spacerStyle?.['height'];
+        await waitUntil(() => spacer() === `${8000 * 40}px`, fixture);
+        await fixture.whenStable();
+
+        expect(fixture.componentInstance.scroller().first).toBeGreaterThan(4000);
+        expect(shown()).toContain('Item 5000');
     });
 });

@@ -77,7 +77,8 @@ const MESSAGE_INSTANCE = new InjectionToken<Message>('MESSAGE_INSTANCE');
         '[class.p-message-leave-active]': '!visible()',
         // A closed message only collapses to nothing on screen; inert takes its close button out of
         // the tab order and the message out of the accessibility tree (upstream 22.1.5).
-        '[attr.inert]': '!visible() ? "" : null'
+        '[attr.inert]': '!visible() ? "" : null',
+        '(focusin)': 'onFocusIn($event)'
     }
 })
 export class Message extends BaseComponent<MessagePassThrough> {
@@ -181,7 +182,8 @@ export class Message extends BaseComponent<MessagePassThrough> {
         };
     });
     /**
-     * Emits when the message is closed.
+     * Emits when the message is closed: by its close button, by `close()`, or when `life` runs out.
+     * In the last case `originalEvent` is an event of type `life` that no user caused.
      * @param {{ originalEvent: Event }} event - The event object containing the original event.
      * @group Emits
      */
@@ -219,12 +221,25 @@ export class Message extends BaseComponent<MessagePassThrough> {
         this.close(event);
     };
 
+    private lifeTimer: ReturnType<typeof setTimeout> | undefined;
+
+    private returnFocus: HTMLElement | null = null;
+
     onInit() {
         if (this.life) {
-            setTimeout(() => {
-                this.visible.set(false);
-            }, this.life);
+            // It closed without a word: an app that drops a closed message from its list kept every
+            // message that ran out, each still in the page, collapsed and inert.
+            this.lifeTimer = setTimeout(() => this.visible() && this.close(new CustomEvent('life')), this.life);
         }
+    }
+
+    onDestroy() {
+        clearTimeout(this.lifeTimer);
+    }
+
+    onFocusIn(event: FocusEvent) {
+        const from = event.relatedTarget as HTMLElement | null;
+        if (from && !this.el.nativeElement.contains(from)) this.returnFocus = from;
     }
 
     /**
@@ -233,6 +248,9 @@ export class Message extends BaseComponent<MessagePassThrough> {
      * @group Method
      */
     public close(event: Event) {
+        // Closed from the keyboard, the message went inert with focus inside it, and focus fell to
+        // <body>: a keyboard user started again from the top of the page. It goes back where it was.
+        if (this.el.nativeElement.contains(this.document.activeElement) && this.returnFocus?.isConnected) this.returnFocus.focus({ preventScroll: true });
         this.visible.set(false);
         this.onClose.emit({ originalEvent: event });
     }
