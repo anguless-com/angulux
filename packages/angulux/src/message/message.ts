@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, contentChild, EventEmitter, inject, InjectionToken, input, Input, NgModule, Output, signal, TemplateRef, ViewEncapsulation } from '@angular/core';
 import { MotionOptions } from '@anguless/angulux-motion';
-import { getFocusableElements } from '@anguless/angulux-utils';
 import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
@@ -265,9 +264,10 @@ export class Message extends BaseComponent<MessagePassThrough> {
  */
 function keepFocusPlace(host: HTMLElement, document: Document) {
     if (!host.contains(document.activeElement)) return;
-    const stops = (getFocusableElements(document.body) as HTMLElement[]).filter((el) => !host.contains(el) && el.getClientRects().length && !el.closest('[inert]'));
-    const next = stops.find((el) => host.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) ?? stops.reverse().find((el) => host.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING);
-    next?.focus();
+    const stops = [...document.querySelectorAll<HTMLElement>('a[href],button,input,select,textarea,[tabindex]')].filter((el) => el.tabIndex >= 0 && !el.matches(':disabled') && !host.contains(el) && el.getClientRects().length && !el.closest('[inert]'));
+    // 4 is Node.DOCUMENT_POSITION_FOLLOWING; the stops are in document order, so the last one precedes the host.
+    const next = stops.findIndex((el) => host.compareDocumentPosition(el) & 4);
+    (next < 0 ? stops.at(-1) : stops[next])?.focus();
 }
 
 @NgModule({
