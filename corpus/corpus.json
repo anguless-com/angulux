@@ -1,7 +1,7 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "083fe8ecded4fea4d1f255d827b30a5638b40cd80b71f6f144b3b330aaca0b56",
+        "sourceHash": "c9eeecd9e359ad841611b3be77e1e246c469309236f3e651ae967be220cd0f97",
         "closureCount": 65
     },
     "modules": [
@@ -12367,7 +12367,7 @@
                             "name": "expandAriaLabel",
                             "field": "expandAriaLabel",
                             "type": "string | undefined",
-                            "description": "Defines a string that labels the expand button for accessibility.",
+                            "description": "Defines a string that labels the expand button for accessibility. Without it the button is named by the `moreOptions` aria translation, 'More options' by default.",
                             "group": "Props",
                             "default": null,
                             "defaultDeclared": false,

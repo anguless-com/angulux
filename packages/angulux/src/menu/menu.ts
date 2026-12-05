@@ -190,7 +190,7 @@ export class MenuItemContent extends BaseComponent {
                     [aglBind]="ptm('list')"
                     role="menu"
                     [attr.id]="id + '_list'"
-                    [attr.tabindex]="getTabIndexValue()"
+                    [attr.tabindex]="popup && !visible ? -1 : getTabIndexValue()"
                     [attr.data-pc-section]="'menu'"
                     [attr.aria-activedescendant]="activedescendant()"
                     [attr.aria-label]="ariaLabel"
@@ -651,6 +651,10 @@ export class Menu extends BaseComponent<MenuPassThrough> {
                 if (this.popup) {
                     focus(this.target);
                     this.hide();
+                    // Tab goes on from the trigger, and a popup kept beside it (appendTo 'self') comes
+                    // next: its list took focus back and then left, dropping focus on the page body.
+                    // The closing list leaves the tab order now, before the browser moves focus.
+                    this.cd.detectChanges();
                 }
                 this.overlayVisible && this.hide();
                 break;
@@ -744,6 +748,10 @@ export class Menu extends BaseComponent<MenuPassThrough> {
         if (!item.url && !item.routerLink) {
             originalEvent.preventDefault();
         }
+
+        // A click puts focus on the list of a popup that is about to go, which left it on the page
+        // body. It goes back to what opened the menu, as Enter does, before the command can move it.
+        this.popup && this.container?.contains(this.document.activeElement) && focus(this.target);
 
         if (item.command) {
             item.command({

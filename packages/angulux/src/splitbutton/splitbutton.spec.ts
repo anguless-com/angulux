@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
 import { MenuItem } from '@anguless/angulux/api';
+import { AnguluxConfig } from '@anguless/angulux/config';
 import { ButtonDirective } from '@anguless/angulux/button';
 import { TieredMenu } from '@anguless/angulux/tieredmenu';
 import { SplitButton } from './splitbutton';
@@ -572,16 +573,15 @@ describe('SplitButton', () => {
         });
 
         it('should hide menu when default button is clicked', async () => {
-            // First show the menu
-            splitButtonInstance.onShow();
-            await fixture.whenStable();
-            fixture.detectChanges();
+            // First open the menu. Calling onShow() alone marked it expanded with no menu open, and
+            // the test then passed only because hide() of a closed menu told onHide.
+            dropdownButton.click();
+            await waitUntil(() => !!document.querySelector('[role="menu"]'), fixture);
             expect(splitButtonInstance.isExpanded()).toBe(true);
 
             // Then click default button to hide it
             defaultButton.click();
-            await fixture.whenStable();
-            fixture.detectChanges();
+            await waitUntil(() => !splitButtonInstance.isExpanded(), fixture);
 
             expect(splitButtonInstance.isExpanded()).toBe(false);
         });
@@ -683,6 +683,38 @@ describe('SplitButton', () => {
                 await waitUntil(() => document.activeElement === dropdownButton, fixture);
 
                 expect(document.activeElement).toBe(dropdownButton);
+            });
+
+            // onMenuHide came two or three times for one close: from hide(), again after the closing
+            // motion, and from every click of the main button, which hides a menu that is not open.
+            it('tells onMenuHide once for each close, and not for a click of the main button', async () => {
+                const hidden = spyOn(component, 'onMenuHide');
+                defaultButton.click();
+                await fixture.whenStable();
+                expect(hidden).withContext('main button, menu closed').not.toHaveBeenCalled();
+
+                press(await openFromDropdownButton(), 'Escape');
+                await waitUntil(() => !menu(), fixture);
+                expect(hidden).withContext('one Escape').toHaveBeenCalledTimes(1);
+
+                const list = await openFromDropdownButton();
+                press(list, 'ArrowDown');
+                await fixture.whenStable();
+                press(list, 'Enter');
+                await waitUntil(() => !menu(), fixture);
+                expect(hidden).withContext('one Escape, one item chosen').toHaveBeenCalledTimes(2);
+            });
+
+            // The menu is appended to the body, so Tab from it left the page: focus fell to the body.
+            // Tab now goes on from the dropdown button, to whatever follows the SplitButton.
+            it('puts focus on the dropdown button before Tab from the menu goes on', async () => {
+                const list = await openFromDropdownButton();
+
+                press(list, 'Tab');
+
+                expect(document.activeElement).withContext('focus, at once').toBe(dropdownButton);
+                expect(list.tabIndex).withContext('the closing menu leaves the tab order').toBe(-1);
+                await waitUntil(() => !menu(), fixture);
             });
 
             it('goes back to the dropdown button when an item is chosen with Enter', async () => {
@@ -1105,6 +1137,31 @@ describe('SplitButton', () => {
 
             // Check isExpanded signal instead of DOM attribute directly
             expect(splitButtonInstance.isExpanded()).toBe(true);
+        });
+
+        // WCAG 4.1.2: the dropdown button shows only an icon. Without expandAriaLabel it had no name,
+        // and a screen reader announced "button, collapsed, has popup".
+        it('names the dropdown button "More options" until expandAriaLabel or the translation names it', async () => {
+            expect(dropdownButton.getAttribute('aria-label')).withContext('default').toBe('More options');
+
+            TestBed.inject(AnguluxConfig).setTranslation({ aria: { moreOptions: 'Other options' } });
+            component.label = 'Save as';
+            fixture.changeDetectorRef.markForCheck();
+            await fixture.whenStable();
+            fixture.detectChanges();
+            expect(dropdownButton.getAttribute('aria-label')).withContext('aria.moreOptions translation').toBe('Other options');
+
+            component.expandAriaLabel = 'Other ways to save';
+            fixture.changeDetectorRef.markForCheck();
+            await fixture.whenStable();
+            fixture.detectChanges();
+            expect(dropdownButton.getAttribute('aria-label')).withContext('expandAriaLabel').toBe('Other ways to save');
+
+            component.menuButtonProps = { ariaLabel: 'From props' };
+            fixture.changeDetectorRef.markForCheck();
+            await fixture.whenStable();
+            fixture.detectChanges();
+            expect(dropdownButton.getAttribute('aria-label')).withContext('menuButtonProps.ariaLabel').toBe('From props');
         });
 
         it('should handle expandAriaLabel', async () => {

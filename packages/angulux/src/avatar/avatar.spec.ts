@@ -40,7 +40,7 @@ class TestIconAvatarComponent {
 })
 class TestImageAvatarComponent {
     image = '/path/to/avatar.jpg';
-    ariaLabel = 'User Avatar';
+    ariaLabel: string | undefined = 'User Avatar';
     imageError: Event | null = null as any;
 
     onImageError(event: Event) {
@@ -362,6 +362,17 @@ describe('Avatar', () => {
         it('should set aria-label on image', () => {
             const imageElement = fixture.debugElement.query(By.css('img'));
             expect(imageElement.nativeElement.getAttribute('aria-label')).toBe('User Avatar');
+        });
+
+        // WCAG 1.1.1: the img had no alt, so a screen reader read out its file name or "image".
+        it('gives the image the ariaLabel as alt text, and an empty alt when nothing names it', async () => {
+            const img = () => fixture.debugElement.query(By.css('img')).nativeElement as HTMLImageElement;
+            expect(img().getAttribute('alt')).withContext('named').toBe('User Avatar');
+
+            component.ariaLabel = undefined;
+            fixture.changeDetectorRef.markForCheck();
+            await fixture.whenStable();
+            expect(img().getAttribute('alt')).withContext('unnamed: decoration').toBe('');
         });
 
         it('should handle image error event', async () => {

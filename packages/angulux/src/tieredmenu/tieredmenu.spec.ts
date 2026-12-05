@@ -399,6 +399,33 @@ describe('TieredMenu', () => {
                 return menu()!;
             }
 
+            // onHide came from hide() and again after the closing motion, and hide() of a popup that
+            // was not open told it too: a listener counted two or three for one close.
+            it('tells onHide once when the open popup closes, and not when hide() finds it closed', async () => {
+                const hidden = spyOn(popupTieredMenu.onHide, 'emit');
+                popupTieredMenu.hide();
+                expect(hidden).withContext('closed popup').not.toHaveBeenCalled();
+
+                press(await openFromButton(), 'Escape');
+                await waitUntil(() => !popupTieredMenu.render(), popupFixture);
+
+                expect(hidden).withContext('after the closing motion').toHaveBeenCalledTimes(1);
+            });
+
+            // Tab left from wherever the open list was placed: from a list appended to the body (a
+            // SplitButton's menu) focus fell to the page body. Focus is on the opener, and the
+            // closing list out of the tab order, before the browser carries out the Tab.
+            it('moves focus to the opener and takes the closing list out of the tab order before Tab goes on', async () => {
+                const list = await openFromButton();
+                expect(list.tabIndex).withContext('the open list is in the tab order').toBe(0);
+
+                press(list, 'Tab');
+
+                expect(document.activeElement).withContext('focus, at once').toBe(opener());
+                expect(list.tabIndex).withContext('the closing list, at once').toBe(-1);
+                await waitUntil(() => !popupTieredMenu.render(), popupFixture);
+            });
+
             it('goes back to the opener on Escape', async () => {
                 press(await openFromButton(), 'Escape');
                 await waitUntil(() => document.activeElement === opener(), popupFixture);
@@ -837,6 +864,21 @@ describe('TieredMenu', () => {
 
             expect(focusSpy).toHaveBeenCalled();
             expect(tieredMenu.focused).toBe(true);
+        });
+
+        // WCAG 2.4.7: Tab into an inline menu showed no focus at all. The list draws no ring of its
+        // own, and no item was marked until an arrow key moved to one.
+        it('marks the first item when focus comes into an inline menu, as Menu does', async () => {
+            const list = fixture.debugElement.query(By.css('ul[role="menu"]')).nativeElement as HTMLElement;
+            const items = () => Array.from(list.querySelectorAll<HTMLElement>(':scope > li[role="menuitem"]'));
+
+            list.focus();
+            await waitUntil(() => list.getAttribute('aria-activedescendant') === items()[0].id, fixture);
+            expect(items()[0].getAttribute('data-p-focused')).withContext('File carries the focus ring').toBe('true');
+
+            list.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown', key: 'ArrowDown', bubbles: true }));
+            await waitUntil(() => list.getAttribute('aria-activedescendant') === items()[1].id, fixture);
+            expect(items()[1].getAttribute('aria-label')).withContext('ArrowDown goes on to the next item').toBe('Edit');
         });
 
         it('should handle blur management', async () => {

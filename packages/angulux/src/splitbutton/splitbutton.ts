@@ -20,7 +20,7 @@ import {
 } from '@angular/core';
 import { MotionOptions } from '@anguless/angulux-motion';
 import { uuid } from '@anguless/angulux-utils';
-import { MenuItem, SharedModule, TooltipOptions } from '@anguless/angulux/api';
+import { MenuItem, SharedModule, TooltipOptions, TranslationKeys } from '@anguless/angulux/api';
 import { AutoFocus } from '@anguless/angulux/autofocus';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
@@ -109,7 +109,7 @@ type SplitButtonIconPosition = 'left' | 'right';
             (click)="onDropdownButtonClick($event)"
             (keydown)="onDropdownButtonKeydown($event)"
             [disabled]="menuButtonDisabled"
-            [attr.aria-label]="menuButtonProps?.['ariaLabel'] || expandAriaLabel"
+            [attr.aria-label]="menuButtonAriaLabel"
             [attr.aria-haspopup]="menuButtonProps?.['ariaHasPopup'] || true"
             [attr.aria-expanded]="menuButtonProps?.['ariaExpanded'] || isExpanded()"
             [attr.aria-controls]="menuButtonProps?.['ariaControls'] || ariaId"
@@ -253,7 +253,7 @@ export class SplitButton extends BaseComponent<SplitButtonPassThrough> {
      */
     @Input() dir: string | undefined;
     /**
-     * Defines a string that labels the expand button for accessibility.
+     * Defines a string that labels the expand button for accessibility. Without it the button is named by the `moreOptions` aria translation, 'More options' by default.
      * @group Props
      */
     @Input() expandAriaLabel: string | undefined;
@@ -373,6 +373,11 @@ export class SplitButton extends BaseComponent<SplitButtonPassThrough> {
 
     onInit() {
         this.ariaId = uuid('pn_id_');
+    }
+
+    /** The dropdown button shows only an icon, so it always needs a name. Without menuButtonProps.ariaLabel or expandAriaLabel it had none. */
+    protected get menuButtonAriaLabel() {
+        return this.menuButtonProps?.['ariaLabel'] || this.expandAriaLabel || (this.config.getTranslation(TranslationKeys.ARIA)?.moreOptions ?? 'More options');
     }
 
     onDefaultButtonClick(event: MouseEvent) {
