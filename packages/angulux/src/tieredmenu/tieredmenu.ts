@@ -470,7 +470,7 @@ export class TieredMenuSub extends BaseComponent<TieredMenuPassThrough> {
                     [items]="processedItems"
                     [itemTemplate]="itemTemplate()"
                     [menuId]="id"
-                    [tabindex]="!disabled ? tabindex : -1"
+                    [tabindex]="!disabled && (visible || !popup) ? tabindex : -1"
                     [ariaLabel]="ariaLabel"
                     [ariaLabelledBy]="ariaLabelledBy"
                     [baseZIndex]="baseZIndex"
@@ -1012,7 +1012,12 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
             !grouped && this.onItemChange({ originalEvent: event, processedItem });
         }
 
-        this.hide();
+        // Tab out of an open popup goes on from what opened it. The popup list kept focus to the
+        // end, so Tab left from wherever the list was placed: from a list appended to the body (a
+        // SplitButton's menu) focus fell to the page body. The closing list leaves the tab order
+        // now, before the browser moves focus, so Tab from the trigger does not land on it.
+        this.hide(event, this.popup);
+        this.popup && this.cd.detectChanges();
     }
 
     onEnterKey(event: KeyboardEvent) {
@@ -1057,8 +1062,11 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
 
     onMenuFocus(event: any) {
         this.focused = true;
+        // Tab into an inline menu showed no focus: the list draws no ring of its own and no item
+        // was marked until an arrow key. The first item takes the focus ring, as in Menu.
         if (this.focusedItemInfo().index === -1 && !this.popup) {
-            // this.onArrowDownKey(event);
+            const index = this.findFirstFocusedItemIndex();
+            index !== -1 && this.changeFocusedItemIndex(event, index);
         }
     }
 
@@ -1097,7 +1105,6 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
         this.restoreOverlayAppend();
         this.onOverlayHide();
         this.render.set(false);
-        this.onHide.emit({});
     }
 
     relativeAlign: boolean = false;
@@ -1142,7 +1149,10 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
      */
     hide(event?, isFocus?: boolean) {
         if (this.popup) {
-            this.onHide.emit({});
+            // onHide is told once, when an open popup starts to close. It was also told after the
+            // closing motion, and by every hide() of a popup that was not open (a SplitButton calls
+            // hide() on each click of its main button), so a listener counted two or three.
+            this.visible && this.onHide.emit({});
             this.visible = false;
         }
         this.activeItemPath.set([]);

@@ -179,7 +179,6 @@
             "no-restricted-syntax/redundant-standalone": 1
         },
         "packages/angulux/src/avatar/avatar.ts": {
-            "@angular-eslint/template/alt-text": 1,
             "@angular-eslint/template/prefer-class-binding": 1,
             "@angular-eslint/template/prefer-control-flow": 3,
             "no-restricted-imports": 1,

@@ -144,4 +144,6 @@ export interface Aria {
     browseFiles?: string;
     maximizeLabel?: string;
     minimizeLabel?: string;
+    /** The button of a SplitButton that opens its menu, when expandAriaLabel does not name it. Without it: 'More options'. */
+    moreOptions?: string;
 }

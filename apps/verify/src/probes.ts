@@ -23,7 +23,10 @@ import { MessageModule } from '@anguless/angulux/message';
 import { PaginatorModule } from '@anguless/angulux/paginator';
 import { TextareaModule } from '@anguless/angulux/textarea';
 import { ScrollerModule } from '@anguless/angulux/scroller';
-import { ConfirmationService, MessageService } from '@anguless/angulux/api';
+import { SplitButtonModule } from '@anguless/angulux/splitbutton';
+import { AvatarModule } from '@anguless/angulux/avatar';
+import { TieredMenuModule } from '@anguless/angulux/tieredmenu';
+import { ConfirmationService, MenuItem, MessageService } from '@anguless/angulux/api';
 
 /**
  * Scenes for defects a browser probe of a fresh consumer app found in a published version, one
@@ -57,12 +60,15 @@ import { ConfirmationService, MessageService } from '@anguless/angulux/api';
  * - `paginator-jump`: a paginator with both jump-to-page controls and a rows-per-page choice.
  * - `textarea-scroller`: a textarea with `autoResize` whose `onResize` writes a signal the page
  *   shows, and a virtual scroller over ten thousand rows that a button cuts to five.
+ * - `menu-split-avatar`: a popup menu kept beside the button that opens it, with a button after it;
+ *   a split button with no `expandAriaLabel` whose `onMenuHide` the page counts, with a button after
+ *   it; an inline tiered menu; an avatar with an image and no name, and one with a name.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule, PopoverModule, ConfirmDialogModule, TabsModule, ToastModule, ChipModule, MessageModule, PaginatorModule, TextareaModule, ScrollerModule],
+    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule, PopoverModule, ConfirmDialogModule, TabsModule, ToastModule, ChipModule, MessageModule, PaginatorModule, TextareaModule, ScrollerModule, SplitButtonModule, AvatarModule, TieredMenuModule],
     providers: [ConfirmationService, MessageService],
     template: `
         <h1>angulux — probe findings</h1>
@@ -248,6 +254,21 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <button id="tsc-few" type="button" (click)="listRows.set(fiveRows)">Keep five rows</button>
                 </section>
             }
+            @case ('menu-split-avatar') {
+                <section id="sec-menu-split-avatar">
+                    <button id="msa-before" type="button">Before the menu</button>
+                    <button id="msa-open" type="button" aria-haspopup="menu" (click)="actionsMenu.toggle($event)">Actions</button>
+                    <agl-menu #actionsMenu [model]="menuActions" [popup]="true" ariaLabel="Actions" />
+                    <button id="msa-after" type="button">After the menu</button>
+                    <output id="msa-ran">{{ ran().join(',') }}</output>
+                    <agl-splitbutton id="msa-split" label="Save" [model]="splitActions" (onClick)="runAction('save')" (onMenuHide)="menuHides.set(menuHides() + 1)" />
+                    <output id="msa-hides">{{ menuHides() }}</output>
+                    <button id="msa-after-split" type="button">After the split button</button>
+                    <agl-tieredmenu id="msa-tiered" [model]="tieredActions" ariaLabel="Document" />
+                    <agl-avatar id="msa-photo" [image]="photo" />
+                    <agl-avatar id="msa-named" [image]="photo" ariaLabel="Ann" />
+                </section>
+            }
             @case ('tabs-scroll') {
                 <section id="sec-tabs-scroll" style="width: 420px">
                     <agl-tabs [value]="1" [scrollable]="true">
@@ -299,6 +320,23 @@ export class Probes {
     readonly resizes = signal(0);
     readonly listRows = signal(Array.from({ length: 10000 }, (_, i) => `Row ${i}`));
     readonly fiveRows = ['Row 0', 'Row 1', 'Row 2', 'Row 3', 'Row 4'];
+
+    readonly ran = signal<string[]>([]);
+    readonly menuHides = signal(0);
+    readonly menuActions: MenuItem[] = [
+        { label: 'Edit', command: () => this.runAction('edit') },
+        { label: 'Delete', command: () => this.runAction('delete') }
+    ];
+    readonly splitActions: MenuItem[] = [
+        { label: 'Update', command: () => this.runAction('update') },
+        { label: 'Remove', command: () => this.runAction('remove') }
+    ];
+    readonly tieredActions: MenuItem[] = [{ label: 'File', items: [{ label: 'New' }, { label: 'Open' }] }, { label: 'Print' }];
+    readonly photo = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="#369"/></svg>');
+
+    runAction(action: string) {
+        this.ran.update((ran) => [...ran, action]);
+    }
 
     readonly settingsDialog = signal(false);
     readonly saveResult = signal('none');

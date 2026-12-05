@@ -7,6 +7,24 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MenuItem, OverlayService, SharedModule } from '@anguless/angulux/api';
 import { provideAngulux } from '@anguless/angulux/config';
 import { Menu } from './menu';
+import { waitUntil } from '../spec-helpers';
+
+// A popup menu kept beside its trigger (appendTo 'self'), with a stop after it.
+@Component({
+    imports: [Menu],
+    template: `
+        <button id="menu-trigger" type="button" (click)="menu.toggle($event)">Actions</button>
+        <agl-menu #menu [model]="items" [popup]="true" />
+        <button id="menu-after" type="button">After</button>
+    `
+})
+class MenuBesideTriggerHost {
+    ran: string[] = [];
+    items: MenuItem[] = [
+        { label: 'Edit', command: () => this.ran.push('edit') },
+        { label: 'Delete', command: () => this.ran.push('delete') }
+    ];
+}
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -2141,6 +2159,50 @@ describe('Menu', () => {
                     context: jasmine.objectContaining({ focused: false })
                 })
             );
+        });
+    });
+    // WCAG 2.4.3: closing the popup must not leave focus on the page body.
+    describe('focus when a popup kept beside its trigger closes', () => {
+        let host: ComponentFixture<MenuBesideTriggerHost>;
+        const list = () => host.nativeElement.querySelector('[role="menu"]') as HTMLElement | null;
+        const trigger = () => host.nativeElement.querySelector('#menu-trigger') as HTMLButtonElement;
+
+        beforeEach(async () => {
+            host = TestBed.createComponent(MenuBesideTriggerHost);
+            await host.whenStable();
+            trigger().click();
+            await waitUntil(() => !!list() && document.activeElement === list(), host);
+        });
+
+        // Tab moved focus to the trigger and the browser went on to the next stop: the closing list,
+        // which then left. The list has to be out of the tab order when the keydown returns.
+        it('takes the closing list out of the tab order before Tab moves on from the trigger', () => {
+            const menuList = list()!;
+            expect(menuList.getAttribute('tabindex')).withContext('open').toBe('0');
+
+            menuList.dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab', key: 'Tab', bubbles: true }));
+
+            expect(document.activeElement).withContext('focus').toBe(trigger());
+            expect(menuList.getAttribute('tabindex')).withContext('closing, at once').toBe('-1');
+        });
+
+        it('gives focus back to the trigger when an item is clicked', async () => {
+            const edit = list()!.querySelector('[role="menuitem"] [class*="item-content"]') as HTMLElement;
+            edit.click();
+            await waitUntil(() => !list(), host);
+
+            expect(host.componentInstance.ran).toEqual(['edit']);
+            expect(document.activeElement).toBe(trigger());
+        });
+
+        it('lets a command that moves focus keep it', async () => {
+            const after = host.nativeElement.querySelector('#menu-after') as HTMLButtonElement;
+            host.componentInstance.items[1].command = () => after.focus();
+            const del = list()!.querySelectorAll('[role="menuitem"] [class*="item-content"]')[1] as HTMLElement;
+            del.click();
+            await waitUntil(() => !list(), host);
+
+            expect(document.activeElement).toBe(after);
         });
     });
 });
