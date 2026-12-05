@@ -761,6 +761,19 @@ describe('Paginator', () => {
             expect(lastButton.nativeElement.hasAttribute('aria-label')).toBe(true);
         });
 
+        it('names the jump-to-page controls on the elements that take focus', () => {
+            // The dropdown's label went on the agl-select host, which takes no focus: the combobox
+            // read out its value ("1") as its name. The number input had no name at all.
+            component.showJumpToPageDropdown = true;
+            component.showJumpToPageInput = true;
+            fixture.detectChanges();
+
+            const host = fixture.nativeElement.querySelector('agl-select.p-paginator-jtp-dropdown') as HTMLElement;
+            expect(host.hasAttribute('aria-label')).toBe(false);
+            expect(host.querySelector('[role=combobox]')?.getAttribute('aria-label')).toBe('Jump to Page Dropdown');
+            expect(fixture.nativeElement.querySelector('agl-inputnumber input')?.getAttribute('aria-label')).toBe('Jump to Page Input');
+        });
+
         it('should have proper ARIA labels for page links', () => {
             const pageLinks = fixture.debugElement.queryAll(By.css('.p-paginator-page'));
             pageLinks.forEach((link, index) => {

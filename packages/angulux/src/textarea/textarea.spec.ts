@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DebugElement, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DebugElement, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -209,8 +209,8 @@ describe('Textarea', () => {
 
             const initialCount = component.resizeEventCount;
 
-            // Trigger resize by changing content
-            component.content = 'This is a very long text that should trigger resize functionality';
+            // Trigger resize by changing content: more lines than the three rows hold
+            component.content = 'Line 1\nLine 2\nLine 3\nLine 4\nLine 5\nLine 6';
             fixture.changeDetectorRef.markForCheck();
             await fixture.whenStable();
             fixture.detectChanges();
@@ -736,5 +736,70 @@ describe('Textarea — many textareas in one view', () => {
         const areas: HTMLTextAreaElement[] = Array.from(fixture.nativeElement.querySelectorAll('textarea'));
 
         expect(areas.every((area) => area.classList.contains('p-filled'))).toBe(true);
+    });
+});
+
+@Component({
+    imports: [Textarea],
+    template: `
+        <textarea aglTextarea [autoResize]="true" rows="1" cols="30" (onResize)="resizes.set(resizes() + 1)"></textarea>
+        <p id="resizes">{{ resizes() }}</p>
+        <p>{{ other() }}</p>
+    `
+})
+class TextareaResizeCountHost {
+    resizes = signal(0);
+    other = signal(0);
+}
+
+describe('Textarea: onResize', () => {
+    let fixture: ComponentFixture<TextareaResizeCountHost>;
+    const textarea = () => fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
+    const type = (value: string) => {
+        textarea().value = value;
+        textarea().dispatchEvent(new Event('input'));
+    };
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [TextareaResizeCountHost], providers: [provideZonelessChangeDetection(), provideAngulux()] }).compileComponents();
+        fixture = TestBed.createComponent(TextareaResizeCountHost);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('fires when the height changes, not after every change detection', async () => {
+        // A handler that wrote a signal the page shows started another pass, which fired it again,
+        // until Angular stopped the loop with NG0103.
+        const settledCount = fixture.componentInstance.resizes();
+        expect(settledCount).toBeLessThanOrEqual(1);
+
+        fixture.componentInstance.other.set(1);
+        await fixture.whenStable();
+        fixture.componentInstance.other.set(2);
+        await fixture.whenStable();
+        expect(fixture.componentInstance.resizes()).toBe(settledCount);
+
+        type('one\ntwo\nthree\nfour');
+        await fixture.whenStable();
+        expect(fixture.componentInstance.resizes()).toBe(settledCount + 1);
+
+        type('one\ntwo\nthree\nFOUR');
+        await fixture.whenStable();
+        expect(fixture.componentInstance.resizes()).toBe(settledCount + 1);
+
+        type('');
+        await fixture.whenStable();
+        expect(fixture.componentInstance.resizes()).toBe(settledCount + 2);
+    });
+
+    it('fires every time resize() is called with an event', async () => {
+        const before = fixture.componentInstance.resizes();
+        const directive = fixture.debugElement.children[0].injector.get(Textarea);
+
+        directive.resize(new Event('resize'));
+        directive.resize(new Event('resize'));
+
+        expect(fixture.componentInstance.resizes()).toBe(before + 2);
     });
 });

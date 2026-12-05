@@ -18,6 +18,11 @@ import { PopoverModule } from '@anguless/angulux/popover';
 import { ConfirmDialogModule } from '@anguless/angulux/confirmdialog';
 import { TabsModule } from '@anguless/angulux/tabs';
 import { ToastModule } from '@anguless/angulux/toast';
+import { ChipModule } from '@anguless/angulux/chip';
+import { MessageModule } from '@anguless/angulux/message';
+import { PaginatorModule } from '@anguless/angulux/paginator';
+import { TextareaModule } from '@anguless/angulux/textarea';
+import { ScrollerModule } from '@anguless/angulux/scroller';
 import { ConfirmationService, MessageService } from '@anguless/angulux/api';
 
 /**
@@ -47,12 +52,17 @@ import { ConfirmationService, MessageService } from '@anguless/angulux/api';
  * - `tabs-confirm-toast`: tabs in a modal dialog, a button that asks for a confirmation with the
  *   default `defaultFocus`, and a button that shows a sticky toast.
  * - `tabs-scroll`: scrollable tabs with navigator buttons, ten tabs in a box too narrow for them.
+ * - `chip-message-close`: removable chips in a list the page drops them from, a closable message
+ *   the page leaves in place, and messages with a `life` the page drops when they say they closed.
+ * - `paginator-jump`: a paginator with both jump-to-page controls and a rows-per-page choice.
+ * - `textarea-scroller`: a textarea with `autoResize` whose `onResize` writes a signal the page
+ *   shows, and a virtual scroller over ten thousand rows that a button cuts to five.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule, PopoverModule, ConfirmDialogModule, TabsModule, ToastModule],
+    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule, PopoverModule, ConfirmDialogModule, TabsModule, ToastModule, ChipModule, MessageModule, PaginatorModule, TextareaModule, ScrollerModule],
     providers: [ConfirmationService, MessageService],
     template: `
         <h1>angulux — probe findings</h1>
@@ -202,6 +212,42 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <button id="tct-notify" type="button" (click)="notify()">Notify</button>
                 </section>
             }
+            @case ('chip-message-close') {
+                <section id="sec-chip-message-close">
+                    <button id="cmc-before" type="button">Before the tags</button>
+                    @for (tag of tags(); track tag) {
+                        <agl-chip [label]="tag" [removable]="true" (onRemove)="dropTag(tag)" />
+                    }
+                    <output id="cmc-tags">{{ tags().join(',') }}</output>
+                    <button id="cmc-before-note" type="button">Before the note</button>
+                    <agl-message id="cmc-note" severity="info" [closable]="true" (onClose)="noteCloses.set(noteCloses() + 1)">Saved</agl-message>
+                    <output id="cmc-note-closes">{{ noteCloses() }}</output>
+                    <button id="cmc-notify" type="button" (click)="addNote()">Notify</button>
+                    @for (note of notes(); track note) {
+                        <agl-message class="cmc-timed" severity="success" [life]="600" (onClose)="dropNote(note)">{{ note }}</agl-message>
+                    }
+                    <output id="cmc-notes">{{ notes().length }}</output>
+                </section>
+            }
+            @case ('paginator-jump') {
+                <section id="sec-paginator-jump">
+                    <agl-paginator [rows]="10" [totalRecords]="95" [showJumpToPageInput]="true" [showJumpToPageDropdown]="true" [rowsPerPageOptions]="[10, 20]" />
+                </section>
+            }
+            @case ('textarea-scroller') {
+                <section id="sec-textarea-scroller">
+                    <label for="tsc-note">Note</label>
+                    <textarea id="tsc-note" aglTextarea [autoResize]="true" rows="1" cols="30" (onResize)="resizes.set(resizes() + 1)"></textarea>
+                    <output id="tsc-resizes">{{ resizes() }}</output>
+                    <agl-scroller #list [items]="listRows()" [itemSize]="40" scrollHeight="200px">
+                        <ng-template #item let-row>
+                            <div class="tsc-row" style="height: 40px">{{ row }}</div>
+                        </ng-template>
+                    </agl-scroller>
+                    <button id="tsc-far" type="button" (click)="list.scrollToIndex(5000)">Go far down</button>
+                    <button id="tsc-few" type="button" (click)="listRows.set(fiveRows)">Keep five rows</button>
+                </section>
+            }
             @case ('tabs-scroll') {
                 <section id="sec-tabs-scroll" style="width: 420px">
                     <agl-tabs [value]="1" [scrollable]="true">
@@ -231,6 +277,28 @@ export class Probes {
     readonly amountValue = signal<number | null>(12);
 
     readonly tabNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+    readonly tags = signal(['red', 'green', 'blue']);
+    readonly noteCloses = signal(0);
+    readonly notes = signal<string[]>([]);
+    private noteCount = 0;
+
+    dropTag(tag: string) {
+        this.tags.update((tags) => tags.filter((t) => t !== tag));
+    }
+
+    addNote() {
+        this.noteCount++;
+        this.notes.update((notes) => [...notes, `Note ${this.noteCount}`]);
+    }
+
+    dropNote(note: string) {
+        this.notes.update((notes) => notes.filter((n) => n !== note));
+    }
+
+    readonly resizes = signal(0);
+    readonly listRows = signal(Array.from({ length: 10000 }, (_, i) => `Row ${i}`));
+    readonly fiveRows = ['Row 0', 'Row 1', 'Row 2', 'Row 3', 'Row 4'];
 
     readonly settingsDialog = signal(false);
     readonly saveResult = signal('none');

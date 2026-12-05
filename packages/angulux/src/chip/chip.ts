@@ -213,12 +213,17 @@ export class Chip extends BaseComponent<ChipPassThrough> {
     }
 
     close(event: MouseEvent) {
+        // Removed from the keyboard, the chip took focus with it and focus fell to <body>: a
+        // keyboard user started again from the top of the page. Focus goes on to the next stop.
+        keepFocusPlace(this.el.nativeElement, this.document);
         this.visible = false;
         this.onRemove.emit(event);
     }
 
     onKeydown(event) {
-        if (event.key === 'Enter' || event.key === 'Backspace') {
+        // The remove icon is a role="button", and a button answers Space as well as Enter.
+        if (event.key === 'Enter' || event.key === 'Backspace' || event.key === ' ') {
+            event.preventDefault();
             this.close(event);
         }
     }
@@ -232,6 +237,19 @@ export class Chip extends BaseComponent<ChipPassThrough> {
             removable: this.removable
         });
     }
+}
+
+/**
+ * Before `host` hides with focus inside it, focus goes on to the element Tab would reach next, or to
+ * the one before it at the end of the page. Elements that are hidden or inside an inert container
+ * are passed over.
+ */
+function keepFocusPlace(host: HTMLElement, document: Document) {
+    if (!host.contains(document.activeElement)) return;
+    const stops = [...document.querySelectorAll<HTMLElement>('a[href],button,input,select,textarea,[tabindex]')].filter((el) => el.tabIndex >= 0 && !el.matches(':disabled') && !host.contains(el) && el.getClientRects().length && !el.closest('[inert]'));
+    // 4 is Node.DOCUMENT_POSITION_FOLLOWING; the stops are in document order, so the last one precedes the host.
+    const next = stops.findIndex((el) => host.compareDocumentPosition(el) & 4);
+    (next < 0 ? stops.at(-1) : stops[next])?.focus();
 }
 
 @NgModule({

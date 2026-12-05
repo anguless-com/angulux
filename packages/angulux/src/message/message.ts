@@ -181,7 +181,8 @@ export class Message extends BaseComponent<MessagePassThrough> {
         };
     });
     /**
-     * Emits when the message is closed.
+     * Emits when the message is closed: by its close button, by `close()`, or when `life` runs out.
+     * In the last case `originalEvent` is an event of type `life` that no user caused.
      * @param {{ originalEvent: Event }} event - The event object containing the original event.
      * @group Emits
      */
@@ -219,12 +220,18 @@ export class Message extends BaseComponent<MessagePassThrough> {
         this.close(event);
     };
 
+    private lifeTimer: ReturnType<typeof setTimeout> | undefined;
+
     onInit() {
         if (this.life) {
-            setTimeout(() => {
-                this.visible.set(false);
-            }, this.life);
+            // It closed without a word: an app that drops a closed message from its list kept every
+            // message that ran out, each still in the page, collapsed and inert.
+            this.lifeTimer = setTimeout(() => this.visible() && this.close(new CustomEvent('life')), this.life);
         }
+    }
+
+    onDestroy() {
+        clearTimeout(this.lifeTimer);
     }
 
     /**
@@ -233,6 +240,9 @@ export class Message extends BaseComponent<MessagePassThrough> {
      * @group Method
      */
     public close(event: Event) {
+        // Closed from the keyboard, the message went inert with focus inside it, and focus fell to
+        // <body>: a keyboard user started again from the top of the page. Focus goes on to the next stop.
+        keepFocusPlace(this.el.nativeElement, this.document);
         this.visible.set(false);
         this.onClose.emit({ originalEvent: event });
     }
@@ -245,6 +255,19 @@ export class Message extends BaseComponent<MessagePassThrough> {
             [this.size as string]: this.size
         });
     }
+}
+
+/**
+ * Before `host` hides with focus inside it, focus goes on to the element Tab would reach next, or to
+ * the one before it at the end of the page. Elements that are hidden or inside an inert container
+ * are passed over.
+ */
+function keepFocusPlace(host: HTMLElement, document: Document) {
+    if (!host.contains(document.activeElement)) return;
+    const stops = [...document.querySelectorAll<HTMLElement>('a[href],button,input,select,textarea,[tabindex]')].filter((el) => el.tabIndex >= 0 && !el.matches(':disabled') && !host.contains(el) && el.getClientRects().length && !el.closest('[inert]'));
+    // 4 is Node.DOCUMENT_POSITION_FOLLOWING; the stops are in document order, so the last one precedes the host.
+    const next = stops.findIndex((el) => host.compareDocumentPosition(el) & 4);
+    (next < 0 ? stops.at(-1) : stops[next])?.focus();
 }
 
 @NgModule({
