@@ -9,6 +9,7 @@ import { equals } from '@anguless/angulux-utils';
 import { BehaviorSubject, of } from 'rxjs';
 import { delay } from 'rxjs/operators';
 import { MultiSelect, MultiSelectModule } from './multiselect';
+import { waitUntil } from '../spec-helpers';
 import type { MultiSelectBlurEvent, MultiSelectChangeEvent, MultiSelectFilterEvent, MultiSelectFocusEvent } from '@anguless/angulux/types/multiselect';
 interface City {
     name: string;
@@ -3986,5 +3987,62 @@ describe('MultiSelect — which options are selected', () => {
 
         expect(answers(instance, options).every(Boolean)).toBe(true);
         expect(lookups.calls.count()).toBe(1000);
+    });
+});
+
+/*
+ * A consumer-app probe on 22.7.4: with no header and no filter the panel has nothing to focus, so
+ * Tab closes it and the browser moves on. With the panel kept beside the combobox, that Tab went into
+ * the closing panel and fell to the page body when the panel was removed.
+ */
+@Component({
+    imports: [MultiSelect, FormsModule],
+    template: `<agl-multiselect inputId="ms-tab" [options]="options" [(ngModel)]="value" optionLabel="name" [showHeader]="false" />`
+})
+class TestMultiSelectTabComponent {
+    value: unknown = null;
+    options = [{ name: 'Oslo' }, { name: 'Rome' }];
+}
+
+@Component({
+    imports: [MultiSelect, FormsModule],
+    template: `<agl-multiselect [options]="options" [(ngModel)]="value" optionLabel="name" optionValue="name" [selectionLimit]="1" />`
+})
+class TestMultiSelectLimitComponent {
+    value: string[] = ['Oslo'];
+    options = [{ name: 'Oslo' }, { name: 'Rome' }];
+}
+
+describe('MultiSelect — an option past selectionLimit', () => {
+    it('is marked aria-disabled, and the chosen one is not', async () => {
+        TestBed.configureTestingModule({ imports: [TestMultiSelectLimitComponent], providers: [provideZonelessChangeDetection()] });
+        const fixture = TestBed.createComponent(TestMultiSelectLimitComponent);
+        await fixture.whenStable();
+        const host = fixture.debugElement.query(By.directive(MultiSelect));
+        (host.componentInstance as MultiSelect).show();
+        await waitUntil(() => (host.nativeElement as HTMLElement).querySelectorAll('[role="listbox"] [role="option"]').length === 2, fixture);
+        const options = Array.from((host.nativeElement as HTMLElement).querySelectorAll('[role="listbox"] [role="option"]'));
+
+        expect(options.map((option) => option.getAttribute('aria-disabled'))).toEqual([null, 'true']);
+    });
+});
+
+describe('MultiSelect — Tab from an open panel with nothing to focus', () => {
+    it('takes the closing panel out of the tab order before Tab moves on', async () => {
+        TestBed.configureTestingModule({ imports: [TestMultiSelectTabComponent], providers: [provideZonelessChangeDetection()] });
+        const fixture = TestBed.createComponent(TestMultiSelectTabComponent);
+        await fixture.whenStable();
+        const instance = fixture.debugElement.query(By.directive(MultiSelect)).componentInstance as MultiSelect;
+        const combobox = (fixture.nativeElement as HTMLElement).querySelector('#ms-tab') as HTMLElement;
+        const listbox = () => (combobox.closest('agl-multiselect') as HTMLElement).querySelector('[role="listbox"]');
+        instance.show();
+        await waitUntil(() => !!listbox(), fixture);
+
+        expect(listbox()!.closest('[inert]')).withContext('open').toBeNull();
+
+        combobox.dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab', key: 'Tab', bubbles: true }));
+
+        expect(listbox()!.closest('[inert]')).withContext('closing, at once').not.toBeNull();
+        expect(instance.overlayVisible).toBe(false);
     });
 });

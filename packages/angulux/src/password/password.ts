@@ -502,7 +502,9 @@ export const Password_VALUE_ACCESSOR: any = {
                             <div [class]="cx('meter')" [aglBind]="ptm('meter')">
                                 <div [class]="cx('meterLabel')" [ngStyle]="{ width: meter ? meter.width : '' }" [aglBind]="ptm('meterLabel')" [attr.data-p]="meterDataP"></div>
                             </div>
-                            <div [class]="cx('meterText')" [aglBind]="ptm('meterText')">{{ infoText }}</div>
+                            <!-- A status region: the strength it reads out (Weak, Medium, Strong) changes as the
+                                 user types, and was shown only, never announced (upstream). -->
+                            <div [class]="cx('meterText')" role="status" [aglBind]="ptm('meterText')">{{ infoText }}</div>
                         </div>
                     </ng-template>
                     <ng-container *ngTemplateOutlet="footerTemplate()"></ng-container>

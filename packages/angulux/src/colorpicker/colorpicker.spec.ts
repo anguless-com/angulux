@@ -1893,3 +1893,48 @@ describe('ColorPicker', () => {
         });
     });
 });
+
+/*
+ * A consumer-app probe on 22.7.4: the default aria-label won over the app's own label, so every
+ * ColorPicker was read as "Select a color"; and Tab from the input with the panel open, the panel
+ * kept beside the input, went to the colour area while it closed and fell to the page body.
+ */
+@Component({
+    imports: [ColorPicker, FormsModule],
+    template: `
+        <label for="cp-labelled">Background</label>
+        <agl-colorpicker inputId="cp-labelled" [(ngModel)]="color" />
+        <agl-colorpicker inputId="cp-plain" [(ngModel)]="color" />
+    `
+})
+class TestColorPickerLabelTabComponent {
+    color = '1976d2';
+}
+
+describe('ColorPicker — named by its label, and Tab from the input', () => {
+    let fixture: ComponentFixture<TestColorPickerLabelTabComponent>;
+    const input = (id: string) => (fixture.nativeElement as HTMLElement).querySelector(`#${id}`) as HTMLInputElement;
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [TestColorPickerLabelTabComponent], providers: [provideZonelessChangeDetection()] });
+        fixture = TestBed.createComponent(TestColorPickerLabelTabComponent);
+        await fixture.whenStable();
+    });
+
+    it('leaves the name to a label for its inputId, and keeps the default name without one', () => {
+        expect(input('cp-labelled').getAttribute('aria-label')).withContext('label for').toBeNull();
+        expect(input('cp-plain').getAttribute('aria-label')).toBe('Select a color');
+    });
+
+    it('takes the handles out of the tab order before Tab moves on from the input', async () => {
+        input('cp-plain').click();
+        await waitUntil(() => document.querySelectorAll('[role="slider"]').length === 2, fixture);
+        const handles = Array.from(document.querySelectorAll<HTMLElement>('[role="slider"]'));
+
+        expect(handles.map((handle) => handle.tabIndex)).withContext('open').toEqual([0, 0]);
+
+        input('cp-plain').dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab', key: 'Tab', bubbles: true }));
+
+        expect(handles.map((handle) => handle.tabIndex)).withContext('closing, at once').toEqual([-1, -1]);
+    });
+});
