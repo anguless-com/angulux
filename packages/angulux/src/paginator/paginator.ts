@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import {
     AfterContentInit,
+    afterNextRender,
     booleanAttribute,
     ChangeDetectionStrategy,
     Component,
@@ -499,11 +500,13 @@ export class Paginator extends BaseComponent<PaginatorPassThrough> {
 
     changePageToPrev(event: Event): void {
         this.changePage(this.getPage() - 1);
+        this.keepFocus(event, this.isFirstPage(), 'next');
         event.preventDefault();
     }
 
     changePageToNext(event: Event): void {
         this.changePage(this.getPage() + 1);
+        this.keepFocus(event, this.isLastPage(), 'prev');
         event.preventDefault();
     }
 
@@ -511,8 +514,28 @@ export class Paginator extends BaseComponent<PaginatorPassThrough> {
         if (!this.isLastPage()) {
             this.changePage(this.getPageCount() - 1);
         }
+        this.keepFocus(event, this.isLastPage(), 'prev');
 
         event.preventDefault();
+    }
+
+    /**
+     * The button pressed is disabled once it reaches the first or the last page, and a disabled
+     * button loses focus: it fell to the page body, so the next Tab started over from the top of
+     * the page (upstream). Focus goes to the current page's link, or, with no page links, to the
+     * button for the other direction.
+     */
+    private keepFocus(event: Event, disabledNow: boolean, other: 'prev' | 'next') {
+        const button = event.currentTarget as HTMLElement | null;
+        if (!disabledNow || !button || this.document.activeElement !== button) return;
+        afterNextRender(
+            () => {
+                const host = this.el.nativeElement as HTMLElement;
+                const target = host.querySelector<HTMLElement>('[aria-current="page"]') ?? host.querySelector<HTMLElement>(`button[data-pc-section="${other}"]:not(:disabled)`);
+                target?.focus();
+            },
+            { injector: this.injector }
+        );
     }
 
     onPageLinkClick(event: Event, page: number): void {

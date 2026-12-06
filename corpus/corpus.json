@@ -1,7 +1,7 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "40300f27790b62af5979226b3e5c4d93e2cd62d77b564f82d1537c7ce3162633",
+        "sourceHash": "b36dcbd3395ffad1590ea8070fd74ad2f5ee4b6adfc6686249fa96f1262f5580",
         "closureCount": 65
     },
     "modules": [
@@ -2792,7 +2792,7 @@
                             "name": "ariaLabelledBy",
                             "field": "ariaLabelledBy",
                             "type": "string | undefined",
-                            "description": "Establishes relationships between the component and label(s) where its value should be one or more element IDs.",
+                            "description": "Establishes relationships between the component and label(s) where its value should be one or more element IDs. Names the calendar when it is inline.",
                             "group": "Props",
                             "default": null,
                             "defaultDeclared": false,
@@ -2803,7 +2803,7 @@
                             "name": "ariaLabel",
                             "field": "ariaLabel",
                             "type": "string | undefined",
-                            "description": "Defines a string that labels the input for accessibility.",
+                            "description": "Defines a string that labels the input for accessibility, or the calendar when it is inline.",
                             "group": "Props",
                             "default": null,
                             "defaultDeclared": false,

@@ -2297,7 +2297,7 @@ describe('Table, the filter menu', () => {
         await waitUntil(() => shown() && !moving(), fixture);
 
         expect(shown()).withContext('the menu is open').toBe(true);
-        expect(host().getAttribute('aria-expanded')).toBe('true');
+        expect(menuButton().getAttribute('aria-expanded')).toBe('true');
     });
 
     it('still closes and opens from its button after that', async () => {
@@ -2307,24 +2307,24 @@ describe('Table, the filter menu', () => {
         menuButton().click();
         await waitUntil(() => !overlay(), fixture);
         expect(overlay()).withContext('the menu is gone').toBeNull();
-        expect(host().getAttribute('aria-expanded')).toBe('false');
+        expect(menuButton().getAttribute('aria-expanded')).toBe('false');
 
         menuButton().click();
         await waitUntil(() => shown() && !moving(), fixture);
         expect(shown()).withContext('the menu is open').toBe(true);
-        expect(host().getAttribute('aria-expanded')).toBe('true');
+        expect(menuButton().getAttribute('aria-expanded')).toBe('true');
     });
 
     it('opens from its button with Alt+Down, and closes with Escape', async () => {
         menuButton().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true, cancelable: true }));
         await waitUntil(() => shown() && !moving(), fixture);
         expect(shown()).withContext('the menu is open').toBe(true);
-        expect(host().getAttribute('aria-expanded')).toBe('true');
+        expect(menuButton().getAttribute('aria-expanded')).toBe('true');
 
         menuButton().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
         await waitUntil(() => !overlay(), fixture);
         expect(overlay()).withContext('the menu is gone').toBeNull();
-        expect(host().getAttribute('aria-expanded')).toBe('false');
+        expect(menuButton().getAttribute('aria-expanded')).toBe('false');
     });
 });
 
@@ -2559,4 +2559,157 @@ describe('TableModule, in the injector of an app that imports it', () => {
         expect(reachable.has(TableModule)).toBe(true);
         expect(reachable.has(DatePicker)).toBe(false);
     });
+});
+
+@Component({
+    imports: [TableModule],
+    template: `
+        <button id="before" type="button">Before</button>
+        <agl-table class="sorted" [value]="items" dataKey="id" selectionMode="single" [(selection)]="picked" [paginator]="true" [rows]="2">
+            <ng-template #header>
+                <tr>
+                    <th aglSortableColumn="name">
+                        <div>Name <agl-columnFilter field="name" display="menu" /></div>
+                    </th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-item let-i="rowIndex">
+                <tr [aglSelectableRow]="item" [aglSelectableRowIndex]="i">
+                    <td>{{ item.name }}</td>
+                </tr>
+            </ng-template>
+        </agl-table>
+        <agl-table class="many" [value]="items" dataKey="id" selectionMode="multiple" [selection]="many()" (selectionChange)="many.set($event)">
+            <ng-template #body let-item let-i="rowIndex">
+                <tr [aglSelectableRow]="item" [aglSelectableRowIndex]="i">
+                    <td>{{ item.name }}</td>
+                </tr>
+            </ng-template>
+        </agl-table>
+        <agl-table class="preset" [value]="items" dataKey="id" selectionMode="single" [selection]="items[2]">
+            <ng-template #body let-item let-i="rowIndex">
+                <tr [aglSelectableRow]="item" [aglSelectableRowIndex]="i">
+                    <td>{{ item.name }}</td>
+                </tr>
+            </ng-template>
+        </agl-table>
+    `
+})
+class KeyboardTableHost {
+    items = [
+        { id: 1, name: 'Cedar' },
+        { id: 2, name: 'Anchor' },
+        { id: 3, name: 'Bamboo' },
+        { id: 4, name: 'Dune' }
+    ];
+    picked: { id: number } | null = null;
+    many = signal<{ id: number }[]>([]);
+}
+
+describe('Table, from the keyboard', () => {
+    let fixture: ComponentFixture<KeyboardTableHost>;
+    const root = () => fixture.nativeElement as HTMLElement;
+    const rows = (table: string) => Array.from(root().querySelectorAll(`agl-table.${table} tbody tr`)) as HTMLTableRowElement[];
+    const stops = (table: string) => rows(table).map((row) => row.getAttribute('tabindex'));
+    const names = (table: string) => rows(table).map((row) => row.textContent!.trim());
+    const header = () => root().querySelector('agl-table.sorted th') as HTMLElement;
+    const filterHost = () => root().querySelector('agl-columnFilter agl-button') as HTMLElement;
+    const filterButton = () => filterHost().querySelector('button') as HTMLButtonElement;
+    const overlay = () => document.querySelector('[data-pc-section="filteroverlay"]') as HTMLElement | null;
+    const shown = () => !!overlay() && !overlay()!.hasAttribute('data-phase') && getComputedStyle(overlay()!).display !== 'none';
+    const overlayButton = (label: string) => Array.from(overlay()!.querySelectorAll('button')).find((button) => button.textContent?.trim() === label) as HTMLButtonElement;
+    const key = (target: Element, key: string, code = key) => {
+        const event = new KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true });
+        target.dispatchEvent(event);
+        return event;
+    };
+
+    async function openFilter() {
+        filterButton().focus();
+        filterButton().click();
+        await waitUntil(() => shown() && overlay()!.contains(document.activeElement), fixture);
+    }
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(KeyboardTableHost);
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => {
+        fixture.destroy();
+        document.querySelectorAll('[data-pc-section="filteroverlay"]').forEach((element) => element.remove());
+    });
+
+    it('keeps every row a Tab stop while a multiple selection is empty', () => {
+        expect(stops('many')).toEqual(['0', '0', '0', '0']);
+    });
+
+    it('keeps every row a Tab stop when the app sets the selection', () => {
+        expect(stops('preset')).toEqual(['0', '0', '0', '0']);
+    });
+
+    it('makes the clicked row the one Tab stop, and every row a stop again after a sort or a page change', async () => {
+        rows('sorted')[1].click();
+        await waitUntil(() => JSON.stringify(stops('sorted')) === '["-1","0"]', fixture);
+        expect(stops('sorted')).toEqual(['-1', '0']);
+
+        header().click();
+        await waitUntil(() => names('sorted')[0] === 'Anchor', fixture);
+        expect(stops('sorted')).withContext('after the sort').toEqual(['0', '0']);
+
+        rows('sorted')[0].click();
+        await waitUntil(() => JSON.stringify(stops('sorted')) === '["0","-1"]', fixture);
+        (root().querySelector('agl-table.sorted [data-pc-section="next"]') as HTMLButtonElement).click();
+        await waitUntil(() => names('sorted')[0] === 'Cedar', fixture);
+        expect(stops('sorted')).withContext('on the next page').toEqual(['0', '0']);
+    });
+
+    it('sorts on Space pressed on the header, and not on Space pressed on the filter button in it', async () => {
+        // Not prevented, so the browser clicks the button on keyup and the menu opens.
+        expect(key(filterButton(), ' ', 'Space').defaultPrevented).withContext('Space on the filter button').toBe(false);
+        await fixture.whenStable();
+        expect(header().getAttribute('aria-sort')).toBe('none');
+
+        expect(key(header(), ' ', 'Space').defaultPrevented).toBe(true);
+        await waitUntil(() => header().getAttribute('aria-sort') === 'ascending', fixture);
+        expect(header().getAttribute('aria-sort')).toBe('ascending');
+    });
+
+    it('says on the filter button itself that it opens a dialog, whether it is open, and which', async () => {
+        expect(filterButton().getAttribute('aria-haspopup')).toBe('dialog');
+        expect(filterButton().getAttribute('aria-expanded')).toBe('false');
+        expect(filterButton().hasAttribute('aria-controls')).toBe(false);
+        expect(filterHost().hasAttribute('aria-expanded')).withContext('the agl-button host has no role').toBe(false);
+        expect(filterHost().hasAttribute('aria-haspopup')).toBe(false);
+
+        await openFilter();
+        expect(filterButton().getAttribute('aria-expanded')).toBe('true');
+        expect(filterButton().getAttribute('aria-controls')).toBe(overlay()!.id);
+    });
+
+    it('names the filter dialog after its column', async () => {
+        await openFilter();
+        expect(overlay()!.getAttribute('role')).toBe('dialog');
+        expect(overlay()!.getAttribute('aria-label')).toBe('Name');
+    });
+
+    it('gives focus back to the filter button on Escape', async () => {
+        await openFilter();
+        key(document.activeElement!, 'Escape');
+        await waitUntil(() => document.activeElement === filterButton(), fixture);
+        expect(document.activeElement).toBe(filterButton());
+    });
+
+    for (const label of ['Apply', 'Clear']) {
+        it(`gives focus back to the filter button when ${label} closes the menu`, async () => {
+            await openFilter();
+            const button = overlayButton(label);
+            button.focus();
+            button.click();
+            await waitUntil(() => !overlay() || getComputedStyle(overlay()!).display === 'none', fixture);
+            expect(document.activeElement).toBe(filterButton());
+        });
+    }
 });

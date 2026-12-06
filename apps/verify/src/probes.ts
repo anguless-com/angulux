@@ -26,7 +26,9 @@ import { ScrollerModule } from '@anguless/angulux/scroller';
 import { SplitButtonModule } from '@anguless/angulux/splitbutton';
 import { AvatarModule } from '@anguless/angulux/avatar';
 import { TieredMenuModule } from '@anguless/angulux/tieredmenu';
-import { ConfirmationService, MenuItem, MessageService } from '@anguless/angulux/api';
+import { TableModule } from '@anguless/angulux/table';
+import { TreeTableModule } from '@anguless/angulux/treetable';
+import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@anguless/angulux/api';
 
 /**
  * Scenes for defects a browser probe of a fresh consumer app found in a published version, one
@@ -66,12 +68,15 @@ import { ConfirmationService, MenuItem, MessageService } from '@anguless/angulux
  * - `select-color-tab`: a Select and a MultiSelect with no header, each with a list long enough to
  *   scroll, and a ColorPicker, each named by a label for its inputId with its panel kept beside it
  *   and a button after it; a Password with its strength meter.
+ * - `table-tree-date-keys`: a sortable, paged table with single selection and a column filter menu,
+ *   between two buttons; a tree table with two open parents and a closed one; an inline DatePicker
+ *   with a value and an `ariaLabel`, after a button.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule, PopoverModule, ConfirmDialogModule, TabsModule, ToastModule, ChipModule, MessageModule, PaginatorModule, TextareaModule, ScrollerModule, SplitButtonModule, AvatarModule, TieredMenuModule],
+    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule, PopoverModule, ConfirmDialogModule, TabsModule, ToastModule, ChipModule, MessageModule, PaginatorModule, TextareaModule, ScrollerModule, SplitButtonModule, AvatarModule, TieredMenuModule, TableModule, TreeTableModule],
     providers: [ConfirmationService, MessageService],
     template: `
         <h1>angulux — probe findings</h1>
@@ -287,6 +292,33 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <agl-password inputId="sct-password" [(ngModel)]="tripSecret" [feedback]="true" />
                 </section>
             }
+            @case ('table-tree-date-keys') {
+                <section id="sec-table-tree-date-keys">
+                    <button id="ttd-before" type="button">Before the table</button>
+                    <agl-table [value]="crops" dataKey="id" selectionMode="single" [(selection)]="crop" [paginator]="true" [rows]="2">
+                        <ng-template #header>
+                            <tr>
+                                <th aglSortableColumn="name">Crop <agl-sortIcon field="name" /> <agl-columnFilter field="name" display="menu" /></th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #body let-item let-i="rowIndex">
+                            <tr [aglSelectableRow]="item" [aglSelectableRowIndex]="i">
+                                <td>{{ item.name }}</td>
+                            </tr>
+                        </ng-template>
+                    </agl-table>
+                    <button id="ttd-after" type="button">After the table</button>
+                    <agl-treetable [value]="regions">
+                        <ng-template #body let-rowNode let-rowData="rowData">
+                            <tr [ttRow]="rowNode">
+                                <td><agl-treeTableToggler [rowNode]="rowNode" />{{ rowData.name }}</td>
+                            </tr>
+                        </ng-template>
+                    </agl-treetable>
+                    <button id="ttd-before-date" type="button">Before the date</button>
+                    <agl-datepicker [inline]="true" ariaLabel="Harvest day" [(ngModel)]="harvest" />
+                </section>
+            }
             @case ('tabs-scroll') {
                 <section id="sec-tabs-scroll" style="width: 420px">
                     <agl-tabs [value]="1" [scrollable]="true">
@@ -403,6 +435,21 @@ export class Probes {
         readonly(path, () => this.formLocked());
     });
     readonly tripValue = () => JSON.stringify(this.tripModel());
+
+    readonly crops = [
+        { id: 1, name: 'Wheat' },
+        { id: 2, name: 'Barley' },
+        { id: 3, name: 'Oats' },
+        { id: 4, name: 'Rye' },
+        { id: 5, name: 'Maize' }
+    ];
+    crop: { id: number; name: string } | null = null;
+    readonly regions: TreeNode[] = [
+        { key: 'n', data: { name: 'North' }, expanded: true, children: [{ key: 'n1', data: { name: 'North 1' } }, { key: 'n2', data: { name: 'North 2' } }] },
+        { key: 's', data: { name: 'South' }, expanded: true, children: [{ key: 's1', data: { name: 'South 1' } }] },
+        { key: 'w', data: { name: 'West' }, children: [{ key: 'w1', data: { name: 'West 1' } }] }
+    ];
+    harvest: Date | null = new Date(2026, 2, 20);
 
     readonly drawer = signal(false);
     readonly actionItems = [{ label: 'Export' }, { label: 'Archive' }];
