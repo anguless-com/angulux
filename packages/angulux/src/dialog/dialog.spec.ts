@@ -1912,3 +1912,64 @@ describe('Dialog', () => {
         });
     });
 });
+
+@Component({
+    imports: [Dialog],
+    template: `
+        <agl-dialog header="Notes" [visible]="true" [modal]="modal" [focusTrap]="focusTrap" [maximizable]="true">
+            <button type="button">Inside</button>
+        </agl-dialog>
+    `
+})
+class DialogKeysHost {
+    modal = false;
+    focusTrap = true;
+}
+
+describe('Dialog: the maximize key and modality', () => {
+    let fixture: ComponentFixture<DialogKeysHost>;
+
+    async function render(set: Partial<DialogKeysHost> = {}) {
+        await TestBed.configureTestingModule({ imports: [DialogKeysHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(DialogKeysHost);
+        Object.assign(fixture.componentInstance, set);
+        await fixture.whenStable();
+        await waitUntil(() => !!document.querySelector('[role=dialog]'), fixture, 3000);
+        return document.querySelector('[role=dialog]') as HTMLElement;
+    }
+
+    afterEach(() => fixture?.destroy());
+
+    it('leaves Enter on Maximize to the click it makes, so the dialog maximizes once', async () => {
+        // A second call to maximize() undid the first: Enter left the dialog as it was.
+        const dialog = await render();
+        const instance = fixture.debugElement.query(By.directive(Dialog)).componentInstance as Dialog;
+        const maximize = dialog.querySelector<HTMLButtonElement>('[data-pc-group-section="headericon"] button')!;
+        const spy = spyOn(instance, 'maximize').and.callThrough();
+
+        maximize.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        expect(spy).not.toHaveBeenCalled();
+        maximize.click();
+
+        expect(spy).toHaveBeenCalledTimes(1);
+        expect(instance.maximized).toBeTrue();
+    });
+
+    it('is modal to assistive technology while it keeps focus inside', async () => {
+        const dialog = await render({ modal: false, focusTrap: true });
+
+        expect(dialog.getAttribute('aria-modal')).toBe('true');
+    });
+
+    it('is modal to assistive technology while it masks the page', async () => {
+        const dialog = await render({ modal: true, focusTrap: false });
+
+        expect(dialog.getAttribute('aria-modal')).toBe('true');
+    });
+
+    it('is not modal to assistive technology with neither a mask nor a focus trap, since Tab reaches the page', async () => {
+        const dialog = await render({ modal: false, focusTrap: false });
+
+        expect(dialog.getAttribute('aria-modal')).toBeNull();
+    });
+});

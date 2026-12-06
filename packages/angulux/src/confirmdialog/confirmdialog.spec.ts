@@ -1695,6 +1695,26 @@ describe('ConfirmDialog: defaultFocus', () => {
         expect(document.activeElement?.classList.contains('p-dialog-close-button')).withContext(document.activeElement?.outerHTML.slice(0, 120) ?? 'none').toBeTrue();
     });
 
+    it('is described by its message from before focus moves in', async () => {
+        // With nothing describing the alertdialog, a screen reader moving in read the header and the
+        // focused button, and never the question.
+        let onFocus: string | null | undefined;
+        const listen = (e: FocusEvent) => {
+            const dialog = (e.target as HTMLElement).closest('[role=alertdialog]');
+            if (dialog && onFocus === undefined) onFocus = dialog.getAttribute('aria-describedby');
+        };
+        document.addEventListener('focusin', listen);
+        try {
+            await openWith('accept');
+        } finally {
+            document.removeEventListener('focusin', listen);
+        }
+        const by = document.querySelector('[role=alertdialog]')!.getAttribute('aria-describedby');
+
+        expect(by ? document.getElementById(by)?.textContent?.trim() : by).toBe('They replace the saved version.');
+        expect(onFocus).toBe(by);
+    });
+
     it('moves no focus with defaultFocus none', async () => {
         const { fixture, opener } = await openWith('none');
         // The dialog would move focus inside a moment after it has entered; give it that moment.

@@ -29,6 +29,7 @@ import { TieredMenuModule } from '@anguless/angulux/tieredmenu';
 import { TableModule } from '@anguless/angulux/table';
 import { TreeTableModule } from '@anguless/angulux/treetable';
 import { FileUploadModule } from '@anguless/angulux/fileupload';
+import { ToggleSwitchModule } from '@anguless/angulux/toggleswitch';
 import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@anguless/angulux/api';
 
 /**
@@ -74,12 +75,15 @@ import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@angule
  *   with a value and an `ariaLabel`, after a button.
  * - `upload-tabs-keys`: an uploader for several files with custom upload, between two buttons; tabs
  *   whose shown panel holds only text, and whose other panel holds a button, before a button.
+ * - `dialogs-toggles-keys`: a maximizable dialog with neither a mask nor a focus trap, before a
+ *   button; a button that asks for a confirmation; a SelectButton with a disabled option, between
+ *   two buttons; a read-only ToggleSwitch and a read-only Checkbox, both on.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule, PopoverModule, ConfirmDialogModule, TabsModule, ToastModule, ChipModule, MessageModule, PaginatorModule, TextareaModule, ScrollerModule, SplitButtonModule, AvatarModule, TieredMenuModule, TableModule, TreeTableModule, FileUploadModule],
+    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule, PopoverModule, ConfirmDialogModule, TabsModule, ToastModule, ChipModule, MessageModule, PaginatorModule, TextareaModule, ScrollerModule, SplitButtonModule, AvatarModule, TieredMenuModule, TableModule, TreeTableModule, FileUploadModule, ToggleSwitchModule],
     providers: [ConfirmationService, MessageService],
     template: `
         <h1>angulux — probe findings</h1>
@@ -340,6 +344,24 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <button id="utk-after-tabs" type="button">After the tabs</button>
                 </section>
             }
+            @case ('dialogs-toggles-keys') {
+                <section id="sec-dialogs-toggles-keys">
+                    <button id="dtk-open" type="button" (click)="notesDialog.set(true)">Open notes</button>
+                    <agl-dialog header="Notes" [visible]="notesDialog()" (visibleChange)="notesDialog.set($event)" [maximizable]="true" [focusTrap]="false" [style]="{ width: '360px' }">
+                        <button id="dtk-in-dialog" type="button">In the notes</button>
+                    </agl-dialog>
+                    <button id="dtk-after-dialog" type="button">After the notes</button>
+                    <agl-confirmdialog />
+                    <button id="dtk-ask" type="button" (click)="askToDiscard()">Discard</button>
+                    <span id="dtk-view-label">View</span>
+                    <agl-selectbutton [options]="views" optionLabel="label" optionValue="value" optionDisabled="off" [(ngModel)]="view" ariaLabelledBy="dtk-view-label" />
+                    <button id="dtk-after-views" type="button">After the views</button>
+                    <label for="dtk-switch">Locked switch</label>
+                    <agl-toggleswitch inputId="dtk-switch" [ngModel]="true" [readonly]="true" />
+                    <agl-checkbox inputId="dtk-box" [binary]="true" [ngModel]="true" [readonly]="true" />
+                    <label for="dtk-box">Locked box</label>
+                </section>
+            }
             @case ('tabs-scroll') {
                 <section id="sec-tabs-scroll" style="width: 420px">
                     <agl-tabs [value]="1" [scrollable]="true">
@@ -421,6 +443,18 @@ export class Probes {
             accept: () => this.saveResult.set('accepted'),
             reject: () => this.saveResult.set('rejected')
         });
+    }
+
+    readonly notesDialog = signal(false);
+    readonly views = [
+        { label: 'Day', value: 'day' },
+        { label: 'Year', value: 'year', off: true },
+        { label: 'Month', value: 'month' }
+    ];
+    view = 'day';
+
+    askToDiscard() {
+        this.confirmations.confirm({ header: 'Discard the draft?', message: 'The draft cannot be brought back.', accept: () => undefined, reject: () => undefined });
     }
 
     notify() {

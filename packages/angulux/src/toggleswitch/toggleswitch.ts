@@ -178,6 +178,9 @@ export class ToggleSwitch extends BaseEditableHolder<ToggleSwitchPassThrough> {
 
     @HostListener('click', ['$event'])
     onHostClick(event: MouseEvent) {
+        // A read-only switch cancels the click, which undoes the browser's own toggle of the input:
+        // left alone, the input said off to a screen reader while the switch showed on.
+        if (this.readonly) event.preventDefault();
         this.onClick(event);
     }
 

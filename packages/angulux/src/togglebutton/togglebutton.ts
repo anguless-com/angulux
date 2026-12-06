@@ -49,7 +49,9 @@ export const TOGGLEBUTTON_VALUE_ACCESSOR: any = {
         '[attr.aria-pressed]': 'checked ? "true" : "false"',
         '[attr.aria-invalid]': '$invalid() || undefined',
         '[attr.role]': '"button"',
-        '[attr.tabindex]': 'tabindex !== undefined ? tabindex : (!$disabled() ? 0 : -1)',
+        // tabindex defaults to 0, so a disabled button was a tab stop, and nothing said it was disabled.
+        '[attr.tabindex]': '$disabled() ? -1 : (tabindex ?? 0)',
+        '[attr.aria-disabled]': '$disabled() || null',
         '[attr.data-pc-name]': "'togglebutton'",
         '[attr.data-p-checked]': 'active',
         '[attr.data-p-disabled]': '$disabled()',

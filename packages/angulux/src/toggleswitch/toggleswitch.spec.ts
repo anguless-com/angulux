@@ -146,6 +146,22 @@ describe('ToggleSwitch', () => {
             expect(component.onChange.emit).not.toHaveBeenCalled();
         });
 
+        it('leaves the input of a read-only switch as it was when it is clicked', async () => {
+            // The browser toggles the input on a click: a read-only switch said off to a screen reader
+            // while it showed on.
+            fixture.componentRef.setInput('readonly', true);
+            component.writeModelValue(true);
+            fixture.changeDetectorRef.markForCheck();
+            await fixture.whenStable();
+            const input = (fixture.nativeElement as HTMLElement).querySelector('input')!;
+            expect(input.checked).toBeTrue();
+
+            input.click();
+            await fixture.whenStable();
+
+            expect([input.checked, component.checked()]).toEqual([true, true]);
+        });
+
         it('should handle focus events', () => {
             component.onFocus();
             expect(component.focused).toBe(true);
