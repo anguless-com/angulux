@@ -18,12 +18,12 @@ import {
     ViewEncapsulation
 } from '@angular/core';
 import { MotionEvent, MotionOptions } from '@anguless/angulux-motion';
-import { addClass, appendChild, getFocusableElements, removeClass, setAttribute, uuid } from '@anguless/angulux-utils';
+import { addClass, appendChild, removeClass, setAttribute, uuid } from '@anguless/angulux-utils';
 import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { Button, ButtonProps } from '@anguless/angulux/button';
-import { blockBodyScroll, unblockBodyScroll } from '@anguless/angulux/dom';
+import { blockBodyScroll, unblockBodyScroll, ɵgetFocusableElements } from '@anguless/angulux/dom';
 import { FocusTrapModule } from '@anguless/angulux/focustrap';
 import { TimesIcon } from '@anguless/angulux/icons';
 import { MotionModule } from '@anguless/angulux/motion';
@@ -380,7 +380,9 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
         if (!container || container.contains(this.document.activeElement)) {
             return;
         }
-        const controls = getFocusableElements(container, ':not(.p-hidden-focusable)') as HTMLElement[];
+        // The library's own helper: the one in angulux-utils counted a control inside a hidden
+        // wrapper, and the focus given to it stayed on the opener, outside the drawer.
+        const controls = ɵgetFocusableElements(container, ':not(.p-hidden-focusable)');
         const target = container.querySelector<HTMLElement>('[autofocus]') ?? controls.find((el) => !el.closest('.p-drawer-header')) ?? controls[0];
         if (!target) {
             container.tabIndex = -1;

@@ -21,11 +21,11 @@ import {
 } from '@angular/core';
 import { MotionEvent, MotionOptions } from '@anguless/angulux-motion';
 import { $dt } from '@anguless/angulux-styled';
-import { absolutePosition, addClass, appendChild, findSingle, getFocusableElements, getOffset, isIOS, isTouchDevice } from '@anguless/angulux-utils';
+import { absolutePosition, addClass, appendChild, findSingle, getOffset, isIOS, isTouchDevice } from '@anguless/angulux-utils';
 import { OverlayService, SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
-import { ConnectedOverlayScrollHandler } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler, ɵgetFocusableElements } from '@anguless/angulux/dom';
 import { MotionModule } from '@anguless/angulux/motion';
 import { Nullable, VoidListener } from '@anguless/angulux/ts-helpers';
 import { PopoverContentTemplateContext, PopoverPassThrough } from '@anguless/angulux/types/popover';
@@ -410,7 +410,9 @@ export class Popover extends BaseComponent<PopoverPassThrough> {
                 named = null;
             }
         }
-        let focusable = <any>(named ?? findSingle(this.container!, '[autofocus]') ?? getFocusableElements(this.container!)[0]);
+        // The library's own helper: the one in angulux-utils counted a control inside a hidden
+        // wrapper, and focus given to it stayed on the target.
+        let focusable = <any>(named ?? findSingle(this.container!, '[autofocus]') ?? ɵgetFocusableElements(this.container!)[0]);
         if (focusable) {
             this.zone.runOutsideAngular(() => {
                 setTimeout(() => focusable.focus(), 5);
@@ -455,7 +457,9 @@ export class Popover extends BaseComponent<PopoverPassThrough> {
      * trap never sees it.
      */
     onKeydown(event: KeyboardEvent) {
-        const inside = this.container && getFocusableElements(this.container);
+        // Shown controls only: with the last one inside a hidden wrapper, Tab from the last shown one
+        // went on to the end of the page and left the panel open.
+        const inside = this.container && ɵgetFocusableElements(this.container);
         if (event.key === 'Tab' && inside && this.target && (!inside.length || this.document.activeElement === inside[event.shiftKey ? 0 : inside.length - 1])) {
             event.shiftKey && event.preventDefault();
             this.hide();

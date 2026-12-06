@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
@@ -1583,5 +1583,38 @@ describe('Drawer', () => {
                 expect(component.onDestroyCalled).toBe(true);
             });
         });
+    });
+});
+
+@Component({
+    imports: [Drawer],
+    template: `
+        <agl-drawer header="Advanced filters" [visible]="visible()" (visibleChange)="visible.set($event)">
+            <div hidden><button type="button" id="dh-more">More options</button></div>
+            <input id="dh-keyword" aria-label="Keyword" />
+        </agl-drawer>
+    `
+})
+class HiddenWrapperDrawerHost {
+    visible = signal(false);
+}
+
+// The first control of the drawer was looked for among elements whose own display is not none, so one
+// inside a hidden wrapper was chosen: the focus given to it went nowhere and stayed on the opener.
+describe('Drawer: focus on open, past a control inside a hidden wrapper', () => {
+    it('goes to the first control that is shown', async () => {
+        TestBed.configureTestingModule({ imports: [HiddenWrapperDrawerHost], providers: [provideZonelessChangeDetection()] });
+        const host = TestBed.createComponent(HiddenWrapperDrawerHost);
+        await host.whenStable();
+        const opener = document.createElement('button');
+        document.body.appendChild(opener);
+        opener.focus();
+
+        host.componentInstance.visible.set(true);
+        await waitUntil(() => document.activeElement?.id === 'dh-keyword', host, 3000);
+
+        expect(document.activeElement?.id).toBe('dh-keyword');
+        host.destroy();
+        opener.remove();
     });
 });

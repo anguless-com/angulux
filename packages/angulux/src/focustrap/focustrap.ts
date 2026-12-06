@@ -1,7 +1,8 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { booleanAttribute, Directive, inject, Input, NgModule, PLATFORM_ID, SimpleChanges } from '@angular/core';
-import { createElement, focus, getFirstFocusableElement, getLastFocusableElement } from '@anguless/angulux-utils';
+import { createElement, focus } from '@anguless/angulux-utils';
 import { BaseComponent } from '@anguless/angulux/basecomponent';
+import { ɵgetFocusableElements } from '@anguless/angulux/dom';
 
 /**
  * Focus Trap keeps focus within a certain DOM element while tabbing.
@@ -83,18 +84,26 @@ export class FocusTrap extends BaseComponent {
         this.el.nativeElement.append(this.lastHiddenFocusableElement);
     }
 
+    /**
+     * The controls of the trap that can take focus, edges left out. The helpers of
+     * `@anguless/angulux-utils` read each element's own display only, so a control inside a hidden
+     * wrapper counted: the focus given to it went nowhere, an edge kept it, and the next Tab left the
+     * trap. These also require an offset parent, which such a control does not have.
+     */
+    private controls(parent: HTMLElement): HTMLElement[] {
+        return ɵgetFocusableElements(parent, ':not(.p-hidden-focusable)');
+    }
+
     onFirstHiddenElementFocus(event) {
         const { currentTarget, relatedTarget } = event;
-        const focusableElement =
-            relatedTarget === this.lastHiddenFocusableElement || !this.el.nativeElement?.contains(relatedTarget) ? getFirstFocusableElement(currentTarget.parentElement, ':not(.p-hidden-focusable)') : this.lastHiddenFocusableElement;
+        const focusableElement = relatedTarget === this.lastHiddenFocusableElement || !this.el.nativeElement?.contains(relatedTarget) ? this.controls(currentTarget.parentElement)[0] : this.lastHiddenFocusableElement;
 
         focus(focusableElement as any);
     }
 
     onLastHiddenElementFocus(event) {
         const { currentTarget, relatedTarget } = event;
-        const focusableElement =
-            relatedTarget === this.firstHiddenFocusableElement || !this.el.nativeElement?.contains(relatedTarget) ? getLastFocusableElement(currentTarget.parentElement, ':not(.p-hidden-focusable)') : this.firstHiddenFocusableElement;
+        const focusableElement = relatedTarget === this.firstHiddenFocusableElement || !this.el.nativeElement?.contains(relatedTarget) ? this.controls(currentTarget.parentElement).at(-1) : this.firstHiddenFocusableElement;
 
         focus(focusableElement as any);
     }

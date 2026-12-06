@@ -867,3 +867,51 @@ describe('FocusTrap', () => {
         });
     });
 });
+
+@Component({
+    imports: [FocusTrapModule],
+    template: `
+        <button type="button" id="hw-before">Before</button>
+        <div aglFocusTrap>
+            <div hidden><button type="button" id="hw-wrapped-first">More options</button></div>
+            <input id="hw-first" aria-label="Keyword" />
+            <button type="button" id="hw-last">Search</button>
+            <div style="display: none"><button type="button" id="hw-wrapped-last">Advanced</button></div>
+        </div>
+    `
+})
+class HiddenWrapperTrapHost {}
+
+/*
+ * A control inside a hidden wrapper takes no focus. The trap counted it as its first or last control,
+ * since only each element's own display was read: the focus given to it went nowhere, an edge of the
+ * trap kept it, and the next Tab left the trap.
+ */
+describe('FocusTrap: controls inside a hidden wrapper', () => {
+    let fixture: ComponentFixture<HiddenWrapperTrapHost>;
+    let trap: FocusTrap;
+    const byId = (id: string) => document.getElementById(id) as HTMLElement;
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [HiddenWrapperTrapHost], providers: [{ provide: PLATFORM_ID, useValue: 'browser' }, provideZonelessChangeDetection()] });
+        fixture = TestBed.createComponent(HiddenWrapperTrapHost);
+        await fixture.whenStable();
+        trap = fixture.debugElement.query(By.directive(FocusTrap)).injector.get(FocusTrap);
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('sends focus coming in from before the trap to its first shown control', () => {
+        byId('hw-before').focus();
+        trap.firstHiddenFocusableElement.focus();
+
+        expect(document.activeElement).toBe(byId('hw-first'));
+    });
+
+    it('sends Shift+Tab from its first control to its last shown control', () => {
+        byId('hw-first').focus();
+        trap.firstHiddenFocusableElement.focus();
+
+        expect(document.activeElement).toBe(byId('hw-last'));
+    });
+});

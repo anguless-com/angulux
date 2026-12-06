@@ -972,3 +972,54 @@ describe('Popover: Tab out of the panel', () => {
         expect(document.activeElement).toBe(byId('pt-trigger'));
     });
 });
+
+@Component({
+    imports: [Popover],
+    template: `
+        <button id="ph-trigger" type="button" (click)="popover.toggle($event)">Shipping</button>
+        <button id="ph-after" type="button">After</button>
+        <agl-popover #popover>
+            <div hidden><a id="ph-hidden-first" href="#ph-trigger">Rates</a></div>
+            <button id="ph-express" type="button">Express</button>
+            <button id="ph-standard" type="button">Standard</button>
+            <div hidden><button id="ph-hidden-last" type="button">Pickup</button></div>
+        </agl-popover>
+    `
+})
+class HiddenWrapperPopoverHost {
+    @ViewChild('popover') popover!: Popover;
+}
+
+// The controls of the panel were looked for among elements whose own display is not none, so ones inside
+// a hidden wrapper counted: focus on open went to a control that cannot take it, and Tab from the last
+// shown control was not seen as leaving the panel.
+describe('Popover: controls inside a hidden wrapper', () => {
+    let fixture: ComponentFixture<HiddenWrapperPopoverHost>;
+    const byId = (id: string) => document.getElementById(id) as HTMLElement;
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [HiddenWrapperPopoverHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(HiddenWrapperPopoverHost);
+        await fixture.whenStable();
+        byId('ph-trigger').focus();
+        byId('ph-trigger').click();
+        await waitUntil(() => !!byId('ph-standard') && fixture.componentInstance.popover.overlayVisible, fixture, 3000);
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('focuses its first shown control on open', async () => {
+        await waitUntil(() => document.activeElement === byId('ph-express'), fixture, 3000);
+
+        expect(document.activeElement?.id).toBe('ph-express');
+    });
+
+    it('closes on Tab past its last shown control and leaves focus on its trigger', () => {
+        const event = new KeyboardEvent('keydown', { key: 'Tab', code: 'Tab', bubbles: true, cancelable: true });
+        byId('ph-standard').focus();
+        byId('ph-standard').dispatchEvent(event);
+
+        expect(fixture.componentInstance.popover.overlayVisible).toBeFalse();
+        expect(document.activeElement).toBe(byId('ph-trigger'));
+    });
+});
