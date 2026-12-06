@@ -4548,3 +4548,63 @@ describe('TreeTable multiple sort compares values as single sort does', () => {
         expect(column(sortMultiple(rows('label', ['item 10', 'item 2', 'item 1']), [{ field: 'label', order: 1 }]), 'label')).toEqual(['item 1', 'item 2', 'item 10']);
     });
 });
+
+@Component({
+    imports: [TreeTableModule],
+    template: `
+        <agl-treetable [value]="nodes">
+            <ng-template #body let-rowNode let-rowData="rowData">
+                <tr [ttRow]="rowNode">
+                    <td><agl-treeTableToggler [rowNode]="rowNode" />{{ rowData.name }}</td>
+                </tr>
+            </ng-template>
+        </agl-treetable>
+    `
+})
+class ExpandStateTreeTableHost {
+    nodes: TreeNode[] = [
+        { key: 'n', data: { name: 'North' }, expanded: true, children: [{ key: 'n1', data: { name: 'North 1' } }, { key: 'n2', data: { name: 'North 2' } }] },
+        { key: 's', data: { name: 'South' }, expanded: true, children: [{ key: 's1', data: { name: 'South 1' } }] },
+        { key: 'w', data: { name: 'West' }, children: [{ key: 'w1', data: { name: 'West 1' } }] },
+        { key: 'l', data: { name: 'Later' }, leaf: false },
+        { key: 'e', data: { name: 'East' } }
+    ];
+}
+
+describe('TreeTable, a row that opens', () => {
+    let fixture: ComponentFixture<ExpandStateTreeTableHost>;
+    const rows = () => Array.from(fixture.nativeElement.querySelectorAll('tbody tr')) as HTMLTableRowElement[];
+    const row = (name: string) => rows().find((tr) => tr.querySelector('td')!.textContent!.trim() === name)!;
+    const expanded = () => Object.fromEntries(rows().map((tr) => [tr.querySelector('td')!.textContent!.trim(), tr.getAttribute('aria-expanded')]));
+    const arrowLeft = (target: HTMLElement) => target.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', code: 'ArrowLeft', bubbles: true, cancelable: true }));
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(ExpandStateTreeTableHost);
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('says whether it is open when it has children, or children to come, and a row with none says nothing', () => {
+        expect(expanded()).toEqual({ North: 'true', 'North 1': null, 'North 2': null, South: 'true', 'South 1': null, West: 'false', Later: 'false', East: null });
+    });
+
+    it('moves focus from a child to its parent on ArrowLeft, with another parent open below', async () => {
+        row('North 2').focus();
+        arrowLeft(row('North 2'));
+        await waitUntil(() => document.activeElement === row('North'), fixture);
+        expect(document.activeElement).toBe(row('North'));
+        expect(row('North').tabIndex).toBe(0);
+        expect(expanded()['North']).withContext('the parent stays open').toBe('true');
+    });
+
+    it('closes an open row on ArrowLeft and keeps focus on it', async () => {
+        row('North').focus();
+        arrowLeft(row('North'));
+        await waitUntil(() => expanded()['North'] === 'false' && document.activeElement === row('North'), fixture);
+        expect(expanded()['North']).toBe('false');
+        expect(document.activeElement).toBe(row('North'));
+    });
+});

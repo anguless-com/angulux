@@ -3746,7 +3746,7 @@ export class TreeTableCellEditor extends BaseComponent {
     host: {
         '[class]': `'p-element ' + styleClass`,
         '[tabindex]': "'0'",
-        '[attr.aria-expanded]': 'expanded',
+        '[attr.aria-expanded]': 'expandable ? !!expanded : null',
         '[attr.aria-level]': 'level',
         role: 'row'
     },
@@ -3774,6 +3774,16 @@ export class TTRow extends BaseComponent {
 
     get expanded() {
         return this.rowNode?.node['expanded'];
+    }
+
+    /**
+     * A row with children, or one marked `leaf: false` whose children come later, says whether it
+     * is open. A closed one carried no aria-expanded, so it read as a row with nothing under it,
+     * and ArrowRight, which opens it, was not something a screen reader user would try (upstream).
+     */
+    get expandable() {
+        const node = this.rowNode?.node;
+        return !!node && (node.leaf === false || !!node.children?.length);
     }
 
     @Input('ttRow') rowNode: any;
@@ -3863,18 +3873,24 @@ export class TTRow extends BaseComponent {
         event.preventDefault();
     }
 
+    /**
+     * ArrowLeft closes an open row and keeps focus on it; on a closed row it moves focus to the
+     * parent row. Both went to the last open row of the whole table instead, so with two parents
+     * open, ArrowLeft on a child of the first jumped to the second (upstream).
+     */
     onArrowLeftKey(event: KeyboardEvent) {
-        const container = this.tt.el?.nativeElement;
-        const expandedRows = find(container, '[aria-expanded="true"]');
-        const lastExpandedRow = expandedRows[expandedRows.length - 1];
+        const row = this.el.nativeElement as HTMLElement;
 
         if (this.expanded) {
+            this.tt.toggleRowIndex = getIndex(row as any);
             this.collapse(event);
+            this.restoreFocus();
+        } else {
+            const parentLevel = String(this.level - 1);
+            let parent = row.previousElementSibling as HTMLElement | null;
+            while (parent && parent.getAttribute('aria-level') !== parentLevel) parent = parent.previousElementSibling as HTMLElement | null;
+            if (parent) this.focusRowChange(row, parent);
         }
-        if (lastExpandedRow) {
-            this.tt.toggleRowIndex = getIndex(lastExpandedRow as any);
-        }
-        this.restoreFocus();
         event.preventDefault();
     }
 

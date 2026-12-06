@@ -1479,3 +1479,78 @@ describe('Paginator when the record count drops', () => {
         expect(paginator.first).toBe(80);
     });
 });
+
+@Component({
+    imports: [Paginator],
+    template: `
+        <agl-paginator class="links" [rows]="10" [totalRecords]="30" />
+        <agl-paginator class="bare" [rows]="10" [totalRecords]="20" [showPageLinks]="false" [showFirstLastIcon]="false" />
+    `
+})
+class FocusPaginatorHost {}
+
+describe('Paginator, focus on a button that the page change disables', () => {
+    let fixture: ComponentFixture<FocusPaginatorHost>;
+    const button = (paginator: string, section: string) => fixture.nativeElement.querySelector(`agl-paginator.${paginator} button[data-pc-section="${section}"]`) as HTMLButtonElement;
+    const current = (paginator: string) => fixture.nativeElement.querySelector(`agl-paginator.${paginator} [aria-current="page"]`) as HTMLButtonElement;
+
+    async function press(target: HTMLButtonElement) {
+        target.focus();
+        target.click();
+        await fixture.whenStable();
+    }
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(FocusPaginatorHost);
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('goes to the link of the last page when Next reaches it', async () => {
+        await press(button('links', 'next'));
+        expect(document.activeElement).withContext('Next is still enabled on page 2').toBe(button('links', 'next'));
+
+        await press(button('links', 'next'));
+        expect(button('links', 'next').disabled).toBe(true);
+        expect(document.activeElement).toBe(current('links'));
+        expect(current('links').textContent!.trim()).toBe('3');
+    });
+
+    it('goes to the link of the last page from Last, and of the first page from Previous', async () => {
+        await press(button('links', 'last'));
+        expect(document.activeElement).toBe(current('links'));
+        expect(current('links').textContent!.trim()).toBe('3');
+
+        // First is never disabled, so it keeps focus.
+        await press(button('links', 'first'));
+        expect(document.activeElement).toBe(button('links', 'first'));
+        expect(current('links').textContent!.trim()).toBe('1');
+
+        await press(button('links', 'next'));
+        await press(button('links', 'prev'));
+        expect(button('links', 'prev').disabled).toBe(true);
+        expect(document.activeElement).toBe(current('links'));
+        expect(current('links').textContent!.trim()).toBe('1');
+    });
+
+    it('goes to the button for the other direction when there are no page links', async () => {
+        await press(button('bare', 'next'));
+        expect(document.activeElement).toBe(button('bare', 'prev'));
+
+        await press(button('bare', 'prev'));
+        expect(document.activeElement).toBe(button('bare', 'next'));
+    });
+
+    it('leaves focus alone when the button pressed did not have it', async () => {
+        const outside = document.createElement('button');
+        document.body.appendChild(outside);
+        outside.focus();
+        button('bare', 'next').click();
+        await fixture.whenStable();
+        expect(document.activeElement).toBe(outside);
+        outside.remove();
+    });
+});

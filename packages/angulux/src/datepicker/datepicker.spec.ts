@@ -6,6 +6,7 @@ import { By } from '@angular/platform-browser';
 import { CommonModule } from '@angular/common';
 import type { DatePickerMonthChangeEvent, DatePickerYearChangeEvent } from '@anguless/angulux/types/datepicker';
 import { DatePicker } from './datepicker';
+import { waitUntil } from '../spec-helpers';
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false,
@@ -2242,5 +2243,76 @@ describe('DatePicker in a scrolling box', () => {
         box.dispatchEvent(new Event('scroll'));
 
         expect(picker.overlayVisible).toBe(false);
+    });
+});
+
+@Component({
+    imports: [DatePicker, FormsModule],
+    template: `
+        <agl-datepicker class="chosen" [inline]="true" ariaLabel="Delivery day" [(ngModel)]="day" />
+        <agl-datepicker class="empty" [inline]="true" ariaLabelledBy="empty-label" [defaultDate]="start" [(ngModel)]="none" />
+        <span id="empty-label">Pick-up day</span>
+    `
+})
+class InlineDatePickerHost {
+    day: Date | null = new Date(2026, 2, 20);
+    none: Date | null = null;
+    start = new Date(2026, 2, 10);
+}
+
+describe('DatePicker, inline, from the keyboard and a screen reader', () => {
+    let fixture: ComponentFixture<InlineDatePickerHost>;
+    const picker = (name: string) => fixture.nativeElement.querySelector(`agl-datepicker.${name}`) as HTMLElement;
+    const stops = (name: string) => (Array.from(picker(name).querySelectorAll('[data-date][tabindex="0"]')) as HTMLElement[]).map((day) => day.getAttribute('data-date'));
+    const panel = (name: string) => picker(name).querySelector('[data-pc-section="panel"]') as HTMLElement;
+    const grid = (name: string) => picker(name).querySelector('table[role="grid"]') as HTMLElement;
+    const live = (name: string) => (Array.from(picker(name).querySelectorAll('[aria-live]')) as HTMLElement[]).map((region) => region.textContent!.trim()).find((text) => /\d{4}$/.test(text));
+    const nextMonth = (name: string) => picker(name).querySelector('button[aria-label="Next Month"]') as HTMLButtonElement;
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(InlineDatePickerHost);
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('makes one day a Tab stop, the chosen one, without taking focus', async () => {
+        await waitUntil(() => stops('chosen').length > 0 && stops('empty').length > 0, fixture);
+        expect(stops('chosen')).toEqual(['2026-2-20']);
+        expect(stops('empty').length).withContext('a calendar with no value').toBe(1);
+        expect(document.activeElement).toBe(document.body);
+    });
+
+    it('keeps one day a Tab stop after the month changes', async () => {
+        nextMonth('empty').click();
+        await waitUntil(() => grid('empty').getAttribute('aria-label') === 'April 2026', fixture);
+        await waitUntil(() => stops('empty').length > 0, fixture);
+        expect(stops('empty').length).toBe(1);
+        expect(stops('empty')[0]).toMatch(/^2026-3-/);
+    });
+
+    it('marks the chosen day aria-selected, and no other', () => {
+        const selected = Array.from(picker('chosen').querySelectorAll('td[aria-selected]')) as HTMLElement[];
+        expect(selected.map((cell) => [cell.getAttribute('aria-selected'), cell.querySelector('[data-date]')!.getAttribute('data-date')])).toEqual([['true', '2026-2-20']]);
+    });
+
+    it('names the grid of days with its month, and says the month when it changes', async () => {
+        expect(grid('empty').getAttribute('aria-label')).toBe('March 2026');
+        expect(live('empty')).toBe('March 2026');
+
+        nextMonth('empty').click();
+        await waitUntil(() => live('empty') === 'April 2026', fixture);
+        expect(live('empty')).toBe('April 2026');
+        expect(grid('empty').getAttribute('aria-label')).toBe('April 2026');
+    });
+
+    it('is a group named by ariaLabel or ariaLabelledBy', () => {
+        expect(panel('chosen').getAttribute('role')).toBe('group');
+        expect(panel('chosen').getAttribute('aria-label')).toBe('Delivery day');
+        expect(panel('empty').getAttribute('role')).toBe('group');
+        expect(panel('empty').getAttribute('aria-labelledby')).toBe('empty-label');
+        expect(panel('empty').hasAttribute('aria-label')).toBe(false);
     });
 });

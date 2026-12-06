@@ -111,11 +111,14 @@ test('upstream 22.1.4 · DatePicker — the scene: in the popup, arrow keys carr
     const errors = watchErrors(page);
     await open(page, 'dp-nav');
     await page.locator('#dp-nav-popup-input').click();
-    const start = page.locator('#dp-nav-popup span[data-date="2026-2-1"]');
-    await expect(start).toBeVisible();
-    // The popup moves focus to a cell of its own once it has opened; take it back only after that.
-    await page.waitForTimeout(300);
-    await start.focus();
+    // Focus stays on the input, and ArrowDown moves it into the calendar, to the chosen day,
+    // 15 March. (It went to 1 March until the chosen day was looked up by the class it carries, and
+    // this test focused 1 March by hand; the arrows now take it there.)
+    await expect(page.locator('#dp-nav-popup span[data-date="2026-2-15"]')).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(async () => (await activeElement(page)).date).toBe('2026-2-15');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
     await expect.poll(async () => (await activeElement(page)).date).toBe('2026-2-1');
     await page.keyboard.press('ArrowLeft');
     await expect.poll(async () => (await activeElement(page)).date).toBe('2026-1-28');

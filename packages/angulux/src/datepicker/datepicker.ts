@@ -144,20 +144,32 @@ const DATEPICKER_INSTANCE = new InjectionToken<DatePicker>('DATEPICKER_INSTANCE'
                 </span>
             </ng-container>
         </ng-template>
+        <!-- An inline calendar is a group named by ariaLabel or ariaLabelledBy, the inputs that name the
+             field of a popup picker. It was a generic div with the fixed name "Choose Date", which is
+             not read for an element with no role, and the app could not name it (upstream). -->
         <agl-motion [visible]="inline || overlayVisible" name="p-anchored-overlay" [appear]="!inline" [options]="computedMotionOptions()" (onBeforeEnter)="onOverlayBeforeEnter($event)" (onAfterLeave)="onOverlayAfterLeave($event)">
             <div
                 #contentWrapper
                 [attr.id]="panelId"
                 [ngStyle]="panelStyle"
                 [class]="cn(cx('panel'), panelStyleClass)"
-                [attr.aria-label]="getTranslation('chooseDate')"
-                [attr.role]="inline ? null : 'dialog'"
+                [attr.aria-label]="inline && ariaLabelledBy ? null : inline && ariaLabel ? ariaLabel : getTranslation('chooseDate')"
+                [attr.aria-labelledby]="inline ? ariaLabelledBy : null"
+                [attr.role]="inline ? 'group' : 'dialog'"
                 [attr.aria-modal]="inline ? null : 'true'"
                 (click)="onOverlayClick($event)"
                 [aglBind]="ptm('panel')"
             >
                 <ng-container *ngTemplateOutlet="headerTemplate()"></ng-container>
                 <ng-container *ngIf="!timeOnly">
+                    <!-- The month shown, said when it changes, and the name of its grid of days. PageDown,
+                         PageUp and the arrows move focus to a day of another month, and a day is named by
+                         its number alone: nothing told a screen reader which month it was in (upstream).
+                         One region for the panel, outside the loop below, which renders every month again
+                         when the month changes; a region rendered with its text is not read. -->
+                    @if (currentView === 'date' && months?.length) {
+                        <span class="p-hidden-accessible" aria-live="polite">{{ getMonthName(months[0].month) }} {{ getYear(months[0]) }}</span>
+                    }
                     <div [class]="cx('calendarContainer')" [aglBind]="ptm('calendarContainer')">
                         <div [class]="cx('calendar')" *ngFor="let month of months; let i = index" [aglBind]="ptm('calendar')">
                             <div [class]="cx('header')" [aglBind]="ptm('header')">
@@ -241,7 +253,7 @@ const DATEPICKER_INSTANCE = new InjectionToken<DatePicker>('DATEPICKER_INSTANCE'
                                     </ng-template>
                                 </agl-button>
                             </div>
-                            <table [class]="cx('dayView')" role="grid" *ngIf="currentView === 'date'" [aglBind]="ptm('table')">
+                            <table [class]="cx('dayView')" role="grid" *ngIf="currentView === 'date'" [attr.aria-label]="getMonthName(month.month) + ' ' + getYear(month)" [aglBind]="ptm('table')">
                                 <thead [aglBind]="ptm('tableHeader')">
                                     <tr [aglBind]="ptm('tableHeaderRow')">
                                         <th *ngIf="showWeek" [class]="cx('weekHeader')" [aglBind]="ptm('weekHeader')">
@@ -259,7 +271,7 @@ const DATEPICKER_INSTANCE = new InjectionToken<DatePicker>('DATEPICKER_INSTANCE'
                                                 {{ month.weekNumbers[j] }}
                                             </span>
                                         </td>
-                                        <td *ngFor="let date of week" [attr.aria-label]="date.day" [class]="cx('dayCell', { date })" [aglBind]="ptm('dayCell')">
+                                        <td *ngFor="let date of week" [attr.aria-label]="date.day" [attr.aria-selected]="isSelected(date) && date.selectable ? true : null" [class]="cx('dayCell', { date })" [aglBind]="ptm('dayCell')">
                                             <ng-container *ngIf="date.otherMonth ? showOtherMonths : true">
                                                 <span
                                                     [ngClass]="dayClass(date)"
@@ -575,12 +587,12 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
      */
     @Input() placeholder: string | undefined;
     /**
-     * Establishes relationships between the component and label(s) where its value should be one or more element IDs.
+     * Establishes relationships between the component and label(s) where its value should be one or more element IDs. Names the calendar when it is inline.
      * @group Props
      */
     @Input() ariaLabelledBy: string | undefined;
     /**
-     * Defines a string that labels the input for accessibility.
+     * Defines a string that labels the input for accessibility, or the calendar when it is inline.
      * @group Props
      */
     @Input() ariaLabel: string | undefined;
@@ -1342,6 +1354,23 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
 
     onAfterViewChecked() {
         this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
+        this.keepInlineStop();
+    }
+
+    /**
+     * An inline calendar keeps one day, month or year a Tab stop. Only an overlay set one, when it
+     * opened, so no day of an inline calendar could be reached with Tab and the keyboard could not
+     * pick a date (upstream). It is set again whenever the cells are rendered anew, on a change of
+     * month, value or view, except while a keyboard move is about to set it. Focus stays put. The
+     * days, months and years are the only spans of the panel that take focus.
+     */
+    private keepInlineStop() {
+        const content = this.inline && !this.timeOnly && !this.navigationState ? (this.contentViewChild?.nativeElement as HTMLElement | undefined) : undefined;
+        if (!content || content.querySelector('span[tabindex="0"]')) return;
+        const prevent = this.preventFocus;
+        this.preventFocus = true;
+        this.initFocusableCell();
+        this.preventFocus = prevent;
     }
 
     getTranslation(option: string) {
@@ -2614,7 +2643,7 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
 
         if (this.currentView === 'month') {
             let cells = find(contentEl, '.p-datepicker-month-view .p-datepicker-month:not(.p-disabled)');
-            let selectedCell = <any>findSingle(contentEl, '.p-datepicker-month-view .p-datepicker-month.p-highlight');
+            let selectedCell = <any>findSingle(contentEl, '.p-datepicker-month-view .p-datepicker-month.p-datepicker-month-selected');
             cells.forEach((cell: any) => (cell.tabIndex = -1));
             cell = selectedCell || cells[0];
 
@@ -2624,7 +2653,7 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
             }
         } else if (this.currentView === 'year') {
             let cells = find(contentEl, '.p-datepicker-year-view .p-datepicker-year:not(.p-disabled)');
-            let selectedCell = findSingle(contentEl, '.p-datepicker-year-view .p-datepicker-year.p-highlight');
+            let selectedCell = findSingle(contentEl, '.p-datepicker-year-view .p-datepicker-year.p-datepicker-year-selected');
             cells.forEach((cell: any) => (cell.tabIndex = -1));
             cell = selectedCell || cells[0];
 
@@ -2633,7 +2662,9 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
                 disabledCells.forEach((cell: any) => (cell.tabIndex = -1));
             }
         } else {
-            cell = findSingle(contentEl, 'span.p-highlight');
+            // The chosen day takes the stop. This looked for `p-highlight`, a class the days no longer
+            // carry, so the stop went to today or to the first day of the month (upstream).
+            cell = findSingle(contentEl, 'span.p-datepicker-day-selected');
             if (!cell) {
                 let todayCell = findSingle(contentEl, 'td.p-datepicker-today span:not(.p-disabled):not(.p-ink)');
                 if (todayCell) cell = todayCell;

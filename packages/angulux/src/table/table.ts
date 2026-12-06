@@ -3725,6 +3725,10 @@ export class SortableColumn extends BaseComponent {
     @HostListener('keydown.space', ['$event'])
     @HostListener('keydown.enter', ['$event'])
     onEnterKey(event: MouseEvent) {
+        // A key pressed on a control inside the header, such as the column filter button, is that
+        // control's. Space on the filter button sorted the column, and the preventDefault below
+        // kept the button from opening its menu (upstream).
+        if (event.target !== this.el.nativeElement) return;
         this.onClick(event);
 
         event.preventDefault();
@@ -3876,9 +3880,15 @@ export class SelectableRow extends BaseComponent {
         }
     }
 
+    /**
+     * Every row is a Tab stop until a row is picked from the table, then that row alone is. A
+     * selection the table did not make (an empty array, a row the app set) and a sort, a filter or
+     * a page change, which forget the picked row, left no row with tabindex 0, so Tab passed over
+     * the rows and the keyboard could not reach them (upstream).
+     */
     setRowTabIndex() {
         if (this.dataTable.selectionMode === 'single' || this.dataTable.selectionMode === 'multiple') {
-            return !this.dataTable.selection ? 0 : this.dataTable.anchorRowIndex === this.index ? 0 : -1;
+            return this.dataTable.anchorRowIndex == null || !ɵisNotEmpty(this.dataTable.selection) ? 0 : this.dataTable.anchorRowIndex === this.index ? 0 : -1;
         }
     }
 
@@ -4161,10 +4171,10 @@ export class SelectableRowDblClick extends BaseComponent {
         }
     }
 
-    /** The same tab stop as a row selected by a single click: every row until one is selected, then that one. */
+    /** The same tab stop as a row selected by a single click: every row until one is picked, then that one. */
     setRowTabIndex() {
         if (this.dataTable.selectionMode === 'single' || this.dataTable.selectionMode === 'multiple') {
-            return !this.dataTable.selection ? 0 : this.dataTable.anchorRowIndex === this.index ? 0 : -1;
+            return this.dataTable.anchorRowIndex == null || !ɵisNotEmpty(this.dataTable.selection) ? 0 : this.dataTable.anchorRowIndex === this.index ? 0 : -1;
         }
     }
 
@@ -5538,10 +5548,7 @@ export class ReorderableRow extends BaseComponent {
                 *ngIf="showMenuButton"
                 [styleClass]="cx('pcColumnFilterButton')"
                 [pt]="ptm('pcColumnFilterButton')"
-                [attr.aria-haspopup]="true"
                 [ariaLabel]="filterMenuButtonAriaLabel"
-                [attr.aria-controls]="overlayVisible ? overlayId : null"
-                [attr.aria-expanded]="overlayVisible ?? false"
                 (click)="toggleMenu($event)"
                 (keydown)="onToggleButtonKeyDown($event)"
                 [buttonProps]="filterButtonProps?.filter"
@@ -5710,6 +5717,39 @@ export class ColumnFilter extends BaseComponent {
 
     onAfterViewChecked(): void {
         this.bindDirectiveInstance.setAttrs(this.ptm('columnFilter'));
+        this.syncMenuButtonState();
+    }
+
+    /**
+     * aria-haspopup, aria-expanded and aria-controls were bound on the `agl-button` host, which has
+     * no role, so the button a screen reader reaches never said it opens a menu, nor whether the
+     * menu was open (upstream). They are kept on the button itself.
+     */
+    private syncMenuButtonState() {
+        const button = this.menuButtonEl();
+        if (!button) return;
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.setAttribute('aria-expanded', String(!!this.overlayVisible));
+        if (this.overlayVisible && this.overlayId) button.setAttribute('aria-controls', this.overlayId);
+        else button.removeAttribute('aria-controls');
+    }
+
+    /**
+     * The menu is a dialog named by the header of its column, "Name" for the filter of the Name
+     * column. It had no name, so a screen reader announced a bare "dialog" (upstream).
+     */
+    private headerText(): string {
+        const host = this.el.nativeElement as HTMLElement;
+        const th = host.closest('th');
+        if (!th) return '';
+        const walker = this.document.createTreeWalker(th, NodeFilter.SHOW_TEXT);
+        let text = '';
+        while (walker.nextNode()) if (!host.contains(walker.currentNode)) text += walker.currentNode.textContent;
+        return text.replace(/\s+/g, ' ').trim();
+    }
+
+    private menuButtonEl(): HTMLElement | null {
+        return (this.icon?.nativeElement as HTMLElement | undefined)?.querySelector('button') ?? null;
     }
 
     ptmFilterConstraintOptions(matchMode) {
@@ -6221,7 +6261,8 @@ export class ColumnFilter extends BaseComponent {
 
     onEscape() {
         this.overlayVisible = false;
-        this.icon?.nativeElement.focus();
+        // `icon` is the agl-button host, which takes no focus: focus fell to the page body.
+        ɵfocus(this.menuButtonEl());
     }
 
     findNextItem(item: HTMLLIElement): any {
@@ -6251,6 +6292,8 @@ export class ColumnFilter extends BaseComponent {
             absolutePosition(this.overlay, buttonEl);
             ZIndexUtils.set('overlay', this.overlay, this.config.zIndex.overlay);
         }
+        const name = this.headerText();
+        name && this.overlay?.setAttribute('aria-label', name);
 
         this.bindDocumentClickListener();
         this.bindDocumentResizeListener();
@@ -6398,6 +6441,10 @@ export class ColumnFilter extends BaseComponent {
     }
 
     hide() {
+        // Apply, or Clear, closed the menu with focus on the button pressed, and focus fell to the
+        // page body when the menu was removed (upstream). It goes back to the filter button, as on
+        // Escape. A click outside leaves focus where it went.
+        if (this.overlay?.contains(this.document.activeElement)) ɵfocus(this.menuButtonEl());
         this.overlayVisible = false;
         this.cd.markForCheck();
     }
