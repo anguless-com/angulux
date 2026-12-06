@@ -28,6 +28,7 @@ import { AvatarModule } from '@anguless/angulux/avatar';
 import { TieredMenuModule } from '@anguless/angulux/tieredmenu';
 import { TableModule } from '@anguless/angulux/table';
 import { TreeTableModule } from '@anguless/angulux/treetable';
+import { FileUploadModule } from '@anguless/angulux/fileupload';
 import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@anguless/angulux/api';
 
 /**
@@ -71,12 +72,14 @@ import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@angule
  * - `table-tree-date-keys`: a sortable, paged table with single selection and a column filter menu,
  *   between two buttons; a tree table with two open parents and a closed one; an inline DatePicker
  *   with a value and an `ariaLabel`, after a button.
+ * - `upload-tabs-keys`: an uploader for several files with custom upload, between two buttons; tabs
+ *   whose shown panel holds only text, and whose other panel holds a button, before a button.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule, PopoverModule, ConfirmDialogModule, TabsModule, ToastModule, ChipModule, MessageModule, PaginatorModule, TextareaModule, ScrollerModule, SplitButtonModule, AvatarModule, TieredMenuModule, TableModule, TreeTableModule],
+    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule, PopoverModule, ConfirmDialogModule, TabsModule, ToastModule, ChipModule, MessageModule, PaginatorModule, TextareaModule, ScrollerModule, SplitButtonModule, AvatarModule, TieredMenuModule, TableModule, TreeTableModule, FileUploadModule],
     providers: [ConfirmationService, MessageService],
     template: `
         <h1>angulux — probe findings</h1>
@@ -317,6 +320,24 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     </agl-treetable>
                     <button id="ttd-before-date" type="button">Before the date</button>
                     <agl-datepicker [inline]="true" ariaLabel="Harvest day" [(ngModel)]="harvest" />
+                </section>
+            }
+            @case ('upload-tabs-keys') {
+                <section id="sec-upload-tabs-keys">
+                    <button id="utk-before" type="button">Before the uploader</button>
+                    <agl-fileupload name="docs" [multiple]="true" [customUpload]="true" />
+                    <button id="utk-after" type="button">After the uploader</button>
+                    <agl-tabs value="text">
+                        <agl-tablist>
+                            <agl-tab value="text">Text</agl-tab>
+                            <agl-tab value="form">Form</agl-tab>
+                        </agl-tablist>
+                        <agl-tabpanels>
+                            <agl-tabpanel value="text"><p>Only text here.</p></agl-tabpanel>
+                            <agl-tabpanel value="form"><button id="utk-in-panel" type="button">In the panel</button></agl-tabpanel>
+                        </agl-tabpanels>
+                    </agl-tabs>
+                    <button id="utk-after-tabs" type="button">After the tabs</button>
                 </section>
             }
             @case ('tabs-scroll') {

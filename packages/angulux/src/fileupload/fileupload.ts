@@ -1,6 +1,7 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpEvent, HttpEventType, HttpHeaders } from '@angular/common/http';
 import {
+    afterNextRender,
     booleanAttribute,
     ChangeDetectionStrategy,
     Component,
@@ -149,6 +150,7 @@ export class FileContent extends BaseComponent {
             <input [attr.aria-label]="browseFilesLabel" #advancedfileinput type="file" (change)="onFileSelect($event)" [multiple]="multiple" [accept]="accept" [disabled]="disabled || isChooseDisabled()" [attr.title]="''" [aglBind]="ptm('input')" />
             <div [class]="cx('header')" [aglBind]="ptm('header')">
                 <ng-container *ngIf="!headerTemplate()">
+                    <!-- No keydown.enter here: Enter clicks the button, and a second call to choose() asked for the file chooser twice. -->
                     <agl-button
                         [styleClass]="cn(cx('pcChooseButton'), chooseStyleClass)"
                         [disabled]="disabled || isChooseDisabled()"
@@ -156,7 +158,6 @@ export class FileContent extends BaseComponent {
                         [label]="chooseButtonLabel"
                         (blur)="onBlur()"
                         (onClick)="choose()"
-                        (keydown.enter)="choose()"
                         [buttonProps]="chooseButtonProps"
                         [pt]="ptm('pcChooseButton')"
                         [unstyled]="unstyled()"
@@ -990,6 +991,7 @@ export class FileUpload extends BaseComponent<FileUploadPassThrough> implements 
      * @group Method
      */
     clear() {
+        this.keepFocus();
         this.files = [];
         this.onClear.emit();
         this.clearInputElement();
@@ -1003,6 +1005,7 @@ export class FileUpload extends BaseComponent<FileUploadPassThrough> implements 
      * @group Method
      */
     remove(event: Event, index: number) {
+        this.keepFocus(index);
         this.clearInputElement();
         this.onRemove.emit({ originalEvent: event, file: this.files[index] });
         this.files.splice(index, 1);
@@ -1014,9 +1017,30 @@ export class FileUpload extends BaseComponent<FileUploadPassThrough> implements 
      * @group Method
      */
     removeUploadedFile(index: number) {
+        this.keepFocus(this.files.length + index);
         let removedFile = this.uploadedFiles.splice(index, 1)[0];
         this.uploadedFiles = [...this.uploadedFiles];
         this.onRemoveUploadedFile.emit({ file: removedFile, files: this.uploadedFiles });
+    }
+
+    /**
+     * Removing a file takes its remove button away, and Cancel and Upload are disabled once the
+     * list is empty: the button that had focus went, focus fell to the page body, and the next Tab
+     * started over from the top of the page (upstream). Focus goes to the remove button now in the
+     * same place, or the last one, and with none, or after Cancel, to the first enabled button.
+     */
+    private keepFocus(index?: number) {
+        const host = this.el.nativeElement as HTMLElement;
+        if (!host.contains(this.document.activeElement)) return;
+        afterNextRender(
+            () => {
+                const a = this.document.activeElement as HTMLButtonElement;
+                if (host.contains(a) && !a.disabled) return;
+                const removes = index == null ? [] : host.querySelectorAll<HTMLElement>('[aglFileContent] button');
+                (removes[Math.min(index!, removes.length - 1)] ?? host.querySelector<HTMLElement>('button:not(:disabled)'))?.focus();
+            },
+            { injector: this.injector }
+        );
     }
 
     isFileLimitExceeded() {

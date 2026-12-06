@@ -34,6 +34,8 @@ const TABPANEL_INSTANCE = new InjectionToken<TabPanel>('TABPANEL_INSTANCE');
         '[attr.id]': 'id()',
         '[attr.role]': '"tabpanel"',
         '[attr.aria-labelledby]': 'ariaLabelledby()',
+        // A panel is a tab stop, so Tab from its tab reaches a panel that holds only text (APG tabs pattern).
+        '[attr.tabindex]': 'active() ? 0 : null',
         '[attr.data-p-active]': 'active()',
         '[hidden]': '!active()'
     },
