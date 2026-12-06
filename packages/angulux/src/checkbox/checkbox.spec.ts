@@ -609,6 +609,23 @@ describe('Checkbox', () => {
             expect(inputElement.nativeElement.getAttribute('id')).toBe('terms-checkbox');
         });
 
+        it('leaves the input of a read-only box as it was when it is clicked', async () => {
+            // The browser checks the input on a click: a read-only box said unchecked to a screen
+            // reader while it showed the check.
+            testComponent.binary = true;
+            testComponent.readonly = true;
+            testComponent.value = true;
+            testFixture.changeDetectorRef.markForCheck();
+            await testFixture.whenStable();
+            const input = (testFixture.nativeElement as HTMLElement).querySelector('input')!;
+            expect(input.checked).toBeTrue();
+
+            input.click();
+            await testFixture.whenStable();
+
+            expect([input.checked, testComponent.value]).toEqual([true, true]);
+        });
+
         it('should support aria-labelledby', async () => {
             testComponent.ariaLabelledBy = 'terms-label';
             testFixture.changeDetectorRef.markForCheck();

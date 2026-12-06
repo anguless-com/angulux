@@ -652,6 +652,18 @@ describe('ToggleButton', () => {
 
             expect(toggleButtonInstance.checked).toBe(initialChecked); // Should not change when disabled
         });
+
+        it('takes a disabled button out of the tab order and says it is disabled', async () => {
+            // tabindex defaults to 0, so a disabled button was a tab stop, and nothing said it was disabled.
+            const host = toggleButtonElement.nativeElement as HTMLElement;
+            expect([host.getAttribute('tabindex'), host.getAttribute('aria-disabled')]).toEqual(['0', null]);
+
+            component.disabled = true;
+            fixture.changeDetectorRef.markForCheck();
+            await fixture.whenStable();
+
+            expect([host.getAttribute('tabindex'), host.getAttribute('aria-disabled')]).toEqual(['-1', 'true']);
+        });
     });
 
     describe('Edge Cases', () => {

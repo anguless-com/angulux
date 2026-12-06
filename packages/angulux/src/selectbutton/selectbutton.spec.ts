@@ -373,6 +373,24 @@ describe('SelectButton', () => {
             expect(() => component.changeTabIndexes(mockEvent, 'prev')).not.toThrow();
         });
 
+        it('takes a disabled option out of the tab order and says it is disabled', async () => {
+            component.options = [
+                { label: 'Day', value: 'day' },
+                { label: 'Year', value: 'year', off: true }
+            ];
+            component.optionLabel = 'label';
+            component.optionValue = 'value';
+            component.optionDisabled = 'off';
+            fixture.changeDetectorRef.markForCheck();
+            await fixture.whenStable();
+
+            const buttons = [...(fixture.nativeElement as HTMLElement).querySelectorAll('[role="button"]')];
+            expect(buttons.map((b) => [b.textContent?.trim(), b.getAttribute('tabindex'), b.getAttribute('aria-disabled')])).toEqual([
+                ['Day', '0', null],
+                ['Year', '-1', 'true']
+            ]);
+        });
+
         it('should have correct equalityKey', () => {
             // Initially equalityKey getter returns null when no dataKey is set
             expect(component.equalityKey).toBeFalsy();

@@ -19,6 +19,7 @@ import {
     OnInit,
     Output,
     TemplateRef,
+    viewChild,
     ViewEncapsulation
 } from '@angular/core';
 import { findSingle, setAttribute, uuid } from '@anguless/angulux-utils';
@@ -68,6 +69,7 @@ const CONFIRMDIALOG_INSTANCE = new InjectionToken<ConfirmDialog>('CONFIRMDIALOG_
             [autoZIndex]="autoZIndex"
             [maskStyleClass]="cn(cx('mask'), maskStyleClass)"
             [unstyled]="unstyled()"
+            (onShow)="describeByMessage()"
             (onHide)="onDialogHide()"
         >
             @if (headlessTemplate()) {
@@ -430,6 +432,8 @@ export class ConfirmDialog extends BaseComponent<ConfirmDialogPassThrough> imple
 
     ariaLabelledBy: string | null = this.getAriaLabelledBy();
 
+    private readonly innerDialog = viewChild(Dialog);
+
     translationSubscription: Subscription | undefined;
 
     constructor(
@@ -477,6 +481,22 @@ export class ConfirmDialog extends BaseComponent<ConfirmDialogPassThrough> imple
                 this.cd.markForCheck();
             }
         });
+    }
+
+    /**
+     * An alertdialog is described by its message (WAI-ARIA APG alert dialog pattern). With nothing
+     * describing it, a screen reader moving in read the header and the focused button, and never the
+     * question. The inner dialog emits onShow before its opening focus lands. The content area holds
+     * the message, the app's message template included; a headless dialog has none.
+     */
+    describeByMessage() {
+        const dialog = this.innerDialog();
+        const container = dialog?.container();
+        const content = dialog?.contentViewChild?.nativeElement as HTMLElement | undefined;
+        if (content) {
+            content.id ||= this.id + '_message';
+            container?.setAttribute('aria-describedby', content.id);
+        }
     }
 
     getAriaLabelledBy() {

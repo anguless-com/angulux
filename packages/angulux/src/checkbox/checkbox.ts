@@ -48,6 +48,8 @@ export const CHECKBOX_VALUE_ACCESSOR: any = {
     standalone: true,
     imports: [CommonModule, SharedModule, CheckIcon, MinusIcon, BindModule],
     template: `
+        <!-- A read-only box cancels its click, which undoes the browser's own check: left alone, the
+             input said unchecked to a screen reader while the box showed the check. -->
         <input
             #input
             [attr.id]="inputId"
@@ -69,6 +71,7 @@ export const CHECKBOX_VALUE_ACCESSOR: any = {
             (focus)="onInputFocus($event)"
             (blur)="onInputBlur($event)"
             (change)="handleChange($event)"
+            (click)="readonly ? $event.preventDefault() : null"
         />
         <div [class]="cx('box')" [aglBind]="ptm('box')" [attr.data-p]="dataP">
             <ng-container *ngIf="!checkboxIconTemplate()">

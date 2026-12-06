@@ -66,6 +66,8 @@ const DIALOG_INSTANCE = new InjectionToken<Dialog>('DIALOG_INSTANCE');
                 [attr.data-p]="dataP"
             >
                 @if (renderDialog()) {
+                    <!-- Modal to assistive technology while the page is masked or focus is kept inside: with
+                         neither, Tab reaches the page, and aria-modal kept a screen reader from following. -->
                     <div
                         #container
                         [class]="cn(cx('root'), styleClass)"
@@ -84,7 +86,7 @@ const DIALOG_INSTANCE = new InjectionToken<Dialog>('DIALOG_INSTANCE');
                         (aglMotionOnAfterLeave)="onAfterLeave($event)"
                         [attr.role]="role"
                         [attr.aria-labelledby]="ariaLabelledBy"
-                        [attr.aria-modal]="true"
+                        [attr.aria-modal]="modal || focusTrap !== false || null"
                         [attr.data-p]="dataP"
                     >
                         <ng-container *ngIf="_headlessTemplate() || headlessTemplate; else notHeadless">
@@ -97,13 +99,13 @@ const DIALOG_INSTANCE = new InjectionToken<Dialog>('DIALOG_INSTANCE');
                                 <span [id]="ariaLabelledBy" [class]="cx('title')" [aglBind]="ptm('title')" *ngIf="!_headerTemplate() && !headerTemplate">{{ header }}</span>
                                 <ng-container *ngTemplateOutlet="_headerTemplate() || headerTemplate; context: { ariaLabelledBy: ariaLabelledBy }"></ng-container>
                                 <div [class]="cx('headerActions')" [aglBind]="ptm('headerActions')">
+                                    <!-- No keydown.enter here: Enter clicks the button, and a second call to maximize() undid the first. -->
                                     <agl-button
                                         [pt]="ptm('pcMaximizeButton')"
                                         *ngIf="maximizable"
                                         [styleClass]="cx('pcMaximizeButton')"
                                         [ariaLabel]="maximized ? minimizeLabel : maximizeLabel"
                                         (onClick)="maximize()"
-                                        (keydown.enter)="maximize()"
                                         [tabindex]="maximizable ? '0' : '-1'"
                                         [buttonProps]="maximizeButtonProps"
                                         [unstyled]="unstyled()"
