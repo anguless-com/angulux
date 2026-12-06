@@ -1586,6 +1586,87 @@ describe('FileUpload Accessibility', () => {
         });
     });
 
+    // Removing a file takes its remove button away, and Cancel is disabled once the list is empty: the
+    // button that had focus went, and focus fell to the page body (upstream).
+    describe('focus when the button pressed goes away', () => {
+        const host = () => fixture.nativeElement as HTMLElement;
+        const removeButtons = () => Array.from(host().querySelectorAll<HTMLButtonElement>('[aglFileContent] button'));
+        const button = (name: string) => Array.from(host().querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent!.trim() === name)!;
+
+        async function choose(...names: string[]) {
+            component.multiple = true;
+            component.onFileSelect({ target: { files: names.map((name) => new File(['x'], name, { type: 'text/plain' })) } });
+            component.cd.markForCheck();
+            await fixture.whenStable();
+        }
+
+        async function press(target: HTMLButtonElement) {
+            target.focus();
+            target.click();
+            await fixture.whenStable();
+        }
+
+        it('goes to the remove button now in the same place', async () => {
+            await choose('a.txt', 'b.txt', 'c.txt');
+
+            await press(removeButtons()[1]);
+
+            expect(removeButtons().length).toBe(2);
+            expect(document.activeElement).toBe(removeButtons()[1]);
+        });
+
+        it('goes to the last remove button once the last file is removed', async () => {
+            await choose('a.txt', 'b.txt');
+
+            await press(removeButtons()[1]);
+
+            expect(document.activeElement).toBe(removeButtons()[0]);
+        });
+
+        it('goes to Choose once the only file is removed', async () => {
+            await choose('a.txt');
+
+            await press(removeButtons()[0]);
+
+            expect(document.activeElement).toBe(button('Choose'));
+        });
+
+        it('goes to Choose after Cancel', async () => {
+            await choose('a.txt', 'b.txt');
+
+            await press(button('Cancel'));
+
+            expect(button('Cancel').disabled).toBeTrue();
+            expect(document.activeElement).toBe(button('Choose'));
+        });
+
+        it('stays outside the uploader when the app clears it from elsewhere', async () => {
+            await choose('a.txt');
+            const outside = document.createElement('button');
+            document.body.appendChild(outside);
+            outside.focus();
+
+            component.clear();
+            await fixture.whenStable();
+
+            expect(document.activeElement).toBe(outside);
+            outside.remove();
+        });
+    });
+
+    // Enter on the Choose button clicked it, and a keydown.enter binding called choose() a second
+    // time, so the browser was asked for the file chooser twice (upstream).
+    it('leaves Enter on Choose to the click it makes, so the file chooser is asked for once', () => {
+        const chooseButton = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('agl-button:has(input[type="file"]) button')!;
+        const choose = spyOn(component, 'choose');
+
+        chooseButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+        expect(choose).not.toHaveBeenCalled();
+        chooseButton.click();
+        expect(choose).toHaveBeenCalledTimes(1);
+    });
+
     // The Choose button's icon carried aria-label="true" where aria-hidden="true" was meant, so the
     // button was named "true Choose". Each of the three icons it can show is checked.
     describe('the icon of the Choose button', () => {

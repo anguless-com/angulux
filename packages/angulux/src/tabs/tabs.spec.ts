@@ -880,6 +880,21 @@ describe('Tabs', () => {
             expect(tabs[2].nativeElement.tabIndex).toBe(-1);
         });
 
+        // APG tabs pattern: Tab from the tab goes into its panel. A panel that holds only text was no
+        // stop, so Tab went past it to the next control after the tabs (upstream).
+        it('makes the shown panel a tab stop, and only that one', async () => {
+            const panels = () => fixture.debugElement.queryAll(By.css('agl-tabpanel')).map((p) => p.nativeElement.getAttribute('tabindex'));
+
+            expect(panels()).toEqual(['0', null, null]);
+
+            component.value = 2;
+            fixture.changeDetectorRef.markForCheck();
+            await fixture.whenStable();
+            fixture.detectChanges();
+
+            expect(panels()).toEqual([null, '0', null]);
+        });
+
         it('should update tabindex when active tab changes', async () => {
             component.value = 2;
             fixture.changeDetectorRef.markForCheck();
