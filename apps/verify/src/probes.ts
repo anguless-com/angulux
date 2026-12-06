@@ -30,6 +30,7 @@ import { TableModule } from '@anguless/angulux/table';
 import { TreeTableModule } from '@anguless/angulux/treetable';
 import { FileUploadModule } from '@anguless/angulux/fileupload';
 import { ToggleSwitchModule } from '@anguless/angulux/toggleswitch';
+import { FocusTrapModule } from '@anguless/angulux/focustrap';
 import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@anguless/angulux/api';
 
 /**
@@ -78,12 +79,15 @@ import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@angule
  * - `dialogs-toggles-keys`: a maximizable dialog with neither a mask nor a focus trap, before a
  *   button; a button that asks for a confirmation; a SelectButton with a disabled option, between
  *   two buttons; a read-only ToggleSwitch and a read-only Checkbox, both on.
+ * - `hidden-wrapper-keys`: a focus-trapped panel whose first and last controls sit inside hidden
+ *   wrappers, between two buttons; a Drawer and a Popover whose first control (and, in the Popover,
+ *   last control) sit inside hidden wrappers, before a button.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule, PopoverModule, ConfirmDialogModule, TabsModule, ToastModule, ChipModule, MessageModule, PaginatorModule, TextareaModule, ScrollerModule, SplitButtonModule, AvatarModule, TieredMenuModule, TableModule, TreeTableModule, FileUploadModule, ToggleSwitchModule],
+    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule, PopoverModule, ConfirmDialogModule, TabsModule, ToastModule, ChipModule, MessageModule, PaginatorModule, TextareaModule, ScrollerModule, SplitButtonModule, AvatarModule, TieredMenuModule, TableModule, TreeTableModule, FileUploadModule, ToggleSwitchModule, FocusTrapModule],
     providers: [ConfirmationService, MessageService],
     template: `
         <h1>angulux — probe findings</h1>
@@ -362,6 +366,31 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <label for="dtk-box">Locked box</label>
                 </section>
             }
+            @case ('hidden-wrapper-keys') {
+                <section id="sec-hidden-wrapper-keys">
+                    <button id="hwk-before" type="button">Before the panel</button>
+                    <div aglFocusTrap role="group" aria-label="Search panel">
+                        <div hidden><button id="hwk-more" type="button">More options</button></div>
+                        <input id="hwk-keyword" aria-label="Keyword" />
+                        <button id="hwk-search" type="button">Search</button>
+                        <div hidden><button id="hwk-advanced" type="button">Advanced</button></div>
+                    </div>
+                    <button id="hwk-after-panel" type="button">After the panel</button>
+                    <button id="hwk-open-filters" type="button" (click)="filtersOpen.set(true)">Open filters</button>
+                    <agl-drawer header="Filters" [visible]="filtersOpen()" (visibleChange)="filtersOpen.set($event)">
+                        <div hidden><button id="hwk-saved" type="button">Saved filters</button></div>
+                        <input id="hwk-filter-keyword" aria-label="Filter keyword" />
+                    </agl-drawer>
+                    <button id="hwk-shipping" type="button" (click)="shipping.toggle($event)">Shipping</button>
+                    <agl-popover #shipping ariaLabel="Shipping options">
+                        <div hidden><a id="hwk-rates" href="#sec-hidden-wrapper-keys">Rates</a></div>
+                        <button id="hwk-express" type="button">Express</button>
+                        <button id="hwk-standard" type="button">Standard</button>
+                        <div hidden><button id="hwk-pickup" type="button">Pickup</button></div>
+                    </agl-popover>
+                    <button id="hwk-after" type="button">After shipping</button>
+                </section>
+            }
             @case ('tabs-scroll') {
                 <section id="sec-tabs-scroll" style="width: 420px">
                     <agl-tabs [value]="1" [scrollable]="true">
@@ -446,6 +475,7 @@ export class Probes {
     }
 
     readonly notesDialog = signal(false);
+    readonly filtersOpen = signal(false);
     readonly views = [
         { label: 'Day', value: 'day' },
         { label: 'Year', value: 'year', off: true },
