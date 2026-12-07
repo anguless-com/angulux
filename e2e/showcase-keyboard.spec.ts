@@ -54,6 +54,22 @@ test('Dialog: closing it puts focus back on the button that opened it', async ({
     await expect(show).toBeFocused();
 });
 
+test('Dialog without modal: Tab leaves it, and it is not modal to a screen reader', async ({ page }) => {
+    await page.goto('/dialog');
+    await hydrated(page);
+
+    // The basic demo leaves the page usable and sets focusTrap to false, as a non-modal dialog should.
+    const show = page.locator('agl-dialog-basic-doc').getByRole('button', { name: 'Show' });
+    const dialog = page.getByRole('dialog');
+
+    await show.focus();
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
+    await expect(dialog).not.toHaveAttribute('aria-modal', 'true');
+    await page.keyboard.press('Tab');
+    expect(await dialog.evaluate((el) => el.contains(document.activeElement)), 'focus is still in the dialog').toBe(false);
+});
+
 test('Dialog, modal: closing it, by Escape or by its Cancel button, puts focus back on the button that opened it', async ({ page }) => {
     await page.goto('/dialog');
     await hydrated(page);
