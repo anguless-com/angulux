@@ -28,7 +28,7 @@ import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseInput } from '@anguless/angulux/baseinput';
 import { Bind, BindModule } from '@anguless/angulux/bind';
 import { Button } from '@anguless/angulux/button';
-import { blockBodyScroll, ConnectedOverlayScrollHandler, unblockBodyScroll, ɵgetFocusableElements } from '@anguless/angulux/dom';
+import { blockBodyScroll, ConnectedOverlayScrollHandler, unblockBodyScroll, ɵgetFocusableElements, ɵisVisible } from '@anguless/angulux/dom';
 import { CalendarIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ChevronUpIcon, TimesIcon } from '@anguless/angulux/icons';
 import { InputText } from '@anguless/angulux/inputtext';
 import { MotionModule } from '@anguless/angulux/motion';
@@ -2239,82 +2239,33 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
         const currentDate = this.formatDateMetaToDate(dateMeta);
         switch (event.which) {
             //down arrow
-            case 40: {
-                cellContent.tabIndex = '-1';
-                let cellIndex = getIndex(cell);
-                let nextRow = cell.parentElement.nextElementSibling;
-                if (nextRow) {
-                    let focusCell = nextRow.children[cellIndex].children[0];
-                    if (hasClass(focusCell, 'p-disabled')) {
-                        this.navigationState = { backward: false };
-                        this.navForward(event);
-                    } else {
-                        nextRow.children[cellIndex].children[0].tabIndex = '0';
-                        nextRow.children[cellIndex].children[0].focus();
-                    }
-                } else {
-                    this.navigationState = { backward: false };
-                    this.navForward(event);
-                }
-                event.preventDefault();
-                break;
-            }
-
             //up arrow
-            case 38: {
-                cellContent.tabIndex = '-1';
-                let cellIndex = getIndex(cell);
-                let prevRow = cell.parentElement.previousElementSibling;
-                if (prevRow) {
-                    let focusCell = prevRow.children[cellIndex].children[0];
-                    if (hasClass(focusCell, 'p-disabled')) {
-                        this.navigationState = { backward: true };
-                        this.navBackward(event);
-                    } else {
-                        focusCell.tabIndex = '0';
-                        focusCell.focus();
-                    }
-                } else {
-                    this.navigationState = { backward: true };
-                    this.navBackward(event);
-                }
-                event.preventDefault();
-                break;
-            }
-
             //left arrow
-            case 37: {
-                cellContent.tabIndex = '-1';
-                let prevCell = cell.previousElementSibling;
-                if (prevCell) {
-                    let focusCell = prevCell.children[0];
-                    if (hasClass(focusCell, 'p-disabled') || hasClass(focusCell.parentElement, 'p-datepicker-weeknumber')) {
-                        this.navigateToMonth(true, groupIndex);
-                    } else {
-                        focusCell.tabIndex = '0';
-                        focusCell.focus();
-                    }
-                } else {
-                    this.navigateToMonth(true, groupIndex);
-                }
-                event.preventDefault();
-                break;
-            }
-
             //right arrow
+            case 40:
+            case 38:
+            case 37:
             case 39: {
+                // The day a week on or back, or the next or previous day. It was found by the cell's row
+                // and column, so the right arrow on a Saturday and the left arrow on a Sunday went to
+                // another month, and at the edge of a month the up and down arrows went to its first
+                // or last day (upstream). A day of another month is looked for in the months shown.
+                const step = event.which === 40 ? 7 : event.which === 38 ? -7 : event.which === 39 ? 1 : -1;
+                const to = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + step);
+                const key = `span[data-date='${this.formatDateKey(to)}']:not(.p-disabled):not(.p-ink)`;
+                const focusCell = <any>findSingle(cell.closest('table'), key);
                 cellContent.tabIndex = '-1';
-                let nextCell = cell.nextElementSibling;
-                if (nextCell) {
-                    let focusCell = nextCell.children[0];
-                    if (hasClass(focusCell, 'p-disabled')) {
-                        this.navigateToMonth(false, groupIndex);
-                    } else {
-                        focusCell.tabIndex = '0';
-                        focusCell.focus();
-                    }
+                if (focusCell) {
+                    focusCell.tabIndex = '0';
+                    focusCell.focus();
+                } else if (to.getMonth() !== currentDate.getMonth()) {
+                    this.navigateToMonth(step < 0, groupIndex, `td:not(.p-datepicker-other-month) > ${key}`);
+                } else if (step % 7 === 0) {
+                    // A disabled day of this month: as before, the panel moves on or back a month.
+                    this.navigationState = { backward: step < 0 };
+                    step < 0 ? this.navBackward(event) : this.navForward(event);
                 } else {
-                    this.navigateToMonth(false, groupIndex);
+                    this.navigateToMonth(step < 0, groupIndex);
                 }
                 event.preventDefault();
                 break;
@@ -2559,42 +2510,47 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
     }
 
     navigateToMonth(prev: boolean, groupIndex: number, focusKey?: string) {
+        // The months shown. They were read as the panel's children, which are not the months, so a
+        // move to the next month shown went to the first day of the first month, and one to the month
+        // before threw; and responsiveOptions hides the last months on a narrow screen. A day asked
+        // for may be disabled: the first or last day that is not is taken instead.
+        const months = this.shownMonths();
         if (prev) {
             if (this.numberOfMonths === 1 || groupIndex === 0) {
                 this.navigationState = { backward: true };
                 this._focusKey = focusKey;
                 this.navBackward(event);
             } else {
-                let prevMonthContainer = this.contentViewChild.nativeElement.children[groupIndex - 1];
-                if (focusKey) {
-                    const firstDayCell = <any>findSingle(prevMonthContainer, focusKey);
-                    firstDayCell.tabIndex = '0';
-                    firstDayCell.focus();
-                } else {
+                let prevMonthContainer = months[groupIndex - 1];
+                let focusCell = <any>(focusKey && findSingle(prevMonthContainer, focusKey));
+                if (!focusCell) {
                     let cells = <any>find(prevMonthContainer, '.p-datepicker-calendar td span:not(.p-disabled):not(.p-ink)');
-                    let focusCell = cells[cells.length - 1];
+                    focusCell = cells[cells.length - 1];
+                }
+                if (focusCell) {
                     focusCell.tabIndex = '0';
                     focusCell.focus();
                 }
             }
         } else {
-            if (this.numberOfMonths === 1 || groupIndex === this.numberOfMonths - 1) {
+            if (this.numberOfMonths === 1 || groupIndex >= months.length - 1) {
                 this.navigationState = { backward: false };
                 this._focusKey = focusKey;
                 this.navForward(event);
             } else {
-                let nextMonthContainer = this.contentViewChild.nativeElement.children[groupIndex + 1];
-                if (focusKey) {
-                    const firstDayCell = <any>findSingle(nextMonthContainer, focusKey);
-                    firstDayCell.tabIndex = '0';
-                    firstDayCell.focus();
-                } else {
-                    let focusCell = <any>findSingle(nextMonthContainer, '.p-datepicker-calendar td span:not(.p-disabled):not(.p-ink)');
+                let nextMonthContainer = months[groupIndex + 1];
+                let focusCell = <any>((focusKey && findSingle(nextMonthContainer, focusKey)) || findSingle(nextMonthContainer, '.p-datepicker-calendar td span:not(.p-disabled):not(.p-ink)'));
+                if (focusCell) {
                     focusCell.tabIndex = '0';
                     focusCell.focus();
                 }
             }
         }
+    }
+
+    /** The month groups of the panel that are shown, in order: responsiveOptions hides the last ones. */
+    private shownMonths(): HTMLElement[] {
+        return Array.from(this.contentViewChild?.nativeElement.querySelectorAll('table[role="grid"]') ?? [], (grid: HTMLElement) => grid.parentElement as HTMLElement).filter((month) => ɵisVisible(month));
     }
 
     updateFocus() {
@@ -2604,8 +2560,11 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
             if (this.navigationState.button) {
                 this.initFocusableCell();
 
-                if (this.navigationState.backward) (findSingle(this.contentViewChild.nativeElement, '.p-datepicker-prev-button') as any).focus();
-                else (findSingle(this.contentViewChild.nativeElement, '.p-datepicker-next-button') as any).focus();
+                // The button shown. Each month has a Next Month button, and all but the last month's
+                // are hidden, so the first one, which was taken, was hidden with two months or more,
+                // and focus went to the page (upstream).
+                const button = find(this.contentViewChild.nativeElement, this.navigationState.backward ? '.p-datepicker-prev-button' : '.p-datepicker-next-button').find((el) => ɵisVisible(el as HTMLElement) && getComputedStyle(el).visibility !== 'hidden');
+                (button as HTMLElement | undefined)?.focus();
             } else {
                 if (this.navigationState.backward) {
                     let cells;
@@ -2615,7 +2574,9 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
                     } else if (this.currentView === 'year') {
                         cells = find(this.contentViewChild.nativeElement, '.p-datepicker-year-view .p-datepicker-year:not(.p-disabled)');
                     } else {
-                        cells = find(this.contentViewChild.nativeElement, this._focusKey || '.p-datepicker-calendar td span:not(.p-disabled):not(.p-ink)');
+                        // Days of the months shown only, and the day asked for unless it is disabled.
+                        cells = this._focusKey ? find(this.contentViewChild.nativeElement, this._focusKey).filter((day) => ɵisVisible(day as HTMLElement)) : [];
+                        if (!cells.length) cells = find(this.contentViewChild.nativeElement, '.p-datepicker-calendar td span:not(.p-disabled):not(.p-ink)').filter((day) => ɵisVisible(day as HTMLElement));
                     }
 
                     if (cells && cells.length > 0) {
@@ -2627,7 +2588,8 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
                     } else if (this.currentView === 'year') {
                         cell = findSingle(this.contentViewChild.nativeElement, '.p-datepicker-year-view .p-datepicker-year:not(.p-disabled)');
                     } else {
-                        cell = findSingle(this.contentViewChild.nativeElement, this._focusKey || '.p-datepicker-calendar td span:not(.p-disabled):not(.p-ink)');
+                        const days = this._focusKey ? find(this.contentViewChild.nativeElement, this._focusKey).filter((day) => ɵisVisible(day as HTMLElement)) : [];
+                        cell = days[0] || find(this.contentViewChild.nativeElement, '.p-datepicker-calendar td span:not(.p-disabled):not(.p-ink)').find((day) => ɵisVisible(day as HTMLElement));
                     }
                 }
 
@@ -3660,17 +3622,21 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
             if (this.responsiveOptions) {
                 let responsiveOptions = [...this.responsiveOptions].filter((o) => !!(o.breakpoint && o.numMonths)).sort((o1: any, o2: any) => -1 * o1.breakpoint.localeCompare(o2.breakpoint, undefined, { numeric: true }));
 
+                // These rules named classes of an older theme, and an attribute only an inline panel
+                // carries, so they matched nothing: every month stayed shown on a narrow screen
+                // (upstream). The panel's id is there in both modes. The Next Month button of a month
+                // that is not the last is hidden with visibility, which the last shown month undoes.
                 for (let i = 0; i < responsiveOptions.length; i++) {
                     let { breakpoint, numMonths } = responsiveOptions[i];
                     let styles = `
-                        .p-datepicker[${this.attributeSelector}] .p-datepicker-group:nth-child(${numMonths}) .p-datepicker-next {
-                            display: inline-flex !important;
+                        #${this.panelId} .p-datepicker-calendar:nth-child(${numMonths}) .p-datepicker-next-button {
+                            visibility: visible !important;
                         }
                     `;
 
                     for (let j: number = <number>numMonths; j < this.numberOfMonths; j++) {
                         styles += `
-                            .p-datepicker[${this.attributeSelector}] .p-datepicker-group:nth-child(${j + 1}) {
+                            #${this.panelId} .p-datepicker-calendar:nth-child(${j + 1}) {
                                 display: none !important;
                             }
                         `;
