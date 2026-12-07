@@ -2559,3 +2559,81 @@ describe('DatePicker: the time picker, for a screen reader', () => {
         expect(fixture.componentInstance.call!.getHours()).withContext('the hour after the button named am').toBe(10);
     });
 });
+
+@Component({
+    imports: [DatePicker, FormsModule],
+    template: `
+        <agl-datepicker class="month" [inline]="true" view="month" ariaLabel="Report month" [(ngModel)]="report" />
+        <agl-datepicker class="year" [inline]="true" view="year" ariaLabel="Fiscal year" [(ngModel)]="fiscal" />
+    `
+})
+class MonthYearDatePickerHost {
+    report: Date | null = new Date(2026, 2, 1);
+    fiscal: Date | null = new Date(2026, 0, 1);
+}
+
+// The month and year views: the Tab stop of an inline view stayed on the first month or year when
+// the app's value came; an arrow key with no month or year to go to took the stop away; and Tab in
+// an inline year view went round its own controls.
+describe('DatePicker: the month and year views, from the keyboard', () => {
+    let fixture: ComponentFixture<MonthYearDatePickerHost>;
+    const picker = (name: string) => fixture.nativeElement.querySelector(`agl-datepicker.${name}`) as HTMLElement;
+    const cellsOf = (name: string) => Array.from(picker(name).querySelectorAll(`[data-pc-section="${name}"]`)) as HTMLElement[];
+    const label = (cell: HTMLElement) => Array.from(cell.childNodes).filter((node) => node.nodeType === Node.TEXT_NODE).map((node) => node.textContent!.trim()).join('');
+    const stops = (name: string) => cellsOf(name).filter((cell) => cell.tabIndex === 0).map(label);
+    const cell = (name: string, text: string) => cellsOf(name).find((c) => label(c) === text)!;
+    const key = (target: HTMLElement, name: string, keyCode: number, shiftKey = false) => {
+        const event = new KeyboardEvent('keydown', { key: name, keyCode, which: keyCode, shiftKey, bubbles: true, cancelable: true });
+        target.dispatchEvent(event);
+        return event;
+    };
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [MonthYearDatePickerHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(MonthYearDatePickerHost);
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+        // Laid out, so the cells can take focus: the panel shows once its motion has run.
+        await waitUntil(() => !!cellsOf('month')[0]?.offsetParent && !!cellsOf('year')[0]?.offsetParent, fixture);
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('makes the chosen month and the chosen year the Tab stop of an inline view', async () => {
+        await waitUntil(() => stops('month')[0] === 'Mar' && stops('year')[0] === '2026', fixture, 3000);
+
+        expect(stops('month')).toEqual(['Mar']);
+        expect(stops('year')).toEqual(['2026']);
+    });
+
+    it('keeps the month the Tab stop when ArrowUp has no month above it', async () => {
+        await waitUntil(() => stops('month')[0] === 'Mar', fixture, 3000);
+        const march = cell('month', 'Mar');
+        march.focus();
+        key(march, 'ArrowUp', 38);
+
+        expect(document.activeElement).toBe(march);
+        expect(stops('month')).toEqual(['Mar']);
+    });
+
+    it('keeps the year the Tab stop when ArrowUp has no year above it', async () => {
+        await waitUntil(() => stops('year')[0] === '2026', fixture, 3000);
+        cell('year', '2026').focus();
+        for (let i = 0; i < 3; i++) key(document.activeElement as HTMLElement, 'ArrowUp', 38);
+        expect(label(document.activeElement as HTMLElement)).withContext('three rows up').toBe('2020');
+
+        key(document.activeElement as HTMLElement, 'ArrowUp', 38);
+
+        expect(label(document.activeElement as HTMLElement)).toBe('2020');
+        expect(stops('year')).toEqual(['2020']);
+    });
+
+    it('leaves Tab from a year of an inline year view to the browser, so it can leave the calendar', async () => {
+        await waitUntil(() => stops('year')[0] === '2026', fixture, 3000);
+        const year = cell('year', '2026');
+        year.focus();
+
+        expect(key(year, 'Tab', 9).defaultPrevented).withContext('Tab').toBe(false);
+        expect(key(year, 'Tab', 9, true).defaultPrevented).withContext('Shift+Tab').toBe(false);
+    });
+});

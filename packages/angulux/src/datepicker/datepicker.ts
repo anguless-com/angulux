@@ -1370,6 +1370,9 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
         this.keepInlineStop();
     }
 
+    /** The value the Tab stop of an inline month or year view was last set for. */
+    private inlineStopValue: unknown;
+
     /**
      * An inline calendar keeps one day, month or year a Tab stop. Only an overlay set one, when it
      * opened, so no day of an inline calendar could be reached with Tab and the keyboard could not
@@ -1379,7 +1382,13 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
      */
     private keepInlineStop() {
         const content = this.inline && !this.timeOnly && !this.navigationState ? (this.contentViewChild?.nativeElement as HTMLElement | undefined) : undefined;
-        if (!content || content.querySelector('span[tabindex="0"]')) return;
+        if (!content) return;
+        // The months and years are not rendered anew when the value changes, as the days are, so a
+        // stop set before the app's value came stayed on the first month or year (upstream). It now
+        // follows a value set from outside; a move from the keyboard, which has focus inside, keeps it.
+        const moved = this.currentView !== 'date' && this.inlineStopValue !== this.value && !content.contains(this.document.activeElement);
+        if (!moved && content.querySelector('span[tabindex="0"]')) return;
+        this.inlineStopValue = this.value;
         const prevent = this.preventFocus;
         this.preventFocus = true;
         this.initFocusableCell();
@@ -2360,11 +2369,13 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
             //arrows
             case 38:
             case 40: {
-                cell.tabIndex = '-1';
+                // On the first or last row there is no month above or below, and focus stays. The month
+                // gave up its Tab stop all the same, so the view had none (upstream).
                 var cells = cell.parentElement.children;
                 var cellIndex = getIndex(cell);
                 let nextCell = cells[event.which === 40 ? cellIndex + 3 : cellIndex - 3];
                 if (nextCell) {
+                    cell.tabIndex = '-1';
                     nextCell.tabIndex = '0';
                     nextCell.focus();
                 }
@@ -2442,11 +2453,12 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
             //arrows
             case 38:
             case 40: {
-                cell.tabIndex = '-1';
+                // As in the month view: on the first or last row focus stays, and so does the Tab stop.
                 var cells = cell.parentElement.children;
                 var cellIndex = getIndex(cell);
                 let nextCell = cells[event.which === 40 ? cellIndex + 2 : cellIndex - 2];
                 if (nextCell) {
+                    cell.tabIndex = '-1';
                     nextCell.tabIndex = '0';
                     nextCell.focus();
                 }
@@ -2505,7 +2517,11 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
 
             //tab
             case 9: {
-                this.trapFocus(event);
+                // An inline calendar is not a dialog: Tab leaves it. The year was the one cell that
+                // trapped it, so Tab in an inline year view went round its own controls (upstream).
+                if (!this.inline) {
+                    this.trapFocus(event);
+                }
                 break;
             }
 
