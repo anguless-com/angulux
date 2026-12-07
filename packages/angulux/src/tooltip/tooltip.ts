@@ -29,7 +29,9 @@ const TOOLTIP_DEFAULTS = {
     positionTop: null,
     positionLeft: null,
     life: null,
-    autoHide: true,
+    // A tooltip stays while the pointer is over it (WCAG 1.4.13 Content on Hover or Focus). It
+    // closed as the pointer moved onto it, so its text could not be read at leisure (upstream).
+    autoHide: false,
     hideOnEscape: true,
     showOnEllipsis: false
 };
@@ -120,9 +122,10 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
     @Input({ transform: numberAttribute }) positionLeft: number | undefined;
     /**
      * Whether to hide tooltip when hovering over tooltip content.
+     * @defaultValue false
      * @group Props
      */
-    @Input({ transform: booleanAttribute }) autoHide: boolean = true;
+    @Input({ transform: booleanAttribute }) autoHide: boolean = false;
     /**
      * Automatically adjusts the element position when there is not enough space on the selected position.
      * @group Props

@@ -1,7 +1,7 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "c5227c580b27c494b9c466701f2731afccd9308d676142c546ee859d1de9b3d0",
+        "sourceHash": "1de8ecc3be2f72e430eb6affee4571cc94fada8b1d8c599b7dbc719338750c0a",
         "closureCount": 65
     },
     "modules": [
@@ -17110,8 +17110,8 @@
                             "type": "boolean",
                             "description": "Whether to hide tooltip when hovering over tooltip content.",
                             "group": "Props",
-                            "default": null,
-                            "defaultDeclared": false,
+                            "default": "false",
+                            "defaultDeclared": true,
                             "deprecated": null,
                             "signal": false
                         },
