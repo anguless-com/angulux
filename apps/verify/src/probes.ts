@@ -94,6 +94,7 @@ import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@angule
  *   15 December 2026, 10:30:00 AM.
  * - `datepicker-month-year`: inline DatePickers in the month view (set to March 2026) and the year
  *   view (set to 2026), each between two buttons.
+ * - `tooltip-hover`: a button with a tooltip set as it comes, below it, and a button far from it.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
@@ -471,6 +472,12 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <button id="dpy-year-before" type="button">Before the year</button>
                     <agl-datepicker class="dpy-year" [inline]="true" view="year" ariaLabel="Fiscal year" [(ngModel)]="dpyYear" />
                     <button id="dpy-year-after" type="button">After the year</button>
+                </section>
+            }
+            @case ('tooltip-hover') {
+                <section id="sec-tooltip-hover">
+                    <button id="tph-save" type="button" aglTooltip="Save the draft, with its attachments" tooltipPosition="bottom">Save</button>
+                    <p><button id="tph-away" type="button" style="margin-top: 12rem">Far away</button></p>
                 </section>
             }
             @case ('tabs-scroll') {

@@ -1065,3 +1065,39 @@ describe('Tooltip: Tab in a persistent tooltip, past controls inside a hidden wr
         expect(document.activeElement?.id).toBe('th-c-after');
     });
 });
+
+@Component({
+    imports: [Tooltip],
+    template: `<button id="hv-save" type="button" aglTooltip="Save the draft" tooltipPosition="bottom">Save</button>`
+})
+class HoverableTooltipHost {}
+
+// A tooltip closed as the pointer moved onto it, so its text could not be read at leisure (WCAG 1.4.13
+// Content on Hover or Focus): autoHide was true unless the app set it to false.
+describe('Tooltip: the pointer can move onto a tooltip', () => {
+    let fixture: ComponentFixture<HoverableTooltipHost>;
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [HoverableTooltipHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(HoverableTooltipHost);
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('keeps a tooltip open while the pointer is over it, and closes it when the pointer leaves it', async () => {
+        const button = document.getElementById('hv-save') as HTMLElement;
+        const tooltip = fixture.debugElement.query(By.directive(Tooltip)).injector.get(Tooltip);
+        button.dispatchEvent(new MouseEvent('mouseenter'));
+        await waitUntil(() => !!tooltip.container, fixture);
+        const container = tooltip.container as HTMLElement;
+
+        expect(container.style.pointerEvents).withContext('the tooltip takes the pointer').not.toBe('none');
+        button.dispatchEvent(new MouseEvent('mouseleave', { relatedTarget: container }));
+        expect(tooltip.active).withContext('the pointer moved onto the tooltip').toBeTrue();
+
+        container.dispatchEvent(new MouseEvent('mouseleave', { relatedTarget: document.body }));
+        expect(tooltip.active).withContext('the pointer left the tooltip').toBeFalse();
+    });
+});
