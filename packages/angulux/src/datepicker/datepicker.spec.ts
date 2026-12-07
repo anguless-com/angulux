@@ -2316,3 +2316,77 @@ describe('DatePicker, inline, from the keyboard and a screen reader', () => {
         expect(panel('empty').hasAttribute('aria-label')).toBe(false);
     });
 });
+
+@Component({
+    imports: [DatePicker, FormsModule],
+    template: `
+        <agl-datepicker class="gone" inputId="hw-dp-gone" [showButtonBar]="true" [(ngModel)]="gone">
+            <ng-template #footer>
+                <div hidden><button id="hw-dp-gone-btn" type="button">Holidays</button></div>
+            </ng-template>
+        </agl-datepicker>
+        <agl-datepicker class="help" inputId="hw-dp-help" [showButtonBar]="true" [(ngModel)]="help">
+            <ng-template #footer>
+                <button id="hw-dp-help-btn" type="button">Opening hours</button>
+            </ng-template>
+        </agl-datepicker>
+        <agl-datepicker class="free" inputId="hw-dp-free" [showButtonBar]="true" [focusTrap]="false" [(ngModel)]="free" />
+    `
+})
+class FooterControlsDatePickerHost {
+    gone: Date | null = null;
+    help: Date | null = null;
+    free: Date | null = null;
+}
+
+// Tab in the panel moved among its controls as the helper of the utils package found them, and it
+// counted a control inside a hidden wrapper; and only the panel's own controls handled Tab, so Tab
+// from one the app put in the footer left the panel, a modal dialog, which stayed open.
+describe('DatePicker: Tab in the panel, past controls the app put in the footer', () => {
+    let fixture: ComponentFixture<FooterControlsDatePickerHost>;
+    const picker = (name: string) => fixture.nativeElement.querySelector(`agl-datepicker.${name}`) as HTMLElement;
+    const instance = (name: string) => fixture.debugElement.query(By.css(`agl-datepicker.${name}`)).componentInstance as DatePicker;
+    const panel = (name: string) => picker(name).querySelector('[role="dialog"]') as HTMLElement | null;
+    const button = (name: string, label: string) => (Array.from(picker(name).querySelectorAll('button')) as HTMLElement[]).find((b) => b.textContent!.trim() === label || b.getAttribute('aria-label') === label) as HTMLElement;
+    const tab = (target: HTMLElement) => {
+        const event = new KeyboardEvent('keydown', { key: 'Tab', code: 'Tab', keyCode: 9, which: 9, bubbles: true, cancelable: true });
+        target.focus();
+        target.dispatchEvent(event);
+        return event;
+    };
+    const open = async (name: string) => {
+        (picker(name).querySelector('input') as HTMLInputElement).focus();
+        await waitUntil(() => !!panel(name) && !!button(name, 'Clear')?.offsetParent, fixture, 3000);
+    };
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [FooterControlsDatePickerHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(FooterControlsDatePickerHost);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('Tab from Clear wraps to the first control when a hidden control follows it in the footer', async () => {
+        await open('gone');
+        tab(button('gone', 'Clear'));
+
+        expect(document.activeElement).toBe(button('gone', 'Previous Month'));
+    });
+
+    it('Tab from a control the app put in the footer wraps to the first control of the panel', async () => {
+        await open('help');
+        const event = tab(document.getElementById('hw-dp-help-btn')!);
+
+        expect(event.defaultPrevented).toBeTrue();
+        expect(document.activeElement).toBe(button('help', 'Previous Month'));
+    });
+
+    it('with focusTrap off, Tab from Clear still closes the panel and returns focus to the field', async () => {
+        await open('free');
+        tab(button('free', 'Clear'));
+
+        expect(instance('free').overlayVisible).toBeFalse();
+        expect(document.activeElement?.id).toBe('hw-dp-free');
+    });
+});

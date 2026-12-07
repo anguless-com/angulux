@@ -345,7 +345,7 @@
         },
         "packages/angulux/src/datepicker/datepicker.ts": {
             "@angular-eslint/prefer-inject": 2,
-            "@angular-eslint/template/click-events-have-key-events": 4,
+            "@angular-eslint/template/click-events-have-key-events": 3,
             "@angular-eslint/template/interactive-supports-focus": 7,
             "@angular-eslint/template/prefer-class-binding": 4,
             "@angular-eslint/template/prefer-control-flow": 54,

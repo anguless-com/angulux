@@ -26,13 +26,13 @@ import {
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { MotionOptions } from '@anguless/angulux-motion';
-import { deepEquals, equals, findLastIndex, findSingle, focus, getFirstFocusableElement, getFocusableElements, getLastFocusableElement, isEmpty, isNotEmpty, isPrintableCharacter, resolveFieldData, scrollInView, uuid } from '@anguless/angulux-utils';
+import { deepEquals, equals, findLastIndex, findSingle, focus, isEmpty, isNotEmpty, isPrintableCharacter, resolveFieldData, scrollInView, uuid } from '@anguless/angulux-utils';
 import { FilterService, OverlayOptions, ScrollerOptions, SharedModule, TranslationKeys } from '@anguless/angulux/api';
 import { AutoFocus } from '@anguless/angulux/autofocus';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseInput } from '@anguless/angulux/baseinput';
 import { Bind, BindModule } from '@anguless/angulux/bind';
-import { unblockBodyScroll } from '@anguless/angulux/dom';
+import { unblockBodyScroll, ɵgetFocusableElements } from '@anguless/angulux/dom';
 import { IconField } from '@anguless/angulux/iconfield';
 import { BlankIcon, CheckIcon, ChevronDownIcon, SearchIcon, SpinnerIcon, TimesIcon } from '@anguless/angulux/icons';
 import { InputIcon } from '@anguless/angulux/inputicon';
@@ -1955,20 +1955,31 @@ export class Select extends BaseInput<SelectPassThrough> implements AfterViewIni
         // handler (a focus trap, a form) never saw it (upstream 22.1.4).
     }
 
+    /**
+     * Tab from the open combobox moves to the first control of the panel, Shift+Tab to its last: a
+     * control in the header or footer template. The helper of the utils package counted a control
+     * inside a hidden wrapper, so focus stayed on the invisible focus guard, and a panel whose only
+     * control was hidden held Tab between the guard and the combobox. The library's helper also
+     * requires an offset parent. The first control is looked for in the panel, not the overlay's
+     * host, which no longer holds the panel when it is appended to the body.
+     */
     onFirstHiddenFocus(event) {
-        const focusableEl = event.relatedTarget === this.focusInputViewChild?.nativeElement ? getFirstFocusableElement(this.overlayViewChild?.el?.nativeElement, ':not([data-p-hidden-focusable="true"])') : this.focusInputViewChild?.nativeElement;
+        const focusableEl = event.relatedTarget === this.focusInputViewChild?.nativeElement ? this.panelControls()[0] : this.focusInputViewChild?.nativeElement;
         focus(focusableEl);
     }
 
     onLastHiddenFocus(event) {
-        const focusableEl =
-            event.relatedTarget === this.focusInputViewChild?.nativeElement ? getLastFocusableElement(this.overlayViewChild?.overlayViewChild?.nativeElement, ':not([data-p-hidden-focusable="true"])') : this.focusInputViewChild?.nativeElement;
+        const focusableEl = event.relatedTarget === this.focusInputViewChild?.nativeElement ? this.panelControls().at(-1) : this.focusInputViewChild?.nativeElement;
 
         focus(focusableEl);
     }
 
     hasFocusableElements() {
-        return getFocusableElements(this.overlayViewChild?.overlayViewChild?.nativeElement, ':not([data-p-hidden-focusable="true"])').length > 0;
+        return this.panelControls().length > 0;
+    }
+
+    private panelControls(): HTMLElement[] {
+        return ɵgetFocusableElements(this.overlayViewChild?.overlayViewChild?.nativeElement, ':not([data-p-hidden-focusable="true"])');
     }
 
     onBackspaceKey(event: KeyboardEvent, pressedInInputText = false) {

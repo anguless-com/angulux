@@ -990,3 +990,78 @@ describe('Tooltip', () => {
         });
     });
 });
+
+@Component({
+    imports: [Tooltip],
+    template: `
+        <button id="th-a" type="button" [aglTooltip]="tipA" [autoHide]="false" tooltipEvent="hover">Shipping</button>
+        <button id="th-a-after" type="button">After shipping</button>
+        <ng-template #tipA>
+            <a id="th-a-link" href="#th-a">Rates</a>
+            <span hidden><a id="th-a-more" href="#th-a">More rates</a></span>
+        </ng-template>
+
+        <button id="th-b" type="button" [aglTooltip]="tipB" [autoHide]="false" tooltipEvent="hover">Returns</button>
+        <ng-template #tipB>
+            <span hidden><a id="th-b-gone" href="#th-b">Old policy</a></span>
+            <a id="th-b-link" href="#th-b">Policy</a>
+        </ng-template>
+
+        <button id="th-c" type="button" [aglTooltip]="tipC" [autoHide]="false" tooltipEvent="hover">Warranty</button>
+        <div hidden><button id="th-c-gone" type="button">Hidden extra</button></div>
+        <button id="th-c-after" type="button">After warranty</button>
+        <ng-template #tipC>
+            <a id="th-c-link" href="#th-c">Warranty</a>
+        </ng-template>
+    `
+})
+class HiddenWrapperTooltipHost {}
+
+// A persistent tooltip moves focus among its links, and on to the control after its target, as the
+// helper of the utils package found them, and it counted a control inside a hidden wrapper: focus went
+// to an element that cannot take it.
+describe('Tooltip: Tab in a persistent tooltip, past controls inside a hidden wrapper', () => {
+    let fixture: ComponentFixture<HiddenWrapperTooltipHost>;
+    const byId = (id: string) => document.getElementById(id) as HTMLElement;
+    const tab = (id: string) => {
+        const event = new KeyboardEvent('keydown', { key: 'Tab', code: 'Tab', bubbles: true, cancelable: true });
+        byId(id).focus();
+        byId(id).dispatchEvent(event);
+        return event;
+    };
+    const show = (index: number, target: string, inside: string) => {
+        byId(target).focus();
+        (fixture.debugElement.queryAll(By.directive(Tooltip))[index].injector.get(Tooltip) as Tooltip).show();
+        expect(byId(inside)).withContext('the tooltip is shown').not.toBeNull();
+    };
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [HiddenWrapperTooltipHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(HiddenWrapperTooltipHost);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('Tab from the target goes to its first shown link when a hidden one comes first', () => {
+        show(1, 'th-b', 'th-b-link');
+        tab('th-b');
+
+        expect(document.activeElement?.id).toBe('th-b-link');
+    });
+
+    it('Tab past its last shown link goes on to the control after the target', () => {
+        show(0, 'th-a', 'th-a-link');
+        const event = tab('th-a-link');
+
+        expect(event.defaultPrevented).toBeTrue();
+        expect(document.activeElement?.id).toBe('th-a-after');
+    });
+
+    it('Tab past its last link passes over a hidden control after the target', () => {
+        show(2, 'th-c', 'th-c-link');
+        tab('th-c-link');
+
+        expect(document.activeElement?.id).toBe('th-c-after');
+    });
+});
