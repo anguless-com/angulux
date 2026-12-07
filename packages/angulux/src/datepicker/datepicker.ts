@@ -21,7 +21,7 @@ import {
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { MotionEvent, MotionOptions } from '@anguless/angulux-motion';
-import { absolutePosition, addClass, addStyle, appendChild, find, findSingle, getFocusableElements, getIndex, getOuterWidth, hasClass, isDate, isNotEmpty, isTouchDevice, relativePosition, setAttribute, uuid } from '@anguless/angulux-utils';
+import { absolutePosition, addClass, addStyle, appendChild, find, findSingle, getFocusableElements, getOuterWidth, hasClass, isDate, isNotEmpty, isTouchDevice, relativePosition, setAttribute, uuid } from '@anguless/angulux-utils';
 import { OverlayService, SharedModule, TranslationKeys } from '@anguless/angulux/api';
 import { AutoFocus } from '@anguless/angulux/autofocus';
 import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
@@ -308,21 +308,38 @@ const DATEPICKER_INSTANCE = new InjectionToken<DatePicker>('DATEPICKER_INSTANCE'
                             </table>
                         </div>
                     </div>
-                    <div [class]="cx('monthView')" *ngIf="currentView === 'month'" [aglBind]="ptm('monthView')">
-                        <span *ngFor="let m of monthPickerValues(); let i = index" (click)="onMonthSelect($event, i)" (keydown)="onMonthCellKeydown($event, i)" [class]="cx('month', { month: m, index: i })" aglRipple [aglBind]="ptm('month')">
-                            {{ m }}
-                            <div *ngIf="isMonthSelected(i)" class="p-hidden-accessible" aria-live="polite">
-                                {{ m }}
+                    <!-- The month and year views are grids, as the day view is: rows of cells, the chosen one
+                         selected. A screen reader had only plain text to go by, and the chosen month or year
+                         was told apart by its colour alone. Each cell is named for its text, which the live
+                         region in the chosen one would otherwise repeat. -->
+                    <div [class]="cx('monthView')" role="grid" [attr.aria-label]="currentYear" *ngIf="currentView === 'month'" [aglBind]="ptm('monthView')">
+                        @for (row of rowsOf(monthPickerValues(), 3); track $index; let r = $index) {
+                            <div role="row">
+                                @for (m of row; track $index) {
+                                    @let i = r * 3 + $index;
+                                    <span role="gridcell" [attr.aria-label]="m" [attr.aria-selected]="isMonthSelected(i) || null" (click)="onMonthSelect($event, i)" (keydown)="onMonthCellKeydown($event, i)" [class]="cx('month', { month: m, index: i })" aglRipple [aglBind]="ptm('month')">
+                                        {{ m }}
+                                        @if (isMonthSelected(i)) {
+                                            <div class="p-hidden-accessible" aria-live="polite">{{ m }}</div>
+                                        }
+                                    </span>
+                                }
                             </div>
-                        </span>
+                        }
                     </div>
-                    <div [class]="cx('yearView')" *ngIf="currentView === 'year'" [aglBind]="ptm('yearView')">
-                        <span *ngFor="let y of yearPickerValues()" (click)="onYearSelect($event, y)" (keydown)="onYearCellKeydown($event, y)" [class]="cx('year', { year: y })" aglRipple [aglBind]="ptm('year')">
-                            {{ y }}
-                            <div *ngIf="isYearSelected(y)" class="p-hidden-accessible" aria-live="polite">
-                                {{ y }}
+                    <div [class]="cx('yearView')" role="grid" [attr.aria-label]="yearPickerValues()[0] + ' - ' + yearPickerValues()[9]" *ngIf="currentView === 'year'" [aglBind]="ptm('yearView')">
+                        @for (row of rowsOf(yearPickerValues(), 2); track $index) {
+                            <div role="row">
+                                @for (y of row; track y) {
+                                    <span role="gridcell" [attr.aria-label]="y" [attr.aria-selected]="isYearSelected(y) || null" (click)="onYearSelect($event, y)" (keydown)="onYearCellKeydown($event, y)" [class]="cx('year', { year: y })" aglRipple [aglBind]="ptm('year')">
+                                        {{ y }}
+                                        @if (isYearSelected(y)) {
+                                            <div class="p-hidden-accessible" aria-live="polite">{{ y }}</div>
+                                        }
+                                    </span>
+                                }
                             </div>
-                        </span>
+                        }
                     </div>
                 </ng-container>
                 <div [class]="cx('timePicker')" *ngIf="(showTime || timeOnly) && currentView === 'date'" [aglBind]="ptm('timePicker')">
@@ -1426,6 +1443,19 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
         return monthPickerValues;
     }
 
+    /** The rows of the month or year view's grid, `size` cells each. */
+    protected rowsOf<T>(cells: T[], size: number): T[][] {
+        const rows: T[][] = [];
+        for (let i = 0; i < cells.length; i += size) rows.push(cells.slice(i, i + size));
+        return rows;
+    }
+
+    /** The cell `step` cells after `cell` in its month or year view. The cells sit in rows, so they are not all siblings. */
+    private gridCell(cell: HTMLElement, step: number) {
+        const cells = find(cell.closest('[role="grid"]') as HTMLElement, '[role="gridcell"]') as HTMLElement[];
+        return cells[cells.indexOf(cell) + step] as HTMLElement | undefined;
+    }
+
     yearPickerValues() {
         let yearPickerValues: any[] = [];
         let base = <number>this.currentYear - (<number>this.currentYear % 10);
@@ -2371,12 +2401,10 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
             case 40: {
                 // On the first or last row there is no month above or below, and focus stays. The month
                 // gave up its Tab stop all the same, so the view had none (upstream).
-                var cells = cell.parentElement.children;
-                var cellIndex = getIndex(cell);
-                let nextCell = cells[event.which === 40 ? cellIndex + 3 : cellIndex - 3];
+                let nextCell = this.gridCell(cell, event.which === 40 ? 3 : -3);
                 if (nextCell) {
                     cell.tabIndex = '-1';
-                    nextCell.tabIndex = '0';
+                    nextCell.tabIndex = 0;
                     nextCell.focus();
                 }
                 event.preventDefault();
@@ -2386,9 +2414,10 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
             //left arrow
             case 37: {
                 cell.tabIndex = '-1';
-                let prevCell = cell.previousElementSibling;
+                // The month or year before, which may end the row above.
+                let prevCell = this.gridCell(cell, -1);
                 if (prevCell) {
-                    prevCell.tabIndex = '0';
+                    prevCell.tabIndex = 0;
                     prevCell.focus();
                 } else {
                     this.navigationState = { backward: true };
@@ -2402,9 +2431,9 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
             //right arrow
             case 39: {
                 cell.tabIndex = '-1';
-                let nextCell = cell.nextElementSibling;
+                let nextCell = this.gridCell(cell, 1);
                 if (nextCell) {
-                    nextCell.tabIndex = '0';
+                    nextCell.tabIndex = 0;
                     nextCell.focus();
                 } else {
                     this.navigationState = { backward: false };
@@ -2454,12 +2483,10 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
             case 38:
             case 40: {
                 // As in the month view: on the first or last row focus stays, and so does the Tab stop.
-                var cells = cell.parentElement.children;
-                var cellIndex = getIndex(cell);
-                let nextCell = cells[event.which === 40 ? cellIndex + 2 : cellIndex - 2];
+                let nextCell = this.gridCell(cell, event.which === 40 ? 2 : -2);
                 if (nextCell) {
                     cell.tabIndex = '-1';
-                    nextCell.tabIndex = '0';
+                    nextCell.tabIndex = 0;
                     nextCell.focus();
                 }
                 event.preventDefault();
@@ -2469,9 +2496,10 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
             //left arrow
             case 37: {
                 cell.tabIndex = '-1';
-                let prevCell = cell.previousElementSibling;
+                // The month or year before, which may end the row above.
+                let prevCell = this.gridCell(cell, -1);
                 if (prevCell) {
-                    prevCell.tabIndex = '0';
+                    prevCell.tabIndex = 0;
                     prevCell.focus();
                 } else {
                     this.navigationState = { backward: true };
@@ -2485,9 +2513,9 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
             //right arrow
             case 39: {
                 cell.tabIndex = '-1';
-                let nextCell = cell.nextElementSibling;
+                let nextCell = this.gridCell(cell, 1);
                 if (nextCell) {
-                    nextCell.tabIndex = '0';
+                    nextCell.tabIndex = 0;
                     nextCell.focus();
                 } else {
                     this.navigationState = { backward: false };

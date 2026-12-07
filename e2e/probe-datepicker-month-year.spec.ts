@@ -9,6 +9,8 @@ import { expect, test, type Page } from '@playwright/test';
  * - ArrowUp on the first row, or ArrowDown on the last, took the Tab stop from the month or year
  *   and gave it to none.
  * Moving between the day, month and year views, choosing a month or a year, and Escape passed.
+ * A screen reader was given the months and years as plain text, the chosen one marked by its colour
+ * alone; they are grids now, as the day view is.
  * The page is apps/verify/src/probes.ts, case `datepicker-month-year`.
  */
 
@@ -69,5 +71,17 @@ test('month view — ArrowUp on the first row keeps the month the Tab stop', asy
     await expect(page.locator('#dpy-month-after')).toBeFocused();
     await page.keyboard.press('Shift+Tab');
     await expect(march).toBeFocused();
+    expect(errors).toEqual([]);
+});
+
+test('month and year views — grids of rows, the chosen month and year selected for a screen reader', async ({ page }) => {
+    const errors = await open(page);
+
+    for (const [picker, title, rows, chosen] of [['dpy-month', '2026', 4, 'Mar'], ['dpy-year', '2020 - 2029', 5, '2026']] as const) {
+        const grid = page.locator(`agl-datepicker.${picker}`).getByRole('grid', { name: title, exact: true });
+        await expect(grid.getByRole('row')).toHaveCount(rows);
+        await expect(grid.getByRole('gridcell', { selected: true })).toHaveAccessibleName(chosen);
+        await expect(grid.getByRole('gridcell', { selected: true })).toHaveCount(1);
+    }
     expect(errors).toEqual([]);
 });

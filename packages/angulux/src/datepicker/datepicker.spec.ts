@@ -2628,6 +2628,33 @@ describe('DatePicker: the month and year views, from the keyboard', () => {
         expect(stops('year')).toEqual(['2020']);
     });
 
+    // The chosen month or year was told apart by its colour alone: the cells were plain text.
+    it('lays the months and the years out as grids, the chosen one selected, for a screen reader', async () => {
+        await waitUntil(() => stops('month')[0] === 'Mar' && stops('year')[0] === '2026', fixture, 3000);
+
+        for (const [name, rows, size, title, chosen] of [['month', 4, 3, '2026', 'Mar'], ['year', 5, 2, '2020 - 2029', '2026']] as const) {
+            const grid = cellsOf(name)[0].closest('[role="grid"]');
+            expect(grid?.getAttribute('aria-label')).withContext(`the ${name} grid's name`).toBe(title);
+            expect(Array.from(grid?.children ?? [], (row) => `${row.getAttribute('role')} of ${row.querySelectorAll('[role="gridcell"]').length}`)).withContext(`the ${name} rows`).toEqual(Array(rows).fill(`row of ${size}`));
+            expect(cellsOf(name).filter((c) => c.getAttribute('role') !== 'gridcell').length).withContext(`${name} cells that are not grid cells`).toBe(0);
+            expect(cellsOf(name).filter((c) => c.getAttribute('aria-selected') === 'true').map((c) => c.getAttribute('aria-label'))).withContext(`the ${name} selected`).toEqual([chosen]);
+        }
+    });
+
+    it('moves from the end of one row of months or years to the start of the next, and back', async () => {
+        await waitUntil(() => stops('month')[0] === 'Mar' && stops('year')[0] === '2026', fixture, 3000);
+
+        key(cell('month', 'Mar'), 'ArrowRight', 39);
+        expect(stops('month')).withContext('ArrowRight from March').toEqual(['Apr']);
+        key(cell('month', 'Apr'), 'ArrowLeft', 37);
+        expect(stops('month')).withContext('ArrowLeft from April').toEqual(['Mar']);
+
+        key(cell('year', '2026'), 'ArrowLeft', 37);
+        expect(stops('year')).withContext('ArrowLeft from 2026').toEqual(['2025']);
+        key(cell('year', '2025'), 'ArrowRight', 39);
+        expect(stops('year')).withContext('ArrowRight from 2025').toEqual(['2026']);
+    });
+
     it('leaves Tab from a year of an inline year view to the browser, so it can leave the calendar', async () => {
         await waitUntil(() => stops('year')[0] === '2026', fixture, 3000);
         const year = cell('year', '2026');
