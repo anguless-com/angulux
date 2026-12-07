@@ -4331,3 +4331,94 @@ describe('Select — named by its label, and Tab from the open list', () => {
         expect(inert()).withContext('open again').toBe(false);
     });
 });
+
+@Component({
+    imports: [Select, FormsModule],
+    template: `
+        <agl-select inputId="hw-sel" ariaLabel="City" [options]="cities" [(ngModel)]="city">
+            <ng-template #header>
+                <div hidden><button id="hw-sel-gone-first" type="button">Nearby</button></div>
+                <button id="hw-sel-head" type="button">Recent</button>
+            </ng-template>
+            <ng-template #footer>
+                <button id="hw-sel-foot" type="button">Add city</button>
+                <div hidden><button id="hw-sel-gone-last" type="button">Import</button></div>
+            </ng-template>
+        </agl-select>
+        <agl-select inputId="hw-body" ariaLabel="Port" appendTo="body" [options]="cities" [(ngModel)]="port">
+            <ng-template #header>
+                <button id="hw-body-head" type="button">Recent ports</button>
+            </ng-template>
+        </agl-select>
+        <agl-select inputId="hw-only" ariaLabel="Region" [options]="cities" [(ngModel)]="region">
+            <ng-template #footer>
+                <div hidden><button id="hw-only-gone" type="button">Manage regions</button></div>
+            </ng-template>
+        </agl-select>
+    `
+})
+class HiddenWrapperSelectHost {
+    cities = ['Rome', 'Paris', 'Oslo'];
+    city: string | null = null;
+    port: string | null = null;
+    region: string | null = null;
+}
+
+// Tab from the open combobox goes to the first control of the panel and Shift+Tab to its last. Controls
+// inside a hidden wrapper counted, so focus stayed on the invisible focus guard; with the panel appended
+// to the body, the first control was looked for in the overlay's host, which no longer held the panel.
+describe('Select: Tab into the panel, past controls inside a hidden wrapper', () => {
+    let fixture: ComponentFixture<HiddenWrapperSelectHost>;
+    const byId = (id: string) => document.getElementById(id) as HTMLElement;
+    const tab = (id: string, shiftKey = false) => {
+        const event = new KeyboardEvent('keydown', { code: 'Tab', key: 'Tab', shiftKey, bubbles: true, cancelable: true });
+        byId(id).dispatchEvent(event);
+        return event;
+    };
+    // Shown, not only rendered: a control that is not laid out yet is not a focus stop.
+    const shown = () => Array.from(document.querySelectorAll('[role="listbox"]')).some((list) => !!(list as HTMLElement).offsetParent);
+    const open = async (id: string, inside: string) => {
+        byId(id).focus();
+        byId(id).click();
+        await waitUntil(() => !!byId(inside) && shown(), fixture, 3000);
+        byId(id).focus();
+    };
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [HiddenWrapperSelectHost], providers: [provideZonelessChangeDetection()] });
+        fixture = TestBed.createComponent(HiddenWrapperSelectHost);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('Tab goes to the first shown control of the header', async () => {
+        await open('hw-sel', 'hw-sel-head');
+        tab('hw-sel');
+
+        expect(document.activeElement?.id).toBe('hw-sel-head');
+    });
+
+    it('Shift+Tab goes to the last shown control of the footer', async () => {
+        await open('hw-sel', 'hw-sel-foot');
+        tab('hw-sel', true);
+
+        expect(document.activeElement?.id).toBe('hw-sel-foot');
+    });
+
+    it('Tab goes to the header control of a panel appended to the body', async () => {
+        await open('hw-body', 'hw-body-head');
+        tab('hw-body');
+
+        expect(document.activeElement?.id).toBe('hw-body-head');
+    });
+
+    it('Tab is left to the browser and closes the panel when its only control is hidden', async () => {
+        await open('hw-only', 'hw-only-gone');
+        const event = tab('hw-only');
+
+        expect(event.defaultPrevented).withContext('Tab moves on').toBeFalse();
+        await waitUntil(() => byId('hw-only').getAttribute('aria-expanded') === 'false', fixture, 3000);
+        expect(byId('hw-only').getAttribute('aria-expanded')).toBe('false');
+    });
+});

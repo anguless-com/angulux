@@ -28,7 +28,7 @@ import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseInput } from '@anguless/angulux/baseinput';
 import { Bind, BindModule } from '@anguless/angulux/bind';
 import { Button } from '@anguless/angulux/button';
-import { blockBodyScroll, ConnectedOverlayScrollHandler, unblockBodyScroll } from '@anguless/angulux/dom';
+import { blockBodyScroll, ConnectedOverlayScrollHandler, unblockBodyScroll, ɵgetFocusableElements } from '@anguless/angulux/dom';
 import { CalendarIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ChevronUpIcon, TimesIcon } from '@anguless/angulux/icons';
 import { InputText } from '@anguless/angulux/inputtext';
 import { MotionModule } from '@anguless/angulux/motion';
@@ -148,6 +148,12 @@ const DATEPICKER_INSTANCE = new InjectionToken<DatePicker>('DATEPICKER_INSTANCE'
              field of a popup picker. It was a generic div with the fixed name "Choose Date", which is
              not read for an element with no role, and the app could not name it (upstream). -->
         <agl-motion [visible]="inline || overlayVisible" name="p-anchored-overlay" [appear]="!inline" [options]="computedMotionOptions()" (onBeforeEnter)="onOverlayBeforeEnter($event)" (onAfterLeave)="onOverlayAfterLeave($event)">
+            <!-- Tab from a control the app put in the header, the footer or the button bar was left to the
+                 browser: only the panel's own controls handled Tab, so focus left the panel, a modal
+                 dialog, which stayed open. A Tab one of its own controls handled is already prevented,
+                 or closed the panel.
+                 Written here rather than in a method so the class gains no public member while the API
+                 is frozen. -->
             <div
                 #contentWrapper
                 [attr.id]="panelId"
@@ -158,6 +164,7 @@ const DATEPICKER_INSTANCE = new InjectionToken<DatePicker>('DATEPICKER_INSTANCE'
                 [attr.role]="inline ? 'group' : 'dialog'"
                 [attr.aria-modal]="inline ? null : 'true'"
                 (click)="onOverlayClick($event)"
+                (keydown)="$event.key === 'Tab' && !$event.defaultPrevented && overlayVisible && !inline ? trapFocus($event) : null"
                 [aglBind]="ptm('panel')"
             >
                 <ng-container *ngTemplateOutlet="headerTemplate()"></ng-container>
@@ -2688,7 +2695,10 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
     }
 
     trapFocus(event: any) {
-        let focusableElements = <any>getFocusableElements(this.contentViewChild.nativeElement);
+        // The library's helper, which also requires an offset parent: a control the app put in a hidden
+        // wrapper in the footer was counted by the helper of the utils package, and Tab from Clear
+        // gave it focus, which went nowhere, so focus stayed on Clear at every Tab.
+        let focusableElements = <any>ɵgetFocusableElements(this.contentViewChild.nativeElement);
 
         if (focusableElements && focusableElements.length > 0) {
             if (!focusableElements[0].ownerDocument.activeElement) {

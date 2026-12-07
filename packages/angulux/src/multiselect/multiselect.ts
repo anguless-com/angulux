@@ -24,7 +24,7 @@ import {
 } from '@angular/core';
 import { FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { MotionOptions } from '@anguless/angulux-motion';
-import { deepEquals, equals, findLastIndex, findSingle, focus, getFirstFocusableElement, getFocusableElements, getLastFocusableElement, isArray, isNotEmpty, isPrintableCharacter, resolveFieldData, uuid } from '@anguless/angulux-utils';
+import { deepEquals, equals, findLastIndex, findSingle, focus, isArray, isNotEmpty, isPrintableCharacter, resolveFieldData, uuid } from '@anguless/angulux-utils';
 import { FilterService, OverlayOptions, OverlayService, ScrollerOptions, SharedModule, TranslationKeys } from '@anguless/angulux/api';
 import { AutoFocus } from '@anguless/angulux/autofocus';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
@@ -32,7 +32,7 @@ import { BaseEditableHolder } from '@anguless/angulux/baseeditableholder';
 import { Bind, BindModule } from '@anguless/angulux/bind';
 import { Checkbox } from '@anguless/angulux/checkbox';
 import { Chip } from '@anguless/angulux/chip';
-import { unblockBodyScroll, ɵfocus } from '@anguless/angulux/dom';
+import { unblockBodyScroll, ɵfocus, ɵgetFocusableElements } from '@anguless/angulux/dom';
 import { Fluid } from '@anguless/angulux/fluid';
 import { IconField } from '@anguless/angulux/iconfield';
 import { CheckIcon, ChevronDownIcon, SearchIcon, SpinnerIcon, TimesIcon } from '@anguless/angulux/icons';
@@ -1882,9 +1882,13 @@ export class MultiSelect extends BaseEditableHolder<MultiSelectPassThrough> {
         this.cd.detectChanges();
     }
 
+    /**
+     * As in Select: the library's helper, which also requires an offset parent. The helper of the
+     * utils package counted a control of the header or footer template inside a hidden wrapper, so
+     * Tab or Shift+Tab from the open combobox left focus on the invisible focus guard.
+     */
     onFirstHiddenFocus(event) {
-        const focusableEl =
-            event.relatedTarget === this.focusInputViewChild?.nativeElement ? getFirstFocusableElement(this.overlayViewChild?.overlayViewChild?.nativeElement, ':not([data-p-hidden-focusable="true"])') : this.focusInputViewChild?.nativeElement;
+        const focusableEl = event.relatedTarget === this.focusInputViewChild?.nativeElement ? this.panelControls()[0] : this.focusInputViewChild?.nativeElement;
 
         focus(focusableEl);
     }
@@ -1920,8 +1924,7 @@ export class MultiSelect extends BaseEditableHolder<MultiSelectPassThrough> {
     }
 
     onLastHiddenFocus(event) {
-        const focusableEl =
-            event.relatedTarget === this.focusInputViewChild?.nativeElement ? getLastFocusableElement(this.overlayViewChild?.overlayViewChild?.nativeElement, ':not([data-p-hidden-focusable="true"])') : this.focusInputViewChild?.nativeElement;
+        const focusableEl = event.relatedTarget === this.focusInputViewChild?.nativeElement ? this.panelControls().at(-1) : this.focusInputViewChild?.nativeElement;
 
         focus(focusableEl);
     }
@@ -2227,7 +2230,11 @@ export class MultiSelect extends BaseEditableHolder<MultiSelectPassThrough> {
     }
 
     hasFocusableElements() {
-        return getFocusableElements(this.overlayViewChild?.overlayViewChild?.nativeElement, ':not([data-p-hidden-focusable="true"])').length > 0;
+        return this.panelControls().length > 0;
+    }
+
+    private panelControls(): HTMLElement[] {
+        return ɵgetFocusableElements(this.overlayViewChild?.overlayViewChild?.nativeElement, ':not([data-p-hidden-focusable="true"])');
     }
 
     hasFilter() {

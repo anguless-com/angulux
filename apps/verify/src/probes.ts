@@ -31,6 +31,7 @@ import { TreeTableModule } from '@anguless/angulux/treetable';
 import { FileUploadModule } from '@anguless/angulux/fileupload';
 import { ToggleSwitchModule } from '@anguless/angulux/toggleswitch';
 import { FocusTrapModule } from '@anguless/angulux/focustrap';
+import { TooltipModule } from '@anguless/angulux/tooltip';
 import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@anguless/angulux/api';
 
 /**
@@ -82,12 +83,17 @@ import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@angule
  * - `hidden-wrapper-keys`: a focus-trapped panel whose first and last controls sit inside hidden
  *   wrappers, between two buttons; a Drawer and a Popover whose first control (and, in the Popover,
  *   last control) sit inside hidden wrappers, before a button.
+ * - `hidden-wrapper-overlays`: a persistent tooltip whose first and last links sit inside hidden
+ *   wrappers, with a hidden control after its target; a DatePicker whose footer holds a hidden
+ *   control and then a button; a Select appended to the body and a MultiSelect whose header and
+ *   footer templates start and end with hidden controls; a Select whose footer holds only a hidden
+ *   control; then a button.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule, PopoverModule, ConfirmDialogModule, TabsModule, ToastModule, ChipModule, MessageModule, PaginatorModule, TextareaModule, ScrollerModule, SplitButtonModule, AvatarModule, TieredMenuModule, TableModule, TreeTableModule, FileUploadModule, ToggleSwitchModule, FocusTrapModule],
+    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule, PopoverModule, ConfirmDialogModule, TabsModule, ToastModule, ChipModule, MessageModule, PaginatorModule, TextareaModule, ScrollerModule, SplitButtonModule, AvatarModule, TieredMenuModule, TableModule, TreeTableModule, FileUploadModule, ToggleSwitchModule, FocusTrapModule, TooltipModule],
     providers: [ConfirmationService, MessageService],
     template: `
         <h1>angulux — probe findings</h1>
@@ -391,6 +397,54 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <button id="hwk-after" type="button">After shipping</button>
                 </section>
             }
+            @case ('hidden-wrapper-overlays') {
+                <section id="sec-hidden-wrapper-overlays">
+                    <button id="hwo-tip-before" type="button">Before the rates</button>
+                    <button id="hwo-tip" type="button" [aglTooltip]="hwoRates" [autoHide]="false" tooltipPosition="bottom">Rates</button>
+                    <div hidden><button id="hwo-tip-gone" type="button">Old rates</button></div>
+                    <button id="hwo-tip-after" type="button">After the rates</button>
+                    <ng-template #hwoRates>
+                        <span hidden><a id="hwo-tip-archive" href="#sec-hidden-wrapper-overlays">Archive</a></span>
+                        <a id="hwo-tip-link" href="#sec-hidden-wrapper-overlays">Rate table</a>
+                        <span hidden><a id="hwo-tip-print" href="#sec-hidden-wrapper-overlays">Print</a></span>
+                    </ng-template>
+                    <label for="hwo-date">Delivery date</label>
+                    <agl-datepicker inputId="hwo-date" [showButtonBar]="true" [(ngModel)]="hwoDate">
+                        <ng-template #footer>
+                            <div hidden><button id="hwo-date-holidays" type="button">Holidays</button></div>
+                            <button id="hwo-date-hours" type="button">Opening hours</button>
+                        </ng-template>
+                    </agl-datepicker>
+                    <button id="hwo-date-after" type="button">After the date</button>
+                    <agl-select inputId="hwo-city" ariaLabel="City" appendTo="body" [options]="hwoCities" [(ngModel)]="hwoCity">
+                        <ng-template #header>
+                            <div hidden><button id="hwo-city-nearby" type="button">Nearby</button></div>
+                            <button id="hwo-city-recent" type="button">Recent</button>
+                        </ng-template>
+                        <ng-template #footer>
+                            <button id="hwo-city-add" type="button">Add a city</button>
+                            <div hidden><button id="hwo-city-import" type="button">Import</button></div>
+                        </ng-template>
+                    </agl-select>
+                    <agl-select inputId="hwo-region" ariaLabel="Region" [options]="hwoCities" [(ngModel)]="hwoRegion">
+                        <ng-template #footer>
+                            <div hidden><button id="hwo-region-manage" type="button">Manage regions</button></div>
+                        </ng-template>
+                    </agl-select>
+                    <button id="hwo-region-after" type="button">After the region</button>
+                    <agl-multiselect inputId="hwo-tags" ariaLabel="Tags" [showHeader]="false" [options]="hwoCities" [(ngModel)]="hwoTags">
+                        <ng-template #header>
+                            <div hidden><button id="hwo-tags-suggested" type="button">Suggested</button></div>
+                            <button id="hwo-tags-popular" type="button">Popular</button>
+                        </ng-template>
+                        <ng-template #footer>
+                            <button id="hwo-tags-new" type="button">New tag</button>
+                            <div hidden><button id="hwo-tags-import" type="button">Import</button></div>
+                        </ng-template>
+                    </agl-multiselect>
+                    <button id="hwo-after" type="button">After the lists</button>
+                </section>
+            }
             @case ('tabs-scroll') {
                 <section id="sec-tabs-scroll" style="width: 420px">
                     <agl-tabs [value]="1" [scrollable]="true">
@@ -476,6 +530,11 @@ export class Probes {
 
     readonly notesDialog = signal(false);
     readonly filtersOpen = signal(false);
+    readonly hwoCities = ['Rome', 'Paris', 'Oslo'];
+    hwoDate: Date | null = null;
+    hwoCity: string | null = null;
+    hwoRegion: string | null = null;
+    hwoTags: string[] = [];
     readonly views = [
         { label: 'Day', value: 'day' },
         { label: 'Year', value: 'year', off: true },

@@ -4046,3 +4046,78 @@ describe('MultiSelect — Tab from an open panel with nothing to focus', () => {
         expect(instance.overlayVisible).toBe(false);
     });
 });
+
+@Component({
+    imports: [MultiSelect, FormsModule],
+    template: `
+        <agl-multiselect inputId="hw-ms" ariaLabel="Tags" [options]="tags" [showHeader]="false" [(ngModel)]="picked">
+            <ng-template #header>
+                <div hidden><button id="hw-ms-gone-first" type="button">Suggested</button></div>
+                <button id="hw-ms-head" type="button">Popular</button>
+            </ng-template>
+            <ng-template #footer>
+                <button id="hw-ms-foot" type="button">New tag</button>
+                <div hidden><button id="hw-ms-gone-last" type="button">Import</button></div>
+            </ng-template>
+        </agl-multiselect>
+        <agl-multiselect inputId="hw-ms-only" ariaLabel="Labels" [options]="tags" [showHeader]="false" [(ngModel)]="labels">
+            <ng-template #footer>
+                <div hidden><button id="hw-ms-only-gone" type="button">Manage labels</button></div>
+            </ng-template>
+        </agl-multiselect>
+    `
+})
+class HiddenWrapperMultiSelectHost {
+    tags = ['Rome', 'Paris', 'Oslo'];
+    picked: string[] = [];
+    labels: string[] = [];
+}
+
+// As in Select: controls of the header or footer template inside a hidden wrapper counted, so Tab or
+// Shift+Tab from the open combobox left focus on the invisible focus guard.
+describe('MultiSelect: Tab into the panel, past controls inside a hidden wrapper', () => {
+    let fixture: ComponentFixture<HiddenWrapperMultiSelectHost>;
+    const byId = (id: string) => document.getElementById(id) as HTMLElement;
+    const tab = (id: string, shiftKey = false) => {
+        const event = new KeyboardEvent('keydown', { code: 'Tab', key: 'Tab', shiftKey, bubbles: true, cancelable: true });
+        byId(id).dispatchEvent(event);
+        return event;
+    };
+    // Shown, not only rendered: a control that is not laid out yet is not a focus stop.
+    const shown = () => Array.from(document.querySelectorAll('[role="listbox"]')).some((list) => !!(list as HTMLElement).offsetParent);
+    const open = async (index: number, combobox: string, inside: string) => {
+        (fixture.debugElement.queryAll(By.directive(MultiSelect))[index].componentInstance as MultiSelect).show();
+        await waitUntil(() => !!byId(inside) && shown(), fixture, 3000);
+        byId(combobox).focus();
+    };
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [HiddenWrapperMultiSelectHost], providers: [provideZonelessChangeDetection()] });
+        fixture = TestBed.createComponent(HiddenWrapperMultiSelectHost);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('Tab goes to the first shown control of the header', async () => {
+        await open(0, 'hw-ms', 'hw-ms-head');
+        tab('hw-ms');
+
+        expect(document.activeElement?.id).toBe('hw-ms-head');
+    });
+
+    it('Shift+Tab goes to the last shown control of the footer', async () => {
+        await open(0, 'hw-ms', 'hw-ms-foot');
+        tab('hw-ms', true);
+
+        expect(document.activeElement?.id).toBe('hw-ms-foot');
+    });
+
+    it('Tab is left to the browser and closes the panel when its only control is hidden', async () => {
+        await open(1, 'hw-ms-only', 'hw-ms-only-gone');
+        const event = tab('hw-ms-only');
+
+        expect(event.defaultPrevented).withContext('Tab moves on').toBeFalse();
+        expect((fixture.debugElement.queryAll(By.directive(MultiSelect))[1].componentInstance as MultiSelect).overlayVisible).toBeFalse();
+    });
+});

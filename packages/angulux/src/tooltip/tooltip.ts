@@ -1,10 +1,10 @@
 import { isPlatformBrowser } from '@angular/common';
 import { booleanAttribute, computed, Directive, effect, ElementRef, inject, InjectionToken, input, Input, NgModule, NgZone, numberAttribute, SimpleChanges, TemplateRef, ViewContainerRef } from '@angular/core';
-import { appendChild, createElement, findSingle, getFocusableElements, getOuterHeight, getOuterWidth, getViewport, getWindowScrollLeft, getWindowScrollTop, hasClass, removeChild, uuid } from '@anguless/angulux-utils';
+import { appendChild, createElement, findSingle, getOuterHeight, getOuterWidth, getViewport, getWindowScrollLeft, getWindowScrollTop, hasClass, removeChild, uuid } from '@anguless/angulux-utils';
 import { TooltipOptions } from '@anguless/angulux/api';
 import { BaseComponent } from '@anguless/angulux/basecomponent';
 import { BindModule } from '@anguless/angulux/bind';
-import { ConnectedOverlayScrollHandler } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler, ɵgetFocusableElements } from '@anguless/angulux/dom';
 import { Nullable } from '@anguless/angulux/ts-helpers';
 import { TooltipPassThroughOptions } from '@anguless/angulux/types/tooltip';
 import { ZIndexUtils } from '@anguless/angulux/utils';
@@ -748,13 +748,20 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
         this.targetKeydownListener = this.containerKeydownListener = this.containerFocusoutListener = null;
     }
 
+    /**
+     * The links and controls of the tooltip that can take focus. A control inside a hidden wrapper
+     * has a display of its own, so the helper of the utils package counted it: Tab from the target
+     * gave it focus, which went nowhere, and the next Tab did the same; past a hidden last control,
+     * focus left the page. This one also requires an offset parent, as Dialog does.
+     */
     private focusablesInside(): HTMLElement[] {
-        return this.container ? (getFocusableElements(this.container) as HTMLElement[]) : [];
+        return this.container ? ɵgetFocusableElements(this.container) : [];
     }
 
     /** The first focusable element after the target in document order, outside the target and the tooltip. */
     private focusableAfter(target: HTMLElement): HTMLElement | null {
-        const all = getFocusableElements(document.body) as HTMLElement[];
+        // A control in a hidden wrapper after the target is passed over, as the browser's Tab does.
+        const all = ɵgetFocusableElements(document.body);
         return all.find((el) => !target.contains(el) && !this.container?.contains(el) && !!(target.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) ?? null;
     }
 
