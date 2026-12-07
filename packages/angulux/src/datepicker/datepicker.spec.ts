@@ -2151,8 +2151,10 @@ describe('DatePicker', () => {
         it('names each button by the translation for what it does', async () => {
             const root = await inlineTime();
             const names = Array.from(root.querySelectorAll('[data-pc-group-section="timepickerbutton"] button')).map((b) => b.getAttribute('aria-label'));
+            // Both AM/PM buttons switch to the other half of the day, and are named for it.
+            const other = testFixture.debugElement.query(By.css('agl-datepicker')).componentInstance.pm ? 'am' : 'pm';
 
-            expect(names).toEqual(['Next Hour', 'Previous Hour', 'Next Minute', 'Previous Minute', 'Next Second', 'Previous Second', 'am', 'pm']);
+            expect(names).toEqual(['Next Hour', 'Previous Hour', 'Next Minute', 'Previous Minute', 'Next Second', 'Previous Second', other, other]);
         });
 
         it('leaves no name on the agl-button host, where it reaches no one', async () => {
@@ -2500,5 +2502,60 @@ describe('DatePicker: the arrow keys and PageUp across months, and responsiveOpt
         expect(focused()).toBe('2027-0-1');
         expect((document.activeElement as HTMLElement).offsetParent).withContext('the day has focus where it can be seen').not.toBeNull();
         expect(shownGrids('narrow')).toEqual(['January 2027']);
+    });
+});
+
+@Component({
+    imports: [DatePicker, FormsModule],
+    template: `<agl-datepicker [inline]="true" ariaLabel="Call" [showTime]="true" [showSeconds]="true" hourFormat="12" [(ngModel)]="call" />`
+})
+class TimeDatePickerHost {
+    call: Date | null = new Date(2026, 11, 15, 10, 30, 0);
+}
+
+// The time picker's buttons change the time shown, and a screen reader heard nothing of it; and
+// the AM/PM buttons, which both switch between the two, were named "am" and "pm".
+describe('DatePicker: the time picker, for a screen reader', () => {
+    let fixture: ComponentFixture<TimeDatePickerHost>;
+    const root = () => fixture.nativeElement as HTMLElement;
+    const timeButton = (name: string) => root().querySelector(`[data-pc-group-section="timepickerbutton"] button[aria-label="${name}"]`) as HTMLElement;
+    const ampmButtons = () => (Array.from(root().querySelectorAll('[data-pc-group-section="timepickerbutton"] button')) as HTMLElement[]).slice(-2);
+    const announced = () => (Array.from(root().querySelectorAll('[aria-live]')) as HTMLElement[]).map((region) => region.textContent!.trim()).find((text) => /^\d\d:\d\d/.test(text)) ?? null;
+    const enterOn = (button: HTMLElement) => {
+        button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        button.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true, cancelable: true }));
+    };
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [TimeDatePickerHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(TimeDatePickerHost);
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+        await waitUntil(() => !!timeButton('Next Hour'), fixture);
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('announces the time, in a live region, after Next Hour', async () => {
+        enterOn(timeButton('Next Hour'));
+        await waitUntil(() => announced() === '11:30:00 AM', fixture, 3000);
+
+        expect(announced()).toBe('11:30:00 AM');
+        expect(fixture.componentInstance.call!.getHours()).toBe(11);
+    });
+
+    it('gives, from each AM/PM button, the half of the day it is named for', async () => {
+        expect(ampmButtons().map((button) => button.getAttribute('aria-label'))).toEqual(['pm', 'pm']);
+
+        enterOn(ampmButtons()[0]);
+        await waitUntil(() => ampmButtons()[0].getAttribute('aria-label') === 'am', fixture, 3000);
+
+        expect(fixture.componentInstance.call!.getHours()).withContext('the hour after the button named pm').toBe(22);
+        expect(ampmButtons().map((button) => button.getAttribute('aria-label'))).toEqual(['am', 'am']);
+
+        enterOn(ampmButtons()[1]);
+        await waitUntil(() => ampmButtons()[1].getAttribute('aria-label') === 'pm', fixture, 3000);
+
+        expect(fixture.componentInstance.call!.getHours()).withContext('the hour after the button named am').toBe(10);
     });
 });

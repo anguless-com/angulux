@@ -90,6 +90,8 @@ import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@angule
  *   control; then a button.
  * - `datepicker-months`: inline DatePickers set to 15 December 2026: one month; two months; two
  *   months with `responsiveOptions` showing one below 1400px.
+ * - `datepicker-time`: an inline DatePicker with the time, seconds and a 12-hour clock, set to
+ *   15 December 2026, 10:30:00 AM.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
@@ -454,6 +456,11 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <agl-datepicker class="dpm-narrow" [inline]="true" ariaLabel="Stay dates" [numberOfMonths]="2" [responsiveOptions]="dpmNarrow" [(ngModel)]="dpmStay" />
                 </section>
             }
+            @case ('datepicker-time') {
+                <section id="sec-datepicker-time">
+                    <agl-datepicker class="dpt-call" [inline]="true" ariaLabel="Call" [showTime]="true" [showSeconds]="true" hourFormat="12" [(ngModel)]="dptCall" />
+                </section>
+            }
             @case ('tabs-scroll') {
                 <section id="sec-tabs-scroll" style="width: 420px">
                     <agl-tabs [value]="1" [scrollable]="true">
@@ -548,6 +555,7 @@ export class Probes {
     dpmOne: Date | null = new Date(2026, 11, 15);
     dpmTwo: Date | null = new Date(2026, 11, 15);
     dpmStay: Date | null = new Date(2026, 11, 15);
+    dptCall: Date | null = new Date(2026, 11, 15, 10, 30, 0);
     readonly views = [
         { label: 'Day', value: 'day' },
         { label: 'Year', value: 'year', off: true },

@@ -326,6 +326,9 @@ const DATEPICKER_INSTANCE = new InjectionToken<DatePicker>('DATEPICKER_INSTANCE'
                     </div>
                 </ng-container>
                 <div [class]="cx('timePicker')" *ngIf="(showTime || timeOnly) && currentView === 'date'" [aglBind]="ptm('timePicker')">
+                    <!-- The time shown, for a screen reader: the buttons below change it, and nothing said
+                         what it had become. The chosen day, month and year are announced the same way. -->
+                    <span class="p-hidden-accessible" aria-live="polite">{{ timeShown() }}</span>
                     <!-- The buttons below are icon-only, so their name is all a screen reader has. It goes
                          through Button's ariaLabel input, which reaches the <button> inside. An
                          [attr.aria-label] here landed on the agl-button host, and the buttons had no name. -->
@@ -479,6 +482,9 @@ const DATEPICKER_INSTANCE = new InjectionToken<DatePicker>('DATEPICKER_INSTANCE'
                     <div [class]="cx('separator')" *ngIf="hourFormat == '12'" [aglBind]="ptm('separatorContainer')">
                         <span [aglBind]="ptm('separator')">{{ timeSeparator }}</span>
                     </div>
+                    <!-- Both buttons switch between AM and PM, so each is named for the half of the day it
+                         switches to. They were named "am" and "pm", and the one named for the half shown
+                         switched away from it. -->
                     <div [class]="cx('ampmPicker')" *ngIf="hourFormat == '12'" [aglBind]="ptm('ampmPicker')">
                         <agl-button
                             text
@@ -488,7 +494,7 @@ const DATEPICKER_INSTANCE = new InjectionToken<DatePicker>('DATEPICKER_INSTANCE'
                             (keydown)="onContainerButtonKeydown($event)"
                             (onClick)="toggleAMPM($event)"
                             (keydown.enter)="toggleAMPM($event)"
-                            [ariaLabel]="getTranslation('am')"
+                            [ariaLabel]="getTranslation(pm ? 'am' : 'pm')"
                             [pt]="ptm('pcIncrementButton')"
                             [attr.data-pc-group-section]="'timepickerbutton'"
                         >
@@ -506,7 +512,7 @@ const DATEPICKER_INSTANCE = new InjectionToken<DatePicker>('DATEPICKER_INSTANCE'
                             (keydown)="onContainerButtonKeydown($event)"
                             (click)="toggleAMPM($event)"
                             (keydown.enter)="toggleAMPM($event)"
-                            [ariaLabel]="getTranslation('pm')"
+                            [ariaLabel]="getTranslation(pm ? 'am' : 'pm')"
                             [pt]="ptm('pcDecrementButton')"
                             [attr.data-pc-group-section]="'timepickerbutton'"
                         >
@@ -2940,6 +2946,13 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
         this.updateModel(value);
         this.onSelect.emit(value);
         this.updateInputfield();
+    }
+
+    /** The time the picker shows, as its spans read: hours, minutes, seconds if shown, and AM or PM. */
+    protected timeShown(): string {
+        const two = (n: Nullable<number>) => String(n ?? 0).padStart(2, '0');
+        const parts = [two(this.currentHour), two(this.currentMinute), ...(this.showSeconds ? [two(this.currentSecond)] : [])];
+        return parts.join(this.timeSeparator) + (this.hourFormat == '12' ? (this.pm ? ' PM' : ' AM') : '');
     }
 
     toggleAMPM(event: any) {
