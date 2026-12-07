@@ -194,7 +194,7 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
         {
             id: 'dialog-basic',
             label: 'Basic',
-            description: 'Visibility is controlled by the visible property and its visibleChange output.',
+            description: 'Visibility is controlled by the visible property and its visibleChange output. Without modal the page behind stays in use, so focusTrap is off here and Tab can leave the dialog too, as in a non-modal dialog.',
             load: () => import('./dialog/basic-doc').then((m) => m.BasicDoc)
         },
         {

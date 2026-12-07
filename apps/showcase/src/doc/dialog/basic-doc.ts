@@ -8,7 +8,7 @@ import { DialogModule } from '@anguless/angulux/dialog';
     template: `
         <div class="card">
             <agl-button label="Show" (onClick)="visible.set(true)" />
-            <agl-dialog header="Edit Profile" [visible]="visible()" (visibleChange)="visible.set($event)" [style]="{ width: '25rem' }">
+            <agl-dialog header="Edit Profile" [visible]="visible()" (visibleChange)="visible.set($event)" [focusTrap]="false" [style]="{ width: '25rem' }">
                 <p>Update your information and click Save when you are done.</p>
             </agl-dialog>
         </div>
