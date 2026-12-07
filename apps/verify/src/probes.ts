@@ -92,6 +92,8 @@ import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@angule
  *   months with `responsiveOptions` showing one below 1400px.
  * - `datepicker-time`: an inline DatePicker with the time, seconds and a 12-hour clock, set to
  *   15 December 2026, 10:30:00 AM.
+ * - `datepicker-month-year`: inline DatePickers in the month view (set to March 2026) and the year
+ *   view (set to 2026), each between two buttons.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
@@ -461,6 +463,16 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <agl-datepicker class="dpt-call" [inline]="true" ariaLabel="Call" [showTime]="true" [showSeconds]="true" hourFormat="12" [(ngModel)]="dptCall" />
                 </section>
             }
+            @case ('datepicker-month-year') {
+                <section id="sec-datepicker-month-year">
+                    <button id="dpy-month-before" type="button">Before the month</button>
+                    <agl-datepicker class="dpy-month" [inline]="true" view="month" ariaLabel="Report month" [(ngModel)]="dpyMonth" />
+                    <button id="dpy-month-after" type="button">After the month</button>
+                    <button id="dpy-year-before" type="button">Before the year</button>
+                    <agl-datepicker class="dpy-year" [inline]="true" view="year" ariaLabel="Fiscal year" [(ngModel)]="dpyYear" />
+                    <button id="dpy-year-after" type="button">After the year</button>
+                </section>
+            }
             @case ('tabs-scroll') {
                 <section id="sec-tabs-scroll" style="width: 420px">
                     <agl-tabs [value]="1" [scrollable]="true">
@@ -556,6 +568,8 @@ export class Probes {
     dpmTwo: Date | null = new Date(2026, 11, 15);
     dpmStay: Date | null = new Date(2026, 11, 15);
     dptCall: Date | null = new Date(2026, 11, 15, 10, 30, 0);
+    dpyMonth: Date | null = new Date(2026, 2, 1);
+    dpyYear: Date | null = new Date(2026, 0, 1);
     readonly views = [
         { label: 'Day', value: 'day' },
         { label: 'Year', value: 'year', off: true },
