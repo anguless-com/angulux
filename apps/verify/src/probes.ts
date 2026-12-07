@@ -88,6 +88,8 @@ import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@angule
  *   control and then a button; a Select appended to the body and a MultiSelect whose header and
  *   footer templates start and end with hidden controls; a Select whose footer holds only a hidden
  *   control; then a button.
+ * - `datepicker-months`: inline DatePickers set to 15 December 2026: one month; two months; two
+ *   months with `responsiveOptions` showing one below 1400px.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
@@ -445,6 +447,13 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <button id="hwo-after" type="button">After the lists</button>
                 </section>
             }
+            @case ('datepicker-months') {
+                <section id="sec-datepicker-months">
+                    <agl-datepicker class="dpm-one" [inline]="true" ariaLabel="Due date" [(ngModel)]="dpmOne" />
+                    <agl-datepicker class="dpm-two" [inline]="true" ariaLabel="Trip dates" [numberOfMonths]="2" [(ngModel)]="dpmTwo" />
+                    <agl-datepicker class="dpm-narrow" [inline]="true" ariaLabel="Stay dates" [numberOfMonths]="2" [responsiveOptions]="dpmNarrow" [(ngModel)]="dpmStay" />
+                </section>
+            }
             @case ('tabs-scroll') {
                 <section id="sec-tabs-scroll" style="width: 420px">
                     <agl-tabs [value]="1" [scrollable]="true">
@@ -535,6 +544,10 @@ export class Probes {
     hwoCity: string | null = null;
     hwoRegion: string | null = null;
     hwoTags: string[] = [];
+    readonly dpmNarrow = [{ breakpoint: '1400px', numMonths: 1 }];
+    dpmOne: Date | null = new Date(2026, 11, 15);
+    dpmTwo: Date | null = new Date(2026, 11, 15);
+    dpmStay: Date | null = new Date(2026, 11, 15);
     readonly views = [
         { label: 'Day', value: 'day' },
         { label: 'Year', value: 'year', off: true },

@@ -2390,3 +2390,115 @@ describe('DatePicker: Tab in the panel, past controls the app put in the footer'
         expect(document.activeElement?.id).toBe('hw-dp-free');
     });
 });
+
+@Component({
+    imports: [DatePicker, FormsModule],
+    template: `
+        <agl-datepicker class="one" [inline]="true" ariaLabel="Due date" [(ngModel)]="one" />
+        <agl-datepicker class="two" [inline]="true" ariaLabel="Trip dates" [numberOfMonths]="2" [(ngModel)]="two" />
+        <agl-datepicker class="narrow" [inline]="true" ariaLabel="Stay dates" [numberOfMonths]="2" [responsiveOptions]="narrow" [(ngModel)]="stay" />
+    `
+})
+class MonthsDatePickerHost {
+    // Wider than any test window, so the narrow layout is always in force.
+    narrow = [{ breakpoint: '5000px', numMonths: 1 }];
+    one: Date | null = new Date(2026, 11, 15);
+    two: Date | null = new Date(2026, 11, 15);
+    stay: Date | null = new Date(2026, 11, 15);
+}
+
+// The arrow keys found the next day by the cell's row and column, and a day of another month among
+// the panel's children, which are not the months; responsiveOptions named classes of an older theme.
+describe('DatePicker: the arrow keys and PageUp across months, and responsiveOptions', () => {
+    let fixture: ComponentFixture<MonthsDatePickerHost>;
+    const picker = (name: string) => fixture.nativeElement.querySelector(`agl-datepicker.${name}`) as HTMLElement;
+    // A day of another month is shown greyed in the grid next to it, and marked aria-disabled.
+    const dayOf = (name: string, key: string) => picker(name).querySelector(`span[data-date="${key}"]:not([aria-disabled])`) as HTMLElement;
+    const focused = () => document.activeElement?.getAttribute('data-date') ?? null;
+    const shownGrids = (name: string) => (Array.from(picker(name).querySelectorAll('table[role="grid"]')) as HTMLElement[]).filter((grid) => grid.offsetParent).map((grid) => grid.getAttribute('aria-label'));
+    const press = async (name: string, from: string, key: string, keyCode: number, want: string) => {
+        const start = dayOf(name, from);
+        start.tabIndex = 0;
+        start.focus();
+        start.dispatchEvent(new KeyboardEvent('keydown', { key, keyCode, which: keyCode, bubbles: true, cancelable: true }));
+        await waitUntil(() => focused() === want, fixture, 3000);
+    };
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [MonthsDatePickerHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(MonthsDatePickerHost);
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+        await waitUntil(() => shownGrids('one').length === 1 && shownGrids('two').length === 2 && shownGrids('narrow').length > 0, fixture);
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('ArrowRight from a Saturday goes to the Sunday after, and ArrowLeft from a Sunday to the Saturday before', async () => {
+        await press('one', '2026-11-12', 'ArrowRight', 39, '2026-11-13');
+        expect(focused()).toBe('2026-11-13');
+
+        await press('one', '2026-11-13', 'ArrowLeft', 37, '2026-11-12');
+        expect(focused()).toBe('2026-11-12');
+    });
+
+    it('ArrowDown from the last week goes to the same weekday a week on, in the next month', async () => {
+        await press('one', '2026-11-29', 'ArrowDown', 40, '2027-0-5');
+
+        expect(focused()).toBe('2027-0-5');
+        expect(shownGrids('one')).toEqual(['January 2027']);
+    });
+
+    it('two months: ArrowRight from the last day of the first goes to the first day of the second', async () => {
+        await press('two', '2026-11-31', 'ArrowRight', 39, '2027-0-1');
+
+        expect(focused()).toBe('2027-0-1');
+        expect(shownGrids('two')).toEqual(['December 2026', 'January 2027']);
+    });
+
+    it('two months: PageUp from a day of the second goes to that day of the first', async () => {
+        await press('two', '2027-0-15', 'PageUp', 33, '2026-11-15');
+
+        expect(focused()).toBe('2026-11-15');
+    });
+
+    it('two months: past the last day of the second, the panel moves on a month and focus goes to the day after', async () => {
+        await press('two', '2027-0-31', 'ArrowRight', 39, '2027-1-1');
+
+        expect(focused()).toBe('2027-1-1');
+        expect(shownGrids('two')).toEqual(['January 2027', 'February 2027']);
+    });
+
+    it('two months: before the first day of the first, the panel moves back a month and focus goes to the day before', async () => {
+        await press('two', '2026-11-1', 'ArrowLeft', 37, '2026-10-30');
+
+        expect(focused()).toBe('2026-10-30');
+        expect(shownGrids('two')).toEqual(['November 2026', 'December 2026']);
+    });
+
+    it('two months: Next Month, pressed from the keyboard, moves on a month and keeps focus on the Next Month button', async () => {
+        const shownNext = () => (Array.from(picker('two').querySelectorAll('button[aria-label="Next Month"]')) as HTMLElement[]).find((button) => button.offsetParent && getComputedStyle(button).visibility === 'visible')!;
+        shownNext().focus();
+        // Enter or Space on a focused button is a click.
+        shownNext().click();
+        await waitUntil(() => shownGrids('two')[0] === 'January 2027' && document.activeElement === shownNext(), fixture, 3000);
+
+        expect(shownGrids('two')).toEqual(['January 2027', 'February 2027']);
+        expect(document.activeElement).withContext('focus is on the Next Month button shown').toBe(shownNext());
+    });
+
+    it('responsiveOptions: on a narrow screen shows the first month only, with its Next Month button', () => {
+        const next = Array.from(picker('narrow').querySelectorAll('button[aria-label="Next Month"]')).filter((button) => getComputedStyle(button).visibility === 'visible' && (button as HTMLElement).offsetParent);
+
+        expect(shownGrids('narrow')).toEqual(['December 2026']);
+        expect(next.length).withContext('a Next Month button is shown').toBe(1);
+    });
+
+    it('responsiveOptions: ArrowRight from the last day shown goes to the next month, shown', async () => {
+        await press('narrow', '2026-11-31', 'ArrowRight', 39, '2027-0-1');
+
+        expect(focused()).toBe('2027-0-1');
+        expect((document.activeElement as HTMLElement).offsetParent).withContext('the day has focus where it can be seen').not.toBeNull();
+        expect(shownGrids('narrow')).toEqual(['January 2027']);
+    });
+});
