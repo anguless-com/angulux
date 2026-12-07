@@ -348,7 +348,7 @@
             "@angular-eslint/template/click-events-have-key-events": 3,
             "@angular-eslint/template/interactive-supports-focus": 7,
             "@angular-eslint/template/prefer-class-binding": 4,
-            "@angular-eslint/template/prefer-control-flow": 54,
+            "@angular-eslint/template/prefer-control-flow": 50,
             "@angular-eslint/template/prefer-style-binding": 4,
             "@typescript-eslint/ban-ts-comment": 1,
             "@typescript-eslint/no-explicit-any": 116,
