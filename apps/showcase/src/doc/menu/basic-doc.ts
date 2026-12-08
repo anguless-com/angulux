@@ -7,7 +7,7 @@ import { MenuModule } from '@anguless/angulux/menu';
     imports: [MenuModule],
     template: `
         <div class="card">
-            <agl-menu [model]="items" />
+            <agl-menu [model]="items" ariaLabel="Actions" />
         </div>
     `
 })

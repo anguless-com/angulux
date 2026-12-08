@@ -8,7 +8,7 @@ import { ButtonModule } from '@anguless/angulux/button';
     template: `
         <div class="card">
             <agl-button label="Show" (onClick)="op.toggle($event)" />
-            <agl-popover #op>
+            <agl-popover #op ariaLabel="About popovers">
                 <p style="margin: 0; max-width: 18rem">A popover is anchored to whatever opened it, and closes when you click away.</p>
             </agl-popover>
         </div>

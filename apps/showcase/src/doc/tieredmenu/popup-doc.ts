@@ -9,7 +9,7 @@ import { ButtonModule } from '@anguless/angulux/button';
     template: `
         <div class="card">
             <agl-button label="Show" icon="pi pi-bars" (onClick)="menu.toggle($event)" />
-            <agl-tieredMenu #menu [model]="items" [popup]="true" />
+            <agl-tieredMenu #menu [model]="items" [popup]="true" ariaLabel="Actions" />
         </div>
     `
 })
