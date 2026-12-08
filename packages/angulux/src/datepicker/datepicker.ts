@@ -2237,9 +2237,7 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
 
             //escape
             case 27:
-                this.inputfieldViewChild?.nativeElement.focus();
-                this.overlayVisible = false;
-                event.preventDefault();
+                this.closeToInput(event);
                 break;
 
             default:
@@ -2261,9 +2259,7 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
             this.trapFocus(event);
         } else if (event.keyCode === 27) {
             if (this.overlayVisible) {
-                this.inputfieldViewChild?.nativeElement.focus();
-                this.overlayVisible = false;
-                event.preventDefault();
+                this.closeToInput(event);
             }
         } else if (event.keyCode === 13) {
             if (this.overlayVisible) {
@@ -2327,9 +2323,7 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
 
             //escape
             case 27: {
-                this.inputfieldViewChild?.nativeElement.focus();
-                this.overlayVisible = false;
-                event.preventDefault();
+                this.closeToInput(event);
                 break;
             }
 
@@ -2342,21 +2336,13 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
             }
 
             // page up
-            case 33: {
-                cellContent.tabIndex = '-1';
-                const dateToFocus = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, currentDate.getDate());
-                const focusKey = this.formatDateKey(dateToFocus);
-                this.navigateToMonth(true, groupIndex, `span[data-date='${focusKey}']:not(.p-disabled):not(.p-ink)`);
-                event.preventDefault();
-                break;
-            }
-
             // page down
+            case 33:
             case 34: {
                 cellContent.tabIndex = '-1';
-                const dateToFocus = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, currentDate.getDate());
-                const focusKey = this.formatDateKey(dateToFocus);
-                this.navigateToMonth(false, groupIndex, `span[data-date='${focusKey}']:not(.p-disabled):not(.p-ink)`);
+                const back = event.which === 33;
+                const dateToFocus = new Date(currentDate.getFullYear(), currentDate.getMonth() + (back ? -1 : 1), currentDate.getDate());
+                this.navigateToMonth(back, groupIndex, `span[data-date='${this.formatDateKey(dateToFocus)}']:not(.p-disabled):not(.p-ink)`);
                 event.preventDefault();
                 break;
             }
@@ -2394,169 +2380,59 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
     }
 
     onMonthCellKeydown(event: any, index: number) {
-        const cell = event.currentTarget;
-        switch (event.which) {
-            //arrows
-            case 38:
-            case 40: {
-                // On the first or last row there is no month above or below, and focus stays. The month
-                // gave up its Tab stop all the same, so the view had none (upstream).
-                let nextCell = this.gridCell(cell, event.which === 40 ? 3 : -3);
-                if (nextCell) {
-                    cell.tabIndex = '-1';
-                    nextCell.tabIndex = 0;
-                    nextCell.focus();
-                }
-                event.preventDefault();
-                break;
-            }
-
-            //left arrow
-            case 37: {
-                cell.tabIndex = '-1';
-                // The month or year before, which may end the row above.
-                let prevCell = this.gridCell(cell, -1);
-                if (prevCell) {
-                    prevCell.tabIndex = 0;
-                    prevCell.focus();
-                } else {
-                    this.navigationState = { backward: true };
-                    this.navBackward(event);
-                }
-
-                event.preventDefault();
-                break;
-            }
-
-            //right arrow
-            case 39: {
-                cell.tabIndex = '-1';
-                let nextCell = this.gridCell(cell, 1);
-                if (nextCell) {
-                    nextCell.tabIndex = 0;
-                    nextCell.focus();
-                } else {
-                    this.navigationState = { backward: false };
-                    this.navForward(event);
-                }
-
-                event.preventDefault();
-                break;
-            }
-
-            //enter
-            //space
-            case 13:
-            case 32: {
-                this.onMonthSelect(event, index);
-                event.preventDefault();
-                break;
-            }
-
-            //escape
-            case 27: {
-                this.inputfieldViewChild?.nativeElement.focus();
-                this.overlayVisible = false;
-                event.preventDefault();
-                break;
-            }
-
-            //tab
-            case 9: {
-                if (!this.inline) {
-                    this.trapFocus(event);
-                }
-                break;
-            }
-
-            default:
-                //no op
-                break;
-        }
+        this.onViewCellKeydown(event, 3, () => this.onMonthSelect(event, index));
     }
 
     onYearCellKeydown(event: any, index: number) {
-        const cell = event.currentTarget;
+        this.onViewCellKeydown(event, 2, () => this.onYearSelect(event, index));
+    }
 
-        switch (event.which) {
-            //arrows
-            case 38:
-            case 40: {
-                // As in the month view: on the first or last row focus stays, and so does the Tab stop.
-                let nextCell = this.gridCell(cell, event.which === 40 ? 2 : -2);
-                if (nextCell) {
-                    cell.tabIndex = '-1';
-                    nextCell.tabIndex = 0;
-                    nextCell.focus();
-                }
-                event.preventDefault();
-                break;
+    // The keys of a month or a year cell, `row` cells to a row. The two views had a handler each,
+    // the same line for line but for the row length and what Enter chose.
+    private onViewCellKeydown(event: KeyboardEvent, row: number, select: () => void) {
+        const cell = event.currentTarget as HTMLElement;
+        const key = event.which;
+        if (key > 36 && key < 41) {
+            // Left and right go to the cell before or after, which may end the row above or start the
+            // row below; past the first or last cell the view moves back or on. Up and down go a row.
+            // On the first or last row there is none, and focus stays; the cell gave up its Tab stop
+            // all the same, so the view had none (upstream).
+            const across = key === 37 || key === 39;
+            const next = this.gridCell(cell, across ? key - 38 : (key - 39) * row);
+            if (next || across) {
+                cell.tabIndex = -1;
             }
-
-            //left arrow
-            case 37: {
-                cell.tabIndex = '-1';
-                // The month or year before, which may end the row above.
-                let prevCell = this.gridCell(cell, -1);
-                if (prevCell) {
-                    prevCell.tabIndex = 0;
-                    prevCell.focus();
-                } else {
-                    this.navigationState = { backward: true };
+            if (next) {
+                next.tabIndex = 0;
+                next.focus();
+            } else if (across) {
+                this.navigationState = { backward: key === 37 };
+                if (key === 37) {
                     this.navBackward(event);
-                }
-
-                event.preventDefault();
-                break;
-            }
-
-            //right arrow
-            case 39: {
-                cell.tabIndex = '-1';
-                let nextCell = this.gridCell(cell, 1);
-                if (nextCell) {
-                    nextCell.tabIndex = 0;
-                    nextCell.focus();
                 } else {
-                    this.navigationState = { backward: false };
                     this.navForward(event);
                 }
-
-                event.preventDefault();
-                break;
             }
-
-            //enter
-            //space
-            case 13:
-            case 32: {
-                this.onYearSelect(event, index);
-                event.preventDefault();
-                break;
+        } else if (key === 13 || key === 32) {
+            select();
+        } else if (key === 27) {
+            this.closeToInput(event);
+        } else {
+            // An inline calendar is not a dialog: Tab leaves it. The year was the one cell that trapped
+            // it, so Tab in an inline year view went round its own controls (upstream).
+            if (key === 9 && !this.inline) {
+                this.trapFocus(event);
             }
-
-            //escape
-            case 27: {
-                this.inputfieldViewChild?.nativeElement.focus();
-                this.overlayVisible = false;
-                event.preventDefault();
-                break;
-            }
-
-            //tab
-            case 9: {
-                // An inline calendar is not a dialog: Tab leaves it. The year was the one cell that
-                // trapped it, so Tab in an inline year view went round its own controls (upstream).
-                if (!this.inline) {
-                    this.trapFocus(event);
-                }
-                break;
-            }
-
-            default:
-                //no op
-                break;
+            return;
         }
+        event.preventDefault();
+    }
+
+    // Escape from the panel: focus goes back to the input and the panel closes.
+    private closeToInput(event: Event) {
+        this.inputfieldViewChild?.nativeElement.focus();
+        this.overlayVisible = false;
+        event.preventDefault();
     }
 
     navigateToMonth(prev: boolean, groupIndex: number, focusKey?: string) {
