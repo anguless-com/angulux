@@ -25,7 +25,7 @@ import {
 } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { MotionEvent, MotionOptions } from '@anguless/angulux-motion';
-import { absolutePosition, addStyle, appendChild, findLastIndex, findSingle, focus, getOuterWidth, isEmpty, isNotEmpty, isPrintableCharacter, isTouchDevice, nestedPosition, relativePosition, resolve, uuid } from '@anguless/angulux-utils';
+import { absolutePosition, addStyle, appendChild, findLastIndex, findSingle, focus, getOuterWidth, isEmpty, isNotEmpty, isPrintableCharacter, isRTL, isTouchDevice, relativePosition, resolve, uuid } from '@anguless/angulux-utils';
 import { MenuItem, OverlayService, SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
@@ -38,6 +38,7 @@ import { Nullable, VoidListener } from '@anguless/angulux/ts-helpers';
 import { TieredMenuItemTemplateContext, TieredMenuPassThrough } from '@anguless/angulux/types/tieredmenu';
 import { ZIndexUtils } from '@anguless/angulux/utils';
 import { TieredMenuStyle } from './style/tieredmenustyle';
+import { nestedPosition } from './tieredmenu.utils';
 
 const TIEREDMENU_INSTANCE = new InjectionToken<TieredMenu>('TIEREDMENU_INSTANCE');
 const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_INSTANCE');
@@ -873,11 +874,15 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
                 break;
 
             case 'ArrowLeft':
-                this.onArrowLeftKey(event);
-                break;
-
             case 'ArrowRight':
-                this.onArrowRightKey(event);
+                // Right to left, a submenu opens on the left of its item: ArrowLeft opens it and
+                // ArrowRight goes back. The keys went by their names alone, so in a right-to-left page
+                // the key pointing away from the submenu opened it (upstream).
+                if ((event.code === 'ArrowRight') !== isRTL(event.target as HTMLElement)) {
+                    this.onArrowRightKey(event);
+                } else {
+                    this.onArrowLeftKey(event);
+                }
                 break;
 
             case 'Home':

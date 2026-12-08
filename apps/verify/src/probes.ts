@@ -95,6 +95,8 @@ import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@angule
  * - `datepicker-month-year`: inline DatePickers in the month view (set to March 2026) and the year
  *   view (set to 2026), each between two buttons.
  * - `tooltip-hover`: a button with a tooltip set as it comes, below it, and a button far from it.
+ * - `rtl-arrows`: in a right-to-left section, tabs, an inline tiered menu, a tree table, inline
+ *   DatePickers in the day, month and year views, and an inline ColorPicker.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
@@ -480,6 +482,34 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <p><button id="tph-away" type="button" style="margin-top: 12rem">Far away</button></p>
                 </section>
             }
+            @case ('rtl-arrows') {
+                <section id="sec-rtl-arrows" dir="rtl">
+                    <agl-tabs value="a">
+                        <agl-tablist>
+                            <agl-tab value="a">First</agl-tab>
+                            <agl-tab value="b">Second</agl-tab>
+                            <agl-tab value="c">Third</agl-tab>
+                        </agl-tablist>
+                        <agl-tabpanels>
+                            <agl-tabpanel value="a">First panel</agl-tabpanel>
+                            <agl-tabpanel value="b">Second panel</agl-tabpanel>
+                            <agl-tabpanel value="c">Third panel</agl-tabpanel>
+                        </agl-tabpanels>
+                    </agl-tabs>
+                    <div style="width: 14rem"><agl-tieredmenu [model]="tieredActions" ariaLabel="Main" /></div>
+                    <agl-treetable [value]="regions">
+                        <ng-template #body let-rowNode let-rowData="rowData">
+                            <tr [ttRow]="rowNode">
+                                <td><agl-treeTableToggler [rowNode]="rowNode" />{{ rowData.name }}</td>
+                            </tr>
+                        </ng-template>
+                    </agl-treetable>
+                    <agl-datepicker class="rtl-day" [inline]="true" ariaLabel="Harvest day" [(ngModel)]="harvest" />
+                    <agl-datepicker class="rtl-month" [inline]="true" view="month" ariaLabel="Report month" [(ngModel)]="dpyMonth" />
+                    <agl-datepicker class="rtl-year" [inline]="true" view="year" ariaLabel="Fiscal year" [(ngModel)]="dpyYear" />
+                    <agl-colorpicker id="rtl-colour" [inline]="true" [(ngModel)]="rtlColour" />
+                </section>
+            }
             @case ('tabs-scroll') {
                 <section id="sec-tabs-scroll" style="width: 420px">
                     <agl-tabs [value]="1" [scrollable]="true">
@@ -577,6 +607,7 @@ export class Probes {
     dptCall: Date | null = new Date(2026, 11, 15, 10, 30, 0);
     dpyMonth: Date | null = new Date(2026, 2, 1);
     dpyYear: Date | null = new Date(2026, 0, 1);
+    rtlColour = '808080';
     readonly views = [
         { label: 'Day', value: 'day' },
         { label: 'Year', value: 'year', off: true },

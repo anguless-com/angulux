@@ -42,6 +42,7 @@ import {
     isClickable,
     isEmpty,
     isNotEmpty,
+    isRTL,
     removeClass,
     reorderArray,
     resolveFieldData
@@ -3819,11 +3820,15 @@ export class TTRow extends BaseComponent {
                 break;
 
             case 'ArrowRight':
-                this.onArrowRightKey(event);
-                break;
-
             case 'ArrowLeft':
-                this.onArrowLeftKey(event);
+                // Right to left, a row's children are shown on its left: ArrowLeft opens it and
+                // ArrowRight closes it. The keys went by their names alone, against the toggler's
+                // arrow in a right-to-left page (upstream).
+                if ((event.code === 'ArrowRight') !== isRTL(this.el.nativeElement)) {
+                    this.onArrowRightKey(event);
+                } else {
+                    this.onArrowLeftKey(event);
+                }
                 break;
 
             case 'Tab':
@@ -4011,7 +4016,7 @@ export class TTRow extends BaseComponent {
         >
             <ng-container *ngIf="!tt._togglerIconTemplate()">
                 <svg data-p-icon="chevron-down" *ngIf="rowNode.node.expanded" [aglBind]="ptm('nodetoggleicon')" [attr.aria-hidden]="true" />
-                <svg data-p-icon="chevron-right" *ngIf="!rowNode.node.expanded" [aglBind]="ptm('nodetoggleicon')" [attr.aria-hidden]="true" />
+                <svg data-p-icon="chevron-right" *ngIf="!rowNode.node.expanded" [class]="cx('nodeToggleIcon')" [aglBind]="ptm('nodetoggleicon')" [attr.aria-hidden]="true" />
             </ng-container>
             <ng-template *ngTemplateOutlet="tt._togglerIconTemplate(); context: { $implicit: rowNode.node.expanded }"></ng-template>
         </button>

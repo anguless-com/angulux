@@ -1,6 +1,6 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, ElementRef, forwardRef, HostListener, inject, InjectionToken, input, model, ViewEncapsulation } from '@angular/core';
-import { equals, focus, getAttribute } from '@anguless/angulux-utils';
+import { equals, focus, getAttribute, isRTL } from '@anguless/angulux-utils';
 import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
@@ -96,11 +96,14 @@ export class Tab extends BaseComponent<TabPassThrough> {
     @HostListener('keydown', ['$event']) onKeyDown(event: KeyboardEvent) {
         switch (event.code) {
             case 'ArrowRight':
-                this.onArrowRightKey(event);
-                break;
-
             case 'ArrowLeft':
-                this.onArrowLeftKey(event);
+                // Right to left, the next tab is on the left, and ArrowLeft goes to it. The keys went
+                // by their names alone, so in a right-to-left page they moved against the tabs (upstream).
+                if ((event.code === 'ArrowRight') !== isRTL(event.currentTarget as HTMLElement)) {
+                    this.onArrowRightKey(event);
+                } else {
+                    this.onArrowLeftKey(event);
+                }
                 break;
 
             case 'Home':

@@ -1,6 +1,16 @@
 import { Injectable } from '@angular/core';
-import { style } from '@anguless/angulux-styles/tieredmenu';
+import { style as tieredmenu_style } from '@anguless/angulux-styles/tieredmenu';
 import { BaseStyle } from '@anguless/angulux/base';
+
+// Right to left, a submenu opens on the left of its item: its arrow points there too. It pointed
+// right, away from the submenu and from the key that opens it (upstream).
+const style = /*css*/ `
+${tieredmenu_style}
+
+.p-tieredmenu-submenu-icon:dir(rtl) {
+    transform: rotate(180deg);
+}
+`;
 
 const inlineStyles = {
     submenu: ({ instance, processedItem }) => ({ display: instance.isItemActive(processedItem) ? 'flex' : 'none' })
