@@ -321,8 +321,8 @@ export class SelectItem extends BaseComponent {
                             <agl-iconfield [pt]="ptm('pcFilterContainer')" [unstyled]="unstyled()">
                                 <!-- The search box needs a name of its own (axe label, WCAG 4.1.2). In order:
                                      ariaFilterLabel; else the filter placeholder, which browsers already use
-                                     as a name; else what names the Select itself, ariaLabelledBy or ariaLabel.
-                                     Written here rather than in a method so the class gains no public member
+                                     as a name; else what names the Select itself, ariaLabelledBy, ariaLabel or
+                                     the label for inputId. Written here rather than in a method so the class gains no public member
                                      while the API is frozen. -->
                                 <input
                                     #filter
@@ -338,7 +338,7 @@ export class SelectItem extends BaseComponent {
                                     [attr.aria-owns]="id + '_list'"
                                     (input)="onFilterInputChange($event)"
                                     [attr.aria-label]="ariaFilterLabel || (filterPlaceholder || ariaLabelledBy ? undefined : ariaLabel)"
-                                    [attr.aria-labelledby]="ariaFilterLabel || filterPlaceholder ? undefined : ariaLabelledBy"
+                                    [attr.aria-labelledby]="ariaFilterLabel || filterPlaceholder ? undefined : ariaLabelledBy || (ariaLabel ? undefined : labelForId())"
                                     [attr.aria-activedescendant]="focusedOptionId"
                                     (keydown)="onFilterKeyDown($event)"
                                     (blur)="onFilterBlur($event)"
@@ -364,6 +364,7 @@ export class SelectItem extends BaseComponent {
                             [style]="{ height: scrollHeight }"
                             [itemSize]="virtualScrollItemSize"
                             [autoSize]="true"
+                            [tabindex]="-1"
                             [lazy]="lazy"
                             (onLazyLoad)="onLazyLoad.emit($event)"
                             [options]="virtualScrollOptions"

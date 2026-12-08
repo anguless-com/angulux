@@ -3399,7 +3399,7 @@ export class TTCheckbox extends BaseComponent {
     selector: 'agl-treeTableHeaderCheckbox',
     standalone: false,
     template: `
-        <agl-checkbox [ngModel]="checked" [ngModelOptions]="{ standalone: true }" [pt]="ptm('pcHeaderCheckbox')" (onChange)="onClick($event)" [binary]="true" [disabled]="!tt.value || tt.value.length === 0" [unstyled]="unstyled()">
+        <agl-checkbox [ngModel]="checked" [ngModelOptions]="{ standalone: true }" [pt]="ptm('pcHeaderCheckbox')" (onChange)="onClick($event)" [binary]="true" [disabled]="!tt.value || tt.value.length === 0" [ariaLabel]="checkboxAriaLabel" [unstyled]="unstyled()">
             <ng-container *ngIf="tt._headerCheckboxIconTemplate()">
                 <ng-template #icon >
                     <ng-template *ngTemplateOutlet="tt._headerCheckboxIconTemplate(); context: { $implicit: checked }"></ng-template>
@@ -3435,6 +3435,12 @@ export class TTHeaderCheckbox extends BaseComponent {
 
     onInit() {
         this.checked = this.updateCheckedState();
+    }
+
+    /** `aria.selectAll` or `aria.unselectAll`, as Table's header checkbox; it had no name. */
+    get checkboxAriaLabel() {
+        const aria = this.config.translation?.aria;
+        return this.checked ? aria?.selectAll : aria?.unselectAll;
     }
 
     onClick(event: Event) {

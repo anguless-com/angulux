@@ -2713,3 +2713,87 @@ describe('Table, from the keyboard', () => {
         });
     }
 });
+
+@Component({
+    imports: [TableModule],
+    template: `
+        <agl-table [value]="items" dataKey="id">
+            <ng-template #header>
+                <tr>
+                    <th>Name <agl-columnFilter type="text" field="name" display="menu" ariaLabel="Filter by name" /></th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-item>
+                <tr>
+                    <td>{{ item.name }}</td>
+                </tr>
+            </ng-template>
+        </agl-table>
+    `
+})
+class NamedMenuFilterHost {
+    items = [
+        { id: 1, name: 'Cedar' },
+        { id: 2, name: 'Anchor' }
+    ];
+}
+
+@Component({
+    imports: [TableModule],
+    template: `
+        <agl-table [value]="items" dataKey="id">
+            <ng-template #header>
+                <tr>
+                    <th>City</th>
+                </tr>
+                <tr>
+                    <th><agl-columnFilter type="text" field="city" ariaLabel="Filter by city" /></th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-item>
+                <tr>
+                    <td>{{ item.city }}</td>
+                </tr>
+            </ng-template>
+        </agl-table>
+    `
+})
+class NamedRowFilterHost {
+    items = [
+        { id: 1, city: 'Oslo' },
+        { id: 2, city: 'Rome' }
+    ];
+}
+
+// WCAG 4.1.2: a filter shown in a row passed its ariaLabel to the box; the same filter shown as a
+// menu did not, so the box in the menu had no name whatever the app set. And the menu of a filter in
+// a filter row, named after the text of its cell, had none: the cell holds only the filter.
+describe('Table, a column filter with an ariaLabel', () => {
+    let fixture: ComponentFixture<object>;
+    const overlay = () => document.querySelector('[data-pc-section="filteroverlay"]') as HTMLElement | null;
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(NamedMenuFilterHost);
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('names the menu of a filter in a filter row, which has no column text in its cell, with it', async () => {
+        fixture.destroy();
+        fixture = TestBed.createComponent(NamedRowFilterHost);
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+        (fixture.nativeElement.querySelector('agl-columnFilter button') as HTMLButtonElement).click();
+        await waitUntil(() => !!overlay(), fixture);
+        expect(overlay()!.getAttribute('aria-label')).toBe('Filter by city');
+    });
+
+    it('names the box in the menu with it', async () => {
+        (fixture.nativeElement.querySelector('agl-columnFilter button') as HTMLButtonElement).click();
+        await waitUntil(() => !!overlay()?.querySelector('input[type="text"]'), fixture);
+        expect(overlay()!.querySelector('input[type="text"]')!.getAttribute('aria-label')).toBe('Filter by name');
+    });
+});
