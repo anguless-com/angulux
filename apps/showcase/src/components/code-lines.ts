@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { CodeLine } from '../data';
+import { ScrollRegion } from './scroll-region';
 
 /**
  * Renders pre-tokenised code. The colouring was done at build time by `scripts/highlight.mjs`
@@ -16,16 +17,19 @@ import { CodeLine } from '../data';
  *     text with no element at all. On a page like `/table` that is thousands of spans not
  *     created and not serialised into the HTML.
  *
- * The `<pre>` scrolls sideways when a line is long, so it is in the tab order: a scroll
- * container the keyboard cannot reach holds text a keyboard user cannot read.
+ * The `<pre>` scrolls sideways when a line is long, and then it is a named region in the tab
+ * order: a scroll container the keyboard cannot reach holds text a keyboard user cannot read.
+ * It took a tab stop whether it scrolled or not, and with no role or name Chrome listed it as an
+ * unnamed focusable box; `aglScrollRegion` measures it as it does the API tables.
  *
  * Lines are block elements rather than text separated by newlines, because Angular collapses
  * whitespace in templates and `<pre>` is not an exception to that.
  */
 @Component({
     selector: 'agl-code-lines',
+    imports: [ScrollRegion],
     template: `<pre
-        tabindex="0"
+        aglScrollRegion="Code"
         class="thin-scroll overflow-x-auto p-4 text-[13px] leading-[1.6]"
     ><code>@for (line of lines(); track $index) {<span class="block min-h-[1.6em]">@for (token of line; track $index) {@if (token.c < 0) {{{ token.t }}} @else {<span
         [style.--l]="palette()[token.c][0]"

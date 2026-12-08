@@ -833,7 +833,7 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
             this.focusedItemInfo.set({ index, level, parentKey, item });
 
             this.dirty = true;
-            focus(this.rootmenu?.sublistViewChild?.nativeElement);
+            this.focusListAfterClick();
         } else {
             if (grouped) {
                 this.onItemChange(event);
@@ -846,7 +846,7 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
                 this.hide(originalEvent);
                 this.changeFocusedItemIndex(originalEvent, rootProcessedItem?.index ?? -1);
 
-                focus(this.rootmenu?.sublistViewChild?.nativeElement);
+                this.focusListAfterClick();
             }
         }
     }
@@ -1056,13 +1056,23 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
         this.focusedItemInfo.set({ index, level, parentKey, item });
 
         grouped && (this.dirty = true);
-        isFocus && focus(this.rootmenu?.sublistViewChild?.nativeElement);
+        isFocus && this.focusListAfterClick();
 
         if (type === 'hover' && this.queryMatches()) {
             return;
         }
 
         this.activeItemPath.set(activeItemPath);
+    }
+
+    /**
+     * Focuses the list after a click on one of its items, without scrolling. The item is under the
+     * pointer, so it is in view; but a list taller than the window is never wholly in view, and a
+     * plain focus scrolled the page to its top. The pointer then lay over another item, and the
+     * submenu it opened replaced the one just clicked (upstream).
+     */
+    private focusListAfterClick() {
+        focus(this.rootmenu?.sublistViewChild?.nativeElement, { preventScroll: true });
     }
 
     onMenuFocus(event: any) {
@@ -1101,9 +1111,12 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
             this.bindScrollListener();
 
             this.scrollInView();
-        }
 
-        focus(this.rootmenu?.sublistViewChild?.nativeElement);
+            // Only a popup takes focus as it opens. An inline menu "enters" when it is created, and
+            // focusing it then took focus, and the page's scroll, from wherever the reader was: on
+            // load, or when a tab or route showed it (upstream).
+            focus(this.rootmenu?.sublistViewChild?.nativeElement);
+        }
     }
 
     onOverlayAfterLeave() {

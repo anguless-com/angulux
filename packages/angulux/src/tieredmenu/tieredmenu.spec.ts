@@ -1629,3 +1629,66 @@ describe('nestedPosition: the side a submenu opens on', () => {
         expect(submenuOf('ltr', 'right')).toBe('-100%');
     });
 });
+
+@Component({
+    imports: [TieredMenu],
+    template: `
+        <button id="tm-show" type="button" (click)="shown = true">Show actions</button>
+        @if (shown) {
+            <agl-tieredMenu [model]="items" ariaLabel="Actions" />
+        }
+        <button id="tm-open" type="button" (click)="popup.toggle($event)">Open</button>
+        <agl-tieredMenu #popup [model]="items" [popup]="true" ariaLabel="More" />
+    `
+})
+class InlineFocusTieredMenuHost {
+    @ViewChild('popup') popup!: TieredMenu;
+    shown = false;
+    items: MenuItem[] = [{ label: 'New', items: [{ label: 'File' }, { label: 'Folder' }] }, { label: 'Open' }];
+}
+
+// An inline menu "entered" when it was created, and the end of that entrance focused its list: on a
+// page that renders one, focus (and the scroll) went to the menu on load, or when a tab or a route
+// showed it. Only a popup takes focus as it opens.
+describe('TieredMenu: focus when it is shown', () => {
+    let fixture: ComponentFixture<InlineFocusTieredMenuHost>;
+    const byId = (id: string) => document.getElementById(id) as HTMLElement;
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [InlineFocusTieredMenuHost], providers: [provideZonelessChangeDetection()] });
+        fixture = TestBed.createComponent(InlineFocusTieredMenuHost);
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('an inline menu leaves focus where it was when it is created', async () => {
+        const entered = spyOn(TieredMenu.prototype, 'onOverlayAfterEnter').and.callThrough();
+        byId('tm-show').focus();
+        byId('tm-show').click();
+        await waitUntil(() => entered.calls.count() > 0, fixture);
+        expect(document.activeElement?.id).toBe('tm-show');
+    });
+
+    // A list taller than the window is never wholly in view, so a plain focus after a click scrolled
+    // the page to the list's top, and the item now under the pointer opened its submenu instead.
+    it('a click on a group focuses the list without scrolling the page', async () => {
+        byId('tm-show').click();
+        await waitUntil(() => !!document.querySelector('ul[aria-label="Actions"]'), fixture);
+        const list = document.querySelector('ul[aria-label="Actions"]') as HTMLElement;
+        const focusCall = spyOn(list, 'focus').and.callThrough();
+        const group = list.querySelector('li[aria-label="New"] > div') as HTMLElement;
+        group.click();
+        await waitUntil(() => group.parentElement?.getAttribute('aria-expanded') === 'true', fixture);
+        expect(focusCall).toHaveBeenCalledWith({ preventScroll: true });
+        expect(document.activeElement).toBe(list);
+    });
+
+    it('a popup takes focus as it opens (control)', async () => {
+        byId('tm-open').focus();
+        byId('tm-open').click();
+        await waitUntil(() => document.activeElement?.getAttribute('role') === 'menu', fixture);
+        expect(document.activeElement?.getAttribute('aria-label')).toBe('More');
+    });
+});

@@ -7,7 +7,7 @@ import { TieredMenuModule } from '@anguless/angulux/tieredmenu';
     imports: [TieredMenuModule],
     template: `
         <div class="card">
-            <agl-tieredMenu [model]="items" />
+            <agl-tieredMenu [model]="items" ariaLabel="Actions" />
         </div>
     `
 })

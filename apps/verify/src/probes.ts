@@ -102,6 +102,8 @@ import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@angule
  * - `names-tab-icons`: a SplitButton, a TreeTable with a header checkbox, a Table with a menu filter
  *   and a row filter that have an ariaLabel, a Select with virtual scrolling before a button, a
  *   Select and a MultiSelect with a filter named only by a label, and a checked Checkbox.
+ * - `tiered-inline-focus`: a button that shows an inline TieredMenu, and an inline TieredMenu below
+ *   a spacer taller than the window.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
@@ -550,6 +552,16 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <output id="nu-ratio-value">{{ ratioValue() }}</output>
                 </section>
             }
+            @case ('tiered-inline-focus') {
+                <section id="sec-tiered-inline-focus">
+                    <button type="button" id="tf-show" (click)="tfShown.set(true)">Show actions</button>
+                    @if (tfShown()) {
+                        <agl-tieredMenu id="tf-late" [model]="tieredActions" ariaLabel="Late actions" />
+                    }
+                    <div style="height: 1600px">Spacer</div>
+                    <agl-tieredMenu id="tf-far" [model]="tieredActions" ariaLabel="Far actions" />
+                </section>
+            }
             @case ('names-tab-icons') {
                 <section id="sec-names-tab-icons">
                     <agl-splitbutton id="nt-split" label="Save" [model]="splitActions" />
@@ -750,6 +762,8 @@ export class Probes {
     readonly undos = signal(0);
     readonly ratio = new FormControl<number | null>(0.2);
     readonly ratioValue = signal('0.2');
+
+    readonly tfShown = signal(false);
 
     readonly ntNodes: TreeNode[] = [
         { key: 'a', data: { name: 'Design' } },
