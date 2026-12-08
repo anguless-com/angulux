@@ -97,6 +97,8 @@ import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@angule
  * - `tooltip-hover`: a button with a tooltip set as it comes, below it, and a button far from it.
  * - `rtl-arrows`: in a right-to-left section, tabs, an inline tiered menu, a tree table, inline
  *   DatePickers in the day, month and year views, and an inline ColorPicker.
+ * - `named-undo-step`: a Drawer and a Dialog with only a header template, a toast whose message
+ *   template holds an Undo button that clears it, and an InputNumber with a step of 0.1 set to 0.2.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
@@ -521,6 +523,30 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     </agl-tabs>
                 </section>
             }
+            @case ('named-undo-step') {
+                <section id="sec-named-undo-step">
+                    <button type="button" id="nu-drawer-open" (click)="tplDrawer.set(true)">Open filters</button>
+                    <agl-drawer position="left" [visible]="tplDrawer()" (visibleChange)="tplDrawer.set($event)">
+                        <ng-template #header><h2>Filters</h2></ng-template>
+                        <input aria-label="Keyword" />
+                    </agl-drawer>
+                    <button type="button" id="nu-dialog-open" (click)="tplDialog.set(true)">Open notes</button>
+                    <agl-dialog [visible]="tplDialog()" (visibleChange)="tplDialog.set($event)" [modal]="true">
+                        <ng-template #header><h2>Notes</h2></ng-template>
+                        <input aria-label="Note" />
+                    </agl-dialog>
+                    <agl-toast key="undo">
+                        <ng-template #message let-message>
+                            <span>{{ message.summary }}</span>
+                            <button type="button" (click)="undoDelete()">Undo</button>
+                        </ng-template>
+                    </agl-toast>
+                    <button type="button" id="nu-delete" (click)="deleteRow()">Delete row</button>
+                    <label for="nu-ratio">Ratio</label>
+                    <agl-inputnumber inputId="nu-ratio" [formControl]="ratio" mode="decimal" [step]="0.1" [maxFractionDigits]="2" />
+                    <output id="nu-ratio-value">{{ ratioValue() }}</output>
+                </section>
+            }
         }
     `
 })
@@ -672,7 +698,23 @@ export class Probes {
     readonly actionItems = [{ label: 'Export' }, { label: 'Archive' }];
     drawerPassword: string | null = null;
 
+    readonly tplDrawer = signal(false);
+    readonly tplDialog = signal(false);
+    readonly undos = signal(0);
+    readonly ratio = new FormControl<number | null>(0.2);
+    readonly ratioValue = signal('0.2');
+
+    deleteRow() {
+        this.messages.add({ key: 'undo', severity: 'info', summary: 'Row deleted', sticky: true });
+    }
+
+    undoDelete() {
+        this.undos.update((n) => n + 1);
+        this.messages.clear('undo');
+    }
+
     constructor() {
         this.amount.valueChanges.subscribe((value) => this.amountValue.set(value));
+        this.ratio.valueChanges.subscribe((value) => this.ratioValue.set(JSON.stringify(value)));
     }
 }

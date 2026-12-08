@@ -2397,3 +2397,58 @@ describe('Toast: closing from the keyboard', () => {
         expect(document.activeElement).toBe(before);
     });
 });
+
+@Component({
+    imports: [Toast],
+    template: `
+        <button id="tu-delete" type="button">Delete row</button>
+        <agl-toast key="undo">
+            <ng-template #message let-message>
+                <span>{{ message.summary }}</span>
+                <button id="tu-undo" type="button" (click)="undo()">Undo</button>
+            </ng-template>
+        </agl-toast>
+        <button id="tu-after" type="button">After</button>
+    `,
+    providers: [MessageService]
+})
+class ToastUndoHost {
+    messageService = inject(MessageService);
+    undone = 0;
+    undo() {
+        this.undone++;
+        this.messageService.clear('undo');
+    }
+}
+
+describe('Toast: a message the app clears while focus is in it', () => {
+    let fixture: ComponentFixture<ToastUndoHost>;
+    const byId = (id: string) => document.getElementById(id) as HTMLButtonElement;
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [ToastUndoHost], providers: [provideZonelessChangeDetection(), provideAngulux()] }).compileComponents();
+        fixture = TestBed.createComponent(ToastUndoHost);
+        await fixture.whenStable();
+        fixture.componentInstance.messageService.add({ key: 'undo', severity: 'info', summary: 'Row deleted', sticky: true });
+        await waitUntil(() => !!document.getElementById('tu-undo'), fixture, 3000);
+    });
+
+    it('hands focus back to where it was before it came into the message', async () => {
+        // Undo cleared the message with focus on it, and focus fell to <body> with the message.
+        byId('tu-delete').focus();
+        byId('tu-undo').focus();
+        byId('tu-undo').click();
+        await fixture.whenStable();
+
+        expect(fixture.componentInstance.undone).toBe(1);
+        expect(document.activeElement).toBe(byId('tu-delete'));
+    });
+
+    it('leaves focus alone when it is outside the message', async () => {
+        byId('tu-after').focus();
+        fixture.componentInstance.messageService.clear('undo');
+        await fixture.whenStable();
+
+        expect(document.activeElement).toBe(byId('tu-after'));
+    });
+});

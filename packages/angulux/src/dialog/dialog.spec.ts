@@ -1973,3 +1973,47 @@ describe('Dialog: the maximize key and modality', () => {
         expect(dialog.getAttribute('aria-modal')).toBeNull();
     });
 });
+
+@Component({
+    imports: [Dialog],
+    template: `
+        <agl-dialog [visible]="true" [modal]="false">
+            <ng-template #header><h2>Notes</h2></ng-template>
+            <input aria-label="Note" />
+        </agl-dialog>
+        <agl-dialog [visible]="true" [modal]="false">
+            <ng-template #header let-ariaLabelledBy="ariaLabelledBy"><span>Icon</span><h2 [id]="ariaLabelledBy">Order</h2></ng-template>
+            <input aria-label="Quantity" />
+        </agl-dialog>
+        <agl-dialog [visible]="true" [modal]="false" header="About">
+            <p>Version 1.</p>
+        </agl-dialog>
+    `
+})
+class HeaderTemplateDialogHost {}
+
+/** The text of what the element's aria-labelledby points at: the name a screen reader reads. */
+const labelledByText = (el: Element) =>
+    (el.getAttribute('aria-labelledby') ?? '')
+        .split(/\s+/)
+        .map((id) => document.getElementById(id)?.textContent?.trim() ?? '')
+        .join(' ')
+        .trim();
+
+// The dialog pointed at an id only the header template could place, from its context, so a template
+// that did not place it left the dialog without a name.
+describe('Dialog: named by its header template', () => {
+    it('is named by the template, whether or not the template places the id it is given', async () => {
+        TestBed.configureTestingModule({ imports: [HeaderTemplateDialogHost], providers: [provideZonelessChangeDetection()] });
+        const host = TestBed.createComponent(HeaderTemplateDialogHost);
+        await waitUntil(() => document.querySelectorAll('[role="dialog"]').length === 3, host, 3000);
+        const [notes, order, about] = Array.from(document.querySelectorAll('[role="dialog"]'));
+
+        expect(labelledByText(notes)).toBe('Notes');
+        expect(labelledByText(order)).toContain('Order');
+        expect(labelledByText(about)).toBe('About');
+        const ids = Array.from(document.querySelectorAll('[role="dialog"] [id]')).map((e) => e.id);
+        expect(new Set(ids).size).withContext('ids are unique').toBe(ids.length);
+        host.destroy();
+    });
+});
