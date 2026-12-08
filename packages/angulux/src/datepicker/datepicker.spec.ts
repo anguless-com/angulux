@@ -2464,6 +2464,12 @@ describe('DatePicker: the arrow keys and PageUp across months, and responsiveOpt
         expect(focused()).toBe('2026-11-15');
     });
 
+    it('two months: PageDown from a day of the first goes to that day of the second', async () => {
+        await press('two', '2026-11-15', 'PageDown', 34, '2027-0-15');
+
+        expect(focused()).toBe('2027-0-15');
+    });
+
     it('two months: past the last day of the second, the panel moves on a month and focus goes to the day after', async () => {
         await press('two', '2027-0-31', 'ArrowRight', 39, '2027-1-1');
 
@@ -2565,9 +2571,11 @@ describe('DatePicker: the time picker, for a screen reader', () => {
     template: `
         <agl-datepicker class="month" [inline]="true" view="month" ariaLabel="Report month" [(ngModel)]="report" />
         <agl-datepicker class="year" [inline]="true" view="year" ariaLabel="Fiscal year" [(ngModel)]="fiscal" />
+        <agl-datepicker class="popup" view="month" inputId="mp-input" [(ngModel)]="due" />
     `
 })
 class MonthYearDatePickerHost {
+    due: Date | null = new Date(2026, 4, 1);
     report: Date | null = new Date(2026, 2, 1);
     fiscal: Date | null = new Date(2026, 0, 1);
 }
@@ -2662,5 +2670,66 @@ describe('DatePicker: the month and year views, from the keyboard', () => {
 
         expect(key(year, 'Tab', 9).defaultPrevented).withContext('Tab').toBe(false);
         expect(key(year, 'Tab', 9, true).defaultPrevented).withContext('Shift+Tab').toBe(false);
+    });
+
+    it('moves a row of months or years with ArrowDown and ArrowUp, the Tab stop with it', async () => {
+        await waitUntil(() => stops('month')[0] === 'Mar' && stops('year')[0] === '2026', fixture, 3000);
+
+        expect(key(cell('month', 'Mar'), 'ArrowDown', 40).defaultPrevented).withContext('ArrowDown cancelled').toBe(true);
+        expect(stops('month')).withContext('ArrowDown from March').toEqual(['Jun']);
+        expect(label(document.activeElement as HTMLElement)).toBe('Jun');
+        key(cell('month', 'Jun'), 'ArrowUp', 38);
+        expect(stops('month')).withContext('ArrowUp from June').toEqual(['Mar']);
+
+        key(cell('year', '2026'), 'ArrowDown', 40);
+        expect(stops('year')).withContext('ArrowDown from 2026').toEqual(['2028']);
+        key(cell('year', '2028'), 'ArrowUp', 38);
+        expect(stops('year')).withContext('ArrowUp from 2028').toEqual(['2026']);
+    });
+
+    it('moves the view back a year with ArrowLeft from January, to December', async () => {
+        await waitUntil(() => stops('month')[0] === 'Mar', fixture, 3000);
+        const gridName = () => cellsOf('month')[0].closest('[role="grid"]')?.getAttribute('aria-label');
+
+        key(cell('month', 'Jan'), 'ArrowLeft', 37);
+        await waitUntil(() => gridName() === '2025' && label(document.activeElement as HTMLElement) === 'Dec', fixture, 3000);
+        expect(gridName()).toBe('2025');
+        expect(label(document.activeElement as HTMLElement)).toBe('Dec');
+    });
+
+    it('chooses a month with Enter and a year with Space', async () => {
+        await waitUntil(() => stops('month')[0] === 'Mar' && stops('year')[0] === '2026', fixture, 3000);
+
+        expect(key(cell('month', 'Aug'), 'Enter', 13).defaultPrevented).withContext('Enter cancelled').toBe(true);
+        await waitUntil(() => fixture.componentInstance.report?.getMonth() === 7, fixture, 3000);
+        expect(fixture.componentInstance.report?.getMonth()).toBe(7);
+
+        expect(key(cell('year', '2023'), ' ', 32).defaultPrevented).withContext('Space cancelled').toBe(true);
+        await waitUntil(() => fixture.componentInstance.fiscal?.getFullYear() === 2023, fixture, 3000);
+        expect(fixture.componentInstance.fiscal?.getFullYear()).toBe(2023);
+    });
+
+    it('closes a month picker with Escape from a month or from the header, focus back on the input', async () => {
+        const input = picker('popup').querySelector('#mp-input') as HTMLInputElement;
+        const shown = () => (Array.from(picker('popup').querySelectorAll('[data-pc-section="month"]')) as HTMLElement[]).filter((c) => c.offsetParent);
+        const open = async () => {
+            input.focus();
+            input.click();
+            await waitUntil(() => shown().length === 12, fixture, 3000);
+        };
+
+        await open();
+        const may = shown().find((c) => label(c) === 'May')!;
+        may.focus();
+        expect(key(may, 'Escape', 27).defaultPrevented).withContext('Escape on a month cancelled').toBe(true);
+        await waitUntil(() => shown().length === 0, fixture, 3000);
+        expect(document.activeElement).withContext('after Escape on a month').toBe(input);
+
+        await open();
+        const header = picker('popup').querySelector('[data-pc-section="header"] button') as HTMLElement;
+        header.focus();
+        expect(key(header, 'Escape', 27).defaultPrevented).withContext('Escape on the header cancelled').toBe(true);
+        await waitUntil(() => shown().length === 0, fixture, 3000);
+        expect(document.activeElement).withContext('after Escape on the header').toBe(input);
     });
 });
