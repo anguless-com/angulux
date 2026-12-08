@@ -351,7 +351,7 @@
             "@angular-eslint/template/prefer-control-flow": 50,
             "@angular-eslint/template/prefer-style-binding": 4,
             "@typescript-eslint/ban-ts-comment": 1,
-            "@typescript-eslint/no-explicit-any": 116,
+            "@typescript-eslint/no-explicit-any": 115,
             "no-restricted-imports": 1,
             "no-restricted-syntax/redundant-onpush": 1,
             "no-restricted-syntax/redundant-standalone": 1

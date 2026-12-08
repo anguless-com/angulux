@@ -328,9 +328,10 @@ const DATEPICKER_INSTANCE = new InjectionToken<DatePicker>('DATEPICKER_INSTANCE'
                         }
                     </div>
                     <div [class]="cx('yearView')" role="grid" [attr.aria-label]="yearPickerValues()[0] + ' - ' + yearPickerValues()[9]" *ngIf="currentView === 'year'" [aglBind]="ptm('yearView')">
+                        <!-- The years are kept by place, as the months are. Kept by value, a decade's years were drawn anew, and focus from ArrowLeft on its first year went to the first year of the decade before, not the last (upstream). -->
                         @for (row of rowsOf(yearPickerValues(), 2); track $index) {
                             <div role="row">
-                                @for (y of row; track y) {
+                                @for (y of row; track $index) {
                                     <span role="gridcell" [attr.aria-label]="y" [attr.aria-selected]="isYearSelected(y) || null" (click)="onYearSelect($event, y)" (keydown)="onYearCellKeydown($event, y)" [class]="cx('year', { year: y })" aglRipple [aglBind]="ptm('year')">
                                         {{ y }}
                                         @if (isYearSelected(y)) {
@@ -2350,30 +2351,23 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
             }
 
             //home
-            case 36:
-                cellContent.tabIndex = '-1';
-                const firstDayDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
-                const firstDayDateKey = this.formatDateKey(firstDayDate);
-                const firstDayCell = <any>findSingle(cellContent.offsetParent, `span[data-date='${firstDayDateKey}']:not(.p-disabled):not(.p-ink)`);
-                if (firstDayCell) {
-                    firstDayCell.tabIndex = '0';
-                    firstDayCell.focus();
-                }
-                event.preventDefault();
-                break;
-
             //end
-            case 35:
-                cellContent.tabIndex = '-1';
-                const lastDayDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
-                const lastDayDateKey = this.formatDateKey(lastDayDate);
-                const lastDayCell = <any>findSingle(cellContent.offsetParent, `span[data-date='${lastDayDateKey}']:not(.p-disabled):not(.p-ink)`);
-                if (lastDayDate) {
-                    lastDayCell.tabIndex = '0';
-                    lastDayCell.focus();
+            case 36:
+            case 35: {
+                // The first or last day of the month. When it could not be chosen, End threw (it
+                // tested the date, always there, for the cell), and both took the Tab stop from the
+                // day they left with no day to give it to (upstream). Focus and the stop now stay.
+                const end = event.which === 35;
+                const toDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + (end ? 1 : 0), end ? 0 : 1);
+                const toCell = <any>findSingle(cellContent.offsetParent, `span[data-date='${this.formatDateKey(toDate)}']:not(.p-disabled):not(.p-ink)`);
+                if (toCell) {
+                    cellContent.tabIndex = '-1';
+                    toCell.tabIndex = '0';
+                    toCell.focus();
                 }
                 event.preventDefault();
                 break;
+            }
 
             default:
                 //no op

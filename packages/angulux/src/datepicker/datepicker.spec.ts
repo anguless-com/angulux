@@ -2697,6 +2697,35 @@ describe('DatePicker: the month and year views, from the keyboard', () => {
         expect(label(document.activeElement as HTMLElement)).toBe('Dec');
     });
 
+    it('moves the view back a decade with ArrowLeft from its first year, to the last year of the one before', async () => {
+        await waitUntil(() => stops('year')[0] === '2026', fixture, 3000);
+        const first = () => label(cellsOf('year')[0]);
+
+        // Up to 2020 from the chosen year, the Tab stop with focus, then on.
+        key(cell('year', '2026'), 'ArrowUp', 38);
+        key(cell('year', '2024'), 'ArrowUp', 38);
+        key(cell('year', '2022'), 'ArrowUp', 38);
+        expect(stops('year')).toEqual(['2020']);
+        key(cell('year', '2020'), 'ArrowLeft', 37);
+        await waitUntil(() => first() === '2010' && label(document.activeElement as HTMLElement) === '2019', fixture, 3000);
+        expect(first()).toBe('2010');
+        expect(label(document.activeElement as HTMLElement)).toBe('2019');
+        expect(stops('year')).toEqual(['2019']);
+    });
+
+    it('moves the view on a decade with ArrowRight from its last year, to the first year of the next one', async () => {
+        await waitUntil(() => stops('year')[0] === '2026', fixture, 3000);
+        const first = () => label(cellsOf('year')[0]);
+
+        key(cell('year', '2026'), 'ArrowDown', 40);
+        key(cell('year', '2028'), 'ArrowRight', 39);
+        expect(stops('year')).toEqual(['2029']);
+        key(cell('year', '2029'), 'ArrowRight', 39);
+        await waitUntil(() => first() === '2030' && label(document.activeElement as HTMLElement) === '2030', fixture, 3000);
+        expect(label(document.activeElement as HTMLElement)).toBe('2030');
+        expect(stops('year')).toEqual(['2030']);
+    });
+
     it('chooses a month with Enter and a year with Space', async () => {
         await waitUntil(() => stops('month')[0] === 'Mar' && stops('year')[0] === '2026', fixture, 3000);
 
@@ -2792,5 +2821,64 @@ describe('DatePicker: the arrow keys in a right-to-left page', () => {
         expect(label(document.activeElement)).withContext('ArrowLeft from 2026').toBe('2027');
         key(cell('year', '2027'), 'ArrowRight', 39);
         expect(label(document.activeElement)).withContext('ArrowRight from 2027').toBe('2026');
+    });
+});
+
+@Component({
+    imports: [DatePicker, FormsModule],
+    template: `
+        <agl-datepicker class="limited" [inline]="true" ariaLabel="Delivery" [disabledDates]="closed" [(ngModel)]="limited" />
+        <agl-datepicker class="open" [inline]="true" ariaLabel="Pickup" [(ngModel)]="open" />
+    `
+})
+class MonthEndsDatePickerHost {
+    limited: Date | null = new Date(2026, 11, 15);
+    open: Date | null = new Date(2026, 11, 15);
+    closed = [new Date(2026, 11, 1), new Date(2026, 11, 31)];
+}
+
+// Home and End go to the first and last day of the month. When that day could not be chosen, End
+// threw, as it tested the date, always there, for the cell, and both took the Tab stop from the
+// day they left with no day to give it to: the grid could no longer be reached with Tab.
+describe('DatePicker: Home and End when the first or last day of the month cannot be chosen', () => {
+    let fixture: ComponentFixture<MonthEndsDatePickerHost>;
+    const day = (name: string, date: string) => fixture.nativeElement.querySelector(`agl-datepicker.${name} span[data-date="${date}"]`) as HTMLElement;
+    const stops = (name: string) => (Array.from(fixture.nativeElement.querySelectorAll(`agl-datepicker.${name} [data-date][tabindex="0"]`)) as HTMLElement[]).map((d) => d.getAttribute('data-date'));
+    const key = (target: Element, name: string, keyCode: number) => target.dispatchEvent(new KeyboardEvent('keydown', { key: name, keyCode, which: keyCode, bubbles: true, cancelable: true }));
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [MonthEndsDatePickerHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(MonthEndsDatePickerHost);
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+        await waitUntil(() => !!day('limited', '2026-11-15')?.offsetParent && !!day('open', '2026-11-15')?.offsetParent, fixture);
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('End from the 15th, the 31st closed: focus and the Tab stop stay on the 15th', () => {
+        const from = day('limited', '2026-11-15');
+        from.focus();
+        expect(key(from, 'End', 35)).withContext('End cancelled').toBe(false);
+        expect(document.activeElement).toBe(from);
+        expect(stops('limited')).toEqual(['2026-11-15']);
+    });
+
+    it('Home from the 15th, the 1st closed: focus and the Tab stop stay on the 15th', () => {
+        const from = day('limited', '2026-11-15');
+        from.focus();
+        expect(key(from, 'Home', 36)).withContext('Home cancelled').toBe(false);
+        expect(document.activeElement).toBe(from);
+        expect(stops('limited')).toEqual(['2026-11-15']);
+    });
+
+    it('End and Home go to the last and the first day when they can be chosen, the Tab stop with them (control)', () => {
+        key(day('open', '2026-11-15'), 'End', 35);
+        expect(document.activeElement?.getAttribute('data-date')).withContext('End').toBe('2026-11-31');
+        expect(stops('open')).withContext('the stop after End').toEqual(['2026-11-31']);
+
+        key(day('open', '2026-11-31'), 'Home', 36);
+        expect(document.activeElement?.getAttribute('data-date')).withContext('Home').toBe('2026-11-1');
+        expect(stops('open')).withContext('the stop after Home').toEqual(['2026-11-1']);
     });
 });
