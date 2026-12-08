@@ -85,7 +85,7 @@ const DIALOG_INSTANCE = new InjectionToken<Dialog>('DIALOG_INSTANCE');
                         (aglMotionOnBeforeLeave)="onBeforeLeave($event)"
                         (aglMotionOnAfterLeave)="onAfterLeave($event)"
                         [attr.role]="role"
-                        [attr.aria-labelledby]="ariaLabelledBy"
+                        [attr.aria-labelledby]="ariaLabelledBy && (_headerTemplate() || headerTemplate) ? ariaLabelledBy + 't' : ariaLabelledBy"
                         [attr.aria-modal]="modal || focusTrap !== false || null"
                         [attr.data-p]="dataP"
                     >
@@ -97,7 +97,11 @@ const DIALOG_INSTANCE = new InjectionToken<Dialog>('DIALOG_INSTANCE');
                             <div *ngIf="resizable" [class]="cx('resizeHandle')" [aglBind]="ptm('resizeHandle')" [style.z-index]="90" (mousedown)="initResize($event)"></div>
                             <div #titlebar [class]="cx('header')" [aglBind]="ptm('header')" (mousedown)="initDrag($event)" *ngIf="showHeader">
                                 <span [id]="ariaLabelledBy" [class]="cx('title')" [aglBind]="ptm('title')" *ngIf="!_headerTemplate() && !headerTemplate">{{ header }}</span>
-                                <ng-container *ngTemplateOutlet="_headerTemplate() || headerTemplate; context: { ariaLabelledBy: ariaLabelledBy }"></ng-container>
+                                <!-- A header template names the dialog. The dialog pointed at an id only the template could
+                                     place, from its context, and a template that did not place it left the dialog unnamed. -->
+                                @if (_headerTemplate() || headerTemplate) {
+                                    <div [id]="ariaLabelledBy + 't'" style="display: contents"><ng-container *ngTemplateOutlet="_headerTemplate() || headerTemplate; context: { ariaLabelledBy: ariaLabelledBy }"></ng-container></div>
+                                }
                                 <div [class]="cx('headerActions')" [aglBind]="ptm('headerActions')">
                                     <!-- No keydown.enter here: Enter clicks the button, and a second call to maximize() undid the first. -->
                                     <agl-button

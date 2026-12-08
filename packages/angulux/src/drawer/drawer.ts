@@ -70,7 +70,10 @@ const DRAWER_INSTANCE = new InjectionToken<Drawer>('DRAWER_INSTANCE');
                     <ng-container *ngTemplateOutlet="headlessTemplate()"></ng-container>
                 } @else {
                     <div [aglBind]="ptm('header')" [ngClass]="cx('header')" [attr.data-pc-section]="'header'">
-                        <ng-container *ngTemplateOutlet="headerTemplate()"></ng-container>
+                        <!-- A header template names the drawer when no header text does. -->
+                        @if (headerTemplate()) {
+                            <div [attr.id]="header ? null : titleId" style="display: contents"><ng-container *ngTemplateOutlet="headerTemplate()"></ng-container></div>
+                        }
                         <div *ngIf="header" [attr.id]="titleId" [aglBind]="ptm('title')" [class]="cx('title')">{{ header }}</div>
                         <agl-button
                             *ngIf="showCloseIcon && closable"
@@ -293,11 +296,11 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
     protected readonly titleId: string = uuid('pn_id_');
 
     /**
-     * The drawer is named by its header text. A name the app already gives through `pt` stays in
+     * The drawer is named by its header text, or by its header template. A name the app already gives through `pt` stays in
      * charge: `aria-labelledby` would otherwise win over its `aria-label`.
      */
     protected get labelledBy(): string | null {
-        if (!this.header || this.headlessTemplate()) {
+        if ((!this.header && !this.headerTemplate()) || this.headlessTemplate()) {
             return null;
         }
         const root = this.ptm('root') as Record<string, unknown> | undefined;

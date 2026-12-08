@@ -1724,3 +1724,32 @@ describe('ConfirmDialog: defaultFocus', () => {
         expect(document.activeElement).toBe(opener);
     });
 });
+
+@Component({
+    imports: [ConfirmDialog],
+    template: `
+        <agl-confirmdialog>
+            <ng-template #header><h2>Delete the draft?</h2></ng-template>
+        </agl-confirmdialog>
+    `,
+    providers: [ConfirmationService]
+})
+class HeaderTemplateConfirmHost {
+    confirmationService = inject(ConfirmationService);
+}
+
+// Its header template goes to the Dialog's, which pointed at an id the template never placed: the
+// alertdialog had no name.
+describe('ConfirmDialog: named by its header template', () => {
+    it('is named by the template', async () => {
+        TestBed.configureTestingModule({ imports: [HeaderTemplateConfirmHost], providers: [provideZonelessChangeDetection()] });
+        const fixture = TestBed.createComponent(HeaderTemplateConfirmHost);
+        await fixture.whenStable();
+        fixture.componentInstance.confirmationService.confirm({ message: 'It cannot be brought back.', accept: () => {} });
+        await waitUntil(() => !!document.querySelector('[role=alertdialog]'), fixture, 3000);
+        const by = document.querySelector('[role=alertdialog]')!.getAttribute('aria-labelledby');
+
+        expect(by ? document.getElementById(by)?.textContent?.trim() : by).toBe('Delete the draft?');
+        fixture.destroy();
+    });
+});

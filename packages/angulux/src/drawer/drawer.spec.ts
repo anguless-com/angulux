@@ -1618,3 +1618,40 @@ describe('Drawer: focus on open, past a control inside a hidden wrapper', () => 
         opener.remove();
     });
 });
+
+@Component({
+    imports: [Drawer],
+    template: `
+        <agl-drawer [visible]="true" position="left">
+            <ng-template #header><h2>Filters</h2></ng-template>
+            <input aria-label="Keyword" />
+        </agl-drawer>
+        <agl-drawer [visible]="true" header="Settings" position="right">
+            <ng-template #header><span>Beta</span></ng-template>
+            <input aria-label="Display name" />
+        </agl-drawer>
+    `
+})
+class HeaderTemplateDrawerHost {}
+
+/** The text of what the element's aria-labelledby points at: the name a screen reader reads. */
+const labelledByText = (el: Element) =>
+    (el.getAttribute('aria-labelledby') ?? '')
+        .split(/\s+/)
+        .map((id) => document.getElementById(id)?.textContent?.trim() ?? '')
+        .join(' ')
+        .trim();
+
+// With a header template and no header text, the drawer had no aria-labelledby: a dialog without a name.
+describe('Drawer: named by its header template', () => {
+    it('is named by the template, and header text still wins when both are given', async () => {
+        TestBed.configureTestingModule({ imports: [HeaderTemplateDrawerHost], providers: [provideZonelessChangeDetection()] });
+        const host = TestBed.createComponent(HeaderTemplateDrawerHost);
+        await waitUntil(() => document.querySelectorAll('[role="dialog"]').length === 2, host, 3000);
+        const [filters, settings] = Array.from(document.querySelectorAll('[role="dialog"]'));
+
+        expect(labelledByText(filters)).toBe('Filters');
+        expect(labelledByText(settings)).toBe('Settings');
+        host.destroy();
+    });
+});

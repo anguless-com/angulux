@@ -188,6 +188,9 @@ export class ToastItem extends BaseComponent<ToastPassThrough> {
 
         effect(() => {
             if (this.clearAll()) {
+                // The app cleared the message, from a button in it (Undo) or from elsewhere: focus in
+                // it goes back, as on the close button, before the message takes it to the page body.
+                this.restoreFocus(this.el?.nativeElement);
                 this.visible.set(false);
             }
         });
@@ -254,14 +257,19 @@ export class ToastItem extends BaseComponent<ToastPassThrough> {
         this.isClosing = true;
         this.clearTimeout();
         this.visible.set(false);
-        // Closed from the keyboard, the message took focus with it, and focus fell to <body>: a
-        // keyboard user had to start again from the top of the page. It goes back where it was.
-        const message = (event.target as HTMLElement | null)?.closest?.('[role=alert]');
+        this.restoreFocus((event.target as HTMLElement | null)?.closest?.('[role=alert]'));
+        event.preventDefault();
+    };
+
+    /**
+     * Closed from the keyboard, the message took focus with it, and focus fell to <body>: a keyboard
+     * user had to start again from the top of the page. It goes back where it was.
+     */
+    private restoreFocus(message: Element | null | undefined) {
         if (message?.contains(this.document.activeElement) && this.returnFocus?.isConnected) {
             this.returnFocus.focus();
         }
-        event.preventDefault();
-    };
+    }
 
     get closeAriaLabel() {
         return this.config.translation.aria ? this.config.translation.aria.close : undefined;

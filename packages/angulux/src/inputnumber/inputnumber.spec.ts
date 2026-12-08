@@ -1647,3 +1647,45 @@ describe('InputNumber clear icon', () => {
         expect(fixture.componentInstance.control.value).toBe(4);
     });
 });
+
+@Component({
+    imports: [InputNumber, ReactiveFormsModule],
+    template: `<agl-inputnumber inputId="ratio" [formControl]="ratio" mode="decimal" [step]="0.1" [maxFractionDigits]="2" />`
+})
+class DecimalStepHost {
+    ratio = new FormControl<number | null>(0.2);
+}
+
+// In binary floating point 0.2 + 0.1 is 0.30000000000000004: the field showed 0.3 and the model got
+// the long number, which an app then sent on or compared.
+describe('InputNumber: a decimal step gives the model the number the field shows', () => {
+    let fixture: ComponentFixture<DecimalStepHost>;
+    let input: HTMLInputElement;
+    const key = async (name: string) => {
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: name, code: name, bubbles: true, cancelable: true }));
+        await fixture.whenStable();
+    };
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [DecimalStepHost], providers: [provideZonelessChangeDetection(), provideAngulux()] });
+        fixture = TestBed.createComponent(DecimalStepHost);
+        await fixture.whenStable();
+        input = fixture.nativeElement.querySelector('#ratio');
+    });
+
+    it('ArrowUp from 0.2 gives 0.3', async () => {
+        await key('ArrowUp');
+
+        expect(input.value).toBe('0.3');
+        expect(fixture.componentInstance.ratio.value).toBe(0.3);
+    });
+
+    it('ArrowDown from 0.3 gives 0.2, and from 0.2 gives 0.1', async () => {
+        await key('ArrowUp');
+        await key('ArrowDown');
+        expect(fixture.componentInstance.ratio.value).toBe(0.2);
+
+        await key('ArrowDown');
+        expect(fixture.componentInstance.ratio.value).toBe(0.1);
+    });
+});

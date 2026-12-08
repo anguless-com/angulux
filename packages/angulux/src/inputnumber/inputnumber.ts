@@ -34,6 +34,13 @@ import { InputNumberStyle } from './style/inputnumberstyle';
 
 const INPUTNUMBER_INSTANCE = new InjectionToken<InputNumber>('INPUTNUMBER_INSTANCE');
 
+/** The decimal places of a number as JavaScript writes it, `1e-7` included. */
+function decimals(value: number): number {
+    const [digits, exponent = '0'] = String(value).split('e');
+
+    return Math.max(0, (digits.split('.')[1]?.length ?? 0) - +exponent);
+}
+
 export const INPUTNUMBER_VALUE_ACCESSOR: any = {
     provide: NG_VALUE_ACCESSOR,
     useExisting: forwardRef(() => InputNumber),
@@ -708,7 +715,13 @@ export class InputNumber extends BaseInput<InputNumberPassThrough> {
     spin(event: Event, dir: number) {
         let step = (this.step() ?? 1) * dir;
         let currentValue = this.parseValue(this.input?.nativeElement.value) || 0;
-        let newValue = this.validateValue((currentValue as number) + step);
+        let sum = (currentValue as number) + step;
+        // In binary floating point 0.2 + 0.1 is 0.30000000000000004: the field showed 0.3 and the model
+        // got the long number. The sum is rounded to the decimals of its two terms.
+        if (typeof sum === 'number') {
+            sum = +sum.toFixed(Math.min(100, Math.max(decimals(currentValue as number), decimals(step))));
+        }
+        let newValue = this.validateValue(sum);
         const max = this.maxlength();
         if (max && max < this.formatValue(newValue).length) {
             return;
