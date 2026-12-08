@@ -4608,3 +4608,53 @@ describe('TreeTable, a row that opens', () => {
         expect(document.activeElement).toBe(row('North'));
     });
 });
+
+@Component({
+    imports: [TreeTableModule],
+    template: `
+        <div dir="rtl">
+            <agl-treetable [value]="nodes">
+                <ng-template #body let-rowNode let-rowData="rowData">
+                    <tr [ttRow]="rowNode">
+                        <td><agl-treeTableToggler [rowNode]="rowNode" />{{ rowData.name }}</td>
+                    </tr>
+                </ng-template>
+            </agl-treetable>
+        </div>
+    `
+})
+class RightToLeftTreeTableHost {
+    nodes: TreeNode[] = [
+        { key: 'n', data: { name: 'North' }, children: [{ key: 'n1', data: { name: 'North 1' } }] },
+        { key: 's', data: { name: 'South' } }
+    ];
+}
+
+// Right to left, a row's toggler points left when the row is closed, the way it opens. The arrow
+// keys went by their names alone: ArrowRight opened a row and ArrowLeft closed it.
+describe('TreeTable, a row that opens, in a right-to-left page', () => {
+    let fixture: ComponentFixture<RightToLeftTreeTableHost>;
+    const rows = () => Array.from(fixture.nativeElement.querySelectorAll('tbody tr')) as HTMLTableRowElement[];
+    const row = (name: string) => rows().find((tr) => tr.querySelector('td')!.textContent!.trim() === name)!;
+    const key = (target: HTMLElement, code: string) => target.dispatchEvent(new KeyboardEvent('keydown', { key: code, code, bubbles: true, cancelable: true }));
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(RightToLeftTreeTableHost);
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('opens a closed row on ArrowLeft and closes it on ArrowRight', async () => {
+        row('North').focus();
+        key(row('North'), 'ArrowLeft');
+        await waitUntil(() => row('North').getAttribute('aria-expanded') === 'true', fixture, 3000);
+        expect(row('North').getAttribute('aria-expanded')).withContext('after ArrowLeft').toBe('true');
+
+        key(row('North'), 'ArrowRight');
+        await waitUntil(() => row('North').getAttribute('aria-expanded') === 'false', fixture, 3000);
+        expect(row('North').getAttribute('aria-expanded')).withContext('after ArrowRight').toBe('false');
+    });
+});

@@ -8,6 +8,7 @@ import { MenuItem } from '@anguless/angulux/api';
 import { provideAngulux } from '@anguless/angulux/config';
 import { Tooltip } from '@anguless/angulux/tooltip';
 import { TieredMenu } from './tieredmenu';
+import { nestedPosition } from './tieredmenu.utils';
 import { waitUntil } from '../spec-helpers';
 
 @Component({
@@ -1540,5 +1541,91 @@ describe('TieredMenu', () => {
                 expect(root.nativeElement.classList.contains('INLINE_OBJECT_CLASS')).toBe(true);
             });
         });
+    });
+});
+
+@Component({
+    imports: [TieredMenu],
+    template: `
+        <div [attr.dir]="dir" style="width: 14rem; margin-inline-start: 20rem">
+            <agl-tieredmenu [model]="model" ariaLabel="Main" />
+        </div>
+    `
+})
+class DirectedTieredMenuHost {
+    dir: 'ltr' | 'rtl' = 'rtl';
+    model: MenuItem[] = [{ label: 'File', items: [{ label: 'New' }, { label: 'Open' }] }, { label: 'Quit' }];
+}
+
+// Right to left, a submenu opens on the left of its item. The arrow keys went by their names
+// alone, so the key pointing away from the submenu opened it, and the one pointing at it closed it.
+describe('TieredMenu: the arrow keys in a right-to-left page', () => {
+    const open = async (dir: 'ltr' | 'rtl', opener: string, closer: string) => {
+        await TestBed.configureTestingModule({ imports: [DirectedTieredMenuHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        const fixture = TestBed.createComponent(DirectedTieredMenuHost);
+        fixture.componentInstance.dir = dir;
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+        const list = (fixture.nativeElement as HTMLElement).querySelector('ul[role="menu"]') as HTMLElement;
+        const active = () => document.getElementById(list.getAttribute('aria-activedescendant') ?? '')?.getAttribute('aria-label');
+        const press = (code: string) => list.dispatchEvent(new KeyboardEvent('keydown', { code, key: code, bubbles: true, cancelable: true }));
+        list.focus();
+        await waitUntil(() => active() === 'File', fixture);
+
+        press(opener);
+        await waitUntil(() => active() === 'New', fixture, 3000);
+        const opened = active();
+        press(closer);
+        await waitUntil(() => active() === 'File', fixture, 3000);
+        const back = active();
+        fixture.destroy();
+        return [opened, back];
+    };
+
+    it('opens a submenu with ArrowLeft and goes back with ArrowRight', async () => {
+        expect(await open('rtl', 'ArrowLeft', 'ArrowRight')).toEqual(['New', 'File']);
+    });
+
+    it('keeps ArrowRight to open a submenu left to right', async () => {
+        expect(await open('ltr', 'ArrowRight', 'ArrowLeft')).toEqual(['New', 'File']);
+    });
+});
+
+/*
+ * A submenu opens after its item, or before it when there is no room after. Right to left, after
+ * is on the left, but the room was measured on the right: a menu at the right edge, where a
+ * right-to-left page starts, opened its submenus to the right and off the screen, and one at the
+ * left edge opened them to the left, off the screen too.
+ */
+describe('nestedPosition: the side a submenu opens on', () => {
+    let root: HTMLElement;
+
+    // An item 100px wide, its submenu 100px wide, in a menu against one edge of the page.
+    const submenuOf = (dir: 'ltr' | 'rtl', edge: 'left' | 'right') => {
+        root.dir = dir;
+        root.innerHTML = `<ul style="position: fixed; top: 0; ${edge}: 0; width: 100px; margin: 0; padding: 0; list-style: none"><li style="position: relative"><div style="width: 100px; height: 20px"></div><ul id="sub" style="position: absolute; width: 100px; height: 20px; margin: 0; padding: 0"></ul></li></ul>`;
+        const sub = root.querySelector('#sub') as HTMLElement;
+        nestedPosition(sub, 1);
+        return sub.style.insetInlineStart;
+    };
+
+    beforeEach(() => {
+        root = document.createElement('div');
+        document.body.appendChild(root);
+    });
+
+    afterEach(() => root.remove());
+
+    it('right to left, a menu at the right edge opens its submenu after the item, on the left', () => {
+        expect(submenuOf('rtl', 'right')).toBe('100%');
+    });
+
+    it('right to left, a menu at the left edge opens it before the item, on the right, with no room on the left', () => {
+        expect(submenuOf('rtl', 'left')).toBe('-100%');
+    });
+
+    it('left to right, after the item at the left edge and before it at the right edge (control)', () => {
+        expect(submenuOf('ltr', 'left')).toBe('100%');
+        expect(submenuOf('ltr', 'right')).toBe('-100%');
     });
 });

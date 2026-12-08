@@ -2733,3 +2733,64 @@ describe('DatePicker: the month and year views, from the keyboard', () => {
         expect(document.activeElement).withContext('after Escape on the header').toBe(input);
     });
 });
+
+@Component({
+    imports: [DatePicker, FormsModule],
+    template: `
+        <div dir="rtl">
+            <agl-datepicker class="day" [inline]="true" ariaLabel="Delivery" [(ngModel)]="day" />
+            <agl-datepicker class="month" [inline]="true" view="month" ariaLabel="Report month" [(ngModel)]="month" />
+            <agl-datepicker class="year" [inline]="true" view="year" ariaLabel="Fiscal year" [(ngModel)]="year" />
+        </div>
+    `
+})
+class RightToLeftDatePickerHost {
+    day: Date | null = new Date(2026, 11, 15);
+    month: Date | null = new Date(2026, 2, 1);
+    year: Date | null = new Date(2026, 0, 1);
+}
+
+// Right to left, the days, months and years run from right to left, so the next one is on the
+// left. The arrow keys went by their names alone and moved against the grid.
+describe('DatePicker: the arrow keys in a right-to-left page', () => {
+    let fixture: ComponentFixture<RightToLeftDatePickerHost>;
+    const picker = (name: string) => fixture.nativeElement.querySelector(`agl-datepicker.${name}`) as HTMLElement;
+    const day = (date: string) => picker('day').querySelector(`span[data-date="${date}"]:not([aria-disabled])`) as HTMLElement;
+    const cellsOf = (name: string) => Array.from(picker(name).querySelectorAll(`[data-pc-section="${name}"]`)) as HTMLElement[];
+    const label = (cell: Element | null) => Array.from(cell?.childNodes ?? []).filter((node) => node.nodeType === Node.TEXT_NODE).map((node) => node.textContent!.trim()).join('');
+    const cell = (name: string, text: string) => cellsOf(name).find((c) => label(c) === text)!;
+    const key = (target: Element, name: string, keyCode: number) => target.dispatchEvent(new KeyboardEvent('keydown', { key: name, keyCode, which: keyCode, bubbles: true, cancelable: true }));
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [RightToLeftDatePickerHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(RightToLeftDatePickerHost);
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+        await waitUntil(() => !!day('2026-11-15')?.offsetParent && !!cellsOf('month')[0]?.offsetParent && !!cellsOf('year')[0]?.offsetParent, fixture);
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('moves to the next day with ArrowLeft and to the day before with ArrowRight', async () => {
+        day('2026-11-15').focus();
+        key(day('2026-11-15'), 'ArrowLeft', 37);
+        await waitUntil(() => document.activeElement?.getAttribute('data-date') === '2026-11-16', fixture, 3000);
+        expect(document.activeElement?.getAttribute('data-date')).withContext('ArrowLeft from the 15th').toBe('2026-11-16');
+
+        key(document.activeElement!, 'ArrowRight', 39);
+        await waitUntil(() => document.activeElement?.getAttribute('data-date') === '2026-11-15', fixture, 3000);
+        expect(document.activeElement?.getAttribute('data-date')).withContext('ArrowRight from the 16th').toBe('2026-11-15');
+    });
+
+    it('moves to the next month or year with ArrowLeft and back with ArrowRight', async () => {
+        key(cell('month', 'Mar'), 'ArrowLeft', 37);
+        expect(label(document.activeElement)).withContext('ArrowLeft from March').toBe('Apr');
+        key(cell('month', 'Apr'), 'ArrowRight', 39);
+        expect(label(document.activeElement)).withContext('ArrowRight from April').toBe('Mar');
+
+        key(cell('year', '2026'), 'ArrowLeft', 37);
+        expect(label(document.activeElement)).withContext('ArrowLeft from 2026').toBe('2027');
+        key(cell('year', '2027'), 'ArrowRight', 39);
+        expect(label(document.activeElement)).withContext('ArrowRight from 2027').toBe('2026');
+    });
+});

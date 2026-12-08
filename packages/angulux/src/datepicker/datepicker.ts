@@ -21,7 +21,7 @@ import {
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { MotionEvent, MotionOptions } from '@anguless/angulux-motion';
-import { absolutePosition, addClass, addStyle, appendChild, find, findSingle, getFocusableElements, getOuterWidth, hasClass, isDate, isNotEmpty, isTouchDevice, relativePosition, setAttribute, uuid } from '@anguless/angulux-utils';
+import { absolutePosition, addClass, addStyle, appendChild, find, findSingle, getFocusableElements, getOuterWidth, hasClass, isDate, isNotEmpty, isRTL, isTouchDevice, relativePosition, setAttribute, uuid } from '@anguless/angulux-utils';
 import { OverlayService, SharedModule, TranslationKeys } from '@anguless/angulux/api';
 import { AutoFocus } from '@anguless/angulux/autofocus';
 import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
@@ -2291,7 +2291,9 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
                 // and column, so the right arrow on a Saturday and the left arrow on a Sunday went to
                 // another month, and at the edge of a month the up and down arrows went to its first
                 // or last day (upstream). A day of another month is looked for in the months shown.
-                const step = event.which === 40 ? 7 : event.which === 38 ? -7 : event.which === 39 ? 1 : -1;
+                // Right to left, the grid runs from right to left: the next day is on the left, and
+                // ArrowLeft goes to it. Both keys went by their names, against the grid (upstream).
+                const step = event.which === 40 ? 7 : event.which === 38 ? -7 : (event.which === 39) !== isRTL(cell) ? 1 : -1;
                 const to = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + step);
                 const key = `span[data-date='${this.formatDateKey(to)}']:not(.p-disabled):not(.p-ink)`;
                 const focusCell = <any>findSingle(cell.closest('table'), key);
@@ -2391,7 +2393,11 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
     // the same line for line but for the row length and what Enter chose.
     private onViewCellKeydown(event: KeyboardEvent, row: number, select: () => void) {
         const cell = event.currentTarget as HTMLElement;
-        const key = event.which;
+        let key = event.which;
+        // Right to left, the next month or year is on the left, and ArrowLeft goes to it.
+        if ((key === 37 || key === 39) && isRTL(cell)) {
+            key = 76 - key;
+        }
         if (key > 36 && key < 41) {
             // Left and right go to the cell before or after, which may end the row above or start the
             // row below; past the first or last cell the view moves back or on. Up and down go a row.

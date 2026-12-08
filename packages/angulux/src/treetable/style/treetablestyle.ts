@@ -191,6 +191,11 @@ const style = /*css*/ `
     cursor: move;
 }
 
+/* Right to left, a closed row's toggler points left, where its children open. */
+.p-treetable-node-toggle-icon:dir(rtl) {
+    transform: rotate(180deg);
+}
+
 /* Loader */
 .p-treetable-mask {
     position: absolute !important;

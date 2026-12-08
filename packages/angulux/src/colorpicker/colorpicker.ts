@@ -462,6 +462,10 @@ export class ColorPicker extends BaseEditableHolder<ColorPickerPassThrough> impl
 
     updateUI() {
         if (this.colorHandleViewChild && this.hueHandleViewChild?.nativeElement) {
+            // Saturation runs left to right in any page, as the area's gradient does. Right to left,
+            // the handle's stylesheet offset is a right one, which wins over left, so the handle
+            // never moved, from the mouse or the keys (upstream).
+            this.colorHandleViewChild.nativeElement.style.right = 'auto';
             this.colorHandleViewChild.nativeElement.style.left = Math.floor((150 * this.value.s) / 100) + 'px';
             this.colorHandleViewChild.nativeElement.style.top = Math.floor((150 * (100 - this.value.b)) / 100) + 'px';
             this.hueHandleViewChild.nativeElement.style.top = Math.floor(150 - (150 * this.value.h) / 360) + 'px';

@@ -1280,3 +1280,56 @@ describe('Tab: scrolled out from under the navigator buttons', () => {
         expect(clear(tabs[5])).withContext('tab 6, reached with ArrowLeft from the end, clear of the previous button').toBe(true);
     });
 });
+
+@Component({
+    imports: [TabsModule],
+    template: `
+        <div [attr.dir]="dir">
+            <agl-tabs value="a">
+                <agl-tablist>
+                    <agl-tab value="a">Alpha</agl-tab>
+                    <agl-tab value="b">Bravo</agl-tab>
+                    <agl-tab value="c">Charlie</agl-tab>
+                </agl-tablist>
+                <agl-tabpanels>
+                    <agl-tabpanel value="a">Alpha panel</agl-tabpanel>
+                    <agl-tabpanel value="b">Bravo panel</agl-tabpanel>
+                    <agl-tabpanel value="c">Charlie panel</agl-tabpanel>
+                </agl-tabpanels>
+            </agl-tabs>
+        </div>
+    `
+})
+class DirectedTabsHost {
+    dir: 'ltr' | 'rtl' = 'ltr';
+}
+
+// In a right-to-left page the tabs run from right to left, so the next tab is on the left. The
+// arrow keys went by their names alone and moved against the tabs on the screen.
+describe('Tab: the arrow keys in a right-to-left page', () => {
+    const run = async (dir: 'ltr' | 'rtl', code: string) => {
+        await TestBed.configureTestingModule({ imports: [DirectedTabsHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        const fixture = TestBed.createComponent(DirectedTabsHost);
+        fixture.componentInstance.dir = dir;
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+        const tabs = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('[role=tab]')) as HTMLElement[];
+        tabs[1].focus();
+        tabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: code, code, bubbles: true, cancelable: true }));
+        const moved = document.activeElement?.textContent?.trim();
+        fixture.destroy();
+        return moved;
+    };
+
+    it('moves to the next tab with ArrowLeft and to the one before with ArrowRight', async () => {
+        expect(await run('rtl', 'ArrowLeft')).withContext('ArrowLeft from Bravo').toBe('Charlie');
+        TestBed.resetTestingModule();
+        expect(await run('rtl', 'ArrowRight')).withContext('ArrowRight from Bravo').toBe('Alpha');
+    });
+
+    it('keeps ArrowRight to the next tab left to right', async () => {
+        expect(await run('ltr', 'ArrowRight')).withContext('ArrowRight from Bravo').toBe('Charlie');
+        TestBed.resetTestingModule();
+        expect(await run('ltr', 'ArrowLeft')).withContext('ArrowLeft from Bravo').toBe('Alpha');
+    });
+});
