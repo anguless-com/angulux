@@ -99,6 +99,9 @@ import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@angule
  *   DatePickers in the day, month and year views, and an inline ColorPicker.
  * - `named-undo-step`: a Drawer and a Dialog with only a header template, a toast whose message
  *   template holds an Undo button that clears it, and an InputNumber with a step of 0.1 set to 0.2.
+ * - `names-tab-icons`: a SplitButton, a TreeTable with a header checkbox, a Table with a menu filter
+ *   and a row filter that have an ariaLabel, a Select with virtual scrolling before a button, a
+ *   Select and a MultiSelect with a filter named only by a label, and a checked Checkbox.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
@@ -547,6 +550,50 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <output id="nu-ratio-value">{{ ratioValue() }}</output>
                 </section>
             }
+            @case ('names-tab-icons') {
+                <section id="sec-names-tab-icons">
+                    <agl-splitbutton id="nt-split" label="Save" [model]="splitActions" />
+                    <agl-treetable [value]="ntNodes" dataKey="key" selectionMode="checkbox" [(selection)]="ntPicked">
+                        <ng-template #header>
+                            <tr>
+                                <th><agl-treeTableHeaderCheckbox /> Team</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #body let-rowNode let-rowData="rowData">
+                            <tr [ttRow]="rowNode">
+                                <td><agl-treeTableCheckbox [value]="rowNode" />{{ rowData.name }}</td>
+                            </tr>
+                        </ng-template>
+                    </agl-treetable>
+                    <agl-table [value]="ntPeople" dataKey="id">
+                        <ng-template #header>
+                            <tr>
+                                <th id="nt-menu-filter">Name <agl-columnFilter type="text" field="name" display="menu" ariaLabel="Filter by name" /></th>
+                                <th>City</th>
+                            </tr>
+                            <tr>
+                                <th></th>
+                                <th id="nt-row-filter"><agl-columnFilter type="text" field="city" ariaLabel="Filter by city" /></th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #body let-person>
+                            <tr>
+                                <td>{{ person.name }}</td>
+                                <td>{{ person.city }}</td>
+                            </tr>
+                        </ng-template>
+                    </agl-table>
+                    <label for="nt-number">Number</label>
+                    <agl-select inputId="nt-number" [options]="ntNumbers" optionLabel="label" [(ngModel)]="ntNumber" [virtualScroll]="true" [virtualScrollItemSize]="38" scrollHeight="200px" />
+                    <button type="button" id="nt-after">After</button>
+                    <label for="nt-fruit">Fruit</label>
+                    <agl-select inputId="nt-fruit" [options]="ntFruits" [(ngModel)]="ntFruit" [filter]="true" />
+                    <label for="nt-cities">Cities</label>
+                    <agl-multiselect id="nt-cities-host" inputId="nt-cities" [options]="ntFruits" [(ngModel)]="ntCities" [filter]="true" />
+                    <agl-checkbox inputId="nt-agree" [(ngModel)]="ntAgree" [binary]="true" />
+                    <label for="nt-agree">I agree</label>
+                </section>
+            }
         }
     `
 })
@@ -703,6 +750,22 @@ export class Probes {
     readonly undos = signal(0);
     readonly ratio = new FormControl<number | null>(0.2);
     readonly ratioValue = signal('0.2');
+
+    readonly ntNodes: TreeNode[] = [
+        { key: 'a', data: { name: 'Design' } },
+        { key: 'b', data: { name: 'Build' } }
+    ];
+    ntPicked: TreeNode[] | null = null;
+    readonly ntPeople = [
+        { id: 1, name: 'Ana', city: 'Oslo' },
+        { id: 2, name: 'Ben', city: 'Rome' }
+    ];
+    readonly ntFruits = ['Apple', 'Pear', 'Plum'];
+    ntFruit: string | null = null;
+    ntCities: string[] = [];
+    readonly ntNumbers = Array.from({ length: 200 }, (_, i) => ({ label: `Number ${i + 1}` }));
+    ntNumber: { label: string } | null = null;
+    ntAgree = true;
 
     deleteRow() {
         this.messages.add({ key: 'undo', severity: 'info', summary: 'Row deleted', sticky: true });

@@ -4121,3 +4121,38 @@ describe('MultiSelect: Tab into the panel, past controls inside a hidden wrapper
         expect((fixture.debugElement.queryAll(By.directive(MultiSelect))[1].componentInstance as MultiSelect).overlayVisible).toBeFalse();
     });
 });
+
+@Component({
+    imports: [MultiSelect, FormsModule],
+    template: `
+        <label for="lf-ms">Cities</label>
+        <agl-multiselect inputId="lf-ms" [options]="cities" [(ngModel)]="picked" [filter]="true" />
+    `
+})
+class LabelledFilterMultiSelectHost {
+    cities = ['Oslo', 'Rome'];
+    picked: string[] = [];
+}
+
+// WCAG 4.1.2: a MultiSelect named only by a label gave its filter box no name. The box is named by
+// the label, as the combobox is.
+describe('MultiSelect named only by a label, its filter box', () => {
+    let fixture: ComponentFixture<LabelledFilterMultiSelectHost>;
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [LabelledFilterMultiSelectHost], providers: [provideZonelessChangeDetection()] });
+        fixture = TestBed.createComponent(LabelledFilterMultiSelectHost);
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('is named by the label', async () => {
+        fixture.debugElement.query(By.directive(MultiSelect)).componentInstance.show();
+        await waitUntil(() => !!document.querySelector('input[role="searchbox"]'), fixture, 3000);
+        const label = fixture.nativeElement.querySelector('label') as HTMLLabelElement;
+        expect(label.id).withContext('label id').toBeTruthy();
+        expect(document.querySelector('input[role="searchbox"]')!.getAttribute('aria-labelledby')).toBe(label.id);
+    });
+});

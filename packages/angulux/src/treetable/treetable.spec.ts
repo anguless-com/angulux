@@ -4658,3 +4658,52 @@ describe('TreeTable, a row that opens, in a right-to-left page', () => {
         expect(row('North').getAttribute('aria-expanded')).withContext('after ArrowRight').toBe('false');
     });
 });
+
+@Component({
+    imports: [TreeTableModule],
+    template: `
+        <agl-treetable [value]="nodes" dataKey="key" selectionMode="checkbox" [(selection)]="selected">
+            <ng-template #header>
+                <tr>
+                    <th><agl-treeTableHeaderCheckbox /> Name</th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-rowNode let-rowData="rowData">
+                <tr [ttRow]="rowNode">
+                    <td><agl-treeTableCheckbox [value]="rowNode" />{{ rowData.name }}</td>
+                </tr>
+            </ng-template>
+        </agl-treetable>
+    `
+})
+class HeaderCheckboxTreeTableHost {
+    nodes: TreeNode[] = [
+        { key: 'a', data: { name: 'Documents' } },
+        { key: 'b', data: { name: 'Pictures' } }
+    ];
+    selected: TreeNode[] | null = null;
+}
+
+// WCAG 4.1.2: the header checkbox had no name (Chrome's accessibility tree read "checkbox", nothing
+// more). It is named like Table's, for the state of the whole tree.
+describe('TreeTable, the header checkbox', () => {
+    let fixture: ComponentFixture<HeaderCheckboxTreeTableHost>;
+    const checkbox = () => fixture.nativeElement.querySelector('thead input[type="checkbox"]') as HTMLInputElement;
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('is named "All items unselected", then "All items selected" once it is checked', async () => {
+        fixture = TestBed.createComponent(HeaderCheckboxTreeTableHost);
+        await fixture.whenStable();
+        expect(checkbox().getAttribute('aria-label')).toBe('All items unselected');
+
+        checkbox().click();
+        await waitUntil(() => checkbox().getAttribute('aria-label') === 'All items selected', fixture);
+        expect(checkbox().checked).toBe(true);
+        expect(checkbox().getAttribute('aria-label')).toBe('All items selected');
+    });
+});

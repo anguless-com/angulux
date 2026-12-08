@@ -126,6 +126,7 @@ type SplitButtonIconPosition = 'left' | 'right';
             [id]="ariaId"
             #menu
             [popup]="true"
+            [ariaLabel]="menuButtonAriaLabel"
             [model]="model"
             [style]="menuStyle"
             [styleClass]="menuStyleClass"

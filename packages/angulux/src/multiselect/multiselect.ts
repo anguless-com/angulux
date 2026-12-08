@@ -375,8 +375,8 @@ export class MultiSelectItem extends BaseComponent {
                             <agl-iconfield *ngIf="filter" [pt]="ptm('pcFilterContainer')" [class]="cx('pcFilterContainer')" [unstyled]="unstyled()">
                                 <!-- The search box needs a name of its own (axe label, WCAG 4.1.2). In order:
                                      ariaFilterLabel; else the filter placeholder, which browsers already use
-                                     as a name; else what names the MultiSelect itself, ariaLabelledBy or
-                                     ariaLabel. Written here rather than in a method so the class gains no
+                                     as a name; else what names the MultiSelect itself, ariaLabelledBy,
+                                     ariaLabel or the label for inputId. Written here rather than in a method so the class gains no
                                      public member while the API is frozen. -->
                                 <input
                                     #filterInput
@@ -397,7 +397,7 @@ export class MultiSelectItem extends BaseComponent {
                                     [attr.disabled]="$disabled() ? '' : undefined"
                                     [attr.placeholder]="filterPlaceHolder"
                                     [attr.aria-label]="ariaFilterLabel || (filterPlaceHolder || ariaLabelledBy ? undefined : ariaLabel)"
-                                    [attr.aria-labelledby]="ariaFilterLabel || filterPlaceHolder ? undefined : ariaLabelledBy"
+                                    [attr.aria-labelledby]="ariaFilterLabel || filterPlaceHolder ? undefined : ariaLabelledBy || (ariaLabel ? undefined : filterLabelId)"
                                     [unstyled]="unstyled()"
                                 />
                                 <agl-inputicon [pt]="ptm('pcFilterIconContainer')" [unstyled]="unstyled()">
@@ -2028,12 +2028,22 @@ export class MultiSelect extends BaseEditableHolder<MultiSelectPassThrough> {
         return this.selectedOptions && this.selectedOptions.length > 0 && this.selectedOptions.length < (this.options?.length || 0);
     }
 
+    /** The id of the label for inputId, which names the filter box when nothing else does. */
+    protected filterLabelId: string | undefined;
+
     /**
      * Displays the panel.
      * @group Method
      */
     public show(isFocus?) {
         this.overlayVisible = true;
+
+        // A filter box named by nothing else is named by the label for inputId. It had no name when
+        // the app named the MultiSelect only with a label.
+        if (this.filter && this.inputId && !this.filterLabelId) {
+            const label = Array.from(this.document.querySelectorAll('label')).find((el) => el.htmlFor === this.inputId);
+            if (label) this.filterLabelId = label.id ||= this.id + '_label';
+        }
 
         const focusedOptionIndex = this.focusedOptionIndex() !== -1 ? this.focusedOptionIndex() : this.autoOptionFocus ? this.findFirstFocusedOptionIndex() : this.findSelectedOptionIndex();
         this.focusedOptionIndex.set(focusedOptionIndex);

@@ -5618,6 +5618,7 @@ export class ReorderableRow extends BaseComponent {
                                 <agl-columnFilterFormElement
                                     [type]="type"
                                     [field]="field"
+                                    [ariaLabel]="ariaLabel"
                                     [filterConstraint]="fieldConstraint"
                                     [filterTemplate]="filterTemplate()"
                                     [placeholder]="placeholder"
@@ -6292,7 +6293,8 @@ export class ColumnFilter extends BaseComponent {
             absolutePosition(this.overlay, buttonEl);
             ZIndexUtils.set('overlay', this.overlay, this.config.zIndex.overlay);
         }
-        const name = this.headerText();
+        // A filter in a filter row has no text in its cell, so its ariaLabel names the menu.
+        const name = this.headerText() || this.ariaLabel;
         name && this.overlay?.setAttribute('aria-label', name);
 
         this.bindDocumentClickListener();

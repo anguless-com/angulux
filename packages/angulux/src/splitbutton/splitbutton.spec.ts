@@ -1164,6 +1164,18 @@ describe('SplitButton', () => {
             expect(dropdownButton.getAttribute('aria-label')).withContext('menuButtonProps.ariaLabel').toBe('From props');
         });
 
+        // WCAG 4.1.2: focus moves into the menu the dropdown opens, and that menu had no name, so a
+        // screen reader announced only "menu". It is named like the button that opens it.
+        it('names the menu it opens like the dropdown button', async () => {
+            component.expandAriaLabel = 'Other ways to save';
+            fixture.changeDetectorRef.markForCheck();
+            await fixture.whenStable();
+            fixture.detectChanges();
+            dropdownButton.click();
+            await waitUntil(() => !!document.querySelector('[role="menu"]'), fixture);
+            expect(document.querySelector('[role="menu"]')?.getAttribute('aria-label')).toBe('Other ways to save');
+        });
+
         it('should handle expandAriaLabel', async () => {
             component.expandAriaLabel = 'Show additional actions';
             fixture.changeDetectorRef.markForCheck();

@@ -4422,3 +4422,78 @@ describe('Select: Tab into the panel, past controls inside a hidden wrapper', ()
         expect(byId('hw-only').getAttribute('aria-expanded')).toBe('false');
     });
 });
+
+@Component({
+    imports: [Select, FormsModule],
+    template: `<agl-select inputId="vs-sel" [options]="options" optionLabel="label" [(ngModel)]="value" [virtualScroll]="true" [virtualScrollItemSize]="38" scrollHeight="200px" />`
+})
+class VirtualTabSelectHost {
+    options = Array.from({ length: 200 }, (_, i) => ({ label: `Number ${i + 1}` }));
+    value: { label: string } | null = null;
+}
+
+// With virtual scrolling the list sat in a scroller that was a Tab stop. Tab from the combobox took
+// it for a control of the panel and moved focus there, onto a box with no role or name, and the panel
+// stayed open. MultiSelect's scroller was already out of the Tab order.
+describe('Select with virtual scrolling, Tab with the panel open', () => {
+    let fixture: ComponentFixture<VirtualTabSelectHost>;
+    const input = () => document.getElementById('vs-sel') as HTMLElement;
+    const shown = () => Array.from(document.querySelectorAll('[role="listbox"]')).some((list) => !!(list as HTMLElement).offsetParent);
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [VirtualTabSelectHost], providers: [provideZonelessChangeDetection()] });
+        fixture = TestBed.createComponent(VirtualTabSelectHost);
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('is left to the browser and closes the panel, as without virtual scrolling', async () => {
+        input().focus();
+        input().click();
+        await waitUntil(() => shown(), fixture, 3000);
+        expect(document.querySelector('[data-pc-name="virtualscroller"]')?.getAttribute('tabindex')).withContext('scroller').toBe('-1');
+
+        const event = new KeyboardEvent('keydown', { code: 'Tab', key: 'Tab', bubbles: true, cancelable: true });
+        input().dispatchEvent(event);
+        expect(event.defaultPrevented).withContext('Tab moves on').toBeFalse();
+        await waitUntil(() => input().getAttribute('aria-expanded') === 'false', fixture, 3000);
+        expect(input().getAttribute('aria-expanded')).toBe('false');
+    });
+});
+
+@Component({
+    imports: [Select, FormsModule],
+    template: `
+        <label for="lf-sel">Fruit</label>
+        <agl-select inputId="lf-sel" [options]="fruits" [(ngModel)]="fruit" [filter]="true" />
+    `
+})
+class LabelledFilterSelectHost {
+    fruits = ['Apple', 'Pear'];
+    fruit: string | null = null;
+}
+
+// WCAG 4.1.2: a Select named only by a label gave its filter box no name. The box is named by the
+// label, as the combobox is.
+describe('Select named only by a label, its filter box', () => {
+    let fixture: ComponentFixture<LabelledFilterSelectHost>;
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [LabelledFilterSelectHost], providers: [provideZonelessChangeDetection()] });
+        fixture = TestBed.createComponent(LabelledFilterSelectHost);
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('is named by the label', async () => {
+        (document.getElementById('lf-sel') as HTMLElement).click();
+        await waitUntil(() => !!document.querySelector('input[role="searchbox"]'), fixture, 3000);
+        const label = fixture.nativeElement.querySelector('label') as HTMLLabelElement;
+        expect(label.id).withContext('label id').toBeTruthy();
+        expect(document.querySelector('input[role="searchbox"]')!.getAttribute('aria-labelledby')).toBe(label.id);
+    });
+});
