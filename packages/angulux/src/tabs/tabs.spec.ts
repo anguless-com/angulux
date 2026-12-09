@@ -1333,3 +1333,48 @@ describe('Tab: the arrow keys in a right-to-left page', () => {
         expect(await run('ltr', 'ArrowLeft')).withContext('ArrowLeft from Bravo').toBe('Alpha');
     });
 });
+
+@Component({
+    imports: [TabsModule],
+    template: `
+        <agl-tabs value="0">
+            <agl-tablist>
+                <agl-tab value="0">Overview</agl-tab>
+                <agl-tab value="1">Details</agl-tab>
+            </agl-tablist>
+            <agl-tabpanels>
+                <agl-tabpanel value="0"><p>Text-only panel.</p></agl-tabpanel>
+                <agl-tabpanel value="1"><p>Second panel.</p></agl-tabpanel>
+            </agl-tabpanels>
+        </agl-tabs>
+    `
+})
+class PanelBoxTabsHost {}
+
+// The panel is a tab stop, and the Tabs theme draws its focus ring for .p-tabpanel:focus-visible. The host is a
+// custom element, inline by default: around block content the ring had no box to follow and nothing showed.
+describe('TabPanel: the box its focus ring follows', () => {
+    it('the shown panel is a block, and a hidden one keeps display: none', async () => {
+        TestBed.configureTestingModule({ imports: [PanelBoxTabsHost], providers: [provideZonelessChangeDetection()] });
+        const fixture = TestBed.createComponent(PanelBoxTabsHost);
+        await fixture.whenStable();
+        const [shown, hidden] = Array.from(fixture.nativeElement.querySelectorAll('agl-tabpanel')) as HTMLElement[];
+        expect(shown.tabIndex).toBe(0);
+        expect(getComputedStyle(shown).display).toBe('block');
+        expect(getComputedStyle(hidden).display).toBe('none');
+        fixture.destroy();
+    });
+
+    it('a display the app gives the panel still wins (control)', async () => {
+        TestBed.configureTestingModule({ imports: [PanelBoxTabsHost], providers: [provideZonelessChangeDetection()] });
+        const fixture = TestBed.createComponent(PanelBoxTabsHost);
+        await fixture.whenStable();
+        const appStyle = document.createElement('style');
+        appStyle.textContent = 'agl-tabpanel { display: flex; }';
+        document.head.appendChild(appStyle);
+        const shown = fixture.nativeElement.querySelector('agl-tabpanel') as HTMLElement;
+        expect(getComputedStyle(shown).display).toBe('flex');
+        appStyle.remove();
+        fixture.destroy();
+    });
+});
