@@ -2,12 +2,23 @@ import { Injectable } from '@angular/core';
 import { style as datepicker_style } from '@anguless/angulux-styles/datepicker';
 import { BaseStyle } from '@anguless/angulux/base';
 
+// The inline panel scrolls sideways inside its box when the month does not fit (its overflow-x: auto), as it was meant
+// to. It never did: the panel and the motion box around it, a flex item of the root, grew to the month's width, so on a
+// narrow window the whole page scrolled sideways instead (upstream).
 const style = /*css*/ `
 ${datepicker_style}
 
 /* For AnguluxConfig */
 .p-datepicker.ng-invalid.ng-dirty .p-inputtext {
     border-color: dt('inputtext.invalid.border.color');
+}
+
+.p-datepicker > .p-motion {
+    min-width: 0;
+}
+
+.p-datepicker-panel-inline {
+    max-width: 100%;
 }
 `;
 

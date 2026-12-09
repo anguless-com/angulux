@@ -105,6 +105,8 @@ import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@angule
  * - `tiered-inline-focus`: a button that shows an inline TieredMenu, and an inline TieredMenu below
  *   a spacer taller than the window.
  * - `focus-rings`: Tabs whose shown panel holds only text, and a Scroller between two buttons.
+ * - `reflow`: an inline DatePicker and a TreeTable wider than their box, a box that is narrow on a
+ *   window of 320 px and wide on a desktop window.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
@@ -572,6 +574,29 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                         </ng-template>
                     </agl-scroller>
                     <button type="button" id="fr-after">After the list</button>
+                </section>
+            }
+            @case ('reflow') {
+                <section id="sec-reflow">
+                    <div id="rf-box" style="width: 40rem; max-width: 75%">
+                        <agl-datepicker [inline]="true" ariaLabel="Harvest day" [(ngModel)]="harvest" />
+                        <agl-treetable [value]="regions" [tableStyle]="{ 'min-width': '36rem' }">
+                            <ng-template #header>
+                                <tr>
+                                    <th>Region</th>
+                                    <th>Manager</th>
+                                    <th>Last column</th>
+                                </tr>
+                            </ng-template>
+                            <ng-template #body let-rowNode let-rowData="rowData">
+                                <tr [ttRow]="rowNode">
+                                    <td><agl-treeTableToggler [rowNode]="rowNode" />{{ rowData.name }}</td>
+                                    <td>Team lead</td>
+                                    <td>Last column</td>
+                                </tr>
+                            </ng-template>
+                        </agl-treetable>
+                    </div>
                 </section>
             }
             @case ('tiered-inline-focus') {

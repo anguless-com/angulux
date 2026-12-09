@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -2880,5 +2880,35 @@ describe('DatePicker: Home and End when the first or last day of the month canno
         key(day('open', '2026-11-31'), 'Home', 36);
         expect(document.activeElement?.getAttribute('data-date')).withContext('Home').toBe('2026-11-1');
         expect(stops('open')).withContext('the stop after Home').toEqual(['2026-11-1']);
+    });
+});
+
+// Days wide enough that a month needs about 340 px, in a box of 200 px.
+@Component({
+    imports: [DatePicker],
+    encapsulation: ViewEncapsulation.None,
+    styles: ['.narrow-box .p-datepicker-day { width: 3rem; }'],
+    template: `
+        <div class="narrow-box" style="width: 200px">
+            <agl-datepicker [inline]="true" ariaLabel="Harvest day" />
+        </div>
+    `
+})
+class NarrowBoxInlineDatePickerHost {}
+
+describe('DatePicker inline: a month wider than its box', () => {
+    it('scrolls inside the panel instead of sticking out of the box', async () => {
+        TestBed.configureTestingModule({ imports: [NarrowBoxInlineDatePickerHost], providers: [provideZonelessChangeDetection()] });
+        const fixture = TestBed.createComponent(NarrowBoxInlineDatePickerHost);
+        await fixture.whenStable();
+        const box = fixture.nativeElement.querySelector('.narrow-box') as HTMLElement;
+        const panel = box.querySelector('[data-pc-section="panel"]') as HTMLElement;
+        // The panel is laid out once its motion box has entered.
+        await waitUntil(() => panel.scrollWidth > 0, fixture);
+        expect(panel.scrollWidth).withContext(`the month is wider than the box: ${panel.outerHTML.slice(0, 160)} display ${getComputedStyle(panel).display} / ${getComputedStyle(panel.parentElement!).display}`).toBeGreaterThan(200);
+        expect(panel.getBoundingClientRect().right).withContext('the panel stays in the box').toBeLessThanOrEqual(box.getBoundingClientRect().right + 1);
+        panel.scrollLeft = 10000;
+        expect(panel.scrollLeft).withContext('the panel scrolls').toBeGreaterThan(0);
+        fixture.destroy();
     });
 });
