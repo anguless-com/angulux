@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { BaseStyle } from '@anguless/angulux/base';
 
+// The root is a tab stop (tabindex 0, so the keyboard can scroll it), but it set no outline and drew no other
+// focus: Tab reached a box that looked the same focused or not (upstream). It now draws the theme's focus ring.
 const css = /*css*/ `
 .p-virtualscroller {
     position: relative;
@@ -9,6 +11,11 @@ const css = /*css*/ `
     transform: translateZ(0);
     will-change: scroll-position;
     outline: 0 none;
+}
+
+.p-virtualscroller:focus-visible {
+    outline: dt('focus.ring.width') dt('focus.ring.style') dt('focus.ring.color');
+    outline-offset: dt('focus.ring.offset');
 }
 
 .p-virtualscroller-content {

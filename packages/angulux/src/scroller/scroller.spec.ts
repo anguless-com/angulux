@@ -4397,3 +4397,39 @@ describe('Scroller: the items shrink while the list is scrolled far down', () =>
         expect(shown()).toContain('Item 5000');
     });
 });
+
+@Component({
+    imports: [Scroller],
+    template: `
+        <agl-scroller [items]="items" [itemSize]="40" scrollHeight="200px">
+            <ng-template #item let-item>
+                <div style="height: 40px">{{ item }}</div>
+            </ng-template>
+        </agl-scroller>
+    `
+})
+class FocusRingScrollerHost {
+    items = Array.from({ length: 100 }, (_, i) => `Item ${i}`);
+}
+
+// The root is a tab stop so the keyboard can scroll it, but it set outline: 0 and drew no other focus, so Tab
+// reached a box that looked the same focused or not.
+describe('Scroller: the focus of its root shows', () => {
+    it('a rule draws an outline on the root while it has keyboard focus', async () => {
+        TestBed.configureTestingModule({ imports: [FocusRingScrollerHost], providers: [provideZonelessChangeDetection()] });
+        const fixture = TestBed.createComponent(FocusRingScrollerHost);
+        await fixture.whenStable();
+        const root = fixture.nativeElement.querySelector('[data-pc-name="virtualscroller"]') as HTMLElement;
+        expect(root.tabIndex).toBe(0);
+        const rules = Array.from(document.styleSheets).flatMap((sheet) => {
+            try {
+                return Array.from(sheet.cssRules) as CSSStyleRule[];
+            } catch {
+                return [];
+            }
+        });
+        const ring = rules.find((rule) => rule.selectorText?.includes(':focus-visible') && root.matches(rule.selectorText.replace(/:focus-visible/g, '')) && /outline:\s*[^0n]/.test(rule.cssText));
+        expect(ring).withContext('a :focus-visible rule with an outline that matches the root').toBeDefined();
+        fixture.destroy();
+    });
+});

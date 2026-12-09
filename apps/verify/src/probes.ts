@@ -104,6 +104,7 @@ import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@angule
  *   Select and a MultiSelect with a filter named only by a label, and a checked Checkbox.
  * - `tiered-inline-focus`: a button that shows an inline TieredMenu, and an inline TieredMenu below
  *   a spacer taller than the window.
+ * - `focus-rings`: Tabs whose shown panel holds only text, and a Scroller between two buttons.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
@@ -552,6 +553,27 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <output id="nu-ratio-value">{{ ratioValue() }}</output>
                 </section>
             }
+            @case ('focus-rings') {
+                <section id="sec-focus-rings">
+                    <agl-tabs value="0">
+                        <agl-tablist>
+                            <agl-tab value="0">Overview</agl-tab>
+                            <agl-tab value="1">Details</agl-tab>
+                        </agl-tablist>
+                        <agl-tabpanels>
+                            <agl-tabpanel value="0"><p>Text-only panel.</p></agl-tabpanel>
+                            <agl-tabpanel value="1"><p>Second panel.</p></agl-tabpanel>
+                        </agl-tabpanels>
+                    </agl-tabs>
+                    <button type="button" id="fr-before">Before the list</button>
+                    <agl-scroller id="fr-list" [items]="frItems" [itemSize]="40" scrollHeight="200px" [style]="{ width: '16rem' }">
+                        <ng-template #item let-item>
+                            <div style="height: 40px">{{ item }}</div>
+                        </ng-template>
+                    </agl-scroller>
+                    <button type="button" id="fr-after">After the list</button>
+                </section>
+            }
             @case ('tiered-inline-focus') {
                 <section id="sec-tiered-inline-focus">
                     <button type="button" id="tf-show" (click)="tfShown.set(true)">Show actions</button>
@@ -764,6 +786,8 @@ export class Probes {
     readonly ratioValue = signal('0.2');
 
     readonly tfShown = signal(false);
+
+    readonly frItems = Array.from({ length: 100 }, (_, i) => `Item ${i}`);
 
     readonly ntNodes: TreeNode[] = [
         { key: 'a', data: { name: 'Design' } },
