@@ -4707,3 +4707,37 @@ describe('TreeTable, the header checkbox', () => {
         expect(checkbox().getAttribute('aria-label')).toBe('All items selected');
     });
 });
+
+@Component({
+    imports: [TreeTableModule],
+    template: `
+        <div style="width: 200px">
+            <agl-treetable [value]="nodes" [tableStyle]="{ 'min-width': '40rem' }">
+                <ng-template #body let-rowNode let-rowData="rowData">
+                    <tr [ttRow]="rowNode">
+                        <td>{{ rowData.name }}</td>
+                        <td>Last column</td>
+                    </tr>
+                </ng-template>
+            </agl-treetable>
+        </div>
+    `
+})
+class NarrowBoxTreeTableHost {
+    readonly nodes: TreeNode[] = [{ key: 'a', data: { name: 'Alpha' } }];
+}
+
+describe('TreeTable: a table wider than its box', () => {
+    it('scrolls inside its wrapper, so its last column is reached there and nothing sticks out of the box', async () => {
+        TestBed.configureTestingModule({ imports: [NarrowBoxTreeTableHost], providers: [provideZonelessChangeDetection()] });
+        const fixture = TestBed.createComponent(NarrowBoxTreeTableHost);
+        await fixture.whenStable();
+        const wrapper = fixture.nativeElement.querySelector('[data-pc-section="wrapper"]') as HTMLElement;
+        const last = wrapper.querySelector('tbody td:last-child') as HTMLElement;
+        expect(getComputedStyle(wrapper).overflowX).toBe('auto');
+        wrapper.scrollLeft = 10000;
+        expect(wrapper.scrollLeft).withContext('the wrapper scrolls').toBeGreaterThan(0);
+        expect(last.getBoundingClientRect().right).withContext('the last column, scrolled to').toBeLessThanOrEqual(wrapper.getBoundingClientRect().right + 1);
+        fixture.destroy();
+    });
+});

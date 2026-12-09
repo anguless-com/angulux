@@ -111,7 +111,7 @@ const SEVERITY: Record<Order['status'], 'success' | 'warn' | 'danger'> = { Paid:
             <agl-card header="Recent orders" class="min-w-0 sm:col-span-2">
                 <div class="mb-3 flex flex-wrap items-center gap-2">
                     <span class="text-sm text-muted" id="preview-filter">Show</span>
-                    <agl-selectButton [formField]="f.status" [options]="statuses" [allowEmpty]="false" ariaLabelledBy="preview-filter" />
+                    <agl-selectButton [formField]="f.status" [options]="statuses" [allowEmpty]="false" size="small" ariaLabelledBy="preview-filter" />
                 </div>
                 <div class="overflow-x-auto">
                     <agl-table [value]="rows()" [tableStyle]="{ 'min-width': '30rem' }">

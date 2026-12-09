@@ -1,6 +1,9 @@
 import { Injectable } from '@angular/core';
 import { BaseStyle } from '@anguless/angulux/base';
 
+// .p-treetable-wrapper: a table wider than its box scrolls inside the wrapper, as Table's container does. The
+// wrapper scrolled only with autoLayout or resizableColumns, so on a narrow window a wide tree table made the whole
+// page scroll sideways (upstream).
 const style = /*css*/ `
 /* For AnguluxConfig */
 /* An editable cell takes keyboard focus (Enter or F2 opens its editor), so it shows the row's focus ring. */
@@ -50,7 +53,7 @@ const style = /*css*/ `
     justify-content: center;
 }
 
-.p-treetable-auto-layout>.p-treetable-wrapper {
+.p-treetable-wrapper {
     overflow-x: auto;
 }
 
@@ -129,10 +132,6 @@ const style = /*css*/ `
 }
 
 /* Resizable */
-.p-treetable-resizable>.p-treetable-wrapper {
-    overflow-x: auto;
-}
-
 .p-treetable-resizable .p-treetable-thead>tr>th,
 .p-treetable-resizable .p-treetable-tfoot>tr>td,
 .p-treetable-resizable .p-treetable-tbody>tr>td {
