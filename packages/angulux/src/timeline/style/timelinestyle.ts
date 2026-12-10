@@ -1,6 +1,19 @@
 import { Injectable } from '@angular/core';
-import { style } from '@anguless/angulux-styles/timeline';
+import { style as timeline_style } from '@anguless/angulux-styles/timeline';
 import { BaseStyle } from '@anguless/angulux/base';
+
+// In forced colors (Windows high contrast) the browser paints every background with Canvas, and sets its own border
+// colours. The line between events, a background, disappeared; it is drawn in CanvasText. !important: the base rules
+// are more specific.
+const style = /*css*/ `
+    ${timeline_style}
+
+    @media (forced-colors: active) {
+        .p-timeline-event-connector {
+            background: CanvasText !important;
+        }
+    }
+`;
 
 const classes = {
     root: ({ instance }) => ['p-timeline p-component', 'p-timeline-' + instance.align, 'p-timeline-' + instance.layout],

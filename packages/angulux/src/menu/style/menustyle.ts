@@ -1,6 +1,19 @@
 import { Injectable } from '@angular/core';
-import { style } from '@anguless/angulux-styles/menu';
+import { style as menu_style } from '@anguless/angulux-styles/menu';
 import { BaseStyle } from '@anguless/angulux/base';
+
+// In forced colors (Windows high contrast) the browser paints every background with Canvas, and sets its own border
+// colours. The item the arrow keys point at, shown only by its background, looked like the others; it gets an outline.
+const style = /*css*/ `
+    ${menu_style}
+
+    @media (forced-colors: active) {
+        .p-menu-item.p-focus .p-menu-item-content {
+            outline: 2px solid;
+            outline-offset: -2px;
+        }
+    }
+`;
 
 const inlineStyles = {
     root: ({ instance }) => ({ position: instance.popup ? 'absolute' : 'relative' })

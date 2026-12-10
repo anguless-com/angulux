@@ -1,6 +1,20 @@
 import { Injectable } from '@angular/core';
-import { style } from '@anguless/angulux-styles/paginator';
+import { style as paginator_style } from '@anguless/angulux-styles/paginator';
 import { BaseStyle } from '@anguless/angulux/base';
+
+// In forced colors (Windows high contrast) the browser paints every background with Canvas, and sets its own border
+// colours. The current page, shown only by its background, looked like the other pages; it is drawn in Highlight.
+// !important: the base rules are more specific.
+const style = /*css*/ `
+    ${paginator_style}
+
+    @media (forced-colors: active) {
+        .p-paginator-page-selected {
+            background: Highlight !important;
+            color: HighlightText !important;
+        }
+    }
+`;
 
 const classes = {
     paginator: ({ instance }) => ['p-paginator p-component'],

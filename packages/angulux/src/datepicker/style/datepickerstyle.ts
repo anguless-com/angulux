@@ -5,6 +5,9 @@ import { BaseStyle } from '@anguless/angulux/base';
 // The inline panel scrolls sideways inside its box when the month does not fit (its overflow-x: auto), as it was meant
 // to. It never did: the panel and the motion box around it, a flex item of the root, grew to the month's width, so on a
 // narrow window the whole page scrolled sideways instead (upstream).
+// In forced colors (Windows high contrast) the browser paints every background with Canvas, and sets its own border
+// colours. The chosen day, month and year, shown only by their background, looked like the others; they are drawn in
+// Highlight. !important: the base rules are more specific.
 const style = /*css*/ `
 ${datepicker_style}
 
@@ -19,6 +22,16 @@ ${datepicker_style}
 
 .p-datepicker-panel-inline {
     max-width: 100%;
+}
+
+@media (forced-colors: active) {
+    .p-datepicker-day-selected,
+    .p-datepicker-day-selected-range,
+    .p-datepicker-month-selected,
+    .p-datepicker-year-selected {
+        background: Highlight !important;
+        color: HighlightText !important;
+    }
 }
 `;
 

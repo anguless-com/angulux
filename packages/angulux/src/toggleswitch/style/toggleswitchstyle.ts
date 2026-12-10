@@ -2,11 +2,27 @@ import { Injectable } from '@angular/core';
 import { style as toggleswitch_style } from '@anguless/angulux-styles/toggleswitch';
 import { BaseStyle } from '@anguless/angulux/base';
 
+// In forced colors (Windows high contrast) the browser paints every background with Canvas, and sets its own border
+// colours. The handle, a background, was Canvas like its track, so on looked like off; the handle is drawn in
+// CanvasText, and a switch that is on has a Highlight track and a HighlightText handle. !important: the base rules are
+// more specific.
 const style = /*css*/ `
     ${toggleswitch_style}
 
     :is(agl-toggleswitch, agl-toggle-switch).ng-invalid.ng-dirty > .p-toggleswitch-slider {
         border-color: dt('toggleswitch.invalid.border.color');
+    }
+
+    @media (forced-colors: active) {
+        .p-toggleswitch-handle {
+            background: CanvasText !important;
+        }
+        .p-toggleswitch-checked .p-toggleswitch-slider {
+            background: Highlight !important;
+        }
+        .p-toggleswitch-checked .p-toggleswitch-handle {
+            background: HighlightText !important;
+        }
     }
 `;
 

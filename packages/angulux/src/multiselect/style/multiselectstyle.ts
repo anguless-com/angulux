@@ -2,6 +2,9 @@ import { Injectable } from '@angular/core';
 import { style as multiselect_style } from '@anguless/angulux-styles/multiselect';
 import { BaseStyle } from '@anguless/angulux/base';
 
+// In forced colors (Windows high contrast) the browser paints every background with Canvas, and sets its own border
+// colours. A focused MultiSelect, shown by its border colour, and the option the arrow keys point at, shown by its
+// background, looked like the rest; both get an outline.
 const style = /*css*/ `
     ${multiselect_style}
 
@@ -13,6 +16,17 @@ const style = /*css*/ `
     agl-multi-select.ng-invalid.ng-dirty .p-multiselect-label.p-placeholder,
     agl-multiselect.ng-invalid.ng-dirty .p-multiselect-label.p-placeholder {
         color: dt('multiselect.invalid.placeholder.color');
+    }
+
+    @media (forced-colors: active) {
+        .p-multiselect:not(.p-disabled).p-focus {
+            outline: 2px solid Highlight;
+            outline-offset: 2px;
+        }
+        .p-multiselect-option.p-focus {
+            outline: 2px solid;
+            outline-offset: -2px;
+        }
     }
 `;
 

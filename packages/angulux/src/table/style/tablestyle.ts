@@ -18,6 +18,9 @@ const ROW_BEFORE_SELECTED_RULE = `.p-datatable-tbody > tr.p-datatable-row-before
         border-block-end-color: dt('datatable.body.cell.selected.border.color');
     }`;
 
+// In forced colors (Windows high contrast) the browser paints every background with Canvas, and sets its own border
+// colours. A selected row and the chosen rule of a filter menu, shown only by their background, looked like the others;
+// they are drawn in Highlight. !important: the base rules are more specific.
 const style = /*css*/ `
 ${String(datatable_style).replace(SIBLING_HAS_RULE, ROW_BEFORE_SELECTED_RULE)}
 
@@ -141,6 +144,14 @@ agl-sorticon {
 .p-datatable .p-editable-column.p-cell-editing agl-celleditor {
     display: block;
     width: 100%;
+}
+
+@media (forced-colors: active) {
+    .p-datatable-tbody > tr.p-datatable-row-selected,
+    .p-datatable-filter-constraint-selected {
+        background: Highlight !important;
+        color: HighlightText !important;
+    }
 }
 `;
 

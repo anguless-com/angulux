@@ -2,6 +2,10 @@ import { Injectable } from '@angular/core';
 import { style as select_style } from '@anguless/angulux-styles/select';
 import { BaseStyle } from '@anguless/angulux/base';
 
+// In forced colors (Windows high contrast) the browser paints every background with Canvas, and sets its own border
+// colours. A focused Select, shown by its border colour, the option the arrow keys point at and the chosen option,
+// shown by their background, looked like the rest; the first two get an outline, the chosen option is Highlight.
+// !important: the base rules are more specific.
 const style = /*css*/ `
     ${select_style}
 
@@ -17,6 +21,21 @@ const style = /*css*/ `
     .p-dropdown.ng-invalid.ng-dirty .p-dropdown-label.p-placeholder,
     .p-select.ng-invalid.ng-dirty .p-select-label.p-placeholder {
         color: dt('select.invalid.placeholder.color');
+    }
+
+    @media (forced-colors: active) {
+        .p-select:not(.p-disabled).p-focus {
+            outline: 2px solid Highlight;
+            outline-offset: 2px;
+        }
+        .p-select-option.p-focus {
+            outline: 2px solid;
+            outline-offset: -2px;
+        }
+        .p-select-option-selected {
+            background: Highlight !important;
+            color: HighlightText !important;
+        }
     }
 `;
 

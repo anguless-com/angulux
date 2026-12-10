@@ -32,6 +32,8 @@ import { FileUploadModule } from '@anguless/angulux/fileupload';
 import { ToggleSwitchModule } from '@anguless/angulux/toggleswitch';
 import { FocusTrapModule } from '@anguless/angulux/focustrap';
 import { TooltipModule } from '@anguless/angulux/tooltip';
+import { ProgressBarModule } from '@anguless/angulux/progressbar';
+import { TimelineModule } from '@anguless/angulux/timeline';
 import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@anguless/angulux/api';
 
 /**
@@ -107,12 +109,15 @@ import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@angule
  * - `focus-rings`: Tabs whose shown panel holds only text, and a Scroller between two buttons.
  * - `reflow`: an inline DatePicker and a TreeTable wider than their box, a box that is narrow on a
  *   window of 320 px and wide on a desktop window.
+ * - `forced-colors`: a checked Checkbox, two RadioButtons with one chosen, a ToggleSwitch on and one off, a ToggleButton
+ *   on and one off, a Paginator, an inline DatePicker with a day chosen, a ProgressBar at 60 %, a Timeline, a ColorPicker,
+ *   a Select and a MultiSelect, a Menu and a TieredMenu, and a Table and a TreeTable with a row selected.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule, PopoverModule, ConfirmDialogModule, TabsModule, ToastModule, ChipModule, MessageModule, PaginatorModule, TextareaModule, ScrollerModule, SplitButtonModule, AvatarModule, TieredMenuModule, TableModule, TreeTableModule, FileUploadModule, ToggleSwitchModule, FocusTrapModule, TooltipModule],
+    imports: [FormsModule, ReactiveFormsModule, DatePickerModule, DialogModule, InputNumberModule, PasswordModule, DrawerModule, MenuModule, FormField, CheckboxModule, MultiSelectModule, SelectModule, ColorPickerModule, RadioButtonModule, SelectButtonModule, ToggleButtonModule, PopoverModule, ConfirmDialogModule, TabsModule, ToastModule, ChipModule, MessageModule, PaginatorModule, TextareaModule, ScrollerModule, SplitButtonModule, AvatarModule, TieredMenuModule, TableModule, TreeTableModule, FileUploadModule, ToggleSwitchModule, FocusTrapModule, TooltipModule, ProgressBarModule, TimelineModule],
     providers: [ConfirmationService, MessageService],
     template: `
         <h1>angulux — probe findings</h1>
@@ -599,6 +604,60 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     </div>
                 </section>
             }
+            @case ('forced-colors') {
+                <section id="sec-forced-colors">
+                    <agl-checkbox inputId="fc-agree" [(ngModel)]="fcAgree" [binary]="true" />
+                    <label for="fc-agree">Agree</label>
+                    <agl-radiobutton id="fc-tea" inputId="fc-tea-input" name="fc-drink" value="tea" [(ngModel)]="fcDrink" />
+                    <label for="fc-tea-input">Tea</label>
+                    <agl-radiobutton id="fc-coffee" inputId="fc-coffee-input" name="fc-drink" value="coffee" [(ngModel)]="fcDrink" />
+                    <label for="fc-coffee-input">Coffee</label>
+                    <agl-toggleswitch id="fc-on" [(ngModel)]="fcOn" ariaLabel="Alerts" />
+                    <agl-toggleswitch id="fc-off" [(ngModel)]="fcOff" ariaLabel="Sounds" />
+                    <agl-togglebutton id="fc-bold" onLabel="Bold" offLabel="Bold" [(ngModel)]="fcBold" />
+                    <agl-togglebutton id="fc-italic" onLabel="Italic" offLabel="Italic" [(ngModel)]="fcItalic" />
+                    <agl-paginator id="fc-pages" [rows]="10" [totalRecords]="50" />
+                    <agl-datepicker id="fc-day" [inline]="true" ariaLabel="Harvest day" [(ngModel)]="harvest" />
+                    <agl-progressbar id="fc-progress" [value]="60" aria-label="Upload progress" />
+                    <agl-timeline id="fc-events" [value]="fcEvents">
+                        <ng-template #content let-event>{{ event }}</ng-template>
+                    </agl-timeline>
+                    <label for="fc-colour-input">Colour</label>
+                    <agl-colorpicker id="fc-colour" inputId="fc-colour-input" [(ngModel)]="fcColour" />
+                    <label for="fc-fruit">Fruit</label>
+                    <agl-select id="fc-fruit-host" inputId="fc-fruit" [options]="ntFruits" [(ngModel)]="fcFruit" />
+                    <label for="fc-fruits">Fruits</label>
+                    <agl-multiselect id="fc-fruits-host" inputId="fc-fruits" [options]="ntFruits" [(ngModel)]="fcFruits" />
+                    <agl-menu id="fc-menu" [model]="fcItems" ariaLabel="File actions" />
+                    <agl-tieredMenu id="fc-tiered" [model]="fcItems" ariaLabel="More actions" />
+                    <agl-table id="fc-table" [value]="ntPeople" dataKey="id" selectionMode="single" [(selection)]="fcPerson">
+                        <ng-template #header>
+                            <tr>
+                                <th>Name</th>
+                                <th>City</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #body let-person let-rowIndex="rowIndex">
+                            <tr [aglSelectableRow]="person" [aglSelectableRowIndex]="rowIndex">
+                                <td>{{ person.name }}</td>
+                                <td>{{ person.city }}</td>
+                            </tr>
+                        </ng-template>
+                    </agl-table>
+                    <agl-treetable id="fc-tree" [value]="ntNodes" selectionMode="single" [(selection)]="fcNode">
+                        <ng-template #header>
+                            <tr>
+                                <th>Team</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #body let-rowNode let-rowData="rowData">
+                            <tr [ttRow]="rowNode" [ttSelectableRow]="rowNode">
+                                <td>{{ rowData.name }}</td>
+                            </tr>
+                        </ng-template>
+                    </agl-treetable>
+                </section>
+            }
             @case ('tiered-inline-focus') {
                 <section id="sec-tiered-inline-focus">
                     <button type="button" id="tf-show" (click)="tfShown.set(true)">Show actions</button>
@@ -829,6 +888,20 @@ export class Probes {
     readonly ntNumbers = Array.from({ length: 200 }, (_, i) => ({ label: `Number ${i + 1}` }));
     ntNumber: { label: string } | null = null;
     ntAgree = true;
+
+    fcAgree = true;
+    fcDrink = 'tea';
+    fcOn = true;
+    fcOff = false;
+    fcBold = true;
+    fcItalic = false;
+    readonly fcEvents = ['Ordered', 'Packed', 'Shipped'];
+    fcColour = '#336699';
+    fcFruit: string | null = 'Pear';
+    fcFruits: string[] = ['Pear'];
+    readonly fcItems: MenuItem[] = [{ label: 'New' }, { label: 'Open' }, { label: 'Save' }];
+    fcPerson = this.ntPeople[0];
+    fcNode: TreeNode | null = this.ntNodes[0];
 
     deleteRow() {
         this.messages.add({ key: 'undo', severity: 'info', summary: 'Row deleted', sticky: true });
