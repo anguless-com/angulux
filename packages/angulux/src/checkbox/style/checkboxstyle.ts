@@ -2,6 +2,9 @@ import { Injectable } from '@angular/core';
 import { style as checkbox_style } from '@anguless/angulux-styles/checkbox';
 import { BaseStyle } from '@anguless/angulux/base';
 
+// In forced colors (Windows high contrast) the browser paints every background with Canvas, but an svg keeps the colour
+// set on it: the check icon stayed white on a box forced to Canvas, so a checked box looked empty. It is drawn in
+// CanvasText; !important because the base rules for the checked icon are more specific.
 const style = /*css*/ `
     ${checkbox_style}
 
@@ -10,6 +13,12 @@ const style = /*css*/ `
     agl-check-box.ng-invalid.ng-dirty .p-checkbox-box,
     agl-checkbox.ng-invalid.ng-dirty .p-checkbox-box {
         border-color: dt('checkbox.invalid.border.color');
+    }
+
+    @media (forced-colors: active) {
+        .p-checkbox-icon {
+            color: CanvasText !important;
+        }
     }
 `;
 

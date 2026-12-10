@@ -1,6 +1,25 @@
 import { Injectable } from '@angular/core';
-import { style } from '@anguless/angulux-styles/progressbar';
+import { style as progressbar_style } from '@anguless/angulux-styles/progressbar';
 import { BaseStyle } from '@anguless/angulux/base';
+
+// In forced colors (Windows high contrast) the browser paints every background with Canvas, and sets its own border
+// colours. The bar and its filled part were both Canvas, so the bar was blank; its edge gets an outline and the filled
+// part is Highlight. !important: the base rules are more specific.
+const style = /*css*/ `
+    ${progressbar_style}
+
+    @media (forced-colors: active) {
+        .p-progressbar {
+            outline: 1px solid;
+        }
+        .p-progressbar-value {
+            background: Highlight !important;
+        }
+        .p-progressbar-label {
+            color: HighlightText !important;
+        }
+    }
+`;
 
 const classes = {
     root: ({ instance }) => [

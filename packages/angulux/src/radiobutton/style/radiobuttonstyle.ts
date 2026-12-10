@@ -2,6 +2,9 @@ import { Injectable } from '@angular/core';
 import { style as radiobutton_style } from '@anguless/angulux-styles/radiobutton';
 import { BaseStyle } from '@anguless/angulux/base';
 
+// In forced colors (Windows high contrast) the browser paints every background with Canvas, and sets its own border
+// colours. The dot of the chosen button, a background, was Canvas like its circle; it is drawn in CanvasText.
+// !important: the base rules are more specific.
 const style = /*css*/ `
     ${radiobutton_style}
 
@@ -10,6 +13,12 @@ const style = /*css*/ `
     agl-radio-button.ng-invalid.ng-dirty .p-radiobutton-box,
     agl-radiobutton.ng-invalid.ng-dirty .p-radiobutton-box {
         border-color: dt('radiobutton.invalid.border.color');
+    }
+
+    @media (forced-colors: active) {
+        .p-radiobutton-checked .p-radiobutton-icon {
+            background: CanvasText !important;
+        }
     }
 `;
 

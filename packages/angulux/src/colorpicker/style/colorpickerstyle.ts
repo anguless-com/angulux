@@ -1,6 +1,19 @@
 import { Injectable } from '@angular/core';
-import { style } from '@anguless/angulux-styles/colorpicker';
+import { style as colorpicker_style } from '@anguless/angulux-styles/colorpicker';
 import { BaseStyle } from '@anguless/angulux/base';
+
+// In forced colors (Windows high contrast) the browser paints every background with Canvas, and sets its own border
+// colours. The swatch and the colour panel lost the colours they are there to show; they keep their own.
+const style = /*css*/ `
+    ${colorpicker_style}
+
+    @media (forced-colors: active) {
+        .p-colorpicker-preview,
+        .p-colorpicker-panel {
+            forced-color-adjust: none;
+        }
+    }
+`;
 
 const classes = {
     root: ({ instance }) => ['p-colorpicker p-component', { 'p-colorpicker-overlay': !instance.inline, 'p-colorpicker-dragging': instance.colorDragging || instance.hueDragging }],

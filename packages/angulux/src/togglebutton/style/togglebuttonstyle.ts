@@ -2,6 +2,9 @@ import { Injectable } from '@angular/core';
 import { style as togglebutton_style } from '@anguless/angulux-styles/togglebutton';
 import { BaseStyle } from '@anguless/angulux/base';
 
+// In forced colors (Windows high contrast) the browser paints every background with Canvas, and sets its own border
+// colours. A button that is on, shown only by the background of its content, looked like one that is off; it is drawn
+// in Highlight. !important: the base rules are more specific.
 const style = /*css*/ `
     ${togglebutton_style}
 
@@ -12,6 +15,15 @@ const style = /*css*/ `
 
     .p-togglebutton.ng-invalid.ng-dirty {
         border-color: dt('togglebutton.invalid.border.color');
+    }
+
+    @media (forced-colors: active) {
+        .p-togglebutton-checked .p-togglebutton-content {
+            background: Highlight !important;
+        }
+        .p-togglebutton-checked :is(.p-togglebutton-content, .p-togglebutton-icon) {
+            color: HighlightText !important;
+        }
     }
 `;
 

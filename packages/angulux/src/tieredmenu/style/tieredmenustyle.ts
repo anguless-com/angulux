@@ -4,11 +4,20 @@ import { BaseStyle } from '@anguless/angulux/base';
 
 // Right to left, a submenu opens on the left of its item: its arrow points there too. It pointed
 // right, away from the submenu and from the key that opens it (upstream).
+// In forced colors (Windows high contrast) the browser paints every background with Canvas, and sets its own border
+// colours. The item the arrow keys point at, shown only by its background, looked like the others; it gets an outline.
 const style = /*css*/ `
 ${tieredmenu_style}
 
 .p-tieredmenu-submenu-icon:dir(rtl) {
     transform: rotate(180deg);
+}
+
+@media (forced-colors: active) {
+    .p-tieredmenu-item.p-focus > .p-tieredmenu-item-content {
+        outline: 2px solid;
+        outline-offset: -2px;
+    }
 }
 `;
 
