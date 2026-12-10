@@ -112,6 +112,8 @@ import { ConfirmationService, MenuItem, MessageService, TreeNode } from '@angule
  * - `forced-colors`: a checked Checkbox, two RadioButtons with one chosen, a ToggleSwitch on and one off, a ToggleButton
  *   on and one off, a Paginator, an inline DatePicker with a day chosen, a ProgressBar at 60 %, a Timeline, a ColorPicker,
  *   a Select and a MultiSelect, a Menu and a TieredMenu, and a Table and a TreeTable with a row selected.
+ * - `keyboard-scroll`: in a box 240 px wide, a TreeTable whose rows are its only tab stops and a Table with a caption
+ *   and resizable columns, both wider than the box; below, a Table that fits its box.
  */
 const CASE = new URLSearchParams(location.search).get('case') ?? '';
 
@@ -656,6 +658,61 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                             </tr>
                         </ng-template>
                     </agl-treetable>
+                </section>
+            }
+            @case ('keyboard-scroll') {
+                <section id="sec-keyboard-scroll">
+                    <button type="button" id="ks-before">Before the tables</button>
+                    <div id="ks-narrow" style="width: 240px">
+                        <agl-treetable id="ks-tree" [value]="regions" [tableStyle]="{ 'min-width': '36rem' }">
+                            <ng-template #header>
+                                <tr>
+                                    <th>Region</th>
+                                    <th>Manager</th>
+                                    <th>Last column</th>
+                                </tr>
+                            </ng-template>
+                            <ng-template #body let-rowNode let-rowData="rowData">
+                                <tr [ttRow]="rowNode">
+                                    <td><agl-treeTableToggler [rowNode]="rowNode" />{{ rowData.name }}</td>
+                                    <td>Team lead</td>
+                                    <td>Last column</td>
+                                </tr>
+                            </ng-template>
+                        </agl-treetable>
+                        <agl-table id="ks-table" [value]="ntPeople" [resizableColumns]="true" [tableStyle]="{ 'min-width': '36rem' }">
+                            <ng-template #caption>Orders</ng-template>
+                            <ng-template #header>
+                                <tr>
+                                    <th aglResizableColumn>Name</th>
+                                    <th aglResizableColumn>City</th>
+                                    <th>Last column</th>
+                                </tr>
+                            </ng-template>
+                            <ng-template #body let-person>
+                                <tr>
+                                    <td>{{ person.name }}</td>
+                                    <td>{{ person.city }}</td>
+                                    <td>Last column</td>
+                                </tr>
+                            </ng-template>
+                        </agl-table>
+                    </div>
+                    <agl-table id="ks-fits" [value]="ntPeople">
+                        <ng-template #header>
+                            <tr>
+                                <th>Name</th>
+                                <th>City</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #body let-person>
+                            <tr>
+                                <td>{{ person.name }}</td>
+                                <td>{{ person.city }}</td>
+                            </tr>
+                        </ng-template>
+                    </agl-table>
+                    <button type="button" id="ks-after">After the tables</button>
                 </section>
             }
             @case ('tiered-inline-focus') {

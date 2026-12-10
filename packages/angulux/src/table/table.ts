@@ -28,7 +28,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MotionEvent, MotionOptions } from '@anguless/angulux-motion';
-import { absolutePosition, addStyle, appendChild, find, findSingle, getAttribute, isClickable, setAttribute } from '@anguless/angulux-utils';
+import { absolutePosition, addStyle, appendChild, find, findSingle, getAttribute, isClickable, setAttribute, uuid } from '@anguless/angulux-utils';
 import { BlockableUI, FilterMatchMode, FilterMetadata, FilterOperator, FilterService, LazyLoadMeta, OverlayService, ScrollerOptions, SelectItem, SharedModule, SortMeta, TableState, TranslationKeys } from '@anguless/angulux/api';
 import { BadgeModule } from '@anguless/angulux/badge';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
@@ -36,7 +36,7 @@ import { Bind, BindModule } from '@anguless/angulux/bind';
 import { Button, ButtonModule } from '@anguless/angulux/button';
 import { CheckboxChangeEvent, CheckboxModule } from '@anguless/angulux/checkbox';
 import { DatePicker } from '@anguless/angulux/datepicker';
-import { ConnectedOverlayScrollHandler, ɵaddClass, ɵclearSelection, ɵfind, ɵfindSingle, ɵfocus, ɵgetAttribute, ɵgetFirstFocusableElement, ɵgetFocusableElements, ɵgetHiddenElementOuterHeight, ɵgetHiddenElementOuterWidth, ɵgetOffset, ɵgetOuterHeight, ɵgetOuterWidth, ɵindex, ɵindexWithinGroup, ɵinvokeElementMethod, ɵisTouchDevice, ɵremoveClass, ɵsetAttribute, ɵsiblings } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler, ɵaddClass, ɵclearSelection, ɵfind, ɵfindSingle, ɵfocus, ɵgetAttribute, ɵgetFirstFocusableElement, ɵgetFocusableElements, ɵgetHiddenElementOuterHeight, ɵgetHiddenElementOuterWidth, ɵgetOffset, ɵgetOuterHeight, ɵgetOuterWidth, ɵindex, ɵindexWithinGroup, ɵinvokeElementMethod, ɵisTouchDevice, ɵkeepScrollReachable, ɵremoveClass, ɵsetAttribute, ɵsiblings } from '@anguless/angulux/dom';
 import { ArrowDownIcon } from '@anguless/angulux/icons/arrowdown';
 import { ArrowUpIcon } from '@anguless/angulux/icons/arrowup';
 import { FilterIcon } from '@anguless/angulux/icons/filter';
@@ -203,7 +203,7 @@ function markRowsBeforeSelected(host: HTMLElement): void {
                 </span>
             </ng-container>
         </div>
-        <div *ngIf="_captionTemplate()" [class]="cx('header')" [aglBind]="ptm('header')">
+        <div *ngIf="_captionTemplate()" [attr.id]="captionId" [class]="cx('header')" [aglBind]="ptm('header')">
             <ng-container *ngTemplateOutlet="_captionTemplate()"></ng-container>
         </div>
         <agl-paginator
@@ -1099,6 +1099,11 @@ export class Table<RowData = any> extends BaseComponent<TablePassThrough> implem
 
     _captionTemplate = contentChild<TemplateRef<any>>('caption', { descendants: false });
 
+    /** The caption names the box the table scrolls in, while it scrolls. */
+    protected readonly captionId: string = uuid('pn_id_');
+
+    private scrollReach?: () => void;
+
     _footerTemplate = contentChild<TemplateRef<any>>('footer', { descendants: false });
 
     _footerGroupedTemplate = contentChild<TemplateRef<any>>('footergrouped', { descendants: false });
@@ -1265,6 +1270,10 @@ export class Table<RowData = any> extends BaseComponent<TablePassThrough> implem
             if (this.isStateful() && this.resizableColumns) {
                 this.restoreColumnWidths();
             }
+
+            // Columns past the edge of a narrow window were out of reach of the keyboard: the box was no tab stop, and
+            // the stops inside it (a column resizer, a row) keep the arrow keys. While the box scrolls it is a stop now.
+            this.scrollReach = ɵkeepScrollReachable(this.wrapperViewChild!.nativeElement, () => (this._captionTemplate() ? this.captionId : null));
         }
     }
 
@@ -3170,6 +3179,7 @@ export class Table<RowData = any> extends BaseComponent<TablePassThrough> implem
         this.unbindDocumentEditListener();
         this.editingCell = null;
         this.initialized = null;
+        this.scrollReach?.();
 
         this.destroyStyleElement();
         this.destroyResponsiveStyle();

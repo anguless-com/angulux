@@ -4711,8 +4711,9 @@ describe('TreeTable, the header checkbox', () => {
 @Component({
     imports: [TreeTableModule],
     template: `
-        <div style="width: 200px">
+        <div [style.width.px]="width()">
             <agl-treetable [value]="nodes" [tableStyle]="{ 'min-width': '40rem' }">
+                <ng-template #caption>Regions</ng-template>
                 <ng-template #body let-rowNode let-rowData="rowData">
                     <tr [ttRow]="rowNode">
                         <td>{{ rowData.name }}</td>
@@ -4724,6 +4725,26 @@ describe('TreeTable, the header checkbox', () => {
     `
 })
 class NarrowBoxTreeTableHost {
+    readonly nodes: TreeNode[] = [{ key: 'a', data: { name: 'Alpha' } }];
+    readonly width = signal(200);
+}
+
+@Component({
+    imports: [TreeTableModule],
+    template: `
+        <div style="width: 200px">
+            <agl-treetable [value]="nodes" [scrollable]="true" scrollHeight="200px" [tableStyle]="{ 'min-width': '40rem' }">
+                <ng-template #body let-rowNode let-rowData="rowData">
+                    <tr [ttRow]="rowNode">
+                        <td>{{ rowData.name }}</td>
+                        <td>Last column</td>
+                    </tr>
+                </ng-template>
+            </agl-treetable>
+        </div>
+    `
+})
+class NarrowBoxScrollableTreeTableHost {
     readonly nodes: TreeNode[] = [{ key: 'a', data: { name: 'Alpha' } }];
 }
 
@@ -4738,6 +4759,39 @@ describe('TreeTable: a table wider than its box', () => {
         wrapper.scrollLeft = 10000;
         expect(wrapper.scrollLeft).withContext('the wrapper scrolls').toBeGreaterThan(0);
         expect(last.getBoundingClientRect().right).withContext('the last column, scrolled to').toBeLessThanOrEqual(wrapper.getBoundingClientRect().right + 1);
+        fixture.destroy();
+    });
+
+    // Its rows were its only tab stops, and a row keeps ArrowRight to open: the keyboard could not scroll the wrapper.
+    it('while it scrolls, its wrapper is a tab stop, a region named by the caption; once it fits, it is neither', async () => {
+        TestBed.configureTestingModule({ imports: [NarrowBoxTreeTableHost], providers: [provideZonelessChangeDetection()] });
+        const fixture = TestBed.createComponent(NarrowBoxTreeTableHost);
+        await fixture.whenStable();
+        const wrapper = fixture.nativeElement.querySelector('[data-pc-section="wrapper"]') as HTMLElement;
+        const caption = fixture.nativeElement.querySelector('[data-pc-section="header"]') as HTMLElement;
+        await waitUntil(() => wrapper.getAttribute('tabindex') === '0', fixture);
+        expect(wrapper.getAttribute('tabindex')).toBe('0');
+        expect(wrapper.getAttribute('role')).toBe('region');
+        expect(caption.id).toMatch(/^pn_id_/);
+        expect(wrapper.getAttribute('aria-labelledby')).toBe(caption.id);
+
+        fixture.componentInstance.width.set(1200);
+        await waitUntil(() => !wrapper.hasAttribute('tabindex'), fixture);
+        expect(wrapper.hasAttribute('tabindex')).withContext('a box that does not scroll is no stop').toBe(false);
+        expect(wrapper.hasAttribute('role')).toBe(false);
+        expect(wrapper.hasAttribute('aria-labelledby')).toBe(false);
+        fixture.destroy();
+    });
+
+    it('scrollable, its body is the box that scrolls, and the tab stop while it does', async () => {
+        TestBed.configureTestingModule({ imports: [NarrowBoxScrollableTreeTableHost], providers: [provideZonelessChangeDetection()] });
+        const fixture = TestBed.createComponent(NarrowBoxScrollableTreeTableHost);
+        await fixture.whenStable();
+        const body = fixture.nativeElement.querySelector('[data-pc-section="scrollablebody"]') as HTMLElement;
+        await waitUntil(() => body.getAttribute('tabindex') === '0', fixture);
+        expect(body.scrollWidth).withContext('the body scrolls').toBeGreaterThan(body.clientWidth);
+        expect(body.getAttribute('tabindex')).toBe('0');
+        expect(body.hasAttribute('role')).withContext('no caption, so no region to name').toBe(false);
         fixture.destroy();
     });
 });

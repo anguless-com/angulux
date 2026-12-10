@@ -18,6 +18,8 @@ const ROW_BEFORE_SELECTED_RULE = `.p-datatable-tbody > tr.p-datatable-row-before
         border-block-end-color: dt('datatable.body.cell.selected.border.color');
     }`;
 
+// The box the table scrolls in is a tab stop while it scrolls (see ɵkeepScrollReachable): it draws the theme's
+// focus ring, inside its edge, where nothing around it can clip it.
 // In forced colors (Windows high contrast) the browser paints every background with Canvas, and sets its own border
 // colours. A selected row and the chosen rule of a filter menu, shown only by their background, looked like the others;
 // they are drawn in Highlight. !important: the base rules are more specific.
@@ -144,6 +146,11 @@ agl-sorticon {
 .p-datatable .p-editable-column.p-cell-editing agl-celleditor {
     display: block;
     width: 100%;
+}
+
+.p-datatable-table-container:focus-visible {
+    outline: dt('focus.ring.width') dt('focus.ring.style') dt('focus.ring.color');
+    outline-offset: calc(-1 * dt('focus.ring.width'));
 }
 
 @media (forced-colors: active) {

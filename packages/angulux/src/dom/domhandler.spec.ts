@@ -1,5 +1,5 @@
 import { isFocusableElement } from '@anguless/angulux-utils';
-import { DomHandler, ɵgetFocusableElements } from './domhandler';
+import { DomHandler, ɵgetFocusableElements, ɵkeepScrollReachable } from './domhandler';
 
 /*
  * A link is focusable. The selector for links used to read `[href][clientHeight][clientWidth]`:
@@ -43,5 +43,84 @@ describe('focusable elements: links', () => {
         root.innerHTML = '<a id="link" href="#help">Help</a><a id="plain">Plain</a>';
         expect(isFocusableElement(root.querySelector('#link'))).toBe(true);
         expect(isFocusableElement(root.querySelector('#plain'))).toBe(false);
+    });
+});
+
+/*
+ * A box that scrolls must take focus, or the keyboard cannot bring what lies past its edge into view. Chrome makes it a
+ * stop by itself only when nothing inside can take focus; a table often has something that can.
+ */
+describe('ɵkeepScrollReachable', () => {
+    let root: HTMLElement;
+    let box: HTMLElement;
+    let stop: () => void;
+    const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    async function until(predicate: () => boolean) {
+        for (let i = 0; i < 60 && !predicate(); i++) await frame();
+    }
+
+    beforeEach(() => {
+        root = document.createElement('div');
+        root.innerHTML = '<p id="name">Orders</p><div id="box" style="width: 200px; overflow-x: auto"><div style="width: 600px; height: 20px"><button>Inside</button></div></div>';
+        document.body.appendChild(root);
+        box = root.querySelector('#box') as HTMLElement;
+    });
+
+    afterEach(() => {
+        stop?.();
+        root.remove();
+    });
+
+    it('makes a box that scrolls a tab stop, a region named by the label, and undoes it when the box fits', async () => {
+        stop = ɵkeepScrollReachable(box, () => 'name');
+        await until(() => box.hasAttribute('tabindex'));
+        expect(box.getAttribute('tabindex')).toBe('0');
+        expect(box.getAttribute('role')).toBe('region');
+        expect(box.getAttribute('aria-labelledby')).toBe('name');
+
+        box.style.width = '800px';
+        await until(() => !box.hasAttribute('tabindex'));
+        expect(box.hasAttribute('tabindex')).toBe(false);
+        expect(box.hasAttribute('role')).toBe(false);
+        expect(box.hasAttribute('aria-labelledby')).toBe(false);
+    });
+
+    it('reacts to what the box holds growing, as to the box itself', async () => {
+        box.style.width = '800px';
+        stop = ɵkeepScrollReachable(box, () => null);
+        await frame();
+        await frame();
+        expect(box.hasAttribute('tabindex')).toBe(false);
+        (box.firstElementChild as HTMLElement).style.width = '1200px';
+        await until(() => box.hasAttribute('tabindex'));
+        expect(box.getAttribute('tabindex')).toBe('0');
+    });
+
+    it('with no label, or a label that names nothing on the page, sets no role (a region needs a name)', async () => {
+        stop = ɵkeepScrollReachable(box, () => 'missing');
+        await until(() => box.hasAttribute('tabindex'));
+        expect(box.getAttribute('tabindex')).toBe('0');
+        expect(box.hasAttribute('role')).toBe(false);
+        expect(box.hasAttribute('aria-labelledby')).toBe(false);
+    });
+
+    it('leaves alone an attribute the box already had (control)', async () => {
+        box.setAttribute('tabindex', '-1');
+        box.setAttribute('role', 'presentation');
+        stop = ɵkeepScrollReachable(box, () => 'name');
+        await until(() => box.hasAttribute('aria-labelledby'));
+        expect(box.getAttribute('aria-labelledby')).toBe('name');
+        expect(box.getAttribute('tabindex')).toBe('-1');
+        expect(box.getAttribute('role')).toBe('presentation');
+    });
+
+    it('stops watching when told to', async () => {
+        stop = ɵkeepScrollReachable(box, () => null);
+        await until(() => box.hasAttribute('tabindex'));
+        stop();
+        box.style.width = '800px';
+        await frame();
+        await frame();
+        expect(box.getAttribute('tabindex')).withContext('no longer measured').toBe('0');
     });
 });
