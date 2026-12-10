@@ -2797,3 +2797,90 @@ describe('Table, a column filter with an ariaLabel', () => {
         expect(overlay()!.querySelector('input[type="text"]')!.getAttribute('aria-label')).toBe('Filter by name');
     });
 });
+
+@Component({
+    imports: [TableModule],
+    template: `
+        <div [style.width.px]="width()">
+            <agl-table [value]="rows" [resizableColumns]="true" [tableStyle]="{ 'min-width': '40rem' }">
+                <ng-template #caption>Orders</ng-template>
+                <ng-template #header>
+                    <tr>
+                        <th aglResizableColumn>Name</th>
+                        <th>Last column</th>
+                    </tr>
+                </ng-template>
+                <ng-template #body let-row>
+                    <tr>
+                        <td>{{ row.name }}</td>
+                        <td>Last column</td>
+                    </tr>
+                </ng-template>
+            </agl-table>
+        </div>
+    `
+})
+class NarrowBoxTableHost {
+    readonly rows = [{ name: 'Alpha' }];
+    readonly width = signal(200);
+}
+
+@Component({
+    imports: [TableModule],
+    template: `
+        <div [style.width.px]="width()">
+            <agl-table [value]="rows" [resizableColumns]="true" [tableStyle]="{ 'min-width': '40rem' }">
+                <ng-template #header>
+                    <tr>
+                        <th aglResizableColumn>Name</th>
+                        <th>Last column</th>
+                    </tr>
+                </ng-template>
+                <ng-template #body let-row>
+                    <tr>
+                        <td>{{ row.name }}</td>
+                        <td>Last column</td>
+                    </tr>
+                </ng-template>
+            </agl-table>
+        </div>
+    `
+})
+class NarrowBoxNoCaptionTableHost extends NarrowBoxTableHost {}
+
+// The box a table scrolls in took no focus, and the stops inside it (a column resizer, a row) do not scroll it: the
+// keyboard could not bring the columns past the edge of a narrow window into view.
+describe('Table: a table wider than its box', () => {
+    const box = (fixture: ComponentFixture<unknown>) => fixture.nativeElement.querySelector('[data-pc-section="tablecontainer"]') as HTMLElement;
+
+    it('while it scrolls, its box is a tab stop, a region named by the caption; once it fits, it is neither', async () => {
+        TestBed.configureTestingModule({ imports: [NarrowBoxTableHost], providers: [provideZonelessChangeDetection()] });
+        const fixture = TestBed.createComponent(NarrowBoxTableHost);
+        await fixture.whenStable();
+        const caption = fixture.nativeElement.querySelector('[data-pc-section="header"]') as HTMLElement;
+        await waitUntil(() => box(fixture).getAttribute('tabindex') === '0', fixture);
+        expect(box(fixture).getAttribute('tabindex')).toBe('0');
+        expect(box(fixture).getAttribute('role')).toBe('region');
+        expect(caption.id).toMatch(/^pn_id_/);
+        expect(box(fixture).getAttribute('aria-labelledby')).toBe(caption.id);
+
+        fixture.componentInstance.width.set(1200);
+        await waitUntil(() => !box(fixture).hasAttribute('tabindex'), fixture);
+        expect(box(fixture).hasAttribute('tabindex')).withContext('a box that does not scroll is no stop').toBe(false);
+        expect(box(fixture).hasAttribute('role')).toBe(false);
+        expect(box(fixture).hasAttribute('aria-labelledby')).toBe(false);
+        fixture.destroy();
+    });
+
+    it('with no caption it is a tab stop with no role, since a region needs a name', async () => {
+        TestBed.configureTestingModule({ imports: [NarrowBoxNoCaptionTableHost], providers: [provideZonelessChangeDetection()] });
+        const fixture = TestBed.createComponent(NarrowBoxNoCaptionTableHost);
+        await fixture.whenStable();
+        await waitUntil(() => box(fixture).getAttribute('tabindex') === '0', fixture);
+        expect(box(fixture).getAttribute('tabindex')).toBe('0');
+        expect(box(fixture).hasAttribute('role')).toBe(false);
+        expect(box(fixture).hasAttribute('aria-labelledby')).toBe(false);
+        expect(fixture.nativeElement.querySelector('[data-pc-section="header"]')).toBeNull();
+        fixture.destroy();
+    });
+});

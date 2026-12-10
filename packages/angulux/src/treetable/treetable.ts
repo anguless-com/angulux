@@ -45,14 +45,15 @@ import {
     isRTL,
     removeClass,
     reorderArray,
-    resolveFieldData
+    resolveFieldData,
+    uuid
 } from '@anguless/angulux-utils';
 import { BlockableUI, FilterMetadata, FilterService, ScrollerOptions, SharedModule, SortMeta, TranslationKeys, TreeNode, TreeTableNode } from '@anguless/angulux/api';
 import { BadgeModule } from '@anguless/angulux/badge';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
 import { Checkbox } from '@anguless/angulux/checkbox';
-import { ɵindexWithinGroup } from '@anguless/angulux/dom';
+import { ɵindexWithinGroup, ɵkeepScrollReachable } from '@anguless/angulux/dom';
 import { ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, ChevronRightIcon, SortAltIcon, SortAmountDownIcon, SortAmountUpAltIcon, SpinnerIcon } from '@anguless/angulux/icons';
 import { PaginatorModule } from '@anguless/angulux/paginator';
 import { Ripple } from '@anguless/angulux/ripple';
@@ -139,7 +140,7 @@ export class TreeTableService {
                 </span>
             </ng-container>
         </div>
-        <div [aglBind]="ptm('header')" *ngIf="_captionTemplate()" [class]="cx('header')">
+        <div [aglBind]="ptm('header')" *ngIf="_captionTemplate()" [attr.id]="captionId" [class]="cx('header')">
             <ng-container *ngTemplateOutlet="_captionTemplate()"></ng-container>
         </div>
         <agl-paginator
@@ -811,6 +812,23 @@ export class TreeTable extends BaseComponent<TreeTablePassThrough> implements Bl
     _colGroupTemplate = contentChild<TemplateRef<TreeTableColumnsTemplateContext>>('colgroup', { descendants: false });
 
     _captionTemplate = contentChild<TemplateRef<void>>('caption', { descendants: false });
+
+    /** The caption names the box the table scrolls in, while it scrolls. */
+    readonly captionId: string = uuid('pn_id_');
+
+    /** The caption's id while there is a caption. */
+    readonly captionIdIfShown = () => (this._captionTemplate() ? this.captionId : null);
+
+    private scrollReach?: () => void;
+
+    // Columns past the edge of a narrow window were out of reach of the keyboard: the box was no tab stop, and the
+    // rows inside it keep ArrowRight and ArrowLeft to open and close. While the box scrolls it is a stop now. (The
+    // box of a scrollable tree table is the body of its scrollable view, which does the same.)
+    onAfterViewInit() {
+        const box = this.tableViewChild?.nativeElement.parentElement;
+
+        if (box && isPlatformBrowser(this.platformId)) this.scrollReach = ɵkeepScrollReachable(box, this.captionIdIfShown);
+    }
 
     _headerTemplate = contentChild<TemplateRef<TreeTableColumnsTemplateContext>>('header', { descendants: false });
 
@@ -2237,6 +2255,7 @@ export class TreeTable extends BaseComponent<TreeTablePassThrough> implements Bl
         this.editingCellField = null;
         this.editingCellData = null;
         this.initialized = null;
+        this.scrollReach?.();
     }
 
     get dataP() {
@@ -2437,6 +2456,8 @@ export class TTScrollableView extends BaseComponent {
 
     @ViewChild('scrollBody') scrollBodyViewChild: Nullable<ElementRef>;
 
+    private scrollReach?: () => void;
+
     @ViewChild('scrollTable') scrollTableViewChild: Nullable<ElementRef>;
 
     @ViewChild('loadingTable') scrollLoadingTableViewChild: Nullable<ElementRef>;
@@ -2485,6 +2506,12 @@ export class TTScrollableView extends BaseComponent {
     onAfterViewInit() {
         if (isPlatformBrowser(this.platformId)) {
             if (!this.frozen) {
+                // The body is a stop while it scrolls, as the box of a tree table that is not scrollable (the frozen
+                // columns' body follows it and is left alone; a virtual scroller is a stop already).
+                const body = this.scrollBodyViewChild?.nativeElement;
+
+                if (body) this.scrollReach = ɵkeepScrollReachable(body, this.tt.captionIdIfShown);
+
                 if (this.tt.frozenColumns || this.tt._frozenBodyTemplate()) {
                     addClass(this.el.nativeElement, 'p-treetable-unfrozen-view');
                 }
@@ -2632,6 +2659,7 @@ export class TTScrollableView extends BaseComponent {
 
     onDestroy() {
         this.unbindEvents();
+        this.scrollReach?.();
 
         this.frozenSiblingBody = null;
     }

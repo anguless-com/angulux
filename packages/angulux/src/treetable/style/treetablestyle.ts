@@ -4,6 +4,8 @@ import { BaseStyle } from '@anguless/angulux/base';
 // .p-treetable-wrapper: a table wider than its box scrolls inside the wrapper, as Table's container does. The
 // wrapper scrolled only with autoLayout or resizableColumns, so on a narrow window a wide tree table made the whole
 // page scroll sideways (upstream).
+// The box the table scrolls in is a tab stop while it scrolls (see ɵkeepScrollReachable): it draws the theme's
+// focus ring, inside its edge, where nothing around it can clip it.
 // In forced colors (Windows high contrast) the browser paints every background with Canvas, and sets its own border
 // colours. A selected row, shown only by its background, looked like the others; it is drawn in Highlight. !important:
 // the base rules are more specific.
@@ -519,6 +521,12 @@ agl-treetablesorticon, agl-treetable-sort-icon, agl-tree-table-sort-icon {
     display: inline-flex;
     align-items: center;
     gap: dt('treetable.header.cell.gap');
+}
+
+.p-treetable-wrapper:focus-visible,
+.p-treetable-scrollable-body:focus-visible {
+    outline: dt('focus.ring.width') dt('focus.ring.style') dt('focus.ring.color');
+    outline-offset: calc(-1 * dt('focus.ring.width'));
 }
 
 @media (forced-colors: active) {

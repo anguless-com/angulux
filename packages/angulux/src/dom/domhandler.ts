@@ -237,6 +237,42 @@ export function ɵgetFirstFocusableElement(element, selector = '') {
     return focusableElements.length > 0 ? focusableElements[0] : null;
 }
 
+/**
+ * Keeps a box that scrolls within reach of the keyboard: while, and only while, it is larger inside than out, the
+ * box is a tab stop, and a region named by the element `labelId()` names when there is one. Measured again whenever
+ * the box or what it holds changes size. A tab stop that never scrolls would be one more stop for nothing.
+ *
+ * A box that scrolls must take focus, or the keyboard cannot bring into view what lies past its edge (WCAG 2.1.1).
+ * Chrome makes it a stop by itself only when nothing inside can take focus, and a table often has something that can:
+ * a row, a column resizer, a field. ArrowRight on those did not scroll the box (a tree row keeps it to open and close).
+ *
+ * Returns the function that stops watching. An attribute the box already had is left alone. Browser only: the caller
+ * checks the platform (there is no ResizeObserver on the server).
+ */
+export function ɵkeepScrollReachable(box: HTMLElement, labelId: () => string | null | undefined): () => void {
+    const names = ['tabindex', 'role', 'aria-labelledby'];
+    const own = names.map((name) => !box.hasAttribute(name));
+    const observer = new ResizeObserver(() => {
+        const scrolls = box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1;
+        const id = scrolls && labelId();
+        const named = id && box.ownerDocument.getElementById(id) ? id : null;
+        const values = [scrolls && '0', named && 'region', named];
+
+        names.forEach((name, i) => {
+            const value = values[i];
+
+            if (!own[i]) return;
+            if (value) box.setAttribute(name, value);
+            else box.removeAttribute(name);
+        });
+    });
+
+    observer.observe(box);
+    for (const child of Array.from(box.children)) observer.observe(child);
+
+    return () => observer.disconnect();
+}
+
 export function ɵgetAttribute(element, name) {
     if (element) {
         const value = element.getAttribute(name);
