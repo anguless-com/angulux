@@ -1127,7 +1127,37 @@ describe('SplitButton', () => {
         it('should have proper ARIA attributes on dropdown button', () => {
             expect(dropdownButton.getAttribute('aria-haspopup')).toBe('true');
             expect(dropdownButton.getAttribute('aria-expanded')).toBe('false');
-            expect(dropdownButton.hasAttribute('aria-controls')).toBe(true);
+        });
+
+        // The menu of a SplitButton is a popup TieredMenu, which renders its menu only while it is open. A closed
+        // SplitButton pointed aria-controls at an id that no element had: Chrome drops such a reference, and axe lists
+        // the button under "needs review". Select, MultiSelect, DatePicker and the column filter of a Table set
+        // aria-controls only while their popup is open; so does the SplitButton now.
+        it('points aria-controls at the open menu, and sets none while the menu is closed', async () => {
+            expect(dropdownButton.hasAttribute('aria-controls')).withContext('closed').toBe(false);
+
+            dropdownButton.click();
+            await waitUntil(() => dropdownButton.getAttribute('aria-expanded') === 'true', fixture);
+            const id = dropdownButton.getAttribute('aria-controls');
+            const target = id ? document.getElementById(id) : null;
+            expect(target).withContext(`open: an element with the id "${id}"`).not.toBeNull();
+            expect(target?.querySelector('[role="menu"]')).withContext('open: it holds the menu').not.toBeNull();
+
+            splitButtonInstance.menu?.hide();
+            await waitUntil(() => dropdownButton.getAttribute('aria-expanded') === 'false', fixture);
+            expect(dropdownButton.hasAttribute('aria-controls')).withContext('closed again').toBe(false);
+        });
+
+        it('keeps the aria-controls that menuButtonProps sets, open or closed (control)', async () => {
+            component.menuButtonProps = { ariaControls: 'app-menu' };
+            fixture.changeDetectorRef.markForCheck();
+            await fixture.whenStable();
+            fixture.detectChanges();
+            expect(dropdownButton.getAttribute('aria-controls')).withContext('closed').toBe('app-menu');
+
+            dropdownButton.click();
+            await waitUntil(() => dropdownButton.getAttribute('aria-expanded') === 'true', fixture);
+            expect(dropdownButton.getAttribute('aria-controls')).withContext('open').toBe('app-menu');
         });
 
         it('should update aria-expanded when menu is shown', async () => {

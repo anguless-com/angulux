@@ -112,7 +112,7 @@ type SplitButtonIconPosition = 'left' | 'right';
             [attr.aria-label]="menuButtonAriaLabel"
             [attr.aria-haspopup]="menuButtonProps?.['ariaHasPopup'] || true"
             [attr.aria-expanded]="menuButtonProps?.['ariaExpanded'] || isExpanded()"
-            [attr.aria-controls]="menuButtonProps?.['ariaControls'] || ariaId"
+            [attr.aria-controls]="menuButtonProps?.['ariaControls'] || (isExpanded() ? ariaId : null)"
             [pt]="ptm('pcDropdown')"
             [unstyled]="unstyled()"
         >
