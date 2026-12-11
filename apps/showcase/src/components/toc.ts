@@ -26,9 +26,10 @@ export interface TocEntry {
             <nav class="thin-scroll sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto border-l border-line py-1 pl-5">
                 <div class="pb-2 text-[11px] font-semibold uppercase tracking-wider text-faint">On this page</div>
                 @for (entry of entries(); track entry.id) {
+                    <!-- An entry that does not fit wraps, a long name breaks inside: an ellipsis cut text spacing (WCAG 1.4.12) short. -->
                     <a
                         [href]="page() + '#' + entry.id"
-                        class="block truncate rounded py-1 text-[13px] leading-snug no-underline"
+                        class="block break-words rounded py-1 text-[13px] leading-snug no-underline"
                         [class]="entry.nested ? 'pl-3' : ''"
                         [class.text-brand]="active() === entry.id"
                         [class.text-muted]="active() !== entry.id"
