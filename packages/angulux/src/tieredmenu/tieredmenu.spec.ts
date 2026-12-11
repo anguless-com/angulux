@@ -1692,3 +1692,39 @@ describe('TieredMenu: focus when it is shown', () => {
         expect(document.activeElement?.getAttribute('aria-label')).toBe('More');
     });
 });
+
+// A static id="x" on the host stays on the host as well as setting the input, and the root also took
+// it: two elements had the id (Menu measured on the consumer app, 2026-12-12; TieredMenu is built the same way).
+@Component({
+    imports: [TieredMenu],
+    template: `
+        <agl-tieredmenu id="static-tiered" [model]="items" ariaLabel="Static" />
+        <agl-tieredmenu [id]="'bound-tiered'" [model]="items" ariaLabel="Bound" />
+    `
+})
+class TieredMenuIdHost {
+    items: MenuItem[] = [{ label: 'New', items: [{ label: 'File' }] }, { label: 'Open' }];
+}
+
+describe('TieredMenu: the id an app gives it', () => {
+    let host: ComponentFixture<TieredMenuIdHost>;
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [TieredMenuIdHost], providers: [provideZonelessChangeDetection()] });
+        host = TestBed.createComponent(TieredMenuIdHost);
+        await host.whenStable();
+    });
+
+    it('a static id is on one element, the host, and the items still take their ids from it', () => {
+        const all = host.nativeElement.querySelectorAll('[id="static-tiered"]');
+        expect(all.length).withContext('elements with the id').toBe(1);
+        expect(all[0].tagName).withContext('the element').toBe('AGL-TIEREDMENU');
+        expect(host.nativeElement.querySelector('li[id="static-tiered_0"]')).withContext('the first item').not.toBeNull();
+    });
+
+    it('a bound id is on one element, the root (control)', () => {
+        const all = host.nativeElement.querySelectorAll('[id="bound-tiered"]');
+        expect(all.length).withContext('elements with the id').toBe(1);
+        expect(all[0].tagName).withContext('the element').toBe('DIV');
+    });
+});

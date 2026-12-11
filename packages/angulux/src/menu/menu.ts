@@ -164,13 +164,14 @@ export class MenuItemContent extends BaseComponent {
     imports: [CommonModule, RouterModule, MenuItemContent, TooltipModule, BadgeModule, SharedModule, SafeHtmlPipe, BindModule, MotionModule],
     template: `
         @if (!popup || overlayVisible) {
+            <!-- A static id="x" on the host stays on the host as well as setting the input: putting it here too gave the page two elements with that id (upstream). -->
             <div
                 #container
                 [class]="cn(cx('root'), styleClass)"
                 [style]="sx('root')"
                 [ngStyle]="style"
                 (click)="onOverlayClick($event)"
-                [attr.id]="id"
+                [attr.id]="el.nativeElement.id === id ? null : id"
                 [aglBind]="ptm('root')"
                 [attr.data-p]="dataP"
                 [aglMotion]="visible || !popup"
