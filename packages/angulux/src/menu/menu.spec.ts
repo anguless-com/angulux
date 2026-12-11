@@ -2206,3 +2206,40 @@ describe('Menu', () => {
         });
     });
 });
+
+// An app gives the menu an id, often to point a trigger's aria-controls at it. A static id="x" on the
+// host stays on the host as well as setting the input, and the root also took it: two elements had
+// the id (measured on the consumer app, 2026-12-12).
+@Component({
+    imports: [Menu],
+    template: `
+        <agl-menu id="static-menu" [model]="items" ariaLabel="Static" />
+        <agl-menu [id]="'bound-menu'" [model]="items" ariaLabel="Bound" />
+    `
+})
+class MenuIdHost {
+    items: MenuItem[] = [{ label: 'One' }, { label: 'Two' }];
+}
+
+describe('Menu: the id an app gives it', () => {
+    let host: ComponentFixture<MenuIdHost>;
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [MenuIdHost], providers: [provideZonelessChangeDetection()] });
+        host = TestBed.createComponent(MenuIdHost);
+        await host.whenStable();
+    });
+
+    it('a static id is on one element, the host, and the list still takes its id from it', () => {
+        const all = host.nativeElement.querySelectorAll('[id="static-menu"]');
+        expect(all.length).withContext('elements with the id').toBe(1);
+        expect(all[0].tagName).withContext('the element').toBe('AGL-MENU');
+        expect(host.nativeElement.querySelector('[id="static-menu_list"]')).withContext('the list').not.toBeNull();
+    });
+
+    it('a bound id is on one element, the root (control)', () => {
+        const all = host.nativeElement.querySelectorAll('[id="bound-menu"]');
+        expect(all.length).withContext('elements with the id').toBe(1);
+        expect(all[0].tagName).withContext('the element').toBe('DIV');
+    });
+});

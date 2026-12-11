@@ -448,9 +448,10 @@ export class TieredMenuSub extends BaseComponent<TieredMenuPassThrough> {
     imports: [CommonModule, TieredMenuSub, RouterModule, TooltipModule, SharedModule, BindModule, MotionModule],
     template: `
         @if (render() || !popup) {
+            <!-- A static id="x" on the host stays on the host as well as setting the input: putting it here too gave the page two elements with that id (upstream). -->
             <div
                 #container
-                [id]="id"
+                [attr.id]="el.nativeElement.id === id ? null : id"
                 [class]="cn(cx('root'), styleClass)"
                 [ngStyle]="style"
                 [aglBind]="ptm('root')"
