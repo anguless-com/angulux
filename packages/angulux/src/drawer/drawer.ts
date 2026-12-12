@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import {
     booleanAttribute,
     ChangeDetectionStrategy,
@@ -23,7 +23,7 @@ import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { Button, ButtonProps } from '@anguless/angulux/button';
-import { blockBodyScroll, unblockBodyScroll, ɵgetFocusableElements } from '@anguless/angulux/dom';
+import { blockBodyScroll, unblockBodyScroll, ɵfocusedOrPressed, ɵgetFocusableElements } from '@anguless/angulux/dom';
 import { FocusTrapModule } from '@anguless/angulux/focustrap';
 import { TimesIcon } from '@anguless/angulux/icons';
 import { MotionModule } from '@anguless/angulux/motion';
@@ -318,6 +318,8 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
 
     onAfterViewInit() {
         this.initialized = true;
+        // Listening from now on: the press that opens the drawer comes before it does.
+        isPlatformBrowser(this.platformId) && ɵfocusedOrPressed(this.document);
     }
     /**
      * Custom header template.
@@ -498,7 +500,7 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
     private opener: HTMLElement | null = null;
 
     private rememberOpener(container: HTMLElement) {
-        const active = this.document.activeElement as HTMLElement | null;
+        const active = ɵfocusedOrPressed(this.document);
 
         this.opener = active && active !== this.document.body && !container.contains(active) ? active : null;
     }

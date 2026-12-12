@@ -206,6 +206,28 @@ export function ɵfocus(element: HTMLElement | null, options?: FocusOptions): vo
     element && document.activeElement !== element && element.focus(options);
 }
 
+/** Per document: the focusable element the last press landed in, until focus moves. */
+const pressed = new WeakMap<Document, Element | null>();
+
+/**
+ * The element that has focus, else the one the user just pressed. Safari does not focus a button
+ * or link that is clicked, so an overlay that sends focus back on close to what had it when it
+ * opened found the page body there and sent it nowhere. A later focus change clears the press.
+ * The first call starts listening, so call it once before the press as well.
+ */
+export function ɵfocusedOrPressed(doc: Document): HTMLElement | null {
+    if (!pressed.has(doc)) {
+        pressed.set(doc, null);
+        const note = (event: Event) => pressed.set(doc, event.type == 'pointerdown' ? (event.target as Element).closest?.(ɵgetFocusableSelectorString()) : null);
+        doc.addEventListener('pointerdown', note, true);
+        doc.addEventListener('focusin', note, true);
+    }
+    const active = doc.activeElement;
+    const last = pressed.get(doc);
+
+    return (active && active != doc.body ? active : last?.isConnected ? last : null) as HTMLElement | null;
+}
+
 export function ɵgetFocusableSelectorString(selector = ''): string {
     return `button:not([tabindex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector},
     :is(a, area)[href]:not([tabindex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector},

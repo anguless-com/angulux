@@ -617,6 +617,21 @@ describe('Drawer', () => {
             expect(document.activeElement).toBe(opener);
         });
 
+        // Safari does not focus a button that is clicked: what had focus when the
+        // drawer opened was the page body, and focus went nowhere when it closed.
+        it('goes back to an opener that the press did not focus', async () => {
+            (document.activeElement as HTMLElement | null)?.blur();
+            opener.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+            host.componentInstance.visible = true;
+            host.changeDetectorRef.markForCheck();
+            await waitUntil(() => !!drawerRoot()?.contains(document.activeElement), host, 3000);
+
+            drawerRoot()!.querySelector<HTMLButtonElement>('button')!.click();
+            await waitUntil(() => document.activeElement === opener, host, 3000);
+
+            expect(document.activeElement).toBe(opener);
+        });
+
         it('stays where the user put it while the drawer was open', async () => {
             host.componentInstance.modal = false;
             host.changeDetectorRef.markForCheck();

@@ -30,7 +30,7 @@ import { OverlayService, SharedModule, TranslationKeys } from '@anguless/angulux
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { Button, ButtonProps } from '@anguless/angulux/button';
-import { blockBodyScroll, unblockBodyScroll, ɵgetFocusableElements } from '@anguless/angulux/dom';
+import { blockBodyScroll, unblockBodyScroll, ɵfocusedOrPressed, ɵgetFocusableElements } from '@anguless/angulux/dom';
 import { FocusTrap } from '@anguless/angulux/focustrap';
 import { TimesIcon, WindowMaximizeIcon, WindowMinimizeIcon } from '@anguless/angulux/icons';
 import { MotionModule } from '@anguless/angulux/motion';
@@ -668,6 +668,8 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
         if (this.breakpoints) {
             this.createStyle();
         }
+        // Listening from now on: the press that opens the dialog comes before it does.
+        isPlatformBrowser(this.platformId) && ɵfocusedOrPressed(this.document);
     }
 
 
@@ -1141,7 +1143,7 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
     private opener: HTMLElement | null = null;
 
     private rememberOpener() {
-        const active = this.document.activeElement as HTMLElement | null;
+        const active = ɵfocusedOrPressed(this.document);
 
         this.opener = active && active !== this.document.body && !this.container()?.contains(active) ? active : null;
     }

@@ -879,6 +879,21 @@ describe('Dialog', () => {
             expect(document.activeElement).toBe(trigger());
         });
 
+        // Safari does not focus a button that is clicked: what had focus when the
+        // dialog opened was the page body, and focus went nowhere when it closed.
+        it('goes back to an opener that the press did not focus', async () => {
+            (document.activeElement as HTMLElement | null)?.blur();
+            trigger().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+            trigger().click();
+            fixture.changeDetectorRef.markForCheck();
+            await waitUntil(() => !!dialogRoot()?.contains(document.activeElement), fixture, 3000);
+
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape' }));
+            await waitUntil(() => document.activeElement === trigger(), fixture, 3000);
+
+            expect(document.activeElement).toBe(trigger());
+        });
+
         it('stays where the user put it while the dialog was open', async () => {
             component.modal = false;
             await openFromTrigger();
