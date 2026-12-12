@@ -1,5 +1,5 @@
 import { isFocusableElement } from '@anguless/angulux-utils';
-import { DomHandler, ɵgetFocusableElements, ɵkeepScrollReachable } from './domhandler';
+import { DomHandler, ɵfocusedOrPressed, ɵgetFocusableElements, ɵkeepScrollReachable } from './domhandler';
 
 /*
  * A link is focusable. The selector for links used to read `[href][clientHeight][clientWidth]`:
@@ -122,5 +122,60 @@ describe('ɵkeepScrollReachable', () => {
         await frame();
         await frame();
         expect(box.getAttribute('tabindex')).withContext('no longer measured').toBe('0');
+    });
+});
+
+// Safari does not focus a button or link that is clicked. An overlay that sends
+// focus back on close to what had it when it opened asks this instead of document.activeElement.
+describe('ɵfocusedOrPressed', () => {
+    let box: HTMLElement;
+    const press = (el: Element) => el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+
+    beforeEach(() => {
+        ɵfocusedOrPressed(document);
+        box = document.createElement('div');
+        box.innerHTML = '<button id="fp-button" type="button"><span id="fp-label">Open</span></button><input id="fp-input" aria-label="field"><p id="fp-text">Text</p>';
+        document.body.appendChild(box);
+        (document.activeElement as HTMLElement | null)?.blur();
+    });
+
+    afterEach(() => box.remove());
+
+    it('is the focused element when there is one', () => {
+        const input = box.querySelector<HTMLInputElement>('#fp-input')!;
+        input.focus();
+        press(box.querySelector('#fp-label')!);
+
+        expect(ɵfocusedOrPressed(document)).toBe(input);
+    });
+
+    it('is the focusable element a press landed in when focus is on the body', () => {
+        press(box.querySelector('#fp-label')!);
+
+        expect(document.activeElement).toBe(document.body);
+        expect(ɵfocusedOrPressed(document)).toBe(box.querySelector<HTMLElement>('#fp-button'));
+    });
+
+    it('forgets the press once focus moves', () => {
+        press(box.querySelector('#fp-button')!);
+        const input = box.querySelector<HTMLInputElement>('#fp-input')!;
+        input.focus();
+        input.blur();
+
+        expect(ɵfocusedOrPressed(document)).toBeNull();
+    });
+
+    it('is nothing after a press on what cannot take focus', () => {
+        press(box.querySelector('#fp-button')!);
+        press(box.querySelector('#fp-text')!);
+
+        expect(ɵfocusedOrPressed(document)).toBeNull();
+    });
+
+    it('is nothing once the pressed element has left the page', () => {
+        press(box.querySelector('#fp-button')!);
+        box.querySelector('#fp-button')!.remove();
+
+        expect(ɵfocusedOrPressed(document)).toBeNull();
     });
 });
