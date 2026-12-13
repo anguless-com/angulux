@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { booleanAttribute, ChangeDetectionStrategy, Component, contentChild, inject, InjectionToken, Input, NgModule, numberAttribute, TemplateRef, ViewEncapsulation } from '@angular/core';
 import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
@@ -96,8 +96,37 @@ export class ProgressBar extends BaseComponent<ProgressBarPassThrough> {
      */
     contentTemplate = contentChild<TemplateRef<ProgressBarContentTemplateContext>>('content', { descendants: false });
 
+    private observer: ResizeObserver | undefined;
+
+    private observed: Element | null = null;
+
     onAfterViewChecked(): void {
         this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
+
+        // The label sits in the filled part, which clips what overflows it: at 5 % of a 20rem bar, "5MB" lost both
+        // ends. A label wider than the filled part goes right after it, on the track, when the track has room for it
+        // there, 4px after it (the stylesheet). Measured whenever the filled part or the label changes size (a value, a
+        // unit, the bar's width, a font). The filled part is created again when the mode changes, so it is looked up
+        // after each check.
+        const fill: HTMLElement | null = this.el.nativeElement.firstElementChild;
+        const label = fill?.firstElementChild as HTMLElement | null;
+        if (fill != this.observed && isPlatformBrowser(this.platformId)) {
+            this.observed = fill;
+            this.observer?.disconnect();
+            if (fill && label) {
+                this.observer = new ResizeObserver(() => {
+                    const width = label.offsetWidth;
+                    const room = fill.clientWidth;
+                    fill.classList.toggle('p-progressbar-label-outside', width > room && room + 4 + width <= this.el.nativeElement.clientWidth);
+                });
+                this.observer.observe(fill);
+                this.observer.observe(label);
+            }
+        }
+    }
+
+    onDestroy() {
+        this.observer?.disconnect();
     }
 
     _componentStyle = inject(ProgressBarStyle);
