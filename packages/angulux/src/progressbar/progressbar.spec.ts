@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DebugElement, input, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { waitUntil } from '../spec-helpers';
 import { ProgressBar } from './progressbar';
 
 @Component({
@@ -264,6 +265,114 @@ describe('ProgressBar', () => {
             } else {
                 expect(true).toBe(true); // Label element doesn't exist when value is 0, which is expected
             }
+        });
+    });
+
+    describe('Label placement', () => {
+        // The label sits in the filled part, which clips what overflows it: at 5 % of a 20rem bar,
+        // "5MB" lost both ends. A label that does not fit there goes right after the filled part.
+        const parts = () => {
+            const host = progressBarElement.nativeElement as HTMLElement;
+            const value = host.querySelector('[data-pc-section="value"]') as HTMLElement;
+            const label = host.querySelector('[data-pc-section="label"]') as HTMLElement;
+
+            return { host, value, label, outside: () => value.classList.contains('p-progressbar-label-outside') };
+        };
+
+        async function show(value: number, width: string) {
+            (fixture.nativeElement as HTMLElement).style.display = 'block';
+            (fixture.nativeElement as HTMLElement).style.width = width;
+            // No theme is loaded here, so the bar has no height of its own.
+            (progressBarElement.nativeElement as HTMLElement).style.height = '20px';
+            component.value = value;
+            component.unit = 'MB';
+            fixture.changeDetectorRef.markForCheck();
+            await fixture.whenStable();
+        }
+
+        afterEach(() => {
+            (fixture.nativeElement as HTMLElement).style.width = '';
+        });
+
+        it('puts a label that does not fit in the filled part right after it, whole', async () => {
+            await show(5, '320px');
+            const { host, value, label, outside } = parts();
+            await waitUntil(outside, fixture);
+
+            const bar = host.getBoundingClientRect();
+            const fill = value.getBoundingClientRect();
+            const text = label.getBoundingClientRect();
+            expect(outside()).toBe(true);
+            expect(label.textContent?.trim()).toBe('5MB');
+            expect(text.left).toBeGreaterThanOrEqual(fill.right);
+            expect(text.right).toBeLessThanOrEqual(bar.right);
+            expect(text.top).toBeGreaterThanOrEqual(bar.top);
+            expect(text.bottom).toBeLessThanOrEqual(bar.bottom);
+        });
+
+        it('keeps a label that fits inside the filled part', async () => {
+            await show(60, '320px');
+            const { value, label, outside } = parts();
+            await waitUntil(() => value.getBoundingClientRect().width > 150, fixture);
+
+            const fill = value.getBoundingClientRect();
+            const text = label.getBoundingClientRect();
+            expect(outside()).toBe(false);
+            expect(text.left).toBeGreaterThanOrEqual(fill.left);
+            expect(text.right).toBeLessThanOrEqual(fill.right);
+        });
+
+        it('moves the label back inside once the filled part grows to fit it', async () => {
+            await show(5, '320px');
+            const { outside } = parts();
+            await waitUntil(outside, fixture);
+            expect(outside()).toBe(true);
+
+            await show(60, '320px');
+            await waitUntil(() => !outside(), fixture);
+            expect(outside()).toBe(false);
+        });
+
+        it('does not move a label of several words back and forth', async () => {
+            // Wrapped, "Custom: 30%" is as wide as "Custom:" and fits after the filled part; on one line it
+            // does not. The bar is sized between the two, where a label that wraps in the filled part and
+            // not after it goes in, out, in, every frame.
+            const text = (content: string) => {
+                const span = document.body.appendChild(Object.assign(document.createElement('span'), { textContent: content }));
+                span.style.whiteSpace = 'nowrap';
+                const width = span.getBoundingClientRect().width;
+                span.remove();
+
+                return width;
+            };
+            const track = (text('Custom:') + text('Custom: 30%')) / 2 / 0.7;
+            const templated = TestBed.createComponent(TestContentTemplateProgressBarComponent);
+            (templated.nativeElement as HTMLElement).style.display = 'block';
+            (templated.nativeElement as HTMLElement).style.width = `${track}px`;
+            templated.componentInstance.value = 30;
+            templated.detectChanges();
+            const host = templated.debugElement.query(By.directive(ProgressBar)).nativeElement as HTMLElement;
+            host.style.height = '20px';
+            const value = host.querySelector('[data-pc-section="value"]') as HTMLElement;
+            await waitUntil(() => Math.abs(value.getBoundingClientRect().width - track * 0.3) < 1, templated);
+
+            let changes = 0;
+            const watch = new MutationObserver((records) => (changes += records.length));
+            watch.observe(value, { attributeFilter: ['class'] });
+            for (let frame = 0; frame < 5; frame++) await new Promise(requestAnimationFrame);
+            watch.disconnect();
+
+            expect(changes).toBe(0);
+            expect(value.classList.contains('p-progressbar-label-outside')).toBe(false);
+        });
+
+        it('leaves the label inside when the track after the filled part is too short for it as well', async () => {
+            await show(50, '40px');
+            const { value, label, outside } = parts();
+            await waitUntil(() => value.getBoundingClientRect().width > 19, fixture);
+
+            expect(label.getBoundingClientRect().width).toBeGreaterThan(value.getBoundingClientRect().width);
+            expect(outside()).toBe(false);
         });
     });
 
