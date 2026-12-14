@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DebugElement, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DebugElement, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
+import { waitUntil } from '../spec-helpers';
 import { Timeline } from './timeline';
 
 // Interface for event items
@@ -140,6 +141,23 @@ class TestComplexTimelineComponent {
     ];
     layout: 'vertical' | 'horizontal' = 'vertical';
     align: string = 'left';
+}
+
+// A timeline in a box of a given width, with the events' text in it (the content slot).
+@Component({
+    imports: [Timeline],
+    template: `
+        <div [style.width]="width()">
+            <agl-timeline [value]="events()" [layout]="layout()" [align]="layout() === 'horizontal' ? 'top' : 'left'">
+                <ng-template #content let-event>{{ event.status }}</ng-template>
+            </agl-timeline>
+        </div>
+    `
+})
+class TestNarrowTimelineComponent {
+    readonly width = signal('120px');
+    readonly layout = signal<'vertical' | 'horizontal'>('horizontal');
+    readonly events = signal<EventItem[]>([{ status: 'Ordered' }, { status: 'Processing' }, { status: 'Shipped' }, { status: 'Delivered' }]);
 }
 
 describe('Timeline', () => {
@@ -612,6 +630,72 @@ describe('Timeline', () => {
                 expect(opposite).toBeTruthy();
                 expect(separator).toBeTruthy();
             });
+        });
+    });
+
+    // On a 320px screen a horizontal timeline ran past its card: its events cannot be narrower than their longest
+    // words. It scrolls in its own box, which is a tab stop while it scrolls, so the keyboard can reach the last events.
+    describe('Narrow horizontal timeline', () => {
+        let narrow: ComponentFixture<TestNarrowTimelineComponent>;
+        const host = () => narrow.nativeElement.querySelector('agl-timeline') as HTMLElement;
+        const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+        async function show(layout: 'vertical' | 'horizontal', width: string) {
+            narrow = TestBed.createComponent(TestNarrowTimelineComponent);
+            narrow.componentInstance.layout.set(layout);
+            narrow.componentInstance.width.set(width);
+            await narrow.whenStable();
+        }
+
+        afterEach(() => narrow.destroy());
+
+        it('scrolls in its own box, and is a tab stop while it does', async () => {
+            await show('horizontal', '120px');
+            expect(getComputedStyle(host()).overflowX).toBe('auto');
+            expect(host().scrollWidth).withContext('the events are wider than the box').toBeGreaterThan(host().clientWidth + 1);
+            await waitUntil(() => host().hasAttribute('tabindex'), narrow);
+            expect(host().getAttribute('tabindex')).toBe('0');
+            expect(host().hasAttribute('role')).withContext('no name to give a region').toBe(false);
+        });
+
+        it('is no tab stop when the events fit, and becomes one when the box narrows', async () => {
+            await show('horizontal', '2000px');
+            await frames();
+            expect(host().hasAttribute('tabindex')).toBe(false);
+
+            narrow.componentInstance.width.set('120px');
+            await narrow.whenStable();
+            await waitUntil(() => host().hasAttribute('tabindex'), narrow);
+            expect(host().getAttribute('tabindex')).toBe('0');
+        });
+
+        it('becomes a tab stop when more events no longer fit a box that kept its size', async () => {
+            await show('horizontal', '400px');
+            narrow.componentInstance.events.set([{ status: 'Ordered' }]);
+            await narrow.whenStable();
+            await frames();
+            expect(host().hasAttribute('tabindex')).withContext('one event fits').toBe(false);
+
+            narrow.componentInstance.events.set(Array.from({ length: 12 }, (_, i) => ({ status: `Delivered${i}` })));
+            await narrow.whenStable();
+            await waitUntil(() => host().hasAttribute('tabindex'), narrow);
+            expect(host().getAttribute('tabindex')).toBe('0');
+        });
+
+        it('leaves alone a tabindex the app set', async () => {
+            narrow = TestBed.createComponent(TestNarrowTimelineComponent);
+            host().setAttribute('tabindex', '-1');
+            await narrow.whenStable();
+            await frames();
+            expect(host().scrollWidth).withContext('the events are wider than the box').toBeGreaterThan(host().clientWidth + 1);
+            expect(host().getAttribute('tabindex')).toBe('-1');
+        });
+
+        it('a vertical timeline does not scroll and is no tab stop (control)', async () => {
+            await show('vertical', '120px');
+            await frames();
+            expect(getComputedStyle(host()).overflowX).toBe('visible');
+            expect(host().hasAttribute('tabindex')).toBe(false);
         });
     });
 
