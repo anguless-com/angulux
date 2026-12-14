@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { TabList } from './tablist';
 import { Tabs } from './tabs';
 import { TabsModule } from './tabs.module';
-import { waitUntil } from '../spec-helpers';
+import { waitUntil, withoutGlobal } from '../spec-helpers';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -1376,5 +1376,33 @@ describe('TabPanel: the box its focus ring follows', () => {
         expect(getComputedStyle(shown).display).toBe('flex');
         appStyle.remove();
         fixture.destroy();
+    });
+});
+
+@Component({
+    imports: [TabsModule],
+    template: `
+        <agl-tabs [value]="0">
+            <agl-tablist>
+                <agl-tab [value]="0">Orders</agl-tab>
+                <agl-tab [value]="1">Returns</agl-tab>
+            </agl-tablist>
+            <agl-tabpanels>
+                <agl-tabpanel [value]="0">Order list</agl-tabpanel>
+                <agl-tabpanel [value]="1">Return list</agl-tabpanel>
+            </agl-tabpanels>
+        </agl-tabs>
+    `
+})
+class NoResizeObserverTabsHost {}
+
+describe('Tabs without ResizeObserver', () => {
+    it('shows the active panel and throws nothing (navigators are on by default)', async () => {
+        TestBed.configureTestingModule({ imports: [NoResizeObserverTabsHost], providers: [provideZonelessChangeDetection()] });
+        const fixture = TestBed.createComponent(NoResizeObserverTabsHost);
+
+        await withoutGlobal('ResizeObserver', () => fixture.whenStable());
+
+        expect((fixture.nativeElement as HTMLElement).textContent).toContain('Order list');
     });
 });

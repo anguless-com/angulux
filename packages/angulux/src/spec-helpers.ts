@@ -144,3 +144,19 @@ export function forceNonTouchDevice(): () => void {
 export function forceTouchDevice(): () => void {
     return stubTouchSupport(10);
 }
+
+/**
+ * Run `body` with a browser global taken away, then put it back. jsdom, the default environment of
+ * Angular's Vitest runner, has neither `ResizeObserver` nor `CSS`, and an app's unit tests run there:
+ * a component that used either without asking threw in every one of them that rendered it.
+ */
+export async function withoutGlobal<T>(name: 'ResizeObserver' | 'CSS', body: () => Promise<T> | T): Promise<T> {
+    const holder = window as unknown as Record<string, unknown>;
+    const saved = holder[name];
+    holder[name] = undefined;
+    try {
+        return await body();
+    } finally {
+        holder[name] = saved;
+    }
+}

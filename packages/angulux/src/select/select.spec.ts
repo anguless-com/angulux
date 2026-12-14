@@ -7,7 +7,7 @@ import { By } from '@angular/platform-browser';
 import { BehaviorSubject, timer } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { Select } from './select';
-import { settled, waitUntil } from '../spec-helpers';
+import { settled, waitUntil, withoutGlobal } from '../spec-helpers';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -4286,6 +4286,16 @@ describe('Select — named by its label, and Tab from the open list', () => {
         expect(label.id).withContext('the label gets an id').not.toBe('');
         expect(combobox.getAttribute('aria-labelledby')).toBe(label.id);
         expect(combobox.getAttribute('aria-label')).withContext('the placeholder no longer names it').toBeNull();
+    });
+
+    it('is named by its label where there is no CSS.escape', async () => {
+        fixture.destroy();
+        fixture = TestBed.createComponent(TestSelectLabelTabComponent);
+        await withoutGlobal('CSS', () => fixture.whenStable());
+
+        const label = el<HTMLLabelElement>('label[for="sel-label-in"]');
+        expect(label.id).not.toBe('');
+        expect(el('#sel-label-in').getAttribute('aria-labelledby')).toBe(label.id);
     });
 
     it('keeps ariaLabel over a label, and the placeholder when there is no label', () => {

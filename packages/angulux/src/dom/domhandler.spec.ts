@@ -1,5 +1,6 @@
 import { isFocusableElement } from '@anguless/angulux-utils';
 import { DomHandler, ɵfocusedOrPressed, ɵgetFocusableElements, ɵkeepScrollReachable } from './domhandler';
+import { withoutGlobal } from '../spec-helpers';
 
 /*
  * A link is focusable. The selector for links used to read `[href][clientHeight][clientWidth]`:
@@ -112,6 +113,44 @@ describe('ɵkeepScrollReachable', () => {
         expect(box.getAttribute('aria-labelledby')).toBe('name');
         expect(box.getAttribute('tabindex')).toBe('-1');
         expect(box.getAttribute('role')).toBe('presentation');
+    });
+
+    // A card around a table names the box itself while it scrolls (anguless BASE does). Measured on
+    // 22.7.22: the observer took the role back on the next resize, because the box had none when it
+    // started, and left the card's aria-label on a box with no role.
+    it('leaves alone a value something else set after it started', async () => {
+        stop = ɵkeepScrollReachable(box, () => null);
+        await until(() => box.hasAttribute('tabindex'));
+        box.setAttribute('role', 'region');
+        box.setAttribute('aria-label', 'Orders, scrolls');
+
+        box.style.width = '800px';
+        await until(() => !box.hasAttribute('tabindex'));
+        expect(box.hasAttribute('tabindex')).withContext('its own tab stop goes when the box fits').toBe(false);
+        expect(box.getAttribute('role')).withContext('the role someone else set stays').toBe('region');
+    });
+
+    it('leaves alone a tab stop and a role set before its first measure, and takes up what nobody holds', async () => {
+        stop = ɵkeepScrollReachable(box, () => 'name');
+        box.setAttribute('tabindex', '0');
+        box.setAttribute('role', 'region');
+        await until(() => box.hasAttribute('aria-labelledby'));
+        expect(box.getAttribute('aria-labelledby')).toBe('name');
+
+        box.style.width = '800px';
+        await until(() => !box.hasAttribute('aria-labelledby'));
+        expect(box.hasAttribute('aria-labelledby')).withContext('its own name goes when the box fits').toBe(false);
+        expect(box.getAttribute('tabindex')).toBe('0');
+        expect(box.getAttribute('role')).toBe('region');
+    });
+
+    it('without ResizeObserver watches nothing and throws nothing', async () => {
+        await withoutGlobal('ResizeObserver', () => {
+            stop = ɵkeepScrollReachable(box, () => 'name');
+        });
+        await frame();
+        expect(box.hasAttribute('tabindex')).toBe(false);
+        expect(() => stop()).not.toThrow();
     });
 
     it('stops watching when told to', async () => {

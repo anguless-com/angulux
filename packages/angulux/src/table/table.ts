@@ -3601,7 +3601,8 @@ export class FrozenColumn extends BaseComponent {
     }
 
     observeChanges() {
-        if (isPlatformBrowser(this.platformId)) {
+        // jsdom, the default environment of Angular's Vitest runner, has no ResizeObserver.
+        if (isPlatformBrowser(this.platformId) && typeof ResizeObserver !== 'undefined') {
             const resizeObserver = new ResizeObserver(() => {
                 this.recalculateColumns();
             });

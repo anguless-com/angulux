@@ -9,7 +9,7 @@ import { Button } from '@anguless/angulux/button';
 import { AnguluxConfig } from '@anguless/angulux/config';
 import { DatePicker } from '@anguless/angulux/datepicker';
 import { Select } from '@anguless/angulux/select';
-import { waitUntil } from '../spec-helpers';
+import { waitUntil, withoutGlobal } from '../spec-helpers';
 import { ColumnFilter, Table, TableModule, TableService } from './table';
 
 describe('Table', () => {
@@ -2882,5 +2882,39 @@ describe('Table: a table wider than its box', () => {
         expect(box(fixture).hasAttribute('aria-labelledby')).toBe(false);
         expect(fixture.nativeElement.querySelector('[data-pc-section="header"]')).toBeNull();
         fixture.destroy();
+    });
+});
+
+@Component({
+    imports: [TableModule],
+    template: `
+        <agl-table [value]="rows">
+            <ng-template #header>
+                <tr>
+                    <th aglFrozenColumn>Name</th>
+                    <th>Stock</th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-row>
+                <tr>
+                    <td aglFrozenColumn>{{ row.name }}</td>
+                    <td>{{ row.stock }}</td>
+                </tr>
+            </ng-template>
+        </agl-table>
+    `
+})
+class NoResizeObserverTableHost {
+    rows = [{ name: 'Umbrella', stock: 4 }];
+}
+
+describe('Table without ResizeObserver', () => {
+    it('shows its rows and throws nothing', async () => {
+        TestBed.configureTestingModule({ imports: [NoResizeObserverTableHost], providers: [provideZonelessChangeDetection()] });
+        const fixture = TestBed.createComponent(NoResizeObserverTableHost);
+
+        await withoutGlobal('ResizeObserver', () => fixture.whenStable());
+
+        expect((fixture.nativeElement as HTMLElement).textContent).toContain('Umbrella');
     });
 });
