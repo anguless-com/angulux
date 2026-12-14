@@ -920,6 +920,18 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             load: () => import('./table/selection-doc').then((m) => m.SelectionDoc)
         },
         {
+            id: 'table-radioselection',
+            label: 'Radio selection',
+            description: 'agl-tableRadioButton puts a radio in each row for a single selection, named by its ariaLabel. Given the same name, the radios form one group, as any radio group does: Tab reaches it once, at the chosen radio when there is one, and the arrow keys move the choice, which the selection follows.',
+            load: () => import('./table/radioselection-doc').then((m) => m.RadioSelectionDoc)
+        },
+        {
+            id: 'table-rowexpansion',
+            label: 'Row expansion',
+            description: 'aglRowToggler on a button shows or hides the details of a row, drawn by the expandedrow slot, and the body slot reads which rows are open from expanded. The button says so with aria-expanded, Enter or Space toggles it as a click does, and focus stays on it. Rows are told apart by dataKey.',
+            load: () => import('./table/rowexpansion-doc').then((m) => m.RowExpansionDoc)
+        },
+        {
             id: 'table-checkboxselection',
             label: 'Checkbox selection',
             description: 'agl-tableCheckbox puts a checkbox in each row and agl-tableHeaderCheckbox one in the header that checks every row. Each is named for its state, "Row Selected" or "Row Unselected" and "All items selected" or "All items unselected", and the names change with it. The checkboxes are in the tab order, so Tab reaches them and Space checks them.',
