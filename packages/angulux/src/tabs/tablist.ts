@@ -220,6 +220,8 @@ export class TabList extends BaseComponent<TabListPassThrough> {
     }
 
     bindResizeObserver() {
+        // jsdom, the default environment of Angular's Vitest runner, has no ResizeObserver.
+        if (typeof ResizeObserver === 'undefined') return;
         // The active bar is sized in pixels from the active tab, so it is measured again whenever the
         // list is resized: tabs that share the width changed size and the bar kept the old one
         // (upstream 22.1.5).

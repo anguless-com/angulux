@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DebugElement, input, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { waitUntil } from '../spec-helpers';
+import { waitUntil, withoutGlobal } from '../spec-helpers';
 import { ProgressBar } from './progressbar';
 
 @Component({
@@ -1089,5 +1089,18 @@ describe('ProgressBar', () => {
                 expect(hookCalled).toBe(true);
             });
         });
+    });
+});
+
+describe('ProgressBar without ResizeObserver', () => {
+    it('shows its value and throws nothing', async () => {
+        TestBed.configureTestingModule({ imports: [ProgressBar], providers: [provideZonelessChangeDetection()] });
+        const fixture = TestBed.createComponent(ProgressBar);
+        fixture.componentRef.setInput('value', 5);
+        fixture.componentRef.setInput('unit', 'MB');
+
+        await withoutGlobal('ResizeObserver', () => fixture.whenStable());
+
+        expect((fixture.nativeElement as HTMLElement).textContent).toContain('5MB');
     });
 });

@@ -1227,7 +1227,10 @@ export class Select extends BaseInput<SelectPassThrough> implements AfterViewIni
 
     private findLabelFor() {
         if (!isPlatformBrowser(this.platformId) || !this.inputId || this.editable) return;
-        const label = this.document.querySelector(`label[for="${CSS.escape(this.inputId)}"]`);
+        // Compared, not built into a selector: CSS.escape is missing from jsdom, the default environment of
+        // Angular's Vitest runner, and every app spec that rendered a Select with an inputId threw there.
+        const inputId = this.inputId;
+        const label = Array.from(this.document.querySelectorAll<HTMLLabelElement>('label[for]')).find((l) => l.htmlFor === inputId);
         if (label) this.labelForId.set((label.id ||= this.id + '_label'));
     }
 

@@ -110,7 +110,8 @@ export class ProgressBar extends BaseComponent<ProgressBarPassThrough> {
         // after each check.
         const fill: HTMLElement | null = this.el.nativeElement.firstElementChild;
         const label = fill?.firstElementChild as HTMLElement | null;
-        if (fill != this.observed && isPlatformBrowser(this.platformId)) {
+        // jsdom, the default environment of Angular's Vitest runner, has no ResizeObserver: the label stays inside.
+        if (fill != this.observed && isPlatformBrowser(this.platformId) && typeof ResizeObserver !== 'undefined') {
             this.observed = fill;
             this.observer?.disconnect();
             if (fill && label) {

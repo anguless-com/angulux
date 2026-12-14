@@ -268,12 +268,15 @@ export function ɵgetFirstFocusableElement(element, selector = '') {
  * Chrome makes it a stop by itself only when nothing inside can take focus, and a table often has something that can:
  * a row, a column resizer, a field. ArrowRight on those did not scroll the box (a tree row keeps it to open and close).
  *
- * Returns the function that stops watching. An attribute the box already had is left alone. Browser only: the caller
- * checks the platform (there is no ResizeObserver on the server).
+ * Returns the function that stops watching. A value this function did not write is left alone: one the box already
+ * had, and one something else set since, such as a card around the table naming the box itself. An attribute nobody
+ * holds is taken up. The caller checks the platform (there is no ResizeObserver on the server); without one, as in
+ * jsdom, the default environment of Angular's Vitest runner, nothing is watched.
  */
 export function ɵkeepScrollReachable(box: HTMLElement, labelId: () => string | null | undefined): () => void {
+    if (typeof ResizeObserver === 'undefined') return () => {};
     const names = ['tabindex', 'role', 'aria-labelledby'];
-    const own = names.map((name) => !box.hasAttribute(name));
+    const written: (string | null)[] = names.map(() => null);
     const observer = new ResizeObserver(() => {
         const scrolls = box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1;
         const id = scrolls && labelId();
@@ -281,11 +284,13 @@ export function ɵkeepScrollReachable(box: HTMLElement, labelId: () => string | 
         const values = [scrolls && '0', named && 'region', named];
 
         names.forEach((name, i) => {
-            const value = values[i];
+            const value = values[i] || null;
+            const current = box.getAttribute(name);
 
-            if (!own[i]) return;
+            if (current !== null && current !== written[i]) return;
             if (value) box.setAttribute(name, value);
             else box.removeAttribute(name);
+            written[i] = value;
         });
     });
 
