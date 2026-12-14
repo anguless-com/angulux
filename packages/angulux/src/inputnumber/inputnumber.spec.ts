@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -1687,5 +1687,96 @@ describe('InputNumber: a decimal step gives the model the number the field shows
 
         await key('ArrowDown');
         expect(fixture.componentInstance.ratio.value).toBe(0.1);
+    });
+});
+
+@Component({
+    imports: [InputNumber, FormsModule],
+    template: `<label for="pct">Percent</label><agl-inputnumber inputId="pct" [(ngModel)]="value" [min]="min()" [max]="100" />`
+})
+class ValueNowHost {
+    value: number | null = null;
+    min = signal<number | null>(0);
+}
+
+// ARIA defines aria-valuenow as a number. setAttribute turns null into "null" and undefined into
+// "undefined", and axe reports either on a spinbutton as aria-valid-attr-value (critical): every empty
+// field a keyboard user had passed through failed it. The template binding leaves the attribute out
+// for a null value; the writes made from the key and blur handlers did not.
+describe('InputNumber: aria-valuenow holds a number or is left out', () => {
+    let fixture: ComponentFixture<ValueNowHost>;
+    let input: HTMLInputElement;
+    const valueNow = () => input.getAttribute('aria-valuenow');
+    const keydown = async (name: string) => {
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: name, code: name, bubbles: true, cancelable: true }));
+        await fixture.whenStable();
+    };
+    const type = async (text: string) => {
+        for (const char of text) {
+            const code = char.charCodeAt(0);
+            input.dispatchEvent(new KeyboardEvent('keypress', { key: char, charCode: code, keyCode: code, which: code, bubbles: true, cancelable: true } as KeyboardEventInit));
+            await fixture.whenStable();
+        }
+    };
+    const blur = async () => {
+        input.dispatchEvent(new Event('blur'));
+        await fixture.whenStable();
+    };
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [ValueNowHost], providers: [provideZonelessChangeDetection(), provideAngulux()] });
+        fixture = TestBed.createComponent(ValueNowHost);
+        await fixture.whenStable();
+        input = fixture.nativeElement.querySelector('#pct');
+    });
+
+    it('an empty field has none when first drawn', () => {
+        expect(input.hasAttribute('aria-valuenow')).toBe(false);
+    });
+
+    it('an empty field left with Tab has none', async () => {
+        await keydown('Tab');
+
+        expect(valueNow()).toBeNull();
+    });
+
+    it('an empty field left with Enter has none', async () => {
+        await keydown('Enter');
+
+        expect(valueNow()).toBeNull();
+    });
+
+    it('an empty field that loses focus has none', async () => {
+        await blur();
+
+        expect(valueNow()).toBeNull();
+    });
+
+    it('25 typed and the field left gives "25"; cleared and left again, none', async () => {
+        await type('25');
+        await blur();
+        expect(valueNow()).toBe('25');
+        expect(fixture.componentInstance.value).toBe(25);
+
+        input.setSelectionRange(0, input.value.length);
+        await keydown('Backspace');
+        expect(input.value).toBe('');
+        expect(valueNow()).toBeNull();
+
+        await blur();
+        expect(valueNow()).toBeNull();
+        expect(fixture.componentInstance.value).toBeNull();
+    });
+
+    it('a lone minus sign is not a number', async () => {
+        fixture.componentInstance.min.set(null);
+        await fixture.whenStable();
+
+        await type('-');
+        expect(input.value).toBe('-');
+        expect(valueNow()).toBeNull();
+
+        await type('7');
+        expect(valueNow()).toBe('-7');
     });
 });
