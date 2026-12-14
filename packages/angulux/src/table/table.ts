@@ -28,7 +28,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MotionEvent, MotionOptions } from '@anguless/angulux-motion';
-import { absolutePosition, addStyle, appendChild, find, findSingle, getAttribute, isClickable, setAttribute, uuid } from '@anguless/angulux-utils';
+import { absolutePosition, addStyle, appendChild, findSingle, getAttribute, isClickable, setAttribute, uuid } from '@anguless/angulux-utils';
 import { BlockableUI, FilterMatchMode, FilterMetadata, FilterOperator, FilterService, LazyLoadMeta, OverlayService, ScrollerOptions, SelectItem, SharedModule, SortMeta, TableState, TranslationKeys } from '@anguless/angulux/api';
 import { BadgeModule } from '@anguless/angulux/badge';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
@@ -4097,11 +4097,17 @@ export class SelectableRow extends BaseComponent {
         return firstRow;
     }
 
+    /**
+     * The selectable row after or before this one, past any row that is not: the details an
+     * expanded row shows, a group header. The test used to look inside the row with find(), whose
+     * list is never falsy even when empty, so the next row was taken whatever it was. Down from an
+     * expanded row tried to focus its details, which take no focus, and went no further.
+     */
     findNextSelectableRow(row: HTMLTableRowElement): HTMLTableRowElement | null {
         let nextRow = <HTMLTableRowElement>row.nextElementSibling;
 
         if (nextRow) {
-            if (find(nextRow, '[data-p-selectable-row="true"]')) return nextRow;
+            if (nextRow.matches('[data-p-selectable-row="true"]')) return nextRow;
             else return this.findNextSelectableRow(nextRow);
         } else {
             return null;
@@ -4111,7 +4117,7 @@ export class SelectableRow extends BaseComponent {
     findPrevSelectableRow(row: HTMLTableRowElement): HTMLTableRowElement | null {
         let prevRow = <HTMLTableRowElement>row.previousElementSibling;
         if (prevRow) {
-            if (find(prevRow, '[data-p-selectable-row="true"]')) return prevRow;
+            if (prevRow.matches('[data-p-selectable-row="true"]')) return prevRow;
             else return this.findPrevSelectableRow(prevRow);
         } else {
             return null;
@@ -6194,6 +6200,12 @@ export class ColumnFilter extends BaseComponent {
 
                 event.preventDefault();
                 break;
+
+            // Enter chooses the item, and hide() puts focus back on the filter button while the key
+            // is still down: the key then pressed the button too, and the menu opened again.
+            case 'Enter':
+                event.preventDefault();
+                break;
         }
     }
 
@@ -6276,17 +6288,24 @@ export class ColumnFilter extends BaseComponent {
         ɵfocus(this.menuButtonEl());
     }
 
+    /**
+     * The match mode after or before an item of a row filter's menu, past the separator, round from
+     * one end to the other. The separator is the item itself: the test used to look for it inside
+     * the item with find(), whose list is never falsy even when empty, so every step ran on to the
+     * end. Down always came back to the first match mode and Up went to No Filter, and no other
+     * match mode could be reached from the keyboard.
+     */
     findNextItem(item: HTMLLIElement): any {
         let nextItem = <HTMLLIElement>item.nextElementSibling;
 
-        if (nextItem) return find(nextItem, '[data-pc-section="filterconstraintseparator"]') ? this.findNextItem(nextItem) : nextItem;
+        if (nextItem) return nextItem.matches('[data-pc-section="filterconstraintseparator"]') ? this.findNextItem(nextItem) : nextItem;
         else return item.parentElement?.firstElementChild;
     }
 
     findPrevItem(item: HTMLLIElement): any {
         let prevItem = <HTMLLIElement>item.previousElementSibling;
 
-        if (prevItem) return find(prevItem, '[data-pc-section="filterconstraintseparator"]') ? this.findPrevItem(prevItem) : prevItem;
+        if (prevItem) return prevItem.matches('[data-pc-section="filterconstraintseparator"]') ? this.findPrevItem(prevItem) : prevItem;
         else return item.parentElement?.lastElementChild;
     }
 
