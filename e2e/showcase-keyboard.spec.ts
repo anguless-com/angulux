@@ -1166,3 +1166,84 @@ test('Table, row expansion: each toggle is named for its row and says whether th
     await expect.poll(rows).toHaveLength(5);
     expect(await axeViolations(page, 'agl-table-rowexpansion-doc')).toEqual([]);
 });
+
+test('Table, lazy loading: each page is asked for as the paginator is used from the keyboard, and focus stays in the paginator', async ({ page }) => {
+    await page.goto('/table');
+    await hydrated(page);
+
+    const demo = page.locator('agl-table-lazy-doc');
+    const ids = () => demo.locator('tbody tr td:first-child').allInnerTexts();
+    const pager = (name: string) => demo.getByRole('button', { name, exact: true });
+
+    await expect.poll(ids).toEqual(['1', '2', '3', '4', '5']);
+    expect(await axeViolations(page, 'agl-table-lazy-doc')).toEqual([]);
+
+    await pager('Next Page').focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(ids).toEqual(['6', '7', '8', '9', '10']);
+    await expect(pager('Next Page')).toBeFocused();
+
+    await pager('3').focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(ids).toEqual(['11', '12', '13', '14', '15']);
+    await expect(pager('3')).toHaveAttribute('aria-current', 'page');
+
+    // The last page has the last three of 23, and Last Page, now disabled, hands focus to the paginator.
+    await pager('Last Page').focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(ids).toEqual(['21', '22', '23']);
+    await expect(pager('Last Page')).toBeDisabled();
+    expect(await page.evaluate(() => !!document.activeElement?.closest('agl-table-lazy-doc agl-paginator'))).toBe(true);
+    expect(await axeViolations(page, 'agl-table-lazy-doc')).toEqual([]);
+});
+
+test('Table, column reordering: a header dragged onto another moves its column, and the cells follow', async ({ page }) => {
+    await page.goto('/table');
+    await hydrated(page);
+
+    const demo = page.locator('agl-table-reordercolumns-doc');
+    const header = (name: string) => demo.getByRole('columnheader', { name, exact: true });
+
+    expect(await demo.locator('thead th').allInnerTexts()).toEqual(['Name', 'Category', 'Quantity']);
+    expect(await axeViolations(page, 'agl-table-reordercolumns-doc')).toEqual([]);
+
+    // Dropped on the left half of Name, Quantity goes before it.
+    await header('Quantity').dragTo(header('Name'), { targetPosition: { x: 4, y: 10 } });
+    await expect.poll(() => demo.locator('thead th').allInnerTexts()).toEqual(['Quantity', 'Name', 'Category']);
+    await expect(demo.getByText(/^Columns:/)).toHaveText('Columns: Quantity, Name, Category');
+    expect(await demo.locator('tbody tr').first().locator('td').allInnerTexts()).toEqual(['24', 'Bamboo Watch', 'Accessories']);
+});
+
+test('Table, row reordering: Move up and Move down reorder the rows from the keyboard with focus kept on the moved row, and the handle still drags', async ({ page }) => {
+    await page.goto('/table');
+    await hydrated(page);
+
+    const demo = page.locator('agl-table-reorderrows-doc');
+    const move = (name: string) => demo.getByRole('button', { name, exact: true });
+    const order = demo.getByText(/^Order:/);
+
+    await expect(order).toHaveText('Order: Plan, Build, Test, Ship');
+    await expect(move('Move Plan up')).toBeDisabled();
+    await expect(move('Move Ship down')).toBeDisabled();
+    expect(await axeViolations(page, 'agl-table-reorderrows-doc')).toEqual([]);
+
+    // Build goes first. Its up button is then disabled, so focus goes to its down button.
+    await move('Move Build up').focus();
+    await page.keyboard.press('Enter');
+    await expect(order).toHaveText('Order: Build, Plan, Test, Ship');
+    await expect(move('Move Build down')).toBeFocused();
+
+    // And back down twice, focus staying on the same button.
+    await page.keyboard.press('Enter');
+    await expect(order).toHaveText('Order: Plan, Build, Test, Ship');
+    await expect(move('Move Build down')).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(order).toHaveText('Order: Plan, Test, Build, Ship');
+    await expect(move('Move Build down')).toBeFocused();
+
+    // The handle drags a row to a new place.
+    await demo.locator('tbody tr').nth(3).locator('[aglReorderableRowHandle]').dragTo(demo.locator('tbody tr').nth(0), { targetPosition: { x: 50, y: 3 } });
+    await expect(order).toHaveText('Order: Ship, Plan, Test, Build');
+    expect(await demo.locator('tbody tr td:nth-child(2)').allInnerTexts()).toEqual(['Ship', 'Plan', 'Test', 'Build']);
+    expect(await axeViolations(page, 'agl-table-reorderrows-doc')).toEqual([]);
+});
