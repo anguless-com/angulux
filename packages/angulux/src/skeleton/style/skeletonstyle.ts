@@ -1,6 +1,19 @@
 import { Injectable } from '@angular/core';
-import { style } from '@anguless/angulux-styles/skeleton';
+import { style as skeleton_style } from '@anguless/angulux-styles/skeleton';
 import { BaseStyle } from '@anguless/angulux/base';
+
+// The shimmer only decorates: the shape already says that something is loading. It stays still when the user asks for
+// reduced motion, as with animation="none".
+const style = /*css*/ `
+    ${skeleton_style}
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-skeleton::after,
+        [dir='rtl'] .p-skeleton::after {
+            animation: none;
+        }
+    }
+`;
 
 const inlineStyles = {
     root: { position: 'relative' }
