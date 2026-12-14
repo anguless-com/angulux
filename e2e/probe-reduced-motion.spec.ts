@@ -49,7 +49,7 @@ for (const { mode, moves } of MODES) {
         test(`the tab list's active bar ${moves ? 'slides' : 'jumps'} to the picked tab`, async ({ page }) => {
             await open(page, mode);
             const tab = page.getByRole('tab', { name: 'The second tab' });
-            const bar = page.locator('agl-tablist span[role="presentation"]');
+            const bar = page.locator('agl-tablist [data-pc-section="activebar"]');
 
             await tab.click();
             await expect(tab).toHaveAttribute('aria-selected', 'true');
