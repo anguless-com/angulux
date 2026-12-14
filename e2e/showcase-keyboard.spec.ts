@@ -1091,3 +1091,78 @@ test('Table, column filter: Enter opens the menu with focus inside, Enter in its
     await closed('Quantity');
     expect(await axeViolations(page, 'agl-table-columnfilter-doc')).toEqual([]);
 });
+
+test('Table, radio selection: the row radios are one group, which Tab reaches once, and the arrow keys move the choice and the selection with it', async ({ page }) => {
+    await page.goto('/table');
+    await hydrated(page);
+
+    const demo = page.locator('agl-table-radioselection-doc');
+    const radio = (name: string) => demo.getByRole('radio', { name, exact: true });
+    const selected = demo.getByText(/^Selected:/);
+    const checked = () => demo.getByRole('radio').evaluateAll((radios) => radios.map((r) => (r as HTMLInputElement).checked));
+
+    expect(await checked()).toEqual([false, false, false, false]);
+    await expect(selected).toHaveText('Selected: none');
+    expect(await axeViolations(page, 'agl-table-radioselection-doc')).toEqual([]);
+
+    await radio('Solo').focus();
+    await page.keyboard.press('Space');
+    await expect(selected).toHaveText('Selected: Solo');
+
+    await page.keyboard.press('ArrowDown');
+    await expect(radio('Team')).toBeFocused();
+    await expect(selected).toHaveText('Selected: Team');
+    await page.keyboard.press('ArrowDown');
+    await expect(selected).toHaveText('Selected: Business');
+    await page.keyboard.press('ArrowUp');
+    await expect(radio('Team')).toBeFocused();
+    await expect(selected).toHaveText('Selected: Team');
+    expect(await checked()).toEqual([false, true, false, false]);
+
+    // Tab leaves the group, and Shift+Tab comes back to the chosen radio.
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => (document.activeElement as HTMLInputElement | null)?.type)).not.toBe('radio');
+    await page.keyboard.press('Shift+Tab');
+    await expect(radio('Team')).toBeFocused();
+
+    // A click chooses too.
+    await radio('Enterprise').click();
+    await expect(selected).toHaveText('Selected: Enterprise');
+    expect(await checked()).toEqual([false, false, false, true]);
+    expect(await axeViolations(page, 'agl-table-radioselection-doc')).toEqual([]);
+});
+
+test('Table, row expansion: each toggle is named for its row and says whether the details are shown, and Enter or Space shows and hides them with focus kept on it', async ({ page }) => {
+    await page.goto('/table');
+    await hydrated(page);
+
+    const demo = page.locator('agl-table-rowexpansion-doc');
+    const toggle = (order: string) => demo.getByRole('button', { name: `Items of order ${order}`, exact: true });
+    const rows = () => demo.locator('tbody tr').allInnerTexts();
+
+    for (const order of ['1001', '1002', '1003']) await expect(toggle(order)).toHaveAttribute('aria-expanded', 'false');
+    expect(await rows()).toHaveLength(3);
+    expect(await axeViolations(page, 'agl-table-rowexpansion-doc')).toEqual([]);
+
+    // Enter shows the details, in a row right below the order, and focus stays on the toggle.
+    await toggle('1001').focus();
+    await page.keyboard.press('Enter');
+    await expect(toggle('1001')).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle('1001')).toBeFocused();
+    await expect.poll(rows).toHaveLength(4);
+    expect((await rows())[1]).toMatch(/1 × Bamboo Watch\s+2 × Blue Band/);
+
+    // Space hides them.
+    await page.keyboard.press('Space');
+    await expect(toggle('1001')).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle('1001')).toBeFocused();
+    await expect.poll(rows).toHaveLength(3);
+
+    // More than one row can be open, and a click toggles as the keys do.
+    await page.keyboard.press('Space');
+    await toggle('1003').click();
+    await expect(toggle('1003')).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle('1002')).toHaveAttribute('aria-expanded', 'false');
+    await expect.poll(rows).toHaveLength(5);
+    expect(await axeViolations(page, 'agl-table-rowexpansion-doc')).toEqual([]);
+});
