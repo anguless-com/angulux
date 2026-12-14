@@ -9,12 +9,21 @@ import { BaseStyle } from '@anguless/angulux/base';
 // In forced colors (Windows high contrast) the browser paints every background with Canvas, and sets its own border
 // colours. The bar and its filled part were both Canvas, so the bar was blank; its edge gets an outline and the filled
 // part is Highlight. !important: the base rules are more specific. A label after the filled part is on Canvas.
+//
+// The filled part grows to a new value over a second. When the user asks for reduced motion it takes the new width at
+// once.
 const style = /*css*/ `
     ${progressbar_style}
 
     .p-progressbar-label { white-space: nowrap }
     .p-progressbar-value.p-progressbar-label-outside { overflow: visible }
     .p-progressbar-label-outside .p-progressbar-label { position: absolute; inset-inline-start: calc(100% + 4px); color: dt('text.color') }
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-progressbar-determinate .p-progressbar-value {
+            transition: none;
+        }
+    }
 
     @media (forced-colors: active) {
         .p-progressbar {

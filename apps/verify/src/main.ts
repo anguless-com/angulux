@@ -124,6 +124,15 @@ if (path.startsWith('/upstream-zone')) {
             })
         )
         .catch((err) => console.error(err));
+} else if (path.startsWith('/reduced-motion')) {
+    /* Decorative motion under prefers-reduced-motion (reduced-motion.ts, e2e/probe-reduced-motion.spec.ts). Ripple is on. */
+    import('./reduced-motion')
+        .then(({ ReducedMotion }) =>
+            bootstrapApplication(ReducedMotion, {
+                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ ripple: true, theme: { preset: Aura } })]
+            })
+        )
+        .catch((err) => console.error(err));
 } else if (path.startsWith('/probes')) {
     /* Defects a browser probe of a consumer app found (probes.ts, e2e/probe-<case>.spec.ts), one per `?case=`. */
     import('./probes')

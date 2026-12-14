@@ -1,6 +1,17 @@
 import { Injectable } from '@angular/core';
-import { style } from '@anguless/angulux-styles/tabs';
+import { style as tabs_style } from '@anguless/angulux-styles/tabs';
 import { BaseStyle } from '@anguless/angulux/base';
+
+// The active bar slides to the tab the user picked. When the user asks for reduced motion it moves there at once.
+const style = /*css*/ `
+    ${tabs_style}
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-tablist-active-bar {
+            transition: none;
+        }
+    }
+`;
 
 const classes = {
     root: ({ instance }) => [
