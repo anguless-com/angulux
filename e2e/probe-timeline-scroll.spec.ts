@@ -66,7 +66,8 @@ test('Tab reaches the box, which shows focus, and ArrowRight there brings the la
     await expect.poll(async () => (await scroll(box)).left, { message: 'the right edge is in view' }).toBeGreaterThanOrEqual(end - 1);
     const last = (await box.getByText('Delivered').boundingBox())!;
     const edge = (await box.boundingBox())!;
-    expect(Math.round(last.x + last.width), 'the last event is inside the box').toBeLessThanOrEqual(Math.round(edge.x + edge.width));
+    // Within the pixel the scroll is allowed to stop short of the end, as above.
+    expect(Math.round(last.x + last.width), 'the last event is inside the box').toBeLessThanOrEqual(Math.round(edge.x + edge.width) + 1);
 
     await page.keyboard.press('Tab');
     await expect(page.locator('#tl-after'), 'a timeline that fits, and a vertical one, add no stop').toBeFocused();
