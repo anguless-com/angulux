@@ -2326,6 +2326,44 @@ describe('Table, the filter menu', () => {
         expect(overlay()).withContext('the menu is gone').toBeNull();
         expect(menuButton().getAttribute('aria-expanded')).toBe('false');
     });
+
+    // The menu is a modal dialog. Tab past its last control left the page, and Shift+Tab before its
+    // first reached the page behind, with the menu still open.
+    describe('keeps focus inside, as a modal dialog does', () => {
+        const edge = (section: 'firstfocusableelement' | 'lastfocusableelement') => overlay()!.querySelector(`[data-pc-section="${section}"]`) as HTMLElement | null;
+        let first: Element | null;
+
+        beforeEach(async () => {
+            menuButton().focus();
+            menuButton().click();
+            await waitUntil(() => shown() && !moving(), fixture);
+            first = document.activeElement;
+        });
+
+        it('opens with focus on its first control, past the edge of the trap', () => {
+            expect(overlay()!.contains(first)).withContext('focus is in the menu').toBe(true);
+            expect(first!.hasAttribute('data-p-hidden-focusable')).withContext('focus is not on an edge').toBe(false);
+        });
+
+        it('sends focus from the edge after the last control, where Tab lands, to the first control', () => {
+            expect(edge('lastfocusableelement')).withContext('the menu has an edge after its last control').not.toBeNull();
+            apply().focus();
+            edge('lastfocusableelement')!.focus();
+            expect(document.activeElement).toBe(first);
+        });
+
+        it('sends focus from the edge before the first control, where Shift+Tab lands, to the last control', () => {
+            expect(edge('firstfocusableelement')).withContext('the menu has an edge before its first control').not.toBeNull();
+            edge('firstfocusableelement')!.focus();
+            expect(document.activeElement).toBe(apply());
+        });
+
+        it('takes focus from its button to the first control on Down', () => {
+            menuButton().focus();
+            menuButton().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+            expect(document.activeElement).toBe(first);
+        });
+    });
 });
 
 @Component({
