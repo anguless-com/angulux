@@ -986,3 +986,108 @@ test('Table, checkbox selection: the row and header checkboxes are named for the
     await expect(selected).toHaveText('Selected: none');
     expect(await axeViolations(page, 'agl-table-checkboxselection-doc')).toEqual([]);
 });
+
+test('Table, global filter: the labelled search box filters the rows on the named fields as you type, and says when none match', async ({ page }) => {
+    await page.goto('/table');
+    await hydrated(page);
+
+    const demo = page.locator('agl-table-globalfilter-doc');
+    const search = demo.getByRole('searchbox', { name: 'Search products', exact: true });
+    const names = () => demo.locator('tbody tr td:first-child').allInnerTexts();
+    const all = ['Bamboo Watch', 'Black Watch', 'Blue Band', 'Blue T-Shirt', 'Bracelet'];
+
+    expect(await names()).toEqual(all);
+    expect(await axeViolations(page, 'agl-table-globalfilter-doc')).toEqual([]);
+
+    // Name is one of the fields, and the match ignores case.
+    await search.focus();
+    await page.keyboard.type('watch');
+    await expect.poll(names).toEqual(['Bamboo Watch', 'Black Watch']);
+
+    // So is category.
+    await search.fill('');
+    await page.keyboard.type('fitness');
+    await expect.poll(names).toEqual(['Blue Band']);
+
+    // Quantity is not, so a number matches nothing.
+    await search.fill('');
+    await page.keyboard.type('24');
+    await expect(demo.locator('tbody tr')).toHaveText(['No products found.']);
+    expect(await axeViolations(page, 'agl-table-globalfilter-doc')).toEqual([]);
+
+    // An empty search shows every row again.
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('Backspace');
+    await expect.poll(names).toEqual(all);
+});
+
+test('Table, column filter: Enter opens the menu with focus inside, Enter in its field filters, and Apply, Clear or Escape close it with focus back on the button', async ({ page }) => {
+    await page.goto('/table');
+    await hydrated(page);
+
+    const demo = page.locator('agl-table-columnfilter-doc');
+    const names = () => demo.locator('tbody tr td:first-child').allInnerTexts();
+    const all = ['Bamboo Watch', 'Black Watch', 'Blue Band', 'Blue T-Shirt', 'Bracelet'];
+    // While it is open, the menu is attached at the end of the page, outside the demo.
+    const menu = (name: string) => page.getByRole('dialog', { name, exact: true });
+    // The button is named for what it does next: Show Filter Menu, then Hide Filter Menu while the menu is open.
+    const button = (name: string) => demo.getByRole('columnheader', { name: new RegExp(`^${name}`) }).getByRole('button', { name: /^(Show|Hide) Filter Menu$/ });
+    const open = async (name: string) => {
+        await button(name).focus();
+        await page.keyboard.press('Enter');
+        await expect(menu(name)).toBeVisible();
+        await expect(button(name)).toHaveAttribute('aria-expanded', 'true');
+        await expect(button(name)).toHaveAccessibleName('Hide Filter Menu');
+        // Focus moves into the menu, on its first control.
+        await expect(menu(name).getByRole('combobox').first()).toBeFocused();
+    };
+    const closed = async (name: string) => {
+        await expect(menu(name)).toBeHidden();
+        await expect(button(name)).toBeFocused();
+        await expect(button(name)).toHaveAttribute('aria-expanded', 'false');
+        await expect(button(name)).toHaveAccessibleName('Show Filter Menu');
+    };
+
+    await expect(button('Name')).toHaveAttribute('aria-haspopup', 'dialog');
+    await expect(button('Name')).toHaveAttribute('aria-expanded', 'false');
+    await expect(button('Name')).toHaveAccessibleName('Show Filter Menu');
+
+    // Enter in the field applies the filter and leaves the menu open.
+    await open('Name');
+    expect(await axeViolations(page, '[role="dialog"]')).toEqual([]);
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(menu('Name').getByRole('textbox', { name: 'Name', exact: true })).toBeFocused();
+    await page.keyboard.type('Bl');
+    await page.keyboard.press('Enter');
+    await expect.poll(names).toEqual(['Black Watch', 'Blue Band', 'Blue T-Shirt']);
+    await expect(menu('Name')).toBeVisible();
+
+    // Apply closes it, and the filter stays.
+    await menu('Name').getByRole('button', { name: 'Apply', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await closed('Name');
+    expect(await names()).toEqual(['Black Watch', 'Blue Band', 'Blue T-Shirt']);
+
+    // Escape closes it too.
+    await open('Name');
+    await page.keyboard.press('Escape');
+    await closed('Name');
+
+    // Clear closes it and shows every row again.
+    await open('Name');
+    await menu('Name').getByRole('button', { name: 'Clear', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await closed('Name');
+    expect(await names()).toEqual(all);
+
+    // A numeric column has a number field, named for the column.
+    await open('Quantity');
+    await menu('Quantity').getByRole('spinbutton', { name: 'Quantity', exact: true }).focus();
+    await page.keyboard.type('24');
+    await page.keyboard.press('Enter');
+    await expect.poll(names).toEqual(['Bamboo Watch']);
+    await page.keyboard.press('Escape');
+    await closed('Quantity');
+    expect(await axeViolations(page, 'agl-table-columnfilter-doc')).toEqual([]);
+});
