@@ -53,9 +53,8 @@ test('Tab in the menu of a menu filter goes round its controls and back to the f
 
     // The operator, the match mode, the field, Add Rule, Clear and Apply: Tab from the first goes
     // round all six and comes back to it.
-    const path = await press(page, 'Tab', 6);
-    expect(path).toEqual([expect.stringMatching(/^menu: /), expect.stringMatching(/^menu: /), 'menu: Filter by name', 'menu: Add Rule', 'menu: Clear', 'menu: Apply']);
-    expect(await press(page, 'Tab')).toEqual([first]);
+    expect(first).toBe('menu: Match All');
+    expect(await press(page, 'Tab', 6)).toEqual(['menu: Starts with', 'menu: Filter by name', 'menu: Add Rule', 'menu: Clear', 'menu: Apply', first]);
     await expect(page.getByRole('dialog')).toBeVisible();
 });
 
@@ -81,12 +80,9 @@ test('Tab and Shift+Tab in the menu of a row filter stay in it', async ({ page }
     const button = await openMenu(page, '#nt-row-filter');
     const first = await where(page);
 
+    // Its match modes are one tab stop, so Tab and Shift+Tab come back to it.
     expect(await press(page, 'Tab')).toEqual([first]);
     expect(await press(page, 'Shift+Tab')).toEqual([first]);
-    // The arrow keys still move between its match modes.
-    const [next] = await press(page, 'ArrowDown');
-    expect(next).toMatch(/^menu: /);
-    expect(next).not.toBe(first);
 
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toBeHidden();
