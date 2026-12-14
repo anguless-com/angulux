@@ -5,15 +5,19 @@ import { expect, test, type Page } from '@playwright/test';
  * the list. Down always came back to the first match mode and Up went to No Filter, upstream
  * included: the step past the separator looked for it inside the next item with find(), whose
  * empty list is never falsy, so every step ran on to the end of the list. Only Starts with and
- * No Filter could be reached from the keyboard. The page is apps/verify/src/probes.ts, case
- * `names-tab-icons`: a row filter on City.
+ * No Filter could be reached from the keyboard.
+ *
+ * Enter on an item chose it and the menu opened again at once: closing put focus back on the
+ * filter button while the key was down, and the key pressed the button too.
+ *
+ * The page is apps/verify/src/probes.ts, case `names-tab-icons`: a row filter on City.
  */
 
 const focused = (page: Page) => page.evaluate(() => (document.activeElement?.closest('[role="dialog"]') ? document.activeElement.textContent?.trim() : 'outside the menu'));
 
 async function openMenu(page: Page) {
     await page.goto('/probes?case=names-tab-icons');
-    const button = page.locator('#nt-row-filter').getByRole('button');
+    const button = page.locator('#nt-row-filter').getByRole('button', { name: /Filter Menu$/ });
     await button.focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('dialog', { name: 'Filter by city' })).toBeVisible();
@@ -58,4 +62,32 @@ test('Enter on a match mode reached with the arrows chooses it, and the filter u
     await table.getByRole('textbox', { name: 'Filter by city' }).fill('om');
     await page.keyboard.press('Enter');
     await expect(table.locator('tbody tr')).toHaveText([/Ben\s*Rome/]);
+});
+
+test('Enter on the first match mode closes the menu, with focus on the filter button', async ({ page }) => {
+    const button = await openMenu(page);
+
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(button).toBeFocused();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('Enter on No Filter, reached with ArrowUp, clears the filter and closes the menu', async ({ page }) => {
+    await page.goto('/probes?case=names-tab-icons');
+    const table = page.locator('#sec-names-tab-icons table').filter({ has: page.locator('#nt-row-filter') });
+    const field = table.getByRole('textbox', { name: 'Filter by city' });
+    await field.fill('Os');
+    await field.press('Enter');
+    await expect(table.locator('tbody tr')).toHaveText([/Ana\s*Oslo/]);
+
+    const button = page.locator('#nt-row-filter').getByRole('button', { name: /Filter Menu$/ });
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => focused(page)).toBe('Starts with');
+    expect(await press(page, 'ArrowUp', 1)).toEqual(['No Filter']);
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(button).toBeFocused();
+    await expect(table.locator('tbody tr')).toHaveCount(2);
 });

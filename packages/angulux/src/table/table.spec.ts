@@ -3081,4 +3081,10 @@ describe('Table, the menu of a row filter', () => {
         expect(path).toEqual(['No Filter', 'Not equals', 'Equals']);
         expect(stops()).toEqual(['Equals']);
     });
+
+    it('takes Enter on an item, so the key does not go on to press the filter button', () => {
+        const enter = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true });
+        document.activeElement!.dispatchEvent(enter);
+        expect(enter.defaultPrevented).toBe(true);
+    });
 });

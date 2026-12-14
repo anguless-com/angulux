@@ -6200,6 +6200,12 @@ export class ColumnFilter extends BaseComponent {
 
                 event.preventDefault();
                 break;
+
+            // Enter chooses the item, and hide() puts focus back on the filter button while the key
+            // is still down: the key then pressed the button too, and the menu opened again.
+            case 'Enter':
+                event.preventDefault();
+                break;
         }
     }
 
