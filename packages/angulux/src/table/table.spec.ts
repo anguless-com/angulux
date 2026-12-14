@@ -2956,3 +2956,129 @@ describe('Table without ResizeObserver', () => {
         expect((fixture.nativeElement as HTMLElement).textContent).toContain('Umbrella');
     });
 });
+
+@Component({
+    imports: [TableModule],
+    template: `
+        <agl-table [value]="products" dataKey="id" selectionMode="single" [(selection)]="selected" [expandedRowKeys]="expanded">
+            <ng-template #body let-product let-rowIndex="rowIndex">
+                <tr [aglSelectableRow]="product" [aglSelectableRowIndex]="rowIndex">
+                    <td>{{ product.name }}</td>
+                </tr>
+            </ng-template>
+            <ng-template #expandedrow let-product>
+                <tr class="details">
+                    <td>Details of {{ product.name }}</td>
+                </tr>
+            </ng-template>
+        </agl-table>
+    `
+})
+class ExpandedSelectableRowsTableHost {
+    products = [
+        { id: 1, name: 'Laptop' },
+        { id: 2, name: 'Mouse' },
+        { id: 3, name: 'Keyboard' }
+    ];
+    selected: { id: number; name: string } | null = null;
+    expanded: Record<string, boolean> = { 1: true, 2: true };
+}
+
+describe('Table, keyboard: selectable rows with expanded details between them', () => {
+    let fixture: ComponentFixture<ExpandedSelectableRowsTableHost>;
+    const row = (name: string) => Array.from(fixture.nativeElement.querySelectorAll('tbody tr[data-p-selectable-row="true"]')).find((r) => (r as HTMLElement).textContent?.trim() === name) as HTMLElement;
+    const key = (k: string) => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: k, bubbles: true, cancelable: true }));
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(ExpandedSelectableRowsTableHost);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('shows the details of the expanded rows between them', () => {
+        expect(fixture.nativeElement.querySelectorAll('tbody tr.details').length).toBe(2);
+    });
+
+    it('moves past the details with the arrow keys, to the next or the previous row', () => {
+        row('Laptop').focus();
+        key('ArrowDown');
+        expect(document.activeElement).withContext('Down from Laptop').toBe(row('Mouse'));
+        key('ArrowDown');
+        expect(document.activeElement).withContext('Down from Mouse').toBe(row('Keyboard'));
+        key('ArrowUp');
+        expect(document.activeElement).withContext('Up from Keyboard').toBe(row('Mouse'));
+        key('ArrowUp');
+        expect(document.activeElement).withContext('Up from Mouse').toBe(row('Laptop'));
+    });
+});
+
+@Component({
+    imports: [TableModule],
+    template: `
+        <agl-table [value]="products" dataKey="id">
+            <ng-template #header>
+                <tr>
+                    <th><agl-columnFilter field="name" ariaLabel="Filter by name" [motionOptions]="{ duration: 0 }" /></th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-product>
+                <tr>
+                    <td>{{ product.name }}</td>
+                </tr>
+            </ng-template>
+        </agl-table>
+    `
+})
+class RowFilterMenuTableHost {
+    products = [
+        { id: 1, name: 'Laptop' },
+        { id: 2, name: 'Mouse' }
+    ];
+}
+
+describe('Table, the menu of a row filter', () => {
+    let fixture: ComponentFixture<RowFilterMenuTableHost>;
+    const overlay = () => document.querySelector('[data-pc-section="filteroverlay"]') as HTMLElement | null;
+    const focused = () => document.activeElement?.textContent?.trim();
+    const key = (k: string) => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: k, bubbles: true, cancelable: true }));
+    const stops = () => Array.from(overlay()!.querySelectorAll('li[tabindex="0"]')).map((li) => li.textContent?.trim());
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(RowFilterMenuTableHost);
+        await fixture.whenStable();
+        (fixture.nativeElement.querySelector('agl-columnFilter agl-button button') as HTMLButtonElement).click();
+        await waitUntil(() => !!overlay() && overlay()!.contains(document.activeElement), fixture);
+    });
+
+    afterEach(() => {
+        fixture.destroy();
+        document.querySelectorAll('[data-pc-section="filteroverlay"]').forEach((element) => element.remove());
+    });
+
+    it('opens with focus on its first match mode', () => {
+        expect(focused()).toBe('Starts with');
+    });
+
+    it('moves down through every match mode with ArrowDown, past the separator, and round to the first', () => {
+        const path: (string | undefined)[] = [];
+        for (let i = 0; i < 7; i++) {
+            key('ArrowDown');
+            path.push(focused());
+        }
+        expect(path).toEqual(['Contains', 'Not contains', 'Ends with', 'Equals', 'Not equals', 'No Filter', 'Starts with']);
+        expect(stops()).withContext('the focused item is the one tab stop').toEqual(['Starts with']);
+    });
+
+    it('moves up with ArrowUp, round to No Filter and on past the separator', () => {
+        const path: (string | undefined)[] = [];
+        for (let i = 0; i < 3; i++) {
+            key('ArrowUp');
+            path.push(focused());
+        }
+        expect(path).toEqual(['No Filter', 'Not equals', 'Equals']);
+        expect(stops()).toEqual(['Equals']);
+    });
+});
