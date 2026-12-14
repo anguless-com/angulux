@@ -67,7 +67,7 @@ export const INPUTNUMBER_VALUE_ACCESSOR: any = {
             [invalid]="$invalid()"
             [attr.aria-valuemin]="min()"
             [attr.aria-valuemax]="max()"
-            [attr.aria-valuenow]="value"
+            [attr.aria-valuenow]="ariaValueNow(value)"
             [attr.placeholder]="placeholder"
             [attr.aria-label]="ariaLabel"
             [attr.aria-labelledby]="ariaLabelledBy"
@@ -877,7 +877,7 @@ export class InputNumber extends BaseInput<InputNumberPassThrough> {
             case 'Enter':
                 newValueStr = this.validateValue(this.parseValue(this.input.nativeElement.value));
                 this.input.nativeElement.value = this.formatValue(newValueStr);
-                this.input.nativeElement.setAttribute('aria-valuenow', newValueStr);
+                this.writeAriaValueNow(newValueStr);
                 this.updateModel(event, newValueStr);
                 break;
 
@@ -1283,7 +1283,7 @@ export class InputNumber extends BaseInput<InputNumberPassThrough> {
     handleOnInput(event: Event, currentValue: string, newValue: any) {
         if (this.isValueChanged(currentValue, newValue)) {
             (this.input as ElementRef).nativeElement.value = this.formatValue(newValue);
-            this.input?.nativeElement.setAttribute('aria-valuenow', newValue);
+            this.writeAriaValueNow(newValue);
             this.updateModel(event, newValue);
             this.onInput.emit({ originalEvent: event, value: newValue, formattedValue: currentValue });
         }
@@ -1396,7 +1396,7 @@ export class InputNumber extends BaseInput<InputNumberPassThrough> {
             }
         }
 
-        this.input.nativeElement.setAttribute('aria-valuenow', value);
+        this.writeAriaValueNow(value);
     }
 
     concatValues(val1: string, val2: string) {
@@ -1440,10 +1440,40 @@ export class InputNumber extends BaseInput<InputNumberPassThrough> {
         const newValueNumber = this.validateValue(this.parseValue(this.input.nativeElement.value));
         const newValueString: any = newValueNumber?.toString();
         this.input.nativeElement.value = this.formatValue(newValueString);
-        this.input.nativeElement.setAttribute('aria-valuenow', newValueString);
+        this.writeAriaValueNow(newValueString);
         this.updateModel(event, newValueNumber);
         this.onModelTouched();
         this.onBlur.emit(event);
+    }
+
+    /**
+     * ARIA defines aria-valuenow as a number. An empty field (null, or undefined after a blur) and a
+     * lone minus sign are not one, and setAttribute would write them as "null", "undefined" or "-":
+     * axe reports each as aria-valid-attr-value (critical). Those leave the attribute out, as the
+     * first render of an empty field already did.
+     */
+    protected ariaValueNow(value: unknown): number | null {
+        if (value == null || value === '' || value === '-') {
+            return null;
+        }
+        const number = Number(value);
+
+        return Number.isFinite(number) ? number : null;
+    }
+
+    // The key and blur handlers write the attribute themselves: when the model value does not change
+    // (an empty field left empty), the template binding does not run again.
+    private writeAriaValueNow(value: unknown) {
+        const element = this.input?.nativeElement;
+        if (!element) {
+            return;
+        }
+        const now = this.ariaValueNow(value);
+        if (now == null) {
+            element.removeAttribute('aria-valuenow');
+        } else {
+            element.setAttribute('aria-valuenow', String(now));
+        }
     }
 
     formattedValue() {
