@@ -938,6 +938,24 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             load: () => import('./table/checkboxselection-doc').then((m) => m.CheckboxSelectionDoc)
         },
         {
+            id: 'table-lazy',
+            label: 'Lazy loading',
+            description: 'With lazy set, the table shows what value holds and asks for the rest: onLazyLoad gives first and rows for each page, here served by a stand-in for a server after 300 ms, and totalRecords sizes the paginator. loading covers the rows while a page loads, and focus stays in the paginator.',
+            load: () => import('./table/lazy-doc').then((m) => m.LazyDoc)
+        },
+        {
+            id: 'table-reordercolumns',
+            label: 'Column reordering',
+            description: 'With reorderableColumns, a header with aglReorderableColumn can be dragged onto another, and onColReorder reports the new order. Dragging is the only way: no key moves a column, so where the order matters, offer another way, as the next demo does for rows.',
+            load: () => import('./table/reordercolumns-doc').then((m) => m.ReorderColumnsDoc)
+        },
+        {
+            id: 'table-reorderrows',
+            label: 'Row reordering',
+            description: 'aglReorderableRow, with aglReorderableRowHandle on a cell, lets a row be dragged to a new place, and onRowReorder reports it. No key moves a row, so each row here also has Move up and Move down buttons that reorder value, and focus stays on the moved row (WCAG 2.1.1).',
+            load: () => import('./table/reorderrows-doc').then((m) => m.ReorderRowsDoc)
+        },
+        {
             id: 'table-rowfields',
             label: 'Fields in a selectable row',
             description: 'A field or a button inside an aglSelectableRow keeps its own keys: the arrows, Home, End and Ctrl+A stay in the note, and Space presses the button. On the row itself, Space and Enter select it and the arrows move between rows.',
