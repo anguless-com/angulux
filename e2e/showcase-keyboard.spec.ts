@@ -1165,6 +1165,7 @@ test('Table, row expansion: each toggle is named for its row and says whether th
     await expect(toggle('1002')).toHaveAttribute('aria-expanded', 'false');
     await expect.poll(rows).toHaveLength(5);
     expect(await axeViolations(page, 'agl-table-rowexpansion-doc')).toEqual([]);
+});
 
 test('Table, lazy loading: each page is asked for as the paginator is used from the keyboard, and focus stays in the paginator', async ({ page }) => {
     await page.goto('/table');
