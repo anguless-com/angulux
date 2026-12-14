@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /**
  * The menu of a row filter is a listbox, and the match mode in force is its selected option. Its
@@ -16,8 +16,14 @@ async function openMenu(page: Page) {
     const dialog = page.getByRole('dialog', { name: 'Filter by city' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('option', { name: 'Starts with' })).toBeFocused();
+    await settled(dialog);
 
     return dialog;
+}
+
+/** The menu fades in: axe run during the fade reads its colours half blended into the page. */
+async function settled(dialog: Locator) {
+    await expect.poll(() => dialog.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(0);
 }
 
 async function axeViolations(page: Page) {
@@ -48,6 +54,7 @@ test('a mode chosen with the keys is the selected option when the menu opens aga
     await page.keyboard.press('Enter');
     dialog = page.getByRole('dialog', { name: 'Filter by city' });
     await expect(dialog).toBeVisible();
+    await settled(dialog);
     await expect(dialog.getByRole('option', { selected: true })).toHaveText(['Not contains']);
     expect(await axeViolations(page)).toEqual([]);
 });
