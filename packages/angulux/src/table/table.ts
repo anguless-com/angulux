@@ -36,7 +36,8 @@ import { Bind, BindModule } from '@anguless/angulux/bind';
 import { Button, ButtonModule } from '@anguless/angulux/button';
 import { CheckboxChangeEvent, CheckboxModule } from '@anguless/angulux/checkbox';
 import { DatePicker } from '@anguless/angulux/datepicker';
-import { ConnectedOverlayScrollHandler, ɵaddClass, ɵclearSelection, ɵfind, ɵfindSingle, ɵfocus, ɵgetAttribute, ɵgetFirstFocusableElement, ɵgetFocusableElements, ɵgetHiddenElementOuterHeight, ɵgetHiddenElementOuterWidth, ɵgetOffset, ɵgetOuterHeight, ɵgetOuterWidth, ɵindex, ɵindexWithinGroup, ɵinvokeElementMethod, ɵisTouchDevice, ɵkeepScrollReachable, ɵremoveClass, ɵsetAttribute, ɵsiblings } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler, ɵaddClass, ɵclearSelection, ɵfind, ɵfindSingle, ɵfocus, ɵgetAttribute, ɵgetFirstFocusableElement, ɵgetHiddenElementOuterHeight, ɵgetHiddenElementOuterWidth, ɵgetOffset, ɵgetOuterHeight, ɵgetOuterWidth, ɵindex, ɵindexWithinGroup, ɵinvokeElementMethod, ɵisTouchDevice, ɵkeepScrollReachable, ɵremoveClass, ɵsetAttribute, ɵsiblings } from '@anguless/angulux/dom';
+import { FocusTrap } from '@anguless/angulux/focustrap';
 import { ArrowDownIcon } from '@anguless/angulux/icons/arrowdown';
 import { ArrowUpIcon } from '@anguless/angulux/icons/arrowup';
 import { FilterIcon } from '@anguless/angulux/icons/filter';
@@ -5589,6 +5590,7 @@ export class ReorderableRow extends BaseComponent {
                     [id]="overlayId"
                     [attr.aria-modal]="true"
                     role="dialog"
+                    aglFocusTrap
                     (click)="onContentClick()"
                     (keydown.escape)="onEscape()"
                 >
@@ -6251,10 +6253,7 @@ export class ColumnFilter extends BaseComponent {
 
             case 'ArrowDown':
                 if (this.overlayVisible) {
-                    let focusable = ɵgetFocusableElements(<HTMLElement>this.overlay);
-                    if (focusable) {
-                        focusable[0].focus();
-                    }
+                    this.focusOnFirstElement();
                     event.preventDefault();
                 } else if (event.altKey) {
                     // The overlay is in the page only while renderOverlay is set: without it,
@@ -6344,9 +6343,15 @@ export class ColumnFilter extends BaseComponent {
         }
     }
 
+    /**
+     * The menu is a modal dialog, so aglFocusTrap keeps Tab and Shift+Tab inside it: without it, Tab
+     * past the last control left the page and Shift+Tab before the first reached the page behind,
+     * with the menu still open and the rest of the page marked inert for a screen reader. The two
+     * edges of the trap can take focus too, so focus goes past them, to the first control.
+     */
     focusOnFirstElement() {
         if (this.overlay) {
-            ɵfocus(ɵgetFirstFocusableElement(this.overlay, ''));
+            ɵfocus(ɵgetFirstFocusableElement(this.overlay, ':not([data-p-hidden-focusable])'));
         }
     }
 
@@ -6740,7 +6745,8 @@ export class ColumnFilterFormElement extends BaseComponent<ColumnFilterPassThrou
         TrashIcon,
         RadioButtonModule,
         BindModule,
-        MotionModule
+        MotionModule,
+        FocusTrap
     ],
     exports: [
         Table,
