@@ -1,7 +1,7 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "11f8b9e153e4b7d797560731b9b6eed6af917890594f6c9ca10ac9fba66c9385",
+        "sourceHash": "a5e7e2e3a15b95241a0457d9535d133d6d5112c8f94e3fd82bb0f3d92449b73f",
         "closureCount": 65
     },
     "modules": [
@@ -13164,7 +13164,7 @@
                             "name": "loading",
                             "field": "loading",
                             "type": "boolean | undefined",
-                            "description": "Displays a loader to indicate data load is in progress.",
+                            "description": "Displays a loader to indicate data load is in progress.\n\nWhile it is true the table also carries `aria-busy=\"true\"`, so assistive technology waits for the\nnew rows rather than reading the old ones under the mask; upstream had only the mask.",
                             "group": "Props",
                             "default": null,
                             "defaultDeclared": false,
@@ -17602,7 +17602,7 @@
                             "name": "loading",
                             "field": "loading",
                             "type": "boolean | undefined",
-                            "description": "Displays a loader to indicate data load is in progress.",
+                            "description": "Displays a loader to indicate data load is in progress.\n\nWhile it is true the treegrid also carries `aria-busy=\"true\"`, so assistive technology waits for the\nnew rows rather than reading the old ones under the mask; upstream had only the mask.",
                             "group": "Props",
                             "default": null,
                             "defaultDeclared": false,
