@@ -50,16 +50,17 @@ interface LoadedSection {
                                  published beside llms.txt. Copy fetches it only when pressed, so it
                                  costs nothing on load; the link is the way to it when the clipboard
                                  is refused. -->
+                            <!-- min-h-7, not h-7: at 320px with WCAG text spacing the button's label takes two lines. -->
                             <span class="ml-auto flex items-center gap-1">
                                 <button
                                     type="button"
-                                    class="flex h-7 items-center gap-1.5 rounded-md border border-line px-2 hover:bg-surface hover:text-ink"
+                                    class="flex min-h-7 items-center gap-1.5 rounded-md border border-line px-2 hover:bg-surface hover:text-ink"
                                     (click)="copyMarkdown(api.name)"
                                 >
                                     <i class="pi text-[11px]" [class.pi-copy]="markdown() !== 'copied'" [class.pi-check]="markdown() === 'copied'" aria-hidden="true"></i>
                                     {{ markdown() === 'copied' ? 'Copied' : markdown() === 'failed' ? 'Copy failed: open the file' : 'Copy as Markdown' }}
                                 </button>
-                                <a class="flex h-7 items-center rounded-md px-2 font-mono text-muted no-underline hover:bg-surface hover:text-ink" [href]="api.name + '.md'">{{ api.name }}.md</a>
+                                <a class="flex min-h-7 items-center rounded-md px-2 font-mono text-muted no-underline hover:bg-surface hover:text-ink" [href]="api.name + '.md'">{{ api.name }}.md</a>
                             </span>
                             <span class="sr-only" role="status">{{ markdown() === 'copied' ? 'Markdown copied' : markdown() === 'failed' ? 'Copying failed' : '' }}</span>
                         </div>

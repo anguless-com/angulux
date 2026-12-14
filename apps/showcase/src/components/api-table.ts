@@ -129,15 +129,17 @@ export function declarationAnchor(group: ApiGroup): string {
                     <div class="thin-scroll mt-3 overflow-x-auto rounded-xl border border-line" [aglScrollRegion]="'Outputs of ' + group.declaration.name">
                         <table class="w-full table-fixed border-collapse text-[13px]">
                             <colgroup>
-                                <col class="w-[22%]" />
+                                <!-- 8em on a phone: at 320px with WCAG text spacing, "Output" did not fit in 22%, and
+                                     a share of the width that fit one font broke the word inside in a wider one. -->
+                                <col class="w-[22%] max-sm:w-[8em]" />
                                 <col class="w-[28%]" />
                                 <col />
                             </colgroup>
                             <thead>
                                 <tr class="bg-surface">
-                                    <th class="whitespace-nowrap border-b border-line px-3 py-2 text-left font-semibold">Output</th>
-                                    <th class="whitespace-nowrap border-b border-line px-3 py-2 text-left font-semibold">Type</th>
-                                    <th class="whitespace-nowrap border-b border-line px-3 py-2 text-left font-semibold">Description</th>
+                                    <th class="break-words border-b border-line px-3 py-2 text-left font-semibold">Output</th>
+                                    <th class="break-words border-b border-line px-3 py-2 text-left font-semibold">Type</th>
+                                    <th class="break-words border-b border-line px-3 py-2 text-left font-semibold">Description</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -167,8 +169,10 @@ export function declarationAnchor(group: ApiGroup): string {
                             </colgroup>
                             <thead>
                                 <tr class="bg-surface">
-                                    <th class="whitespace-nowrap border-b border-line px-3 py-2 text-left font-semibold">Template slot</th>
-                                    <th class="whitespace-nowrap border-b border-line px-3 py-2 text-left font-semibold">Description</th>
+                                    <!-- No nowrap here: this table has no phone min-width, so at 320px with WCAG text
+                                         spacing "Template slot" ran into "Description". It wraps instead. -->
+                                    <th class="break-words border-b border-line px-3 py-2 text-left font-semibold">Template slot</th>
+                                    <th class="break-words border-b border-line px-3 py-2 text-left font-semibold">Description</th>
                                 </tr>
                             </thead>
                             <tbody>
