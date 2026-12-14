@@ -715,6 +715,24 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <button type="button" id="ks-after">After the tables</button>
                 </section>
             }
+            @case ('timeline-scroll') {
+                <section id="sec-timeline-scroll">
+                    <button type="button" id="tl-before">Before the timelines</button>
+                    <!-- Three quarters of the window, as a card's padding leaves on a phone: at 320 px the events do not fit. -->
+                    <div style="max-width: 75%">
+                        <agl-timeline id="tl-deliveries" [value]="tlEvents" layout="horizontal" align="top">
+                            <ng-template #content let-event>{{ event }}</ng-template>
+                        </agl-timeline>
+                    </div>
+                    <agl-timeline id="tl-short" [value]="tlShort" layout="horizontal" align="top">
+                        <ng-template #content let-event>{{ event }}</ng-template>
+                    </agl-timeline>
+                    <agl-timeline id="tl-vertical" [value]="tlEvents">
+                        <ng-template #content let-event>{{ event }}</ng-template>
+                    </agl-timeline>
+                    <button type="button" id="tl-after">After the timelines</button>
+                </section>
+            }
             @case ('tiered-inline-focus') {
                 <section id="sec-tiered-inline-focus">
                     <button type="button" id="tf-show" (click)="tfShown.set(true)">Show actions</button>
@@ -953,6 +971,8 @@ export class Probes {
     fcBold = true;
     fcItalic = false;
     readonly fcEvents = ['Ordered', 'Packed', 'Shipped'];
+    readonly tlEvents = ['Ordered', 'Processing', 'Shipped', 'Delivered'];
+    readonly tlShort = ['A', 'B'];
     fcColour = '#336699';
     fcFruit: string | null = 'Pear';
     fcFruits: string[] = ['Pear'];

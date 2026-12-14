@@ -55,6 +55,41 @@ export class Timeline extends BaseComponent<TimelinePassThrough> implements Bloc
     onAfterViewChecked(): void {
         this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
     }
+
+    private observers?: [ResizeObserver, MutationObserver];
+
+    // A horizontal timeline scrolls in its own box when its events do not fit (the stylesheet). Chrome makes such a box
+    // a tab stop by itself only when nothing inside can take focus, and Safari never does: the keyboard could not bring
+    // the last events into view. While the box scrolls it is a tab stop now. Measured again whenever the box or an
+    // event changes size, and when the events change (more events grow inside a box of the same size). The rule
+    // ɵkeepScrollReachable applies to a table's box, without the region: a timeline has nothing to name it, and the
+    // helper weighs more than this.
+    onAfterViewInit() {
+        const box: HTMLElement = this.el.nativeElement;
+        const tabindex = 'tabindex';
+        // No ResizeObserver on the server, nor in jsdom (the default environment of Angular's Vitest runner): no tab
+        // stop there. A tabindex the app gave the timeline is left alone.
+        if (typeof ResizeObserver == 'undefined' || box.hasAttribute(tabindex)) return;
+        const sizes = new ResizeObserver(() => {
+            if (this.layout == 'horizontal' && box.scrollWidth > box.clientWidth + 1) box.setAttribute(tabindex, '0');
+            else box.removeAttribute(tabindex);
+        });
+        // Watching an element again measures it again.
+        const watch = () => {
+            sizes.disconnect();
+            for (const el of [box, ...box.children]) sizes.observe(el);
+        };
+        const events = new MutationObserver(watch);
+
+        this.observers = [sizes, events];
+        watch();
+        events.observe(box, { childList: true });
+    }
+
+    onDestroy() {
+        this.observers?.forEach((observer) => observer.disconnect());
+    }
+
     /**
      * An array of events to display.
      * @group Props
