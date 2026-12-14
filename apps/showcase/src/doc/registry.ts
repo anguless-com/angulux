@@ -902,6 +902,18 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             load: () => import('./table/sort-doc').then((m) => m.SortDoc)
         },
         {
+            id: 'table-globalfilter',
+            label: 'Global filter',
+            description: 'globalFilterFields names the fields a search looks in, and filterGlobal on the table runs it from a field of your own, here a labelled search box in the caption slot. The rows follow 300 ms after the last key, and the emptymessage slot says when none match.',
+            load: () => import('./table/globalfilter-doc').then((m) => m.GlobalFilterDoc)
+        },
+        {
+            id: 'table-columnfilter',
+            label: 'Column filter',
+            description: 'agl-columnFilter with display set to menu puts a filter button in a header. Enter opens the menu with focus inside it, and Enter in its field applies the filter. Apply, Clear and Escape close the menu with focus back on the button, and ariaLabel names both the menu and its field.',
+            load: () => import('./table/columnfilter-doc').then((m) => m.ColumnFilterDoc)
+        },
+        {
             id: 'table-selection',
             label: 'Selection',
             description: 'Selection is two-way bound, and aglSelectableRow marks what can be selected. A click, Enter or Space selects a row, and the arrow keys move between rows. With aglSelectableRowIndex set, the selected row is their one tab stop.',
