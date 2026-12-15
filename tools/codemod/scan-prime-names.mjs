@@ -50,13 +50,19 @@
  * green. None of those rules matched an element again, and a rule that matches nothing fails
  * nothing. Group 12 reports them and does not rename them: #196 showed the right replacement lists
  * every spelling the component declares, which a token swap cannot know.
+ *
+ * Group 13 reads attribute names that live as bare strings anywhere (#363). Group 4c knew four
+ * DOM methods by name, and Table passed `'preorderablecolumn'` to a helper of its own, so column
+ * reordering never worked until 22.6.31 while this gate stayed green. The names it looks for
+ * are the allowlist plus the upstream name of every `[agl…]` directive `src/` declares, so a new
+ * directive is covered without editing selectors.json.
  */
 
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ATTRIBUTION_MAX, SIGNAL_PROP_RE, TEMPLATE_ATTR_RE, angularMajorFrom, attributionRanges, cssLiterals, exemptionState, pTypeSelectors, templateLiterals } from './name-scan-lib.mjs';
+import { ATTRIBUTION_MAX, SIGNAL_PROP_RE, TEMPLATE_ATTR_RE, angularMajorFrom, attributeNameLiterals, attributionRanges, cssLiterals, exemptionState, pTypeSelectors, templateLiterals } from './name-scan-lib.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const SRC = join(ROOT, 'packages/angulux/src');
@@ -183,6 +189,28 @@ const inAttribution = (regions, idx) => regions.some((r) => idx >= r.start && id
 /** Stylesheets group 12 read in src/. Zero means it read nothing, which is not a pass. */
 let stylesheetsExamined = 0;
 
+/**
+ * Group 13's names, in lower case: the allowlist, plus `p` + the rest of every `[agl…]` attribute
+ * selector declared in src/ (`[aglReorderableColumn]` gives `preorderablecolumn`).
+ */
+const ATTRIBUTE_NAMES = new Set(ATTRIBUTES.keys());
+let declaredAttributes = 0;
+for (const file of walk(SRC)) {
+    for (const m of readFileSync(file, 'utf8').matchAll(/selector:\s*(['"])([^'"]+)\1/g)) {
+        for (const a of m[2].matchAll(/\[agl([A-Za-z0-9]+)/g)) {
+            declaredAttributes++;
+            ATTRIBUTE_NAMES.add('p' + a[1].toLowerCase());
+        }
+    }
+}
+
+/** The DOM methods group 4c reads, and the decorators group 2 reads: group 13 leaves those to them. */
+const DOM_ATTRIBUTE_METHODS = new Set(['hasAttribute', 'getAttribute', 'setAttribute', 'removeAttribute']);
+const ALIAS_DECORATORS = new Set(['Input', 'Output']);
+const reportedElsewhere = ({ name, callee, argument, property }) =>
+    (argument === 0 && DOM_ATTRIBUTE_METHODS.has(callee) && ATTRIBUTES.has(name.toLowerCase())) ||
+    (/^p[A-Z]/.test(name) && ((argument === 0 && ALIAS_DECORATORS.has(callee)) || property === 'alias'));
+
 for (const [scope, dir] of [
     ['src', SRC],
     ['attic', ATTIC],
@@ -218,6 +246,12 @@ for (const [scope, dir] of [
             record(file, original, idx, 'dom-attribute-name', `${name}  →  ${out}`, true);
             return whole.replace(q + name + q, q + out + q);
         });
+
+        // ── Group 13: attribute names as bare strings, wherever they are passed (#363) ──
+        // Not auto-fixable: the right name is not always `agl…` (TreeTable kept `tt…`).
+        for (const hit of attributeNameLiterals(original, ATTRIBUTE_NAMES)) {
+            if (!reportedElsewhere(hit)) record(file, original, hit.index, 'attribute-name-string', hit.name, false);
+        }
 
         // ── Group 1: component/directive selector declarations ──
         for (const m of original.matchAll(/selector:\s*(['"])([^'"]+)\1/g)) {
@@ -305,7 +339,9 @@ for (const [scope, dir] of [
             }
         }
 
-        if (FIX && text !== original) writeFileSync(file, text);
+        // Never into attic: it is verbatim upstream on purpose (see SCOPE above). Until 2026-12-15
+        // `--fix` rewrote 68 lines in 19 attic files along with src/.
+        if (FIX && scope !== 'attic' && text !== original) writeFileSync(file, text);
     }
 }
 
@@ -326,7 +362,8 @@ const KIND_LABEL = {
     'brand-dom-attribute': "brand DOM attributes (leak into the consumer's HTML)",
     'attic-leak': 'src/ importing from attic/',
     'css-type-selector': "element names in type-selector position in a style literal's CSS (`p-foo`, not `.p-foo`)",
-    'attribution-oversized': 'attribution region larger than the cap — narrow it or split it'
+    'attribution-oversized': 'attribution region larger than the cap — narrow it or split it',
+    'attribute-name-string': "PrimeNG attribute names as bare strings (`'preorderablecolumn'`) — no element carries them since the rename"
 };
 
 const allStrictFindings = findings.filter((f) => f.scope !== 'attic');
@@ -402,6 +439,13 @@ if (stylesheetsExamined === 0) {
     // The vacuous shape: a renamed marker or a moved style/ folder and group 12 finds nothing
     // because it reads nothing. src/ holds dozens of stylesheets; reading none is a failure.
     console.error('\n✗ scan-prime-names: group 12 examined no stylesheet in packages/angulux/src — the CSS net is not looking at anything\n');
+    process.exit(1);
+}
+
+if (declaredAttributes === 0) {
+    // The vacuous shape again: src/ declares dozens of `[agl…]` directives, and reading none means
+    // group 13 would look only for the allowlist and never learn a new directive's name.
+    console.error('\n✗ scan-prime-names: group 13 read no `[agl…]` selector in packages/angulux/src — it does not know the names to look for\n');
     process.exit(1);
 }
 

@@ -6,6 +6,8 @@
  * Everything here is a pure function of text. No fs, no process, no exit.
  */
 
+import ts from 'typescript';
+
 /**
  * Every backtick literal in a file that contains a tag — i.e. the inline templates.
  *
@@ -178,6 +180,54 @@ export const TEMPLATE_ATTR_RE = /(?<=[\s[(])(p[A-Z][a-zA-Z0-9]*)(?=[=\])\s/>])/g
  * names reached the published API.
  */
 export const SIGNAL_PROP_RE = /\b(p[A-Z][a-zA-Z0-9]*)\s*=\s*(?:input|output|model)\b/g;
+
+/**
+ * Every string literal in a file whose whole value is one of `names`, compared in lower case:
+ * a PrimeNG directive's attribute name kept as a bare string (#363). Table counted its headers
+ * with `ɵindexWithinGroup(el, 'preorderablecolumn')` while the headers carried
+ * `aglreorderablecolumn`, so column reordering never worked in any release before 22.6.31. The
+ * groups that read attribute names knew four DOM methods by name; this reads the literal
+ * wherever it is, so a helper nobody listed is covered too.
+ *
+ * Read from the TypeScript syntax tree, so a name quoted in a comment is not a finding.
+ *
+ * One position is not read: an operand of `===`, `!==`, `==` or `!=`. Upstream has exactly one
+ * such literal, `key === 'pBind'` in `DomHandler.setAttributes`, and it is a key the caller writes
+ * in the map it passes, not a name read from the document.
+ *
+ * A file is parsed only when one of the names stands between quotes somewhere in it: a name is
+ * letters and digits only, so a literal holding one is always written that way. Three files in 982
+ * pass that test, which keeps the gate under a second.
+ *
+ * Returns [{name, index, callee, argument, property}]. `callee` is the name of the function the
+ * literal is argument number `argument` of, `property` the key it is the value of, so the caller
+ * can leave the ones another group already reports.
+ */
+const EQUALITY = new Set([ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsToken]);
+
+const QUOTED_WORD_RE = /(['"`])([a-zA-Z0-9]+)\1/g;
+
+export function attributeNameLiterals(text, names) {
+    const hits = [];
+    if (![...text.matchAll(QUOTED_WORD_RE)].some((m) => names.has(m[2].toLowerCase()))) return hits;
+    const source = ts.createSourceFile('scan.ts', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const visit = (node) => {
+        if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+            const parent = node.parent;
+            const compared = ts.isBinaryExpression(parent) && EQUALITY.has(parent.operatorToken.kind);
+            if (names.has(node.text.toLowerCase()) && !compared) {
+                const argument = ts.isCallExpression(parent) ? parent.arguments.indexOf(node) : -1;
+                const call = argument >= 0 ? parent.expression : undefined;
+                const callee = call && (ts.isIdentifier(call) ? call.text : ts.isPropertyAccessExpression(call) ? call.name.text : undefined);
+                const property = ts.isPropertyAssignment(parent) && parent.initializer === node && ts.isIdentifier(parent.name) ? parent.name.text : undefined;
+                hits.push({ name: node.text, index: node.getStart(source), callee, argument, property });
+            }
+        }
+        ts.forEachChild(node, visit);
+    };
+    visit(source);
+    return hits;
+}
 
 /**
  * The declared regions where a PrimeTek brand string is not a defect.
