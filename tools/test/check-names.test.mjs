@@ -273,9 +273,9 @@ test('the attribute-name net says where a hit sits, so the groups that report it
 test('a #363 leftover put back into the real table.ts is caught', () => {
     const declared = new Set();
     const walk = (dir) => {
-        for (const name of readdirSync(dir)) {
-            const p = join(dir, name);
-            if (statSync(p).isDirectory()) walk(p);
+        for (const entry of readdirSync(dir, { withFileTypes: true })) {
+            const p = join(dir, entry.name);
+            if (entry.isDirectory()) walk(p);
             else if (p.endsWith('.ts')) for (const m of readFileSync(p, 'utf8').matchAll(/selector:\s*(['"])([^'"]+)\1/g)) for (const a of m[2].matchAll(/\[agl([A-Za-z0-9]+)/g)) declared.add('p' + a[1].toLowerCase());
         }
     };
