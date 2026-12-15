@@ -189,6 +189,12 @@ function record(entries) {
             ...(previous.entries?.[key]?.note ? { note: previous.entries[key].note } : {})
         };
     }
+    // An entry upstream reworded or withdrew is no longer on the page, so its key is gone too, and
+    // a record rebuilt from the page alone dropped its note: the measurement made here, kept nowhere
+    // else (five 22.1.5 notes, 2026-12-15). A noted entry stays, marked as off the page.
+    for (const [key, value] of Object.entries(previous.entries ?? {})) {
+        if (!(key in next.entries) && value.note) next.entries[key] = { ...value, offPage: true };
+    }
     writeFileSync(SEEN, `${JSON.stringify(next, null, 4)}\n`);
     return Object.keys(next.entries).length;
 }

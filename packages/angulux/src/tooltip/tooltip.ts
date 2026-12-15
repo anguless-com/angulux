@@ -1,6 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
-import { booleanAttribute, computed, Directive, effect, ElementRef, inject, InjectionToken, input, Input, NgModule, NgZone, numberAttribute, SimpleChanges, TemplateRef, ViewContainerRef } from '@angular/core';
-import { appendChild, createElement, findSingle, getOuterHeight, getOuterWidth, getViewport, getWindowScrollLeft, getWindowScrollTop, hasClass, removeChild, uuid } from '@anguless/angulux-utils';
+import { booleanAttribute, computed, Directive, effect, ElementRef, EmbeddedViewRef, inject, InjectionToken, input, Input, NgModule, NgZone, numberAttribute, SimpleChanges, TemplateRef, ViewContainerRef } from '@angular/core';
+import { appendChild, createElement, findSingle, getOuterHeight, getOuterWidth, getViewport, getWindowScrollLeft, getWindowScrollTop, hasClass, uuid } from '@anguless/angulux-utils';
 import { TooltipOptions } from '@anguless/angulux/api';
 import { BaseComponent } from '@anguless/angulux/basecomponent';
 import { BindModule } from '@anguless/angulux/bind';
@@ -127,7 +127,8 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
      */
     @Input({ transform: booleanAttribute }) autoHide: boolean = false;
     /**
-     * Automatically adjusts the element position when there is not enough space on the selected position.
+     * Sizes the tooltip to its content (`width: fit-content`). Set to false to size it from a style
+     * class instead. A tooltip without room in the selected position always moves to another.
      * @group Props
      */
     @Input({ transform: booleanAttribute }) fitContent: boolean = true;
@@ -164,8 +165,8 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
      */
     @Input() tooltipOptions: TooltipOptions | undefined;
     /**
-     * Target element to attach the overlay, valid values are "body" or a local ng-template variable of another element (note: use binding with brackets for template variables, e.g. [appendTo]="mydiv" for a div element having #mydiv as variable name).
-     * @defaultValue 'self'
+     * Target element to attach the overlay, valid values are "body", "self" or "target" (the target element itself), a selector, or a local ng-template variable of another element (note: use binding with brackets for template variables, e.g. [appendTo]="mydiv" for a div element having #mydiv as variable name).
+     * @defaultValue 'body'
      * @group Props
      */
     appendTo = input<HTMLElement | ElementRef | TemplateRef<any> | 'self' | 'body' | null | undefined | any>(undefined);
@@ -185,6 +186,9 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
 
     /** The pending wait for a dialog's opening animation, so a tooltip removed meanwhile is not shown. */
     private showToken = 0;
+
+    /** The view of template content, destroyed with the tooltip. Each show left one behind (upstream 22.1.6). */
+    private contentView: EmbeddedViewRef<unknown> | null = null;
 
     private targetKeydownListener: Nullable<() => void>;
 
@@ -261,14 +265,10 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
         private viewContainer: ViewContainerRef
     ) {
         super();
-        effect(() => {
-            const pt = this.ptTooltip() || this.pTooltipPT();
-            pt && this.directivePT.set(pt);
-        });
-
-        effect(() => {
-            this.pTooltipUnstyled() && this.directiveUnstyled.set(this.pTooltipUnstyled());
-        });
+        // Set whatever the value, so switching either off takes effect: a falsy value was skipped,
+        // and the tooltip stayed unstyled or kept the pass-through (upstream 22.1.6).
+        effect(() => this.directivePT.set(this.ptTooltip() || this.pTooltipPT()));
+        effect(() => this.directiveUnstyled.set(this.pTooltipUnstyled()));
     }
 
     onAfterViewInit() {
@@ -384,20 +384,20 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
             this.setOption({ id: simpleChange.id.currentValue });
         }
 
+        // An open tooltip takes new options in place. A deactivate() came first, so every change
+        // closed it, and one at creation started a hide timer before the directive was initialised
+        // (upstream 22.1.6).
         if (simpleChange.tooltipOptions) {
             this.setOption(simpleChange.tooltipOptions.currentValue ?? {});
-            this.deactivate();
 
             if (this.active) {
-                if (this.getOption('tooltipLabel')) {
-                    if (this.container && this.container.offsetParent) {
-                        this.updateText();
-                        this.align();
-                    } else {
-                        this.show();
-                    }
-                } else {
-                    this.hide();
+                if (!this.getOption('tooltipLabel') || this.getOption('disabled')) {
+                    this.deactivate();
+                } else if (this.container?.offsetParent) {
+                    this.updateText();
+                    this.align();
+                } else if (!this.showTimeout) {
+                    this.show();
                 }
             }
         }
@@ -414,12 +414,10 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
     }
 
     onMouseLeave(e: MouseEvent) {
-        if (!this.isAutoHide()) {
-            const valid = hasClass(e.relatedTarget as any, 'p-tooltip') || hasClass(e.relatedTarget as any, 'p-tooltip-text') || hasClass(e.relatedTarget as any, 'p-tooltip-arrow');
-            !valid && this.deactivate();
-        } else {
-            this.deactivate();
-        }
+        // Moving onto a persistent tooltip keeps it. Tested by containment: class names missed an
+        // unstyled tooltip, which carries none, and an element inside template content (upstream 22.1.6).
+        const to = e.relatedTarget;
+        if (this.isAutoHide() || !(to instanceof Node && this.container?.contains(to))) this.deactivate();
     }
 
     onTouchStart(e: TouchEvent) {
@@ -519,8 +517,7 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
                     // Escape from inside a persistent tooltip returns focus to the target it belongs to.
                     const returnFocus = !!this.container?.contains(document.activeElement);
                     const target = this.describedTarget;
-                    this.deactivate();
-                    this.documentEscapeListener?.();
+                    this.close();
                     returnFocus && target.focus();
                 });
             }
@@ -547,6 +544,16 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
         }
     }
 
+    /**
+     * Close at once, whatever hideDelay says. Escape waited for the delay (WCAG 1.4.13 asks for
+     * dismissal), and a resize hid the tooltip without ending the hover, so the next hover did not
+     * show it (upstream 22.1.6).
+     */
+    private close() {
+        this.deactivate();
+        this.container && this.hide();
+    }
+
     create() {
         if (this.container) {
             this.clearHideTimeout();
@@ -568,9 +575,11 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
 
         this.container.appendChild(this.tooltipText);
 
-        if (this.getOption('appendTo') === 'body') document.body.appendChild(this.container);
-        else if (this.getOption('appendTo') === 'target') appendChild(this.container, this.el.nativeElement);
-        else appendChild(this.getOption('appendTo'), this.container);
+        // 'self' and 'target' are the target element. Both threw on hover: the shared helper read
+        // 'self' as a selector, and 'target' had its two arguments swapped (upstream 22.1.6).
+        const appendTo = this.getOption('appendTo');
+        if (appendTo === 'self' || appendTo === 'target') this.el.nativeElement.appendChild(this.container);
+        else appendChild(appendTo, this.container);
 
         this.container.style.display = 'none';
 
@@ -777,10 +786,13 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
 
     updateText() {
         const content = this.getOption('tooltipLabel');
+        this.destroyContentView();
         if (content && typeof (content as TemplateRef<any>).createEmbeddedView === 'function') {
-            const embeddedViewRef = this.viewContainer.createEmbeddedView(content);
-            embeddedViewRef.detectChanges();
-            embeddedViewRef.rootNodes.forEach((node) => this.tooltipText.appendChild(node));
+            // Created in the Angular zone, so a click in the content runs change detection in a zone
+            // app. Hover listeners run outside it, and so did the content's own (upstream 22.1.6).
+            const view = (this.contentView = this.zone.run(() => this.viewContainer.createEmbeddedView(content)));
+            view.detectChanges();
+            this.tooltipText.replaceChildren(...view.rootNodes);
         } else if (this.getOption('escape')) {
             // textContent, not innerHTML: under require-trusted-types-for even an empty string needs
             // TrustedHTML, so every tooltip threw in such an app (upstream 22.1.5). With escape false
@@ -789,6 +801,11 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
         } else {
             this.tooltipText.innerHTML = content;
         }
+    }
+
+    private destroyContentView() {
+        this.contentView?.destroy();
+        this.contentView = null;
     }
 
     align() {
@@ -809,16 +826,19 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
         }
     }
 
+    /**
+     * Where the target is, in the coordinates the tooltip is placed in: the page, or the positioned
+     * element the tooltip is appended inside. Appended to an element, it was placed as if the target
+     * stood at that element's corner (upstream 22.1.6).
+     */
     getHostOffset() {
-        if (this.getOption('appendTo') === 'body' || this.getOption('appendTo') === 'target') {
-            let offset = this.el.nativeElement.getBoundingClientRect();
-            let targetLeft = offset.left + getWindowScrollLeft();
-            let targetTop = offset.top + getWindowScrollTop();
-
-            return { left: targetLeft, top: targetTop };
-        } else {
-            return { left: 0, top: 0 };
+        const { left, top } = this.el.nativeElement.getBoundingClientRect();
+        const parent = this.container?.offsetParent as HTMLElement | null;
+        if (parent && parent !== document.body) {
+            const box = parent.getBoundingClientRect();
+            return { left: left - box.left - parent.clientLeft + parent.scrollLeft, top: top - box.top - parent.clientTop + parent.scrollTop };
         }
+        return { left: left + getWindowScrollLeft(), top: top + getWindowScrollTop() };
     }
 
     /**
@@ -956,7 +976,7 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
     }
 
     onWindowResize(e: Event) {
-        this.hide();
+        this.close();
     }
 
     bindDocumentResizeListener() {
@@ -977,7 +997,7 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
         if (!this.scrollHandler) {
             this.scrollHandler = new ConnectedOverlayScrollHandler(this.el.nativeElement, () => {
                 if (this.container) {
-                    this.hide();
+                    this.close();
                 }
             });
         }
@@ -1018,11 +1038,9 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
         this.undescribe();
         this.unbindKeyboardListeners();
 
-        if (this.container && this.container.parentElement) {
-            if (this.getOption('appendTo') === 'body') document.body.removeChild(this.container);
-            else if (this.getOption('appendTo') === 'target') this.el.nativeElement.removeChild(this.container);
-            else removeChild(this.getOption('appendTo'), this.container);
-        }
+        // Removed from wherever it is. A selector in appendTo threw here, and the tooltip stayed (upstream 22.1.6).
+        this.container?.remove();
+        this.destroyContentView();
 
         this.unbindDocumentResizeListener();
         this.unbindScrollListener();
