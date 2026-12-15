@@ -216,7 +216,8 @@ test('--record writes digest keys, and a hand-written note survives the next rec
 
     run(['--from', FIXTURE, '--record']);
     const first = JSON.parse(readFileSync(scratch, 'utf8'));
-    const keys = Object.keys(first.entries);
+    // The real register's noted entries stay, off this page; the fixture's nine are on it.
+    const keys = Object.keys(first.entries).filter((k) => !first.entries[k].offPage);
     assert.equal(keys.length, 9);
     for (const key of keys) assert.match(key, /^9\.\d\.0 · [A-Za-z0-9]+ · [0-9a-f]{12}$/);
 
@@ -227,4 +228,25 @@ test('--record writes digest keys, and a hand-written note survives the next rec
     run(['--from', FIXTURE, '--record']);
     const second = JSON.parse(readFileSync(scratch, 'utf8'));
     assert.equal(second.entries[noted].note, 'reproduced against our table, ours paginates correctly');
+});
+
+test('--record keeps a noted entry that is no longer on the page, and drops an unnoted one', (t) => {
+    // Upstream rewords its changelog: five 22.1.5 entries changed digest on 2026-12-15, and a
+    // record rebuilt from the page alone would have dropped the notes of what was measured here.
+    const scratch = join(repoRoot, 'tools/upstream/seen.json');
+    const before = readFileSync(scratch, 'utf8');
+    t.after(() => writeFileSync(scratch, before));
+
+    const gone = '8.0.0 · Table · 000000000001';
+    const bare = '8.0.0 · Table · 000000000002';
+    writeFileSync(
+        scratch,
+        `${JSON.stringify({ source: ALLOWED, entries: { [gone]: { verdict: VERDICTS.follow, module: 'table', note: 'measured here' }, [bare]: { verdict: VERDICTS.follow, module: 'table' } } }, null, 4)}\n`
+    );
+
+    run(['--from', FIXTURE, '--record']);
+    const after = JSON.parse(readFileSync(scratch, 'utf8'));
+    assert.deepEqual(after.entries[gone], { verdict: VERDICTS.follow, module: 'table', note: 'measured here', offPage: true });
+    assert.equal(after.entries[bare], undefined, 'nothing to keep without a note');
+    assert.equal(Object.values(after.entries).filter((e) => !e.offPage).length, 9, 'the page itself is recorded as before');
 });

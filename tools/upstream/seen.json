@@ -421,7 +421,8 @@
         "22.1.5 · Tooltip · f0c146d390bd": {
             "verdict": "follow",
             "module": "tooltip",
-            "note": "REPRODUCED 2026-11-17: with autoHide false and a link in the content, Tab from the target went past the tooltip, which is appended to the body, and the target blur hid it first. FIXED 2026-11-17 under Constitution P3.c (v1.5.0): no API change, red before and green after in the same pull request: Tab from the target moves into the tooltip, Tab past its last link goes on to what follows the target and closes it, Shift+Tab goes back, Escape returns focus to the target, and a blur into the tooltip does not hide it (e2e/upstream-repro-22-1-5.spec.ts)."
+            "note": "Reworded upstream by 2026-12-15, now 22.1.5 · Tooltip · 6cef11d5560e. REPRODUCED 2026-11-17: with autoHide false and a link in the content, Tab from the target went past the tooltip, which is appended to the body, and the target blur hid it first. FIXED 2026-11-17 under Constitution P3.c (v1.5.0): no API change, red before and green after in the same pull request: Tab from the target moves into the tooltip, Tab past its last link goes on to what follows the target and closes it, Shift+Tab goes back, Escape returns focus to the target, and a blur into the tooltip does not hide it (e2e/upstream-repro-22-1-5.spec.ts).",
+            "offPage": true
         },
         "22.1.5 · Tooltip · c9049c8a51d7": {
             "verdict": "follow",
@@ -491,7 +492,8 @@
         "22.1.5 · Tooltip · cf2ad3b76c2e": {
             "verdict": "follow",
             "module": "tooltip",
-            "note": "REPRODUCED 2026-11-17: inside a dialog the tooltip waited a fixed 100 ms and started its fade at once, so it appeared already 40% opaque. FIXED 2026-11-17 under Constitution P3.c (v1.5.0): no API change, red before and green after in the same pull request: it waits only for animations still running on the dialog and starts the fade when it is shown; in an open dialog it showed after 45 ms at opacity 0, the same as outside (e2e/upstream-repro-22-1-5.spec.ts)."
+            "note": "Reworded upstream by 2026-12-15, now 22.1.5 · Tooltip · c54a47faff4c. REPRODUCED 2026-11-17: inside a dialog the tooltip waited a fixed 100 ms and started its fade at once, so it appeared already 40% opaque. FIXED 2026-11-17 under Constitution P3.c (v1.5.0): no API change, red before and green after in the same pull request: it waits only for animations still running on the dialog and starts the fade when it is shown; in an open dialog it showed after 45 ms at opacity 0, the same as outside (e2e/upstream-repro-22-1-5.spec.ts).",
+            "offPage": true
         },
         "22.1.5 · Tooltip · 317f5de38a61": {
             "verdict": "follow",
@@ -536,7 +538,8 @@
         "22.1.5 · Tooltip · e01a65081be6": {
             "verdict": "follow",
             "module": "tooltip",
-            "note": "REPRODUCED 2026-11-17: under require-trusted-types-for no tooltip showed at all, because updateText() cleared the text with innerHTML = '', which needs TrustedHTML even when empty. FIXED 2026-11-17 under Constitution P3.c (v1.5.0): no API change, red before and green after in the same pull request: escaped content is set with textContent. With escape false the content is HTML by request, and a TrustedHTML value from the app's own policy works (e2e/upstream-repro-22-1-5.spec.ts)."
+            "note": "Reworded upstream by 2026-12-15, now 22.1.5 · Tooltip · f801b7f980e1. REPRODUCED 2026-11-17: under require-trusted-types-for no tooltip showed at all, because updateText() cleared the text with innerHTML = '', which needs TrustedHTML even when empty. FIXED 2026-11-17 under Constitution P3.c (v1.5.0): no API change, red before and green after in the same pull request: escaped content is set with textContent. With escape false the content is HTML by request, and a TrustedHTML value from the app's own policy works (e2e/upstream-repro-22-1-5.spec.ts).",
+            "offPage": true
         },
         "22.1.5 · Tooltip · 6a23868c3db3": {
             "verdict": "follow",
@@ -566,7 +569,8 @@
         "22.1.5 · Select · 21c5dbd2d839": {
             "verdict": "follow",
             "module": "select",
-            "note": "Does NOT reproduce 2026-11-17: with options carrying both name and label and optionLabel=\"name\", the shown label, the filter, type-ahead and the editable input all used name (e2e/upstream-repro-select.spec.ts)."
+            "note": "Withdrawn from the page by 2026-12-15; no entry replaces it. Does NOT reproduce 2026-11-17: with options carrying both name and label and optionLabel=\"name\", the shown label, the filter, type-ahead and the editable input all used name (e2e/upstream-repro-select.spec.ts).",
+            "offPage": true
         },
         "22.1.5 · Select · 1ad94b322872": {
             "verdict": "follow",
@@ -611,7 +615,8 @@
         "22.1.5 · Select · b7ee131b5378": {
             "verdict": "follow",
             "module": "select",
-            "note": "Does NOT reproduce 2026-11-17: in a lazy virtual-scroll Select, typing in the filter scrolled the list back to the top and emitted onLazyLoad (1 before, 2 after) (e2e/upstream-repro-select.spec.ts)."
+            "note": "Reworded upstream by 2026-12-15 and moved to Scroller, now 22.1.5 · Scroller · 432044614aaf. Does NOT reproduce 2026-11-17: in a lazy virtual-scroll Select, typing in the filter scrolled the list back to the top and emitted onLazyLoad (1 before, 2 after) (e2e/upstream-repro-select.spec.ts).",
+            "offPage": true
         },
         "22.1.4 · Select · 267ddf0fadfc": {
             "verdict": "follow",
@@ -827,6 +832,161 @@
             "verdict": "follow",
             "module": "select",
             "note": "REPRODUCED 2026-11-17 for readonly, on the CI runner: clicking the clear icon emptied a read-only Select. With loading the value stayed in both runs. FIXED 2026-11-17 under Constitution P3.c (v1.5.0): no API change, red before and green after in the same pull request: a read-only Select shows no clear icon, and clear() from the icon does nothing while readonly or loading (e2e/upstream-repro-select.spec.ts)."
+        },
+        "22.1.6 · Tooltip · a663aa62558f": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "Not taken on 22.x: Constitution P3.c condition 1, a newly exported type name is public API. Checked 2026-12-15: the pass-through types are already exported from @anguless/angulux/types/tooltip (TooltipPassThroughOptions, TooltipPassThrough) and so is the TooltipClasses enum; the position and event unions are written inline on the inputs and have no name. Waits for the Angular 23 round."
+        },
+        "22.1.6 · Tooltip · ef538200a520": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "Checked 2026-12-15 against OUR docblocks, not their site. Two were wrong. appendTo said @defaultValue 'self' while the code appends to the body; it now says 'body' and names the values the code accepts. fitContent said it adjusts the position when there is no room, which happens whatever its value; the code has always set width: fit-content, and false is how a style class sets the width instead (measured: style width fit-content with true, none with false, and both moved to the left without room). The docblock now says what the code does, and the behaviour is unchanged, because changing what false does would take that way out of apps that use it. The other Tooltip docblocks match the code."
+        },
+        "22.1.6 · Tooltip · 87d44c987d76": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "REPRODUCED 2026-12-15: five shows of template content created five instances of a component inside it and destroyed none; each view stayed in the target's view container. FIXED 2026-12-15 under Constitution P3.c (v1.5.0): no API change, red before and green after in the same pull request: the view is destroyed with the tooltip, and replaced when the content is updated in place; five shows now create 5 and destroy 5 (e2e/upstream-repro-22-1-6.spec.ts)."
+        },
+        "22.1.6 · Tooltip · 232974394226": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "Their showcase demo. Nothing of it is in the library, and the angulux showcase Tooltip page is our own."
+        },
+        "22.1.6 · Showcase · 162ca9b40de9": {
+            "verdict": "out-of-reach",
+            "module": null,
+            "note": "Their site. Nothing here."
+        },
+        "22.1.6 · License · 447526c8cf37": {
+            "verdict": "out-of-reach",
+            "module": null,
+            "note": "Their commercial license manager. angulux ships no license key or banner (Constitution P1)."
+        },
+        "22.1.6 · Tooltip · 0aee971c6144": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "REPRODUCED 2026-12-15: with hideDelay 1500, Escape closed the tooltip after 1789 ms. WCAG 1.4.13 asks that it can be dismissed. FIXED 2026-12-15 under Constitution P3.c (v1.5.0): no API change, red before and green after in the same pull request: Escape closes at once, measured 6 ms (e2e/upstream-repro-22-1-6.spec.ts)."
+        },
+        "22.1.6 · Tooltip · f7d0bdd8b49c": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "REPRODUCED 2026-12-15: replacing tooltipOptions while the tooltip showed removed it (0 tooltips after the change), because onChanges called deactivate() before the branch that updates an open tooltip, which could then never run. FIXED 2026-12-15 under Constitution P3.c (v1.5.0): no API change, red before and green after in the same pull request: an open tooltip stays and takes the new options in place (new style class applied, same text); one with no label or disabled closes (e2e/upstream-repro-22-1-6.spec.ts)."
+        },
+        "22.1.6 · Tooltip · d608fa9434b9": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "REPRODUCED 2026-12-15 on the zone page (apps/verify/src/upstream-zone.ts): a click on a button inside template content left the count it changes at 0, because the content view was created from a hover listener that runs outside the Angular zone, and its own listeners ran there too. FIXED 2026-12-15 under Constitution P3.c (v1.5.0): no API change, red before and green after in the same pull request: the content view is created in the Angular zone; the count shows 1 after one click. In a zoneless app NgZone.run only calls the function (e2e/upstream-repro-22-1-6.spec.ts)."
+        },
+        "22.1.6 · Tooltip · c1c0fcd654ec": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "REPRODUCED 2026-12-15 for a resize, NOT for a scroll: with the pointer moved onto the tooltip, a resize hid it without ending the hover, so hovering the target again showed nothing (0); after a scroll it showed (1). FIXED 2026-12-15 under Constitution P3.c (v1.5.0): no API change, red before and green after in the same pull request: a resize and a scroll close the tooltip as Escape does, ending the hover; both now show it again (e2e/upstream-repro-22-1-6.spec.ts)."
+        },
+        "22.1.6 · Tooltip · 747a38940807": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "REPRODUCED 2026-12-15: creating three tooltips with a 4321 ms hideDelay (two as an input beside tooltipDisabled, one through tooltipOptions) started one 4321 ms hide timer. Read in the code: the deactivate() a tooltipOptions change called in onChanges, which runs before ngOnInit. FIXED 2026-12-15 under Constitution P3.c (v1.5.0): no API change, red before and green after in the same pull request: options change an open tooltip only, so creating three tooltips starts no timer (e2e/upstream-repro-22-1-6.spec.ts)."
+        },
+        "22.1.6 · Tooltip · 1d87a79e3989": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "Does NOT reproduce 2026-12-15: tooltipOptions { id } becomes the id of the tooltip and the target's aria-describedby (since the 22.1.5 aria-describedby fix). Kept as a passing test in e2e/upstream-repro-22-1-6.spec.ts."
+        },
+        "22.1.6 · Tooltip · 0b107512fd55": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "REPRODUCED 2026-12-15, both: after pTooltipUnstyled went from true to false the next tooltip was still unstyled (class p-tooltip-bottom only), and after pTooltipPT went to undefined it kept the pass-through class. The effects set the value only when it was truthy. FIXED 2026-12-15 under Constitution P3.c (v1.5.0): no API change, red before and green after in the same pull request: they set it whatever it is, so the next tooltip is styled again and drops the class (e2e/upstream-repro-22-1-6.spec.ts)."
+        },
+        "22.1.6 · Tooltip · ca8377ab19a3": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "REPRODUCED 2026-12-15: moving from the target onto an unstyled persistent tooltip closed it (0 tooltips with the pointer on it), because mouseleave recognised the tooltip by its theme class names, which an unstyled tooltip does not carry; the same test also missed any element inside template content. FIXED 2026-12-15 under Constitution P3.c (v1.5.0): no API change, red before and green after in the same pull request: the tooltip is recognised by containment; it stays (1) (e2e/upstream-repro-22-1-6.spec.ts)."
+        },
+        "22.1.6 · Tooltip · a855bfa99cce": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "Does NOT reproduce 2026-12-15: creating 1000 elements took 16.9 ms plain, 34.5 ms with aglTooltip and 46.9 ms with the aglButton directive (medians of 3), so a tooltip costs about 18 µs over a plain element, less than a directive with styles. Kept in e2e/upstream-repro-22-1-6.spec.ts with a bound of 100 ms over plain."
+        },
+        "22.1.6 · Tooltip · 2989c7db4028": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "Measured 2026-12-15: placement does not ignore fitContent here; fitContent was never about placement. With true the tooltip keeps width: fit-content after it is placed, with false it has no inline width, and both move to the left when there is no room on the right. What was wrong was our docblock, which described position adjustment: corrected under the 22.1.6 docs entry, behaviour unchanged. Kept as a passing test in e2e/upstream-repro-22-1-6.spec.ts."
+        },
+        "22.1.6 · Tooltip · c65d3abc1458": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "REPRODUCED 2026-12-15: appendTo self threw \"Cannot append ... to self\" on hover and nothing showed, because the shared helper read 'self' as a selector. FIXED 2026-12-15 under Constitution P3.c (v1.5.0): no API change, red before and green after in the same pull request: self and target append to the target element; the tooltip shows below it, centred, with no error (e2e/upstream-repro-22-1-6.spec.ts)."
+        },
+        "22.1.6 · Tooltip · 61d0b45b6ef5": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "REPRODUCED 2026-12-15: appendTo target threw \"Cannot append [object HTMLButtonElement] to [object HTMLDivElement]\" on hover: the two arguments were swapped. FIXED 2026-12-15 under Constitution P3.c (v1.5.0): no API change, red before and green after in the same pull request: it appends to the target, shows below it and goes away with no error (e2e/upstream-repro-22-1-6.spec.ts)."
+        },
+        "22.1.6 · Tooltip · 9daf206b0be6": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "REPRODUCED 2026-12-15: with appendTo a selector the tooltip showed, but hiding threw \"Cannot remove ... from #append-box\" (the remove helper does not read selectors) and the tooltip stayed (1 left after the pointer went away). FIXED 2026-12-15 under Constitution P3.c (v1.5.0): no API change, red before and green after in the same pull request: the tooltip removes itself from wherever it is; 0 left, no error (e2e/upstream-repro-22-1-6.spec.ts)."
+        },
+        "22.1.6 · Tooltip · ff8b25ecb3f0": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "REPRODUCED 2026-12-15: appended to a positioned element of the page, the tooltip landed 32 px left of and 32 px above where the same tooltip appended to the body sits, because the target was placed at 0,0 of that element. FIXED 2026-12-15 under Constitution P3.c (v1.5.0): no API change, red before and green after in the same pull request: the target is measured in the coordinates of the element the tooltip is placed in; the offset matches the body case within 0.1 px (e2e/upstream-repro-22-1-6.spec.ts)."
+        },
+        "22.1.6 · Tooltip · c81b55a6c85d": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "Does NOT reproduce 2026-12-15: an angulux tooltip is never shifted; it is centred on its target or moved to another side. The arrow was 0.23, 0 and 0 px off the target centre above a narrow target, below a wide one, and moved to the right at the window edge. Kept as passing tests in e2e/upstream-repro-22-1-6.spec.ts."
+        },
+        "22.1.6 · Table · b5c35cc35321": {
+            "verdict": "follow",
+            "module": "table",
+            "note": "Does NOT reproduce 2026-12-15: a lazy table with a paginator restoring page 3, a descending sort and (variant) a column filter emitted onLazyLoad once at start, carrying first 20, sortField name, sortOrder -1 and the filter, and showed page 3; the same with the value bound to [] or undefined. Kept as passing tests in e2e/upstream-repro-22-1-6.spec.ts."
+        },
+        "22.1.6 · AutoComplete · 087a3881584b": {
+            "verdict": "attic",
+            "module": "autocomplete",
+            "note": "Parked in attic/; matters only if AutoComplete is promoted."
+        },
+        "22.1.6 · TreeSelect · 84095256f7ac": {
+            "verdict": "attic",
+            "module": "treeselect",
+            "note": "Parked in attic/; matters only if TreeSelect is promoted."
+        },
+        "22.1.6 · ContextMenu · 468d6cbf5b03": {
+            "verdict": "attic",
+            "module": "contextmenu",
+            "note": "Parked in attic/; matters only if ContextMenu is promoted. The shipped ProgressBar with the same report is fixed."
+        },
+        "22.1.6 · MegaMenu · 468d6cbf5b03": {
+            "verdict": "attic",
+            "module": "megamenu",
+            "note": "Parked in attic/; matters only if MegaMenu is promoted. The shipped ProgressBar with the same report is fixed."
+        },
+        "22.1.6 · ProgressBar · 468d6cbf5b03": {
+            "verdict": "follow",
+            "module": "progressbar",
+            "note": "Does NOT reproduce: fixed here 2026-11-18, found on our docs page (progressbar.spec.ts: the value with its unit goes in aria-valuetext, no aria-level). Measured again 2026-12-15 in Chrome: aria-valuenow 40, no aria-level (e2e/upstream-repro-22-1-6.spec.ts)."
+        },
+        "22.1.5 · Tooltip · 6cef11d5560e": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "The 22.1.5 entry recorded as 22.1.5 · Tooltip · f0c146d390bd, reworded upstream (now an enhancement that documents the limit). Here the content IS reachable with the keyboard: REPRODUCED and FIXED 2026-11-17, see that note (e2e/upstream-repro-22-1-5.spec.ts)."
+        },
+        "22.1.5 · Scroller · 432044614aaf": {
+            "verdict": "follow",
+            "module": "scroller",
+            "note": "The 22.1.5 entry recorded as 22.1.5 · Select · b7ee131b5378 (a filtered lazy Select), reworded upstream and moved to Scroller. Does NOT reproduce, measured again on the Scroller itself 2026-12-15: going from 100 items to 20 emitted onLazyLoad again (first 0, last 15). Kept as a passing test in e2e/upstream-repro-22-1-6.spec.ts; the Select case stays in e2e/upstream-repro-select.spec.ts."
+        },
+        "22.1.5 · Tooltip · c54a47faff4c": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "The 22.1.5 entry recorded as 22.1.5 · Tooltip · cf2ad3b76c2e, reworded upstream. REPRODUCED and FIXED 2026-11-17, see that note (e2e/upstream-repro-22-1-5.spec.ts)."
+        },
+        "22.1.5 · Tooltip · f801b7f980e1": {
+            "verdict": "follow",
+            "module": "tooltip",
+            "note": "The 22.1.5 entry recorded as 22.1.5 · Tooltip · e01a65081be6, reworded upstream. REPRODUCED and FIXED 2026-11-17, see that note (e2e/upstream-repro-22-1-5.spec.ts)."
         }
     }
 }

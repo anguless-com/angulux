@@ -1,7 +1,7 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "a5e7e2e3a15b95241a0457d9535d133d6d5112c8f94e3fd82bb0f3d92449b73f",
+        "sourceHash": "ff1afe584028ecef7786a8a611698f17725227b0885c98208cf9d02534e68b4f",
         "closureCount": 65
     },
     "modules": [
@@ -17119,7 +17119,7 @@
                             "name": "fitContent",
                             "field": "fitContent",
                             "type": "boolean",
-                            "description": "Automatically adjusts the element position when there is not enough space on the selected position.",
+                            "description": "Sizes the tooltip to its content (`width: fit-content`). Set to false to size it from a style\nclass instead. A tooltip without room in the selected position always moves to another.",
                             "group": "Props",
                             "default": null,
                             "defaultDeclared": false,
@@ -17185,9 +17185,9 @@
                             "name": "appendTo",
                             "field": "appendTo",
                             "type": "HTMLElement | ElementRef | TemplateRef<any> | 'self' | 'body' | null | undefined | any",
-                            "description": "Target element to attach the overlay, valid values are \"body\" or a local ng-template variable of another element (note: use binding with brackets for template variables, e.g. [appendTo]=\"mydiv\" for a div element having #mydiv as variable name).",
+                            "description": "Target element to attach the overlay, valid values are \"body\", \"self\" or \"target\" (the target element itself), a selector, or a local ng-template variable of another element (note: use binding with brackets for template variables, e.g. [appendTo]=\"mydiv\" for a div element having #mydiv as variable name).",
                             "group": "Props",
-                            "default": "'self'",
+                            "default": "'body'",
                             "defaultDeclared": true,
                             "deprecated": null,
                             "signal": true

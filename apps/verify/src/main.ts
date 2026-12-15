@@ -5,6 +5,7 @@ import { provideAngulux } from '@anguless/angulux/config';
 import { AppComponent } from './app';
 import { Upstream221 } from './upstream-22-1';
 import { Upstream2215 } from './upstream-22-1-5';
+import { Upstream2216 } from './upstream-22-1-6';
 import { UpstreamSelect } from './upstream-select';
 
 const path = location.pathname;
@@ -170,15 +171,17 @@ if (path.startsWith('/upstream-zone')) {
         )
         .catch((err) => console.error(err));
 } else {
-    /* `/upstream-22-1`, `/upstream-22-1-5` and `/upstream-select` are the upstream probe pages, one scenario per `?case=`,
+    /* `/upstream-22-1`, `/upstream-22-1-5`, `/upstream-22-1-6` and `/upstream-select` are the upstream probe pages, one scenario per `?case=`,
        so a table of two thousand rows is only built by the test that measures it. */
     const root = path.startsWith('/upstream-select')
         ? UpstreamSelect
-        : path.startsWith('/upstream-22-1-5')
-          ? Upstream2215
-          : path.startsWith('/upstream-22-1')
-            ? Upstream221
-            : AppComponent;
+        : path.startsWith('/upstream-22-1-6')
+          ? Upstream2216
+          : path.startsWith('/upstream-22-1-5')
+            ? Upstream2215
+            : path.startsWith('/upstream-22-1')
+              ? Upstream221
+              : AppComponent;
 
     /* Zoneless — the same mode the inherited spec suite runs in, and the one Angular 22 is
        moving toward by default. Running the verification app in a different mode than the specs

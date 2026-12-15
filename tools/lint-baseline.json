@@ -1097,7 +1097,7 @@
         },
         "packages/angulux/src/tooltip/tooltip.ts": {
             "@angular-eslint/prefer-inject": 2,
-            "@typescript-eslint/no-explicit-any": 17,
+            "@typescript-eslint/no-explicit-any": 14,
             "no-restricted-syntax/redundant-standalone": 1
         },
         "packages/angulux/src/treetable/treetable.spec.ts": {
