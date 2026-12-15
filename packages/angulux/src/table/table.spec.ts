@@ -3087,4 +3087,60 @@ describe('Table, the menu of a row filter', () => {
         document.activeElement!.dispatchEvent(enter);
         expect(enter.defaultPrevented).toBe(true);
     });
+
+    it('is a listbox of options, named, that marks the match mode in force as selected', async () => {
+        const list = overlay()!.querySelector('ul') as HTMLUListElement;
+        expect(list.getAttribute('role')).toBe('listbox');
+        expect(list.getAttribute('aria-label')).toBe('Filter Constraint');
+        const options = () => Array.from(list.querySelectorAll('[role="option"]')).map((li) => [li.textContent?.trim(), li.getAttribute('aria-selected')]);
+        expect(options()).toEqual([
+            ['Starts with', 'true'],
+            ['Contains', 'false'],
+            ['Not contains', 'false'],
+            ['Ends with', 'false'],
+            ['Equals', 'false'],
+            ['Not equals', 'false'],
+            ['No Filter', 'false']
+        ]);
+        expect(list.querySelector('[data-pc-section="filterconstraintseparator"]')!.getAttribute('role')).withContext('the separator is not an option').toBe('none');
+
+        (list.querySelectorAll('[role="option"]')[1] as HTMLElement).click();
+        await waitUntil(() => !overlay(), fixture);
+        (fixture.nativeElement.querySelector('agl-columnFilter agl-button button') as HTMLButtonElement).click();
+        await waitUntil(() => !!overlay() && overlay()!.contains(document.activeElement), fixture);
+        const chosen = Array.from(overlay()!.querySelectorAll('[aria-selected="true"]')).map((li) => li.textContent?.trim());
+        expect(chosen).toEqual(['Contains']);
+    });
+});
+
+@Component({
+    imports: [TableModule],
+    template: `
+        <agl-table [value]="products" [loading]="loading()">
+            <ng-template #body let-product>
+                <tr>
+                    <td>{{ product.name }}</td>
+                </tr>
+            </ng-template>
+        </agl-table>
+    `
+})
+class LoadingTableHost {
+    loading = signal(true);
+    products = [{ name: 'Laptop' }];
+}
+
+describe('Table, while it loads', () => {
+    it('says it is busy, and stops saying so once loaded', async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+        const fixture = TestBed.createComponent(LoadingTableHost);
+        await fixture.whenStable();
+        const table = fixture.nativeElement.querySelector('table') as HTMLTableElement;
+        expect(table.getAttribute('aria-busy')).toBe('true');
+
+        fixture.componentInstance.loading.set(false);
+        await fixture.whenStable();
+        expect(table.hasAttribute('aria-busy')).toBe(false);
+        fixture.destroy();
+    });
 });

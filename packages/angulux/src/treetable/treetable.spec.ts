@@ -560,6 +560,22 @@ describe('TreeTable', () => {
             expect(loadingDiv).toBeTruthy();
         });
 
+        it('says it is busy while loading, on the treegrid with or without a scroll area', async () => {
+            const busy = () => Array.from(fixture.nativeElement.querySelectorAll('table[role="treegrid"]') as NodeListOf<HTMLTableElement>).map((table) => table.getAttribute('aria-busy'));
+            for (const scrollable of [false, true]) {
+                component.scrollable = scrollable;
+                component.loading = true;
+                fixture.changeDetectorRef.markForCheck();
+                await fixture.whenStable();
+                expect(busy()).withContext(`scrollable ${scrollable}, loading`).toEqual(['true']);
+
+                component.loading = false;
+                fixture.changeDetectorRef.markForCheck();
+                await fixture.whenStable();
+                expect(busy()).withContext(`scrollable ${scrollable}, loaded`).toEqual([null]);
+            }
+        });
+
         it('should hide loading indicator when loading is false', async () => {
             component.loading = false;
             fixture.changeDetectorRef.markForCheck();

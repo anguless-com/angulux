@@ -1176,12 +1176,20 @@ test('Table, lazy loading: each page is asked for as the paginator is used from 
     const pager = (name: string) => demo.getByRole('button', { name, exact: true });
 
     await expect.poll(ids).toEqual(['1', '2', '3', '4', '5']);
+    await expect(demo.locator('table')).not.toHaveAttribute('aria-busy');
     expect(await axeViolations(page, 'agl-table-lazy-doc')).toEqual([]);
 
+    // While a page loads the table says it is busy, and stops saying so once the rows are in.
+    await demo.locator('table').evaluate((table) => {
+        const seen: (string | null)[] = [];
+        (window as unknown as { busy: (string | null)[] }).busy = seen;
+        new MutationObserver(() => seen.push(table.getAttribute('aria-busy'))).observe(table, { attributes: true, attributeFilter: ['aria-busy'] });
+    });
     await pager('Next Page').focus();
     await page.keyboard.press('Enter');
     await expect.poll(ids).toEqual(['6', '7', '8', '9', '10']);
     await expect(pager('Next Page')).toBeFocused();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { busy: (string | null)[] }).busy)).toEqual(['true', null]);
 
     await pager('3').focus();
     await page.keyboard.press('Enter');

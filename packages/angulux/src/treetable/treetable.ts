@@ -184,7 +184,7 @@ export class TreeTableService {
         </agl-paginator>
 
         <div [aglBind]="ptm('wrapper')" [class]="cx('wrapper')" *ngIf="!scrollable">
-            <table role="treegrid" [aglBind]="ptm('table')" #table [ngClass]="tableStyleClass" [ngStyle]="tableStyle">
+            <table role="treegrid" [aglBind]="ptm('table')" #table [ngClass]="tableStyleClass" [ngStyle]="tableStyle" [attr.aria-busy]="loading ? true : null">
                 <ng-container *ngTemplateOutlet="_colGroupTemplate(); context: { $implicit: columns }"></ng-container>
                 <thead role="rowgroup" [class]="cx('thead')" [aglBind]="ptm('thead')">
                     <ng-container *ngTemplateOutlet="_headerTemplate(); context: { $implicit: columns }"></ng-container>
@@ -455,6 +455,9 @@ export class TreeTable extends BaseComponent<TreeTablePassThrough> implements Bl
     @Input({ transform: booleanAttribute }) rowHover: boolean | undefined;
     /**
      * Displays a loader to indicate data load is in progress.
+     *
+     * While it is true the treegrid also carries `aria-busy="true"`, so assistive technology waits for the
+     * new rows rather than reading the old ones under the mask; upstream had only the mask.
      * @group Props
      */
     @Input({ transform: booleanAttribute }) loading: boolean | undefined;
@@ -2407,7 +2410,7 @@ export class TTBody extends BaseComponent {
         </ng-container>
 
         <ng-template #buildInItems let-items let-scrollerOptions="options">
-            <table role="treegrid" #scrollTable [aglBind]="ptm('table')" [class]="tt.tableStyleClass" [ngClass]="scrollerOptions.contentStyleClass" [ngStyle]="tt.tableStyle" [style]="scrollerOptions.contentStyle">
+            <table role="treegrid" #scrollTable [aglBind]="ptm('table')" [class]="tt.tableStyleClass" [ngClass]="scrollerOptions.contentStyleClass" [ngStyle]="tt.tableStyle" [style]="scrollerOptions.contentStyle" [attr.aria-busy]="tt.loading ? true : null">
                 <ng-container
                     *ngTemplateOutlet="frozen ? tt._frozenColGroupTemplate() || tt._colGroupTemplate() : tt._colGroupTemplate(); context: { $implicit: columns }"
                 ></ng-container>

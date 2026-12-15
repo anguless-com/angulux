@@ -301,7 +301,7 @@ function markRowsBeforeSelected(host: HTMLElement): void {
             </ng-container>
 
             <ng-template #buildInTable let-items let-scrollerOptions="options">
-                <table #table role="table" [class]="cn(cx('table'), tableStyleClass)" [aglBind]="ptm('table')" [style]="tableStyle" [attr.id]="id + '-table'">
+                <table #table role="table" [class]="cn(cx('table'), tableStyleClass)" [aglBind]="ptm('table')" [style]="tableStyle" [attr.id]="id + '-table'" [attr.aria-busy]="loading ? true : null">
                     <ng-container *ngTemplateOutlet="_colGroupTemplate(); context: { $implicit: scrollerOptions.columns }"></ng-container>
                     <thead role="rowgroup" #thead [class]="cx('thead')" [ngStyle]="sx('thead')" [aglBind]="ptm('thead')">
                         <ng-container
@@ -730,6 +730,9 @@ export class Table<RowData = any> extends BaseComponent<TablePassThrough> implem
     @Input({ transform: booleanAttribute }) reorderableColumns: boolean | undefined;
     /**
      * Displays a loader to indicate data load is in progress.
+     *
+     * While it is true the table also carries `aria-busy="true"`, so assistive technology waits for the
+     * new rows rather than reading the old ones under the mask; upstream had only the mask.
      * @group Props
      */
     @Input({ transform: booleanAttribute }) loading: boolean | undefined;
@@ -5601,7 +5604,7 @@ export class ReorderableRow extends BaseComponent {
                     (keydown.escape)="onEscape()"
                 >
                     <ng-container *ngTemplateOutlet="headerTemplate(); context: { $implicit: field }"></ng-container>
-                    <ul *ngIf="display === 'row'; else menu" [class]="cx('filterConstraintList')" [aglBind]="ptm('filterConstraintList')">
+                    <ul *ngIf="display === 'row'; else menu" [class]="cx('filterConstraintList')" [aglBind]="ptm('filterConstraintList')" role="listbox" [attr.aria-label]="filterConstraintAriaLabel">
                         <li
                             *ngFor="let matchMode of matchModes; let i = index"
                             (click)="onRowMatchModeChange(matchMode.value)"
@@ -5610,12 +5613,14 @@ export class ReorderableRow extends BaseComponent {
                             [class]="cx('filterConstraint')"
                             [aglBind]="ptm('filterConstraint', ptmFilterConstraintOptions(matchMode))"
                             [class.p-datatable-filter-constraint-selected]="isRowMatchModeSelected(matchMode.value)"
+                            role="option"
+                            [attr.aria-selected]="isRowMatchModeSelected(matchMode.value)"
                             [attr.tabindex]="i === 0 ? '0' : null"
                         >
                             {{ matchMode.label }}
                         </li>
-                        <li [class]="cx('filterConstraintSeparator')" [aglBind]="ptm('filterConstraintSeparator', { context: { index: i } })"></li>
-                        <li [class]="cx('filterConstraint')" [aglBind]="ptm('emtpyFilterLabel')" (click)="onRowClearItemClick()" (keydown)="onRowMatchModeKeyDown($event)" (keydown.enter)="onRowClearItemClick()">
+                        <li [class]="cx('filterConstraintSeparator')" [aglBind]="ptm('filterConstraintSeparator', { context: { index: i } })" role="none"></li>
+                        <li [class]="cx('filterConstraint')" [aglBind]="ptm('emtpyFilterLabel')" role="option" aria-selected="false" (click)="onRowClearItemClick()" (keydown)="onRowMatchModeKeyDown($event)" (keydown.enter)="onRowClearItemClick()">
                             {{ noFilterLabel }}
                         </li>
                     </ul>
@@ -6214,6 +6219,11 @@ export class ColumnFilter extends BaseComponent {
         this.hide();
     }
 
+    /**
+     * The match mode in force, marked by `aria-selected` as well as by its class. The menu of a row
+     * filter is a listbox of options; its items had no role, and the chosen one was shown by colour
+     * alone (upstream), so a screen reader could not tell which mode applied.
+     */
     isRowMatchModeSelected(matchMode: string) {
         return (<FilterMetadata>this.dataTable.filters[<string>this.field]).matchMode === matchMode;
     }
