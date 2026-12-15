@@ -906,7 +906,7 @@
         "22.1.6 · Tooltip · a855bfa99cce": {
             "verdict": "follow",
             "module": "tooltip",
-            "note": "Does NOT reproduce 2026-12-15: creating 1000 elements took 16.9 ms plain, 34.5 ms with aglTooltip and 46.9 ms with the aglButton directive (medians of 3), so a tooltip costs about 18 µs over a plain element, less than a directive with styles. Kept in e2e/upstream-repro-22-1-6.spec.ts with a bound of 100 ms over plain."
+            "note": "Does NOT reproduce 2026-12-15: creating 1000 elements took 16.9 ms plain, 34.5 ms with aglTooltip and 46.9 ms with the aglButton directive (medians of 3), so a tooltip costs about 18 µs over a plain element, less than a directive with styles. Kept in e2e/upstream-repro-22-1-6.spec.ts, bounded at 1.5 times the aglButton directive measured beside it: a bound of 100 ms over plain failed the release gate on a loaded CI runner (103.8 ms) while the tooltip stayed the cheaper of the two (125.7 against 137.3 ms)."
         },
         "22.1.6 · Tooltip · 2989c7db4028": {
             "verdict": "follow",
