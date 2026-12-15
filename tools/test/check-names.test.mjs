@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ATTRIBUTION_MAX, SIGNAL_PROP_RE, TEMPLATE_ATTR_RE, angularMajorFrom, attributionRanges, cssLiterals, exemptionState, pTypeSelectors, templateLiterals } from '../codemod/name-scan-lib.mjs';
+import { ATTRIBUTION_MAX, SIGNAL_PROP_RE, TEMPLATE_ATTR_RE, angularMajorFrom, attributeNameLiterals, attributionRanges, cssLiterals, exemptionState, pTypeSelectors, templateLiterals } from '../codemod/name-scan-lib.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const at = (p) => join(repoRoot, p);
@@ -229,4 +229,68 @@ test('a p-* host put back into a real stylesheet is caught', () => {
     const mutated = real.replace('agl-inputnumber.ng-invalid.ng-dirty', 'p-inputnumber.ng-invalid.ng-dirty');
     assert.notEqual(mutated, real, 'the mutation must apply');
     assert.deepEqual(scan(mutated), ['p-inputnumber']);
+});
+
+/**
+ * Group 13, added 2026-12-15. Table counted its reorderable headers with
+ * `ɵindexWithinGroup(el, 'preorderablecolumn')` while they carried `aglreorderablecolumn`, so no
+ * drop was ever allowed and column reordering did not work until #363 (22.6.31). Group 4c reads
+ * attribute names in four DOM methods only, and this helper was not one of them.
+ */
+
+const NAMES = new Set(['preorderablecolumn', 'preorderablerowhandle', 'pfrozencolumn', 'pbind', 'ppassword', 'ptooltip']);
+const names = (text) => attributeNameLiterals(text, NAMES).map((h) => h.name);
+
+test('the attribute-name net catches the #363 shape, wherever the name is handed over', () => {
+    assert.deepEqual(names("const i = ɵindexWithinGroup(el, 'preorderablecolumn');"), ['preorderablecolumn'], 'the helper #363 broke');
+    assert.deepEqual(names('const HANDLE = "pReorderableRowHandle";'), ['pReorderableRowHandle'], 'kept in a constant first');
+    assert.deepEqual(names('const attrs = [`pfrozencolumn`];'), ['pfrozencolumn'], 'in a list');
+    assert.deepEqual(names("el.attributes['preorderablecolumn'];"), ['preorderablecolumn'], 'as an index');
+});
+
+test('the attribute-name net leaves comments, comparisons and other words alone', () => {
+    // The comment above the fixed line in table.ts names the old attribute on purpose.
+    assert.deepEqual(names("// The upstream name, `preorderablecolumn`, matched none of them\nconst x = 'aglreorderablecolumn';"), []);
+    assert.deepEqual(names("/* 'preorderablecolumn' */ const y = 1;"), []);
+    // DomHandler.setAttributes reads a key its caller writes; upstream's one comparison.
+    assert.deepEqual(names("if (key === 'pBind') this.setAttributes(element, value);"), []);
+    assert.deepEqual(names("addClass(el, 'p-reorderablecolumn'); const s = 'pending'; const t = 'preorderablecolumns';"), [], 'a class, a word, a longer name');
+    assert.deepEqual(attributeNameLiterals("const s = 'pending';", NAMES), [], 'a file with no candidate between quotes');
+});
+
+test('the attribute-name net says where a hit sits, so the groups that report it already can be left to', () => {
+    const [attr] = attributeNameLiterals("el.hasAttribute('ppassword');", NAMES);
+    assert.deepEqual([attr.callee, attr.argument], ['hasAttribute', 0]);
+    const [second] = attributeNameLiterals("el.setAttribute('data-x', 'ppassword');", NAMES);
+    assert.deepEqual([second.callee, second.argument], ['setAttribute', 1], 'not the name argument: group 4c does not see it');
+    const [alias] = attributeNameLiterals("tip = input(undefined, { alias: 'pTooltip' });", NAMES);
+    assert.equal(alias.property, 'alias');
+    const text = "x(); el.closest(a, 'preorderablecolumn');";
+    const [hit] = attributeNameLiterals(text, NAMES);
+    assert.equal(text.slice(hit.index, hit.index + 20), "'preorderablecolumn'", 'the offset points at the literal');
+});
+
+test('a #363 leftover put back into the real table.ts is caught', () => {
+    const declared = new Set();
+    const walk = (dir) => {
+        for (const entry of readdirSync(dir, { withFileTypes: true })) {
+            const p = join(dir, entry.name);
+            if (entry.isDirectory()) walk(p);
+            else if (p.endsWith('.ts')) for (const m of readFileSync(p, 'utf8').matchAll(/selector:\s*(['"])([^'"]+)\1/g)) for (const a of m[2].matchAll(/\[agl([A-Za-z0-9]+)/g)) declared.add('p' + a[1].toLowerCase());
+        }
+    };
+    walk(at('packages/angulux/src'));
+    assert.ok(declared.has('preorderablecolumn'), 'the names come from what src declares');
+
+    const real = readFileSync(at('packages/angulux/src/table/table.ts'), 'utf8');
+    assert.deepEqual(attributeNameLiterals(real, declared), [], 'the shipped table is clean');
+    const mutated = real.replace("ɵindexWithinGroup(dropColumn, 'aglreorderablecolumn')", "ɵindexWithinGroup(dropColumn, 'preorderablecolumn')");
+    assert.notEqual(mutated, real, 'the mutation must apply');
+    assert.deepEqual(attributeNameLiterals(mutated, declared).map((h) => [h.name, h.callee, h.argument]), [['preorderablecolumn', 'ɵindexWithinGroup', 1]]);
+});
+
+test('the gate learns the names from src, refuses to know none, and never fixes attic', () => {
+    const gate = readFileSync(at('tools/codemod/scan-prime-names.mjs'), 'utf8');
+    assert.match(gate, /if \(declaredAttributes === 0\) \{[\s\S]*?process\.exit\(1\)/, 'reading no [agl…] selector must fail the gate, not pass it');
+    assert.match(gate, /if \(FIX && scope !== 'attic' && text !== original\) writeFileSync/, '--fix must not rewrite the verbatim upstream code in attic');
 });
