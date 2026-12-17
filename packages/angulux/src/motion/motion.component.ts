@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformServer } from '@angular/common';
 import { ChangeDetectionStrategy, afterRenderEffect, Component, computed, effect, inject, InjectionToken, input, output, signal, untracked } from '@angular/core';
 import { type ClassNameOptions, createMotion, resolveDuration, type MotionEvent, type MotionInstance, type MotionOptions, type MotionPhase } from '@anguless/angulux-motion';
 import { nextFrame } from '@anguless/angulux-utils';
@@ -268,7 +268,12 @@ export class Motion extends BaseComponent<MotionPassThrough> {
             const hideStrategy = this.hideStrategy();
 
             if (this.isInitialMount) {
-                applyHiddenStyles(this.$el, hideStrategy);
+                // The server hides only content it renders while hidden (`mountOnEnter` off). It has no
+                // frame to enter in, and a `display: none` written there reaches the browser with the
+                // HTML. Hydration keeps the element, the hide then records `none` as the element's own
+                // display, and every enter restores it: a hydrated inline DatePicker stayed hidden and
+                // a popup one never opened.
+                if (!isPlatformServer(this.platformId) || (!this.visible() && !this.mountOnEnter())) applyHiddenStyles(this.$el, hideStrategy);
                 this.rendered.set((this.visible() && this.mountOnEnter()) || !this.mountOnEnter());
             } else if (this.visible() && !this.rendered()) {
                 applyHiddenStyles(this.$el, hideStrategy);
