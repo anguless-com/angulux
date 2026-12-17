@@ -38,12 +38,12 @@ import { classify, readDeclarations } from './lib/unused-imports.mjs';
 
 const defaultRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SCOPES = ['packages/angulux/src', 'apps/showcase/src', 'apps/verify/src'];
-const SKIP = /(^|\/)attic\/|\.spec\.ts$/;
+const ATTIC = /(^|\/)attic\//;
 
 export function main(root = defaultRoot) {
     const files = execFileSync('git', ['ls-files', '-z', '--', ...SCOPES.map((s) => `${s}/*.ts`)], { cwd: root, encoding: 'utf8' })
         .split('\0')
-        .filter((file) => file && !SKIP.test(file));
+        .filter((file) => file && !ATTIC.test(file) && !file.endsWith('.spec.ts'));
 
     const declarations = files.flatMap((file) => readDeclarations(readFileSync(join(root, file), 'utf8'), file));
     const byName = new Map();
