@@ -475,6 +475,8 @@ export class InputNumber extends BaseInput<InputNumberPassThrough> {
 
     _currency: Nullable<RegExp | string>;
 
+    private currencyText: RegExp | null = null;
+
     _prefix: Nullable<RegExp>;
 
     _suffix: Nullable<RegExp>;
@@ -539,9 +541,10 @@ export class InputNumber extends BaseInput<InputNumberPassThrough> {
         this._numeral = new RegExp(`[${numerals.join('')}]`, 'g');
         this._group = this.getGroupingExpression();
         this._minusSign = this.getMinusSignExpression();
-        this._currency = this.getCurrencyExpression();
         this._decimal = this.getDecimalExpression();
         this._decimalChar = this.getDecimalChar();
+        this._currency = this.getCurrencyExpression();
+        this.currencyText = this.getCurrencyTextExpression();
         this._suffix = this.getSuffixExpression();
         this._prefix = this.getPrefixExpression();
         this._index = (d: any) => index.get(d);
@@ -562,12 +565,10 @@ export class InputNumber extends BaseInput<InputNumberPassThrough> {
         return new RegExp(`[${decimalChar}]`, 'g');
     }
     getDecimalChar(): string {
+        // Read from the parts, not by removing everything else from "1.1": a currency symbol can hold
+        // the separator itself ("\u062f.\u0625." in ar), and a currency name left its letters behind.
         const formatter = new Intl.NumberFormat(this.locale, { ...this.getOptions(), useGrouping: false });
-        return formatter
-            .format(1.1)
-            .replace(this._currency as RegExp | string, '')
-            .trim()
-            .replace(this._numeral, '');
+        return formatter.formatToParts(1.1).find((part) => part.type === 'decimal')?.value ?? '';
     }
 
     getGroupingExpression(): RegExp {
@@ -590,10 +591,44 @@ export class InputNumber extends BaseInput<InputNumberPassThrough> {
                 minimumFractionDigits: 0,
                 maximumFractionDigits: 0
             });
-            return new RegExp(`[${formatter.format(1).replace(/\s/g, '').replace(this._numeral, '').replace(this._group, '')}]`, 'g');
+            // A name can hold a hyphen ("US-Dollar" in de-CH). Inside a class it read as a range, which
+            // threw; escaped, it must still leave the minus sign alone.
+            const chars = formatter.format(1).replace(/\s/g, '').replace(this._numeral, '').replace(this._group, '').replace(this._decimal, '').replace(this._minusSign, '');
+            return new RegExp(`[${chars.replace(/[\\\]^-]/g, '\\$&')}]`, 'g');
         }
 
         return new RegExp(`[]`, 'g');
+    }
+
+    /**
+     * Every spelling of the currency the field can write, longest first, to remove whole. A name
+     * follows the plural of the number ("1 US dollar", "1.00 US dollars"), so one spelling was not
+     * enough, and the character class above cannot remove a symbol that holds the decimal
+     * separator without removing the separator too.
+     */
+    private getCurrencyTextExpression(): RegExp | null {
+        if (!this.currency) {
+            return null;
+        }
+        const texts = new Set<string>();
+        const options = Object.fromEntries(Object.entries(this.getOptions()).filter(([_key, value]) => value !== undefined));
+        for (const formatOptions of [options, { ...options, minimumFractionDigits: 0, maximumFractionDigits: 0 }]) {
+            const formatter = new Intl.NumberFormat(this.locale, { ...formatOptions, style: 'currency' });
+            for (const n of [0, 1, 2, 3, 6, 11, 21, 100, 1.5]) {
+                for (const part of formatter.formatToParts(n)) {
+                    if (part.type === 'currency') {
+                        texts.add(part.value);
+                    }
+                }
+            }
+        }
+        return new RegExp(
+            [...texts]
+                .sort((a, b) => b.length - a.length)
+                .map((text) => this.escapeRegExp(text))
+                .join('|'),
+            'g'
+        );
     }
 
     getPrefixExpression(): RegExp {
@@ -671,6 +706,7 @@ export class InputNumber extends BaseInput<InputNumberPassThrough> {
         const currencyRegex = this._currency ? new RegExp(this._currency as RegExp | string, 'g') : /(?:)/;
 
         let filteredText = text
+            .replace(this.currencyText ?? '', '')
             .replace(suffixRegex, '')
             .replace(prefixRegex, '')
             .trim()

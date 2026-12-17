@@ -27,17 +27,17 @@ describe('DatePicker properties', () => {
     });
 
     /** Formats built from every token parseDate reads: numbers, names, day of year, literals, the epoch. */
-    const FORMATS = ['mm/dd/yy', 'dd/mm/yy', 'yy-mm-dd', 'dd.mm.yy', 'd/m/yy', 'd M yy', 'M d, yy', 'MM d, yy', 'D, d M yy', 'DD, MM dd, yy', "'day' d 'of' MM yy", "d 'o''clock' MM yy", 'yy-oo', 'o/yy', '@', 'mm/dd/y'];
+    const FORMATS = ['mm/dd/yy', 'dd/mm/yy', 'yy-mm-dd', 'dd.mm.yy', 'd/m/yy', 'd M yy', 'M d, yy', 'MM d, yy', 'D, d M yy', 'DD, MM dd, yy', "'day' d 'of' MM yy", "d 'o''clock' MM yy", 'yy-oo', 'o/yy', '@', '!', 'mm/dd/y'];
 
     /**
-     * Dates a picker shows: four-digit years; for the two-digit-year format, the century window
-     * `shortYearCutoff` reads it back into; for `@`, the epoch milliseconds parseDate reads, which
-     * are at most 14 digits and unsigned, so 1970 to the year 5138.
+     * Dates a picker shows: four-digit years, and for the two-digit-year format the century window
+     * `shortYearCutoff` reads it back into. The epoch formats get the same years: `@` was drawn from
+     * 1970 to 5138 only, because it read 14 unsigned digits, until negative and 15-digit
+     * milliseconds were read too.
      */
     const dateFor = (format: string) => {
         const thisYear = new Date().getFullYear();
-        const [min, max] =
-            format === '@' ? [new Date(1970, 0, 2), new Date(5000, 0, 1)] : format.endsWith('/y') ? [new Date(thisYear - 89, 0, 1), new Date(thisYear + 9, 11, 31)] : [new Date(1000, 0, 1), new Date(9999, 11, 31)];
+        const [min, max] = format.endsWith('/y') ? [new Date(thisYear - 89, 0, 1), new Date(thisYear + 9, 11, 31)] : [new Date(1000, 0, 1), new Date(9999, 11, 31)];
         return fc.date({ min, max, noInvalidDate: true });
     };
 
@@ -61,7 +61,7 @@ describe('DatePicker properties', () => {
     it('reads back the time it displays, with a 12- or 24-hour clock, with or without seconds', () => {
         holds(
             fc.property(
-                fc.constantFrom(...FORMATS.filter((f) => f !== '@')).chain((format) => fc.tuple(fc.constant(format), dateFor(format))),
+                fc.constantFrom(...FORMATS.filter((f) => f !== '@' && f !== '!')).chain((format) => fc.tuple(fc.constant(format), dateFor(format))),
                 fc.constantFrom<'12' | '24'>('12', '24'),
                 fc.boolean(),
                 ([format, date], hourFormat, showSeconds) => {

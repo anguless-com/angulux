@@ -2912,3 +2912,32 @@ describe('DatePicker inline: a month wider than its box', () => {
         fixture.destroy();
     });
 });
+
+describe('DatePicker: the epoch format "@" outside 1970 to 5138', () => {
+    let component: DatePicker;
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({ imports: [DatePicker], providers: [provideZonelessChangeDetection()] });
+        component = TestBed.createComponent(DatePicker).componentInstance;
+        component.dateFormat = '@';
+    });
+
+    it('reads back a day before 1970, which it writes as negative milliseconds', () => {
+        const day = new Date(1965, 0, 1);
+        const shown = component.formatDateTime(day);
+        expect(shown).toMatch(/^-\d+$/);
+        expect((component.parseValueFromString(shown) as Date).toDateString()).toBe(day.toDateString());
+    });
+
+    it('reads back a day after 5138, which takes 15 digits', () => {
+        const day = new Date(6000, 5, 15);
+        const shown = component.formatDateTime(day);
+        expect(shown.length).toBe(15);
+        expect((component.parseValueFromString(shown) as Date).toDateString()).toBe(day.toDateString());
+    });
+
+    it('still refuses text that is not a number', () => {
+        expect(() => component.parseValueFromString('-')).toThrow();
+        expect(() => component.parseValueFromString('12a')).toThrow();
+    });
+});

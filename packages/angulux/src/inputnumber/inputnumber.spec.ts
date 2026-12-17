@@ -1780,3 +1780,51 @@ describe('InputNumber: aria-valuenow holds a number or is left out', () => {
         expect(valueNow()).toBe('-7');
     });
 });
+
+describe('InputNumber: currency text that holds the decimal separator, and currency names', () => {
+    let component: InputNumber;
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({ imports: [InputNumber], providers: [provideZonelessChangeDetection()] });
+        component = TestBed.createComponent(InputNumber).componentInstance;
+    });
+
+    /** What the field shows for `n`, and what it reads back from that text. */
+    function roundTrip(options: Partial<Pick<InputNumber, 'locale' | 'currency' | 'currencyDisplay' | 'maxFractionDigits'>>, n: number) {
+        Object.assign(component, { mode: 'currency', ...options });
+        component.constructParser();
+        const shown = component.formatValue(n);
+        return { shown, read: component.parseValue(shown) };
+    }
+
+    it('reads 1.5 dirhams in Arabic as 1.5: the symbol "\u062f.\u0625." holds the decimal point, and removing its characters removed the point (read 150)', () => {
+        const { shown, read } = roundTrip({ locale: 'ar', currency: 'AED' }, 1.5);
+        expect(shown).withContext('the symbol and the point are both in the text').toContain('\u062f.\u0625.');
+        expect(read).withContext(shown).toBe(1.5);
+        expect(component.getDecimalChar()).toBe('.');
+    });
+
+    it('reads 1,234.5 dirhams in Moroccan Arabic, where the point groups and the comma separates', () => {
+        const { shown, read } = roundTrip({ locale: 'ar-MA', currency: 'MAD' }, 1234.5);
+        expect(read).withContext(shown).toBe(1234.5);
+    });
+
+    it('reads a currency name in its singular and its plural ("1 US dollar", "2 US dollars", "1,234.50 US dollars")', () => {
+        expect(roundTrip({ locale: 'en-US', currency: 'USD', currencyDisplay: 'name', maxFractionDigits: 0 }, 1).read).toBe(1);
+        expect(roundTrip({ locale: 'en-US', currency: 'USD', currencyDisplay: 'name', maxFractionDigits: 0 }, 2).read).toBe(2);
+        const { shown, read } = roundTrip({ locale: 'en-US', currency: 'USD', currencyDisplay: 'name', maxFractionDigits: undefined }, 1234.5);
+        expect(shown).toBe('1,234.50 US dollars');
+        expect(read).toBe(1234.5);
+    });
+
+    it('reads a currency name in German and in Russian', () => {
+        expect(roundTrip({ locale: 'de-DE', currency: 'EUR', currencyDisplay: 'name' }, 1234.5).read).toBe(1234.5);
+        expect(roundTrip({ locale: 'ru-RU', currency: 'EUR', currencyDisplay: 'name' }, -21.25).read).toBe(-21.25);
+    });
+
+    it('builds its parser for a name with a hyphen ("US-Dollar" in de-CH, "dollars des Etats-Unis" in fr-FR), which threw as a character range', () => {
+        expect(roundTrip({ locale: 'de-CH', currency: 'USD', currencyDisplay: 'name', maxFractionDigits: 0 }, 0).read).toBe(0);
+        expect(roundTrip({ locale: 'fr-FR', currency: 'USD', currencyDisplay: 'name' }, 2).read).toBe(2);
+        expect(roundTrip({ locale: 'de-CH', currency: 'USD', currencyDisplay: 'name' }, -1).read).withContext('the hyphen is not a minus sign to remove').toBe(-1);
+    });
+});

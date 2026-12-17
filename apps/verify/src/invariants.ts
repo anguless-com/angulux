@@ -17,7 +17,11 @@ import { SortMeta, TreeNode } from '@anguless/angulux/api';
  * - `inputnumber-rtl`: negative numbers in two right-to-left locales, where Intl writes a bidi mark
  *   before the minus sign.
  * - `inputnumber-digits`: numbers with the digit one in two locales that write their own digits.
+ * - `inputnumber-currency-text`: currency fields whose currency text the parser must remove whole:
+ *   dirhams in Arabic, whose symbol holds the decimal point, and dollars written as a name, in
+ *   English and in Swiss German ("US-Dollar", a name with a hyphen).
  * - `datepicker-day-of-year`: a picker in the day-of-year format `yy-oo`.
+ * - `datepicker-epoch`: a picker in the epoch format `@`, given a day before 1970 and one after 5138.
  * - `filter-date-after`: a table of visits with times of day, filtered with `dateAfter`.
  * - `filter-number`: a table of numeric part codes, filtered with a number through `startsWith`
  *   and `endsWith`.
@@ -81,6 +85,28 @@ interface Person {
                     <label for="ind-bengali">Count, Bengali</label>
                     <agl-inputnumber inputId="ind-bengali" locale="bn-BD" [(ngModel)]="bengaliCount" />
                     <output id="ind-bengali-value">{{ bengaliCount }}</output>
+                </section>
+            }
+            @case ('inputnumber-currency-text') {
+                <section id="sec-inputnumber-currency-text">
+                    <label for="ict-dirham">Price in dirhams, Arabic</label>
+                    <agl-inputnumber inputId="ict-dirham" mode="currency" currency="AED" locale="ar" [(ngModel)]="dirham" />
+                    <output id="ict-dirham-value">{{ dirham }}</output>
+
+                    <label for="ict-named">Price in dollars, written as a name</label>
+                    <agl-inputnumber inputId="ict-named" mode="currency" currency="USD" currencyDisplay="name" locale="en-US" [(ngModel)]="named" />
+                    <output id="ict-named-value">{{ named }}</output>
+
+                    <label for="ict-swiss-named">Price in dollars, written as a name in Swiss German</label>
+                    <agl-inputnumber inputId="ict-swiss-named" mode="currency" currency="USD" currencyDisplay="name" locale="de-CH" [(ngModel)]="swissNamed" />
+                    <output id="ict-swiss-named-value">{{ swissNamed }}</output>
+                </section>
+            }
+            @case ('datepicker-epoch') {
+                <section id="sec-datepicker-epoch">
+                    <label for="dep-input">Day as epoch milliseconds</label>
+                    <agl-datepicker inputId="dep-input" dateFormat="@" [(ngModel)]="epochDay" />
+                    <output id="dep-value">{{ epochDay?.toDateString() }}</output>
                 </section>
             }
             @case ('datepicker-day-of-year') {
@@ -217,6 +243,12 @@ export class Invariants {
     bengaliCount: number | null = 15;
 
     dayOfYear: Date | null = null;
+
+    dirham: number | null = 1.5;
+    named: number | null = 1234.5;
+    swissNamed: number | null = 12;
+
+    epochDay: Date | null = null;
 
     readonly tenth = new Date(2026, 0, 10);
     readonly visits: Visit[] = [
