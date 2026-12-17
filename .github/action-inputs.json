@@ -62,7 +62,8 @@
       "repo-token",
       "sync-labels"
     ],
-    "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1": [
+    "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce": [
+      "allow-alpha",
       "architecture",
       "cache",
       "cache-dependency-path",
@@ -107,7 +108,7 @@
       "validateSingleCommitMatchesPrTitle",
       "wip"
     ],
-    "github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934": [
+    "github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3": [
       "add-snippets",
       "category",
       "check_name",
@@ -127,7 +128,7 @@
       "upload-database",
       "wait-for-processing"
     ],
-    "github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934": [
+    "github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3": [
       "analysis-kinds",
       "build-mode",
       "check-run-id",
@@ -154,7 +155,7 @@
       "tools",
       "trap-caching"
     ],
-    "github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934": [
+    "github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3": [
       "category",
       "checkout_path",
       "matrix",
