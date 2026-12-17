@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, InjectionToken, ViewEncapsulation } from '@angular/core';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
-import { Bind, BindModule } from '@anguless/angulux/bind';
+import { Bind } from '@anguless/angulux/bind';
 import { TabPanelsStyle } from './style/tabpanelsstyle';
 import { TabPanelsPassThrough } from '@anguless/angulux/types/tabs';
 
@@ -14,7 +14,7 @@ const TABPANELS_INSTANCE = new InjectionToken<TabPanels>('TABPANELS_INSTANCE');
 @Component({
     selector: 'agl-tabpanels',
     standalone: true,
-    imports: [CommonModule, BindModule],
+    imports: [CommonModule],
     template: ` <ng-content></ng-content>`,
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,

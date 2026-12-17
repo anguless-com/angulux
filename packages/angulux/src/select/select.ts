@@ -70,7 +70,7 @@ export const SELECT_VALUE_ACCESSOR: any = {
     changeDetection: ChangeDetectionStrategy.Eager,
     selector: 'agl-selectItem',
     standalone: true,
-    imports: [CommonModule, SharedModule, Ripple, CheckIcon, BlankIcon, BindModule],
+    imports: [CommonModule, Ripple, CheckIcon, BlankIcon, BindModule],
     template: `
         <li
             [id]="id"
@@ -182,7 +182,7 @@ export class SelectItem extends BaseComponent {
 @Component({
     selector: 'agl-select',
     standalone: true,
-    imports: [CommonModule, SelectItem, Overlay, Tooltip, AutoFocus, TimesIcon, ChevronDownIcon, SearchIcon, SpinnerIcon, InputText, IconField, InputIcon, Scroller, SharedModule, BindModule],
+    imports: [CommonModule, SelectItem, Overlay, Tooltip, AutoFocus, TimesIcon, ChevronDownIcon, SearchIcon, SpinnerIcon, InputText, IconField, InputIcon, Scroller, BindModule],
     template: `
         <span
             #focusInput

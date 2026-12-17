@@ -40,7 +40,7 @@ export const TOGGLEBUTTON_VALUE_ACCESSOR: any = {
 @Component({
     selector: 'agl-toggleButton, agl-togglebutton, agl-toggle-button',
     standalone: true,
-    imports: [CommonModule, SharedModule, BindModule],
+    imports: [CommonModule, BindModule],
     hostDirectives: [{ directive: Ripple }, Bind],
     host: {
         '[class]': "cn(cx('root'), styleClass)",

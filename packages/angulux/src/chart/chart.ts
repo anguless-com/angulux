@@ -16,7 +16,7 @@ const CHART_INSTANCE = new InjectionToken<UIChart>('CHART_INSTANCE');
 @Component({
     selector: 'agl-chart',
     standalone: true,
-    imports: [CommonModule, SharedModule, BindModule],
+    imports: [CommonModule, BindModule],
     template: `
         <canvas
             role="img"

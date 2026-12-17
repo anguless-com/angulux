@@ -47,7 +47,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
     changeDetection: ChangeDetectionStrategy.Eager,
     selector: 'agl-tieredMenuSub, agl-tieredmenusub',
     standalone: true,
-    imports: [CommonModule, RouterModule, Ripple, TooltipModule, AngleRightIcon, SharedModule, BindModule, MotionModule],
+    imports: [CommonModule, RouterModule, Ripple, TooltipModule, AngleRightIcon, BindModule, MotionModule],
     template: `
         @if (render()) {
             <ul
@@ -445,7 +445,7 @@ export class TieredMenuSub extends BaseComponent<TieredMenuPassThrough> {
 @Component({
     selector: 'agl-tieredMenu, agl-tieredmenu, agl-tiered-menu',
     standalone: true,
-    imports: [CommonModule, TieredMenuSub, RouterModule, TooltipModule, SharedModule, BindModule, MotionModule],
+    imports: [CommonModule, TieredMenuSub, RouterModule, BindModule, MotionModule],
     template: `
         @if (render() || !popup) {
             <!-- A static id="x" on the host stays on the host as well as setting the input: putting it here too gave the page two elements with that id (upstream). -->

@@ -66,7 +66,7 @@ export class SafeHtmlPipe implements PipeTransform {
     changeDetection: ChangeDetectionStrategy.Eager,
     selector: '[aglMenuItemContent]',
     standalone: true,
-    imports: [CommonModule, RouterModule, Ripple, TooltipModule, BadgeModule, SharedModule, SafeHtmlPipe, BindModule],
+    imports: [CommonModule, RouterModule, Ripple, BadgeModule, SafeHtmlPipe, BindModule],
     template: ` <div [class]="cx('itemContent')" (click)="onItemClick($event, item)" [attr.data-pc-section]="'content'" [aglBind]="getPTOptions('itemContent')">
         <ng-container *ngIf="!itemTemplate">
             <a
@@ -161,7 +161,7 @@ export class MenuItemContent extends BaseComponent {
 @Component({
     selector: 'agl-menu',
     standalone: true,
-    imports: [CommonModule, RouterModule, MenuItemContent, TooltipModule, BadgeModule, SharedModule, SafeHtmlPipe, BindModule, MotionModule],
+    imports: [CommonModule, RouterModule, MenuItemContent, TooltipModule, SafeHtmlPipe, BindModule, MotionModule],
     template: `
         @if (!popup || overlayVisible) {
             <!-- A static id="x" on the host stays on the host as well as setting the input: putting it here too gave the page two elements with that id (upstream). -->

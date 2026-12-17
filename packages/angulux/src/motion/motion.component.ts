@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, afterRenderEffect, Component, computed, effect
 import { type ClassNameOptions, createMotion, resolveDuration, type MotionEvent, type MotionInstance, type MotionOptions, type MotionPhase } from '@anguless/angulux-motion';
 import { nextFrame } from '@anguless/angulux-utils';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
-import { Bind, BindModule } from '@anguless/angulux/bind';
+import { Bind } from '@anguless/angulux/bind';
 import type { MotionPassThrough } from '@anguless/angulux/types/motion';
 import { applyHiddenStyles, resetStyles } from './motion.utils';
 import { MotionStyle } from './style/motion.style';
@@ -18,7 +18,7 @@ const MOTION_INSTANCE = new InjectionToken<Motion>('MOTION_INSTANCE');
     changeDetection: ChangeDetectionStrategy.Eager,
     selector: 'agl-motion',
     standalone: true,
-    imports: [CommonModule, BindModule],
+    imports: [CommonModule],
     template: `
         @if (rendered()) {
             <ng-content />

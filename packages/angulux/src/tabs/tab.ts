@@ -1,9 +1,8 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, ElementRef, forwardRef, HostListener, inject, InjectionToken, input, model, ViewEncapsulation } from '@angular/core';
 import { equals, focus, getAttribute, isRTL } from '@anguless/angulux-utils';
-import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
-import { Bind, BindModule } from '@anguless/angulux/bind';
+import { Bind } from '@anguless/angulux/bind';
 import { Ripple } from '@anguless/angulux/ripple';
 import { TabPassThrough } from '@anguless/angulux/types/tabs';
 import { TabStyle } from './style/tabstyle';
@@ -19,7 +18,7 @@ const TAB_INSTANCE = new InjectionToken<Tab>('TAB_INSTANCE');
 @Component({
     selector: 'agl-tab',
     standalone: true,
-    imports: [CommonModule, SharedModule, BindModule],
+    imports: [CommonModule],
     template: ` <ng-content></ng-content>`,
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,

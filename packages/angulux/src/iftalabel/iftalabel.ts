@@ -3,7 +3,7 @@ import { AfterViewChecked, ChangeDetectionStrategy, Component, inject, Injection
 import { RouterModule } from '@angular/router';
 import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
-import { Bind, BindModule } from '@anguless/angulux/bind';
+import { Bind } from '@anguless/angulux/bind';
 import { IftaLabelPassThrough } from '@anguless/angulux/types/iftalabel';
 import { IftaLabelStyle } from './style/iftalabelstyle';
 
@@ -16,7 +16,6 @@ const IFTALABEL_INSTANCE = new InjectionToken<IftaLabel>('IFTALABEL_INSTANCE');
 @Component({
     selector: 'agl-iftalabel, agl-iftaLabel, agl-ifta-label',
     standalone: true,
-    imports: [BindModule],
     template: ` <ng-content></ng-content> `,
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,

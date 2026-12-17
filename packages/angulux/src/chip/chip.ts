@@ -30,7 +30,7 @@ const CHIP_INSTANCE = new InjectionToken<Chip>('CHIP_INSTANCE');
 @Component({
     selector: 'agl-chip',
     standalone: true,
-    imports: [CommonModule, TimesCircleIcon, SharedModule, Bind],
+    imports: [CommonModule, TimesCircleIcon, Bind],
     template: `
         <ng-content></ng-content>
         <img [aglBind]="ptm('image')" [class]="cx('image')" [src]="image" *ngIf="image; else iconTemplate" (error)="imageError($event)" [alt]="alt" />

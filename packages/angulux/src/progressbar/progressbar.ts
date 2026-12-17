@@ -15,7 +15,7 @@ const PROGRESSBAR_INSTANCE = new InjectionToken<ProgressBar>('PROGRESSBAR_INSTAN
 @Component({
     selector: 'agl-progressBar, agl-progressbar, agl-progress-bar',
     standalone: true,
-    imports: [CommonModule, SharedModule, Bind],
+    imports: [CommonModule, Bind],
     template: `
         <div *ngIf="mode === 'determinate'" [class]="cn(cx('value'), valueStyleClass)" [aglBind]="ptm('value')" [style.width]="value + '%'" [style.display]="'flex'" [style.background]="color" [attr.data-p]="dataP">
             <div [class]="cx('label')" [aglBind]="ptm('label')" [attr.data-p]="dataP">

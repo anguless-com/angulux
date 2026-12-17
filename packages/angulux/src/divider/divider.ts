@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, InjectionToken, Input, NgModule, ViewEncapsulation } from '@angular/core';
-import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
 import { DividerStyle } from './style/dividerstyle';
@@ -15,7 +14,7 @@ const DIVIDER_INSTANCE = new InjectionToken<Divider>('DIVIDER_INSTANCE');
 @Component({
     selector: 'agl-divider',
     standalone: true,
-    imports: [CommonModule, SharedModule, BindModule],
+    imports: [CommonModule, BindModule],
     template: `
         <div [aglBind]="ptm('content')" [class]="cx('content')">
             <ng-content></ng-content>

@@ -9,7 +9,6 @@ import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseEditableHolder } from '@anguless/angulux/baseeditableholder';
 import { Bind } from '@anguless/angulux/bind';
 import { ConnectedOverlayScrollHandler } from '@anguless/angulux/dom';
-import { MotionModule } from '@anguless/angulux/motion';
 import { OverlayModule } from '@anguless/angulux/overlay';
 import { Nullable, VoidListener } from '@anguless/angulux/ts-helpers';
 import type { ColorPickerChangeEvent } from '@anguless/angulux/types/colorpicker';
@@ -51,7 +50,7 @@ const COLORPICKER_INSTANCE = new InjectionToken<ColorPicker>('COLORPICKER_INSTAN
 @Component({
     selector: 'agl-colorPicker, agl-colorpicker, agl-color-picker',
     standalone: true,
-    imports: [CommonModule, AutoFocusModule, SharedModule, Bind, MotionModule, OverlayModule],
+    imports: [CommonModule, AutoFocusModule, Bind, OverlayModule],
     hostDirectives: [Bind],
     template: `
         <input

@@ -42,7 +42,7 @@ const CONFIRMDIALOG_INSTANCE = new InjectionToken<ConfirmDialog>('CONFIRMDIALOG_
 @Component({
     selector: 'agl-confirmDialog, agl-confirmdialog, agl-confirm-dialog',
     standalone: true,
-    imports: [CommonModule, Button, Dialog, SharedModule, Bind],
+    imports: [CommonModule, Button, Dialog, Bind],
     template: `
         <agl-dialog
             [pt]="pt"

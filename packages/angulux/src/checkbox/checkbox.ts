@@ -46,7 +46,7 @@ export const CHECKBOX_VALUE_ACCESSOR: any = {
 @Component({
     selector: 'agl-checkbox, agl-checkBox, agl-check-box',
     standalone: true,
-    imports: [CommonModule, SharedModule, CheckIcon, MinusIcon, BindModule],
+    imports: [CommonModule, CheckIcon, MinusIcon, BindModule],
     template: `
         <!-- A read-only box cancels its click, which undoes the browser's own check: left alone, the
              input said unchecked to a screen reader while the box showed the check. -->

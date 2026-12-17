@@ -78,7 +78,7 @@ export const MULTISELECT_VALUE_ACCESSOR: any = {
     changeDetection: ChangeDetectionStrategy.Eager,
     selector: 'li[aglMultiSelectItem]',
     standalone: true,
-    imports: [CommonModule, Checkbox, FormsModule, SharedModule],
+    imports: [CommonModule, Checkbox, FormsModule],
     template: `
         <!-- The checkbox only shows the option's state: the option itself is what assistive
              technology reads, with aria-selected. Left exposed, it was a control nested in a
@@ -206,7 +206,7 @@ export class MultiSelectItem extends BaseComponent {
 @Component({
     selector: 'agl-multiSelect, agl-multiselect, agl-multi-select',
     standalone: true,
-    imports: [CommonModule, MultiSelectItem, Overlay, SharedModule, Tooltip, Scroller, AutoFocus, CheckIcon, SearchIcon, SpinnerIcon, TimesIcon, ChevronDownIcon, IconField, InputIcon, InputText, Chip, Checkbox, FormsModule, BindModule],
+    imports: [CommonModule, MultiSelectItem, Overlay, Tooltip, Scroller, AutoFocus, CheckIcon, SearchIcon, SpinnerIcon, TimesIcon, ChevronDownIcon, IconField, InputIcon, InputText, Chip, Checkbox, FormsModule, BindModule],
     hostDirectives: [Bind],
     template: `
         <div class="p-hidden-accessible" [attr.data-p-hidden-accessible]="true" [aglBind]="ptm('hiddenInputContainer')">

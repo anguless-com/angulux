@@ -39,7 +39,7 @@ const OVERLAY_INSTANCE = new InjectionToken<Overlay>('OVERLAY_INSTANCE');
 @Component({
     selector: 'agl-overlay',
     standalone: true,
-    imports: [CommonModule, SharedModule, Bind, MotionModule],
+    imports: [CommonModule, Bind, MotionModule],
     hostDirectives: [Bind],
     template: `
         @if (inline()) {

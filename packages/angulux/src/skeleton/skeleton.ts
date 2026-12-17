@@ -15,7 +15,7 @@ const SKELETON_INSTANCE = new InjectionToken<Skeleton>('SKELETON_INSTANCE');
 @Component({
     selector: 'agl-skeleton',
     standalone: true,
-    imports: [CommonModule, SharedModule],
+    imports: [CommonModule],
     template: ``,
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
