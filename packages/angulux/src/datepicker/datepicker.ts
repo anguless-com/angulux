@@ -3353,9 +3353,12 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
             },
             getNumber = (match: any) => {
                 let isDoubled = lookAhead(match),
-                    size = match === '@' ? 14 : match === '!' ? 20 : match === 'y' && isDoubled ? 4 : match === 'o' ? 3 : 2,
+                    // Epoch milliseconds (`@`) are negative before 1970 and take 15 digits from the year
+                    // 5138 on; 14 unsigned digits refused both, so the text the picker wrote for such a
+                    // day could not be read back.
+                    size = match === '@' ? 16 : match === '!' ? 20 : match === 'y' && isDoubled ? 4 : match === 'o' ? 3 : 2,
                     minSize = match === 'y' ? size : 1,
-                    digits = new RegExp('^\\d{' + minSize + ',' + size + '}'),
+                    digits = new RegExp('^' + (match === '@' ? '-?' : '') + '\\d{' + minSize + ',' + size + '}'),
                     num = value.substring(iValue).match(digits);
                 if (!num) {
                     throw 'Missing number at position ' + iValue;

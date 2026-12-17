@@ -27,16 +27,17 @@ describe('InputNumber properties', () => {
         fixture.detectChanges();
     });
 
-    const LOCALES = ['en-US', 'en-GB', 'en-IN', 'de-DE', 'de-CH', 'fr-FR', 'fr-CH', 'es-ES', 'it-IT', 'pt-BR', 'nl-NL', 'sv-SE', 'nb-NO', 'da-DK', 'fi-FI', 'pl-PL', 'cs-CZ', 'ru-RU', 'tr-TR', 'ja-JP', 'zh-CN', 'ko-KR', 'vi-VN', 'hi-IN', 'th-TH', 'ar-EG', 'fa-IR', 'he-IL', 'bn-BD', 'mr-IN', 'ne-NP', 'my-MM'];
-    const CURRENCIES = ['USD', 'EUR', 'JPY', 'CHF', 'GBP', 'INR', 'BRL', 'SEK', 'VND', 'KWD'];
+    const LOCALES = ['en-US', 'en-GB', 'en-IN', 'de-DE', 'de-CH', 'fr-FR', 'fr-CH', 'es-ES', 'it-IT', 'pt-BR', 'nl-NL', 'sv-SE', 'nb-NO', 'da-DK', 'fi-FI', 'pl-PL', 'cs-CZ', 'ru-RU', 'tr-TR', 'ja-JP', 'zh-CN', 'ko-KR', 'vi-VN', 'hi-IN', 'th-TH', 'ar', 'ar-EG', 'ar-MA', 'fa-IR', 'he-IL', 'bn-BD', 'mr-IN', 'ne-NP', 'my-MM'];
+    const CURRENCIES = ['USD', 'EUR', 'JPY', 'CHF', 'GBP', 'INR', 'BRL', 'SEK', 'VND', 'KWD', 'AED', 'MAD', 'EGP'];
 
-    type Config = { locale: string; mode: 'decimal' | 'currency'; currency: string; useGrouping: boolean; minFractionDigits: number; maxFractionDigits: number; prefix?: string; suffix?: string };
+    type Config = { locale: string; mode: 'decimal' | 'currency'; currency: string; currencyDisplay: 'symbol' | 'narrowSymbol' | 'code' | 'name'; useGrouping: boolean; minFractionDigits: number; maxFractionDigits: number; prefix?: string; suffix?: string };
 
     const config: fc.Arbitrary<Config> = fc
         .record({
             locale: fc.constantFrom(...LOCALES),
             mode: fc.constantFrom<'decimal' | 'currency'>('decimal', 'currency'),
             currency: fc.constantFrom(...CURRENCIES),
+            currencyDisplay: fc.constantFrom<Config['currencyDisplay']>('symbol', 'narrowSymbol', 'code', 'name'),
             useGrouping: fc.boolean(),
             maxFractionDigits: fc.integer({ min: 0, max: 6 }),
             minShare: fc.integer({ min: 0, max: 6 }),
@@ -50,6 +51,7 @@ describe('InputNumber properties', () => {
         component.locale = c.locale;
         component.mode = c.mode;
         component.currency = c.mode === 'currency' ? c.currency : undefined;
+        component.currencyDisplay = c.mode === 'currency' ? c.currencyDisplay : undefined;
         component.useGrouping = c.useGrouping;
         component.minFractionDigits = c.minFractionDigits;
         component.maxFractionDigits = c.maxFractionDigits;
