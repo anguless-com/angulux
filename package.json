@@ -93,7 +93,7 @@
         "eslint": "catalog:",
         "fast-check": "catalog:",
         "fs-extra": "11.4.1",
-        "glob": "14.0.6",
+        "glob": "14.0.7",
         "jasmine-core": "7.0.2",
         "ng-packagr": "catalog:angular22",
         "rxjs": "catalog:angular22",
