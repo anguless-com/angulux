@@ -79,7 +79,7 @@ export class RadioControlRegistry {
 @Component({
     selector: 'agl-radioButton, agl-radiobutton, agl-radio-button',
     standalone: true,
-    imports: [CommonModule, AutoFocus, SharedModule, BindModule],
+    imports: [CommonModule, AutoFocus, BindModule],
     template: `
         <!-- A read-only radio cancels its click, which undoes the browser's own check. Otherwise the
              handler returns null, never false: Angular reads false as preventDefault. -->

@@ -432,7 +432,7 @@ export const Password_VALUE_ACCESSOR: any = {
 @Component({
     selector: 'agl-password',
     standalone: true,
-    imports: [CommonModule, InputText, AutoFocus, TimesIcon, EyeSlashIcon, EyeIcon, Overlay, SharedModule, BindModule],
+    imports: [CommonModule, InputText, AutoFocus, TimesIcon, EyeSlashIcon, EyeIcon, Overlay, BindModule],
     template: `
         <input
             #input

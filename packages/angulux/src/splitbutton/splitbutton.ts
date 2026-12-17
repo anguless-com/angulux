@@ -42,7 +42,7 @@ type SplitButtonIconPosition = 'left' | 'right';
 @Component({
     selector: 'agl-splitbutton, agl-splitButton, agl-split-button',
     standalone: true,
-    imports: [CommonModule, ButtonDirective, TieredMenu, AutoFocus, ChevronDownIcon, Ripple, TooltipModule, SharedModule],
+    imports: [CommonModule, ButtonDirective, TieredMenu, AutoFocus, ChevronDownIcon, Ripple, TooltipModule],
     template: `
         <ng-container *ngIf="contentTemplate(); else defaultButton">
             <button

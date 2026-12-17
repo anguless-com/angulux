@@ -5,7 +5,6 @@ import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { TimesIcon } from '@anguless/angulux/icons';
-import { MotionModule } from '@anguless/angulux/motion';
 import { Ripple } from '@anguless/angulux/ripple';
 import { MessageContainerTemplateContext, MessagePassThrough } from '@anguless/angulux/types/message';
 import { MessageStyle } from './style/messagestyle';
@@ -19,7 +18,7 @@ const MESSAGE_INSTANCE = new InjectionToken<Message>('MESSAGE_INSTANCE');
 @Component({
     selector: 'agl-message',
     standalone: true,
-    imports: [CommonModule, TimesIcon, Ripple, SharedModule, Bind, MotionModule],
+    imports: [CommonModule, TimesIcon, Ripple, Bind],
     template: `
         <div [aglBind]="ptm('contentWrapper')" [class]="cx('contentWrapper')" [attr.data-p]="dataP">
             <div [aglBind]="ptm('content')" [class]="cx('content')" [attr.data-p]="dataP">

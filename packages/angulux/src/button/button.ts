@@ -576,7 +576,7 @@ export class ButtonDirective extends BaseComponent {
 @Component({
     selector: 'agl-button',
     standalone: true,
-    imports: [CommonModule, Ripple, AutoFocus, SpinnerIcon, BadgeModule, SharedModule, Bind],
+    imports: [CommonModule, Ripple, AutoFocus, SpinnerIcon, BadgeModule, Bind],
     template: `
         <button
             [attr.type]="type || buttonProps?.type"

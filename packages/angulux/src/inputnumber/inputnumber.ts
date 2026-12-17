@@ -53,7 +53,7 @@ export const INPUTNUMBER_VALUE_ACCESSOR: any = {
 @Component({
     selector: 'agl-inputNumber, agl-inputnumber, agl-input-number',
     standalone: true,
-    imports: [CommonModule, InputText, AutoFocus, TimesIcon, AngleUpIcon, AngleDownIcon, SharedModule, BindModule],
+    imports: [CommonModule, InputText, AutoFocus, TimesIcon, AngleUpIcon, AngleDownIcon, BindModule],
     template: `
         <input
             aglInputText

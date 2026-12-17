@@ -36,7 +36,7 @@ const TOAST_INSTANCE = new InjectionToken<Toast>('TOAST_INSTANCE');
 @Component({
     selector: 'agl-toastItem',
     standalone: true,
-    imports: [CommonModule, CheckIcon, ExclamationTriangleIcon, InfoCircleIcon, TimesIcon, TimesCircleIcon, SharedModule, Bind, MotionModule],
+    imports: [CommonModule, CheckIcon, ExclamationTriangleIcon, InfoCircleIcon, TimesIcon, TimesCircleIcon, Bind, MotionModule],
     template: `
         <div
             #container
@@ -295,7 +295,7 @@ export class ToastItem extends BaseComponent<ToastPassThrough> {
 @Component({
     selector: 'agl-toast',
     standalone: true,
-    imports: [CommonModule, ToastItem, SharedModule],
+    imports: [CommonModule, ToastItem],
     template: `
         <agl-toastItem
             *ngFor="let msg of messages; let i = index"

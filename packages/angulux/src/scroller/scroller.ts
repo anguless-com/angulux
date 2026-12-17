@@ -43,7 +43,7 @@ const SCROLLER_INSTANCE = new InjectionToken<Scroller>('SCROLLER_INSTANCE');
  */
 @Component({
     selector: 'agl-scroller, agl-virtualscroller, agl-virtual-scroller, agl-virtualScroller',
-    imports: [CommonModule, SpinnerIcon, SharedModule, Bind],
+    imports: [CommonModule, SpinnerIcon, Bind],
     standalone: true,
     template: `
         <ng-container *ngIf="!_disabled; else disabledContainer">

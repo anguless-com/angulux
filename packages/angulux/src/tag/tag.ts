@@ -15,7 +15,7 @@ const TAG_INSTANCE = new InjectionToken<Tag>('TAG_INSTANCE');
 @Component({
     selector: 'agl-tag',
     standalone: true,
-    imports: [CommonModule, SharedModule, Bind],
+    imports: [CommonModule, Bind],
     template: `
         <ng-content></ng-content>
         <!-- The icon is decoration beside the value. PrimeIcons draw it as a private-use glyph in

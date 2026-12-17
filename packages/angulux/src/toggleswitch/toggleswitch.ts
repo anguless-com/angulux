@@ -42,7 +42,7 @@ export const TOGGLESWITCH_VALUE_ACCESSOR: any = {
 @Component({
     selector: 'agl-toggleswitch, agl-toggleSwitch, agl-toggle-switch',
     standalone: true,
-    imports: [CommonModule, AutoFocus, SharedModule, BindModule],
+    imports: [CommonModule, AutoFocus, BindModule],
     template: `
         <input
             #input

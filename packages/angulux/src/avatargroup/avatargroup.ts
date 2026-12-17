@@ -15,7 +15,7 @@ const AVATARGROUP_INSTANCE = new InjectionToken<AvatarGroup>('AVATARGROUP_INSTAN
 @Component({
     selector: 'agl-avatarGroup, agl-avatar-group, agl-avatargroup',
     standalone: true,
-    imports: [CommonModule, SharedModule],
+    imports: [CommonModule],
     template: ` <ng-content></ng-content> `,
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,

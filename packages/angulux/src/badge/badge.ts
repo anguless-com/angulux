@@ -3,7 +3,7 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, Directive, effect
 import { addClass, createElement, hasClass, isNotEmpty, removeClass, uuid } from '@anguless/angulux-utils';
 import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
-import { Bind, BindModule } from '@anguless/angulux/bind';
+import { Bind } from '@anguless/angulux/bind';
 import type { BadgePassThrough } from '@anguless/angulux/types/badge';
 import { BadgeStyle } from './style/badgestyle';
 
@@ -336,7 +336,7 @@ export class BadgeDirective extends BaseComponent {
     selector: 'agl-badge',
     template: `{{ value() }}`,
     standalone: true,
-    imports: [CommonModule, SharedModule, BindModule],
+    imports: [CommonModule],
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
     providers: [BadgeStyle, { provide: BADGE_INSTANCE, useExisting: Badge }, { provide: PARENT_INSTANCE, useExisting: Badge }],

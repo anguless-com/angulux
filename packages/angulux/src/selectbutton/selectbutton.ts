@@ -22,7 +22,7 @@ import { equals, resolveFieldData } from '@anguless/angulux-utils';
 import { SharedModule } from '@anguless/angulux/api';
 import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseEditableHolder } from '@anguless/angulux/baseeditableholder';
-import { Bind, BindModule } from '@anguless/angulux/bind';
+import { Bind } from '@anguless/angulux/bind';
 import { ToggleButton } from '@anguless/angulux/togglebutton';
 import { SelectButtonChangeEvent, SelectButtonItemTemplateContext, SelectButtonOptionClickEvent, SelectButtonPassThrough } from '@anguless/angulux/types/selectbutton';
 import { SelectButtonStyle } from './style/selectbuttonstyle';
@@ -41,7 +41,7 @@ export const SELECTBUTTON_VALUE_ACCESSOR: any = {
 @Component({
     selector: 'agl-selectButton, agl-selectbutton, agl-select-button',
     standalone: true,
-    imports: [ToggleButton, FormsModule, CommonModule, SharedModule, BindModule],
+    imports: [ToggleButton, FormsModule, CommonModule],
     template: `
         @for (option of options; track getOptionLabel(option); let i = $index) {
             <agl-togglebutton

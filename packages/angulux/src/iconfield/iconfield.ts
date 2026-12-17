@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { AfterViewChecked, ChangeDetectionStrategy, Component, inject, InjectionToken, Input, NgModule, ViewEncapsulation } from '@angular/core';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
-import { Bind, BindModule } from '@anguless/angulux/bind';
+import { Bind } from '@anguless/angulux/bind';
 import { IconFieldPassThrough } from '@anguless/angulux/types/iconfield';
 import { IconFieldStyle } from './style/iconfieldstyle';
 
@@ -14,7 +14,7 @@ const ICONFIELD_INSTANCE = new InjectionToken<IconField>('ICONFIELD_INSTANCE');
 @Component({
     selector: 'agl-iconfield, agl-iconField, agl-icon-field',
     standalone: true,
-    imports: [CommonModule, BindModule],
+    imports: [CommonModule],
     template: ` <ng-content></ng-content>`,
     providers: [IconFieldStyle, { provide: ICONFIELD_INSTANCE, useExisting: IconField }, { provide: PARENT_INSTANCE, useExisting: IconField }],
     encapsulation: ViewEncapsulation.None,
