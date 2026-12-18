@@ -442,7 +442,7 @@
         "22.1.5 · Core · c0e35c730096": {
             "verdict": "cross-cutting",
             "module": null,
-            "note": "MEASURED 2026-11-17, not changed: a Select rendering 2,000 options took 325 ms with a plain item template and 425 ms with one rooted in @if (?case=core-template). The extra time is the view Angular creates for the @if block in each row; angulux renders the item template once per row through ngTemplateOutlet and does nothing per root node. Held by an ordinary test (e2e/upstream-repro-22-1-5.spec.ts). Those numbers were timed from the test and carried about 140 ms of round trips on both sides; timed inside the page on 2026-12-18 the block took 1.6x to 1.95x the plain template, so the bound became 2.5x, timed in the page."
+            "note": "MEASURED 2026-11-17, not changed: a Select rendering 2,000 options took 325 ms with a plain item template and 425 ms with one rooted in @if (?case=core-template). The extra time is the view Angular creates for the @if block in each row; angulux renders the item template once per row through ngTemplateOutlet and does nothing per root node. Held by an ordinary test (e2e/upstream-repro-22-1-5.spec.ts). Those numbers were timed from the test and carried about 140 ms of round trips on both sides; timed inside the page on 2026-12-18 the block took 1.6x to 1.95x the plain template, so the bound became 2.5x, timed in the page. Three rounds each give a ratio (fastest block over fastest plain) and the test holds their median: one plain sample far faster than the rest took a release run to 2.34 fastest over fastest, 2.09 as a median."
         },
         "22.1.5 · Compare · d829b6499414": {
             "verdict": "out-of-reach",

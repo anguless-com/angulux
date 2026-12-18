@@ -487,8 +487,13 @@ test('22.1.5 · forms · internal ngModel — components inside a form log no fo
  *
  * Measured this way on 2026-12-18, the root block took 1.6x to 1.95x the time of the plain
  * template, with no slowdown and at 4x CPU: the view Angular creates for the block in each row.
- * The bound leaves room for that and fails if the block costs about a third more again. Plain
- * and block take turns, so a slow moment of the machine lands on both.
+ * The bound leaves room for that and fails if the block costs about 30% to 50% more again.
+ *
+ * Plain and block take turns, three rounds of two samples each, and each round gives one ratio,
+ * its fastest block over its fastest plain, so a slow moment of the machine lands on both sides
+ * of the same ratio. The test holds the median of the three: on a two-core runner one plain
+ * sample far faster than the rest (216 ms, the others 262 to 443) took the fastest over the
+ * fastest of a whole run to 2.34, while its rounds gave 1.93, 2.37 and 2.09.
  */
 test('22.1.5 · core · template root block — an item template rooted in a control-flow block renders a long list in under 2.5x the time of a plain one', async ({ page }) => {
     const samples = async (variant: string): Promise<number[]> => {
@@ -518,12 +523,18 @@ test('22.1.5 · core · template root block — an item template rooted in a con
     };
     const plain: number[] = [];
     const block: number[] = [];
+    const ratios: number[] = [];
     for (let round = 0; round < 3; round++) {
-        plain.push(...(await samples('plain')));
-        block.push(...(await samples('block')));
+        const plainMs = await samples('plain');
+        const blockMs = await samples('block');
+        plain.push(...plainMs);
+        block.push(...blockMs);
+        ratios.push(Math.min(...blockMs) / Math.min(...plainMs));
     }
-    const fastestPlain = Math.min(...plain);
-    const fastestBlock = Math.min(...block);
-    note('ms to render 2,000 options in the page: plain / root block', `${fastestPlain} / ${fastestBlock} (plain [${plain}], block [${block}])`);
-    expect(fastestBlock).toBeLessThan(fastestPlain * 2.5);
+    const median = [...ratios].sort((a, b) => a - b)[1];
+    note(
+        'root block / plain, median of three rounds',
+        `${median.toFixed(2)} (rounds [${ratios.map((ratio) => ratio.toFixed(2))}], ms to render 2,000 options in the page: plain [${plain}], block [${block}])`
+    );
+    expect(median).toBeLessThan(2.5);
 });
