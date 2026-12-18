@@ -653,6 +653,42 @@ describe('Drawer', () => {
         });
     });
 
+    // A page left right after its drawer was closed destroys the drawer while it is closing. Its
+    // mask stayed on the next page, over everything, and caught every click until a reload.
+    describe('destroyed while it closes', () => {
+        let host: ComponentFixture<TestDrawerBasicComponent>;
+        const masks = () => document.querySelectorAll('body > .p-drawer-mask').length;
+        const scrollBlocked = () => document.body.classList.contains('p-overflow-hidden');
+
+        beforeEach(async () => {
+            host = TestBed.createComponent(TestDrawerBasicComponent);
+            host.componentInstance.blockScroll = true;
+            host.componentInstance.visible = true;
+            host.changeDetectorRef.markForCheck();
+            await waitUntil(() => masks() === 1 && scrollBlocked(), host, 3000);
+        });
+
+        it('takes its mask away when destroyed as the drawer starts to close', async () => {
+            host.componentInstance.visible = false;
+            host.changeDetectorRef.markForCheck();
+            await host.whenStable();
+            host.destroy();
+
+            expect(masks()).withContext('masks left on the page').toBe(0);
+            expect(scrollBlocked()).withContext('page scroll still blocked').toBe(false);
+        });
+
+        it('takes its mask away when destroyed while the mask fades out', async () => {
+            host.componentInstance.visible = false;
+            host.changeDetectorRef.markForCheck();
+            await waitUntil(() => !!document.querySelector('body > .p-drawer-mask.p-overlay-mask-leave-active'), host, 3000);
+            host.destroy();
+
+            expect(masks()).withContext('masks left on the page').toBe(0);
+            expect(scrollBlocked()).withContext('page scroll still blocked').toBe(false);
+        });
+    });
+
     describe('Escape with a layer above the drawer', () => {
         let host: ComponentFixture<TestDrawerBasicComponent>;
         let layer: HTMLElement;

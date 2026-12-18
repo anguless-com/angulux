@@ -599,7 +599,10 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
     onDestroy() {
         this.initialized = false;
 
-        if (this.visible && this.modal) {
+        // A mask is still here while the drawer closes, and its animationend listener goes with
+        // the drawer: left behind, it covered the next page, transparent by then, and took every
+        // click (and kept the page from scrolling, with blockScroll).
+        if (this.mask || (this.visible && this.modal)) {
             this.destroyModal();
         }
 
