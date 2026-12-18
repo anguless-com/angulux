@@ -18,7 +18,7 @@ const TAG_INSTANCE = new InjectionToken<Tag>('TAG_INSTANCE');
     imports: [CommonModule, Bind],
     template: `
         <ng-content></ng-content>
-        <!-- The icon is decoration beside the value. PrimeIcons draw it as a private-use glyph in
+        <!-- The icon is decoration beside the value. An icon font draws it as a private-use glyph in
              ::before, which a screen reader read out before the value. -->
         <ng-container *ngIf="!iconTemplate()">
             <span [class]="cx('icon')" [ngClass]="icon" [aglBind]="ptm('icon')" *ngIf="icon" [attr.aria-hidden]="true"></span>

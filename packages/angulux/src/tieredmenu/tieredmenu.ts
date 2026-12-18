@@ -118,7 +118,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                                     aglRipple
                                 >
                                     <!-- Hidden as the router-link item's icon below already was: its
-                                         PrimeIcons glyph is generated content, which a screen reader
+                                         icon-font glyph is generated content, which a screen reader
                                          read out as part of the item. -->
                                     <span
                                         *ngIf="getItemProp(processedItem, 'icon')"
