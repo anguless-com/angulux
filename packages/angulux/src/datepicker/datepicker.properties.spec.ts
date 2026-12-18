@@ -58,6 +58,29 @@ describe('DatePicker properties', () => {
         );
     });
 
+    /**
+     * The `!` format writes ticks, 100 ns steps since the year 1: about 6.2e17 in 1970, past
+     * `Number.MAX_SAFE_INTEGER`, so the number read back is off by up to a few hundred ticks. With the
+     * fraction of a millisecond cut off, the last millisecond of a day could come back as the next
+     * day (seed 412457566 in CI: 1969-12-31T23:59:59.999Z read as 1970-01-01). These are the last
+     * milliseconds of the 1st of every month from 1000 to 9999, every 97th year: 60 of the 1,116
+     * came back as another day.
+     */
+    it('reads back the day it displays in the ticks format, at the last millisecond of a day', () => {
+        component.dateFormat = '!';
+        const misread: string[] = [];
+        for (let year = 1000; year <= 9999; year += 97) {
+            for (let month = 0; month < 12; month++) {
+                const date = new Date(new Date(year, month, 2).getTime() - 1);
+                const read = component.parseValueFromString(component.formatDateTime(date)) as Date;
+                if (!sameDay(read, date)) {
+                    misread.push(`${date.toISOString()} read as ${read.toISOString()}`);
+                }
+            }
+        }
+        expect(misread).toEqual([]);
+    });
+
     it('reads back the time it displays, with a 12- or 24-hour clock, with or without seconds', () => {
         holds(
             fc.property(
