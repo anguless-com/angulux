@@ -1003,6 +1003,8 @@ describe('Tabs', () => {
             expect(() => {
                 emptyFixture.detectChanges();
             }).not.toThrow();
+            // Tabs writes its id over the root id TestBed removes its elements by.
+            emptyFixture.nativeElement.remove();
         });
     });
 

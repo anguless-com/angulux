@@ -3405,6 +3405,11 @@ describe('MultiSelect Complex Edge Cases', () => {
             TestBed.resetTestingModule();
         });
 
+        // Created on its own, MultiSelect writes its id over the root id of the element TestBed
+        // made for it, and TestBed removes root elements by that id: the hosts stayed in <body>,
+        // one of them open and focused, and later specs found focus on it.
+        afterEach(() => document.querySelectorAll('body > [data-pc-name="multiselect"]').forEach((host) => host.remove()));
+
         it('PT Case 1: should accept simple string values', async () => {
             await TestBed.configureTestingModule({
                 imports: [MultiSelectModule, FormsModule],
