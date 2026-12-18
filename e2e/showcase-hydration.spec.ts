@@ -36,16 +36,29 @@ const demoShapes = (page: Page) =>
         )
     );
 
-/** Waits for the sections, then for every finite animation (an enter, a fade) to have ended. */
+/**
+ * Waits for the sections, then for the demos to stand still: no finite animation (an enter, a fade)
+ * running, and the same DOM in two readings half a second apart. No running animation alone was
+ * not enough for a demo that changes on a timer: Table's lazy demo loads its rows 300 ms after it
+ * starts and then fades its loading mask out, and a reading taken as the fade began kept the mask.
+ */
 async function settled(page: Page, sectionIds: string[]): Promise<void> {
     for (const id of sectionIds) {
         await expect(page.locator(`#${id}`)).toBeVisible({ timeout: PAGE_READY_MS });
     }
+    let previous = '';
     await expect
-        .poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity).length), {
-            message: 'an animation never ended'
-        })
-        .toBe(0);
+        .poll(
+            async () => {
+                const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity).length);
+                const shapes = JSON.stringify(await demoShapes(page));
+                const still = running === 0 && shapes === previous;
+                previous = shapes;
+                return still;
+            },
+            { message: 'the demos never stood still', intervals: [500], timeout: PAGE_READY_MS }
+        )
+        .toBe(true);
 }
 
 for (const { module, sectionIds } of showcaseModules()) {
