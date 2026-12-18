@@ -24,6 +24,26 @@ test('/datepicker — the inline calendar is on screen after the page has hydrat
 });
 
 /**
+ * The page as the server sends it, before any script runs, already names SplitButton's buttons.
+ * The main one is an `aglButton`, and the directive made its icon and label in the browser only:
+ * the server sent it empty, with no accessible name, 67 x 34 px, and it grew to 103 x 44 px as the
+ * page hydrated (`/splitbutton` CLS 0.044 on the production build, slow 4G and 4x CPU).
+ *
+ * Proven to fail: on the library before the fix, the first button is empty and has no name.
+ */
+test('/splitbutton — the server render already carries the label of each main button', async ({ page }) => {
+    await page.route(/\.js(\?.*)?$/, (route) => route.abort());
+    await page.goto('/splitbutton');
+
+    const buttons = page.locator('.p-splitbutton-button');
+
+    await expect(buttons.first()).toHaveText('Save');
+    await expect(buttons.first()).toHaveAccessibleName('Save');
+    expect(await buttons.count()).toBeGreaterThan(1);
+    for (const button of await buttons.all()) await expect(button).toHaveAccessibleName(/\S/);
+});
+
+/**
  * The wait every showcase spec leans on must be able to fail. With the application's scripts
  * kept from loading, the page is the server's render and nothing more: it looks complete, and
  * the markers Angular removes as it takes each view over are all still there.

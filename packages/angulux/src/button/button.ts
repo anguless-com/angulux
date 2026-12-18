@@ -18,7 +18,7 @@ import {
     TemplateRef,
     ViewEncapsulation
 } from '@angular/core';
-import { addClass, createElement, findSingle, isEmpty } from '@anguless/angulux-utils';
+import { addClass, findSingle, isEmpty, setAttributes } from '@anguless/angulux-utils';
 import { SharedModule } from '@anguless/angulux/api';
 import { AutoFocus } from '@anguless/angulux/autofocus';
 import { BadgeModule } from '@anguless/angulux/badge';
@@ -415,9 +415,14 @@ export class ButtonDirective extends BaseComponent {
     onAfterViewInit() {
         !this.$unstyled() && addClass(this.htmlElement, this.getStyleClass().join(' '));
 
-        if (isPlatformBrowser(this.platformId)) {
-            this.createIcon();
-            this.createLabel();
+        // A server renders the icon and the label as well, so the page names the button before any
+        // script runs; it used to send the button empty, and it grew as the page hydrated. Only into
+        // a host with no content of its own: hydration finds the host's own nodes from its first
+        // child, and an icon put before them would be taken for the first. The browser updates
+        // rather than creates, so what a server rendered from other inputs follows the browser's.
+        if (isPlatformBrowser(this.platformId) || !this.htmlElement.firstChild) {
+            this.updateIcon();
+            this.updateLabel();
             this.initialized = true;
         }
     }
@@ -508,7 +513,9 @@ export class ButtonDirective extends BaseComponent {
     createLabel() {
         const created = findSingle(this.htmlElement, '[data-pc-section="buttonlabel"]');
         if (!created && this.label) {
-            let labelElement = <HTMLElement>createElement('span', { class: this.cx('label'), 'p-bind': this.ptm('buttonlabel'), 'aria-hidden': this.icon && !this.label ? 'true' : null });
+            // The document Angular renders into: a server has no global one.
+            let labelElement = this.document.createElement('span');
+            setAttributes(labelElement, { class: this.cx('label'), 'p-bind': this.ptm('buttonlabel'), 'aria-hidden': this.icon && !this.label ? 'true' : null });
             labelElement.appendChild(this.document.createTextNode(this.label));
             this.htmlElement.appendChild(labelElement);
         }
@@ -519,7 +526,8 @@ export class ButtonDirective extends BaseComponent {
         if (!created && (this.icon || this.loading)) {
             let iconPosClass = this.label && !this.$unstyled() ? 'p-button-icon-' + this.iconPos : null;
             let iconClass = !this.$unstyled() && this.getIconClass();
-            let iconElement: HTMLElement = <HTMLElement>createElement('span', { class: this.cn(this.cx('icon'), iconPosClass, iconClass), 'aria-hidden': 'true', 'p-bind': this.ptm('buttonicon') });
+            let iconElement = this.document.createElement('span');
+            setAttributes(iconElement, { class: this.cn(this.cx('icon'), iconPosClass, iconClass), 'aria-hidden': 'true', 'p-bind': this.ptm('buttonicon') });
 
             if (!this.loadingIcon && this.loading) {
                 iconElement.innerHTML = this.spinnerIcon;

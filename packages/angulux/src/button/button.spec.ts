@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, TemplateRef, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, PLATFORM_ID, TemplateRef, Type, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { BadgeDirective } from '@anguless/angulux/badge';
@@ -1578,6 +1578,91 @@ describe('ButtonDirective', () => {
             buttonDirective.raised = true;
             expect(buttonDirective.raised).toBe(true);
         });
+    });
+});
+
+// A button whose whole content the directive makes, and one with content of its own.
+@Component({
+    imports: [ButtonDirective],
+    template: `<button type="button" aglButton aria-label="Save" [label]="label" [icon]="icon"></button>`
+})
+class TestDirectiveContentHost {
+    label = 'Save';
+    icon = 'pi pi-check';
+}
+
+@Component({
+    imports: [ButtonDirective],
+    template: `<button type="button" aglButton label="Save" icon="pi pi-check"><span class="own">Own</span></button>`
+})
+class TestOwnContentHost {}
+
+/** Renders `host` on `platform`; `before` sees the button before its first change detection. */
+async function renderOn(host: Type<unknown>, platform: 'server' | 'browser', before?: (button: HTMLElement) => void): Promise<HTMLElement> {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+        imports: [host],
+        providers: [provideZonelessChangeDetection(), { provide: PLATFORM_ID, useValue: platform }]
+    });
+
+    const fixture = TestBed.createComponent(host);
+    const button: HTMLElement = fixture.nativeElement.querySelector('button');
+
+    before?.(button);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    return button;
+}
+
+describe('ButtonDirective, rendered on a server', () => {
+    // The directive made its icon and label in the browser only, so a server sent the button
+    // empty: no text and no accessible name until the page hydrated, and then it grew (SplitButton's
+    // button, 67 x 34 px to 103 x 44 px).
+    it('renders the icon and the label into a host whose content it makes', async () => {
+        const button = await renderOn(TestDirectiveContentHost, 'server');
+        const [icon, label] = Array.from(button.children) as HTMLElement[];
+
+        expect(button.children.length).toBe(2);
+        expect(icon.getAttribute('data-pc-section')).toBe('buttonicon');
+        expect(icon.classList).toContain('pi-check');
+        expect(icon.classList).toContain('p-button-icon-left');
+        expect(label.getAttribute('data-pc-section')).toBe('buttonlabel');
+        expect(label.textContent).toBe('Save');
+    });
+
+    // Hydration finds a host's own nodes from its first child: an icon put before them on the
+    // server would be taken for the first of them in the browser. Such a button keeps the old way.
+    it('leaves a host with content of its own as the template made it', async () => {
+        const button = await renderOn(TestOwnContentHost, 'server');
+
+        expect(button.children.length).toBe(1);
+        expect(button.firstElementChild?.className).toBe('own');
+    });
+
+    // A browser that hydrates finds the server's nodes in the host. It must not keep them as they
+    // are: the server may have rendered from other inputs than the browser has.
+    it('updates what the server rendered to the inputs the browser has', async () => {
+        const served = (section: string, className: string, text: string) => {
+            const span = document.createElement('span');
+
+            span.className = className;
+            span.setAttribute('data-pc-section', section);
+            span.textContent = text;
+
+            return span;
+        };
+        const button = await renderOn(TestDirectiveContentHost, 'browser', (host) =>
+            host.append(served('buttonicon', 'p-button-icon p-button-icon-left pi pi-times', ''), served('buttonlabel', 'p-button-label', 'Saved earlier'))
+        );
+        const icons = button.querySelectorAll('[data-pc-section="buttonicon"]');
+        const labels = button.querySelectorAll('[data-pc-section="buttonlabel"]');
+
+        expect(icons.length).toBe(1);
+        expect(icons[0].classList).toContain('pi-check');
+        expect(icons[0].classList).not.toContain('pi-times');
+        expect(labels.length).toBe(1);
+        expect(labels[0].textContent).toBe('Save');
     });
 });
 
