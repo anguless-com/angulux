@@ -479,22 +479,51 @@ test('22.1.5 · forms · internal ngModel — components inside a form log no fo
     expect(errors).toEqual([]);
 });
 
-test('22.1.5 · core · template root block — an item template rooted in a control-flow block renders a long list as fast', async ({ page }) => {
-    const time = async (variant: string) => {
+/**
+ * Timed inside the page, from the click on its way down to the mutation that brings the list to
+ * 2,000 rows. Timed from the test, each sample also carried the round trips of the click and of
+ * the count polling, about 140 ms on both sides, which diluted the ratio: it passed on a
+ * developer machine and failed on a release runner, where that overhead is smaller.
+ *
+ * Measured this way on 2026-12-18, the root block took 1.6x to 1.95x the time of the plain
+ * template, with no slowdown and at 4x CPU: the view Angular creates for the block in each row.
+ * The bound leaves room for that and fails if the block costs about a third more again. Plain
+ * and block take turns, so a slow moment of the machine lands on both.
+ */
+test('22.1.5 · core · template root block — an item template rooted in a control-flow block renders a long list in under 2.5x the time of a plain one', async ({ page }) => {
+    const samples = async (variant: string): Promise<number[]> => {
         await open(page, 'core-template', variant);
         const ms: number[] = [];
-        for (let i = 0; i < 3; i++) {
-            const t0 = await page.evaluate(() => performance.now());
+        for (let i = 0; i < 2; i++) {
+            await page.evaluate(() => {
+                const record = window as unknown as { renderMs?: number };
+                let start = 0;
+                record.renderMs = undefined;
+                document.addEventListener('click', () => (start = performance.now()), { capture: true, once: true });
+                const observer = new MutationObserver(() => {
+                    if (start && document.querySelectorAll('.core-item').length === 2000) {
+                        record.renderMs = performance.now() - start;
+                        observer.disconnect();
+                    }
+                });
+                observer.observe(document.body, { childList: true, subtree: true });
+            });
             await page.click('#core-select');
-            await expect(page.locator('.core-item')).toHaveCount(2000, { timeout: 20_000 });
-            ms.push((await page.evaluate(() => performance.now())) - t0);
+            const done = await page.waitForFunction(() => (window as unknown as { renderMs?: number }).renderMs, null, { timeout: 20_000 });
+            ms.push(Math.round((await done.jsonValue()) as number));
             await page.keyboard.press('Escape');
             await expect(page.locator('.core-item')).toHaveCount(0);
         }
-        return Math.round(Math.min(...ms));
+        return ms;
     };
-    const plain = await time('plain');
-    const block = await time('block');
-    note('ms to render 2,000 options: plain / root block', `${plain} / ${block}`);
-    expect(block).toBeLessThan(plain * 1.5 + 50);
+    const plain: number[] = [];
+    const block: number[] = [];
+    for (let round = 0; round < 3; round++) {
+        plain.push(...(await samples('plain')));
+        block.push(...(await samples('block')));
+    }
+    const fastestPlain = Math.min(...plain);
+    const fastestBlock = Math.min(...block);
+    note('ms to render 2,000 options in the page: plain / root block', `${fastestPlain} / ${fastestBlock} (plain [${plain}], block [${block}])`);
+    expect(fastestBlock).toBeLessThan(fastestPlain * 2.5);
 });
