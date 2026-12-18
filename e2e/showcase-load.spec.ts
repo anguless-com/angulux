@@ -2,12 +2,13 @@ import { expect, test } from '@playwright/test';
 import { hydrated } from './hydrated';
 
 /**
- * The showcase hydrates its pages and deliberately does NOT hydrate the demos inside them
- * (`apps/showcase/src/components/demo-host.ts` says why). This is the case that decided it:
- * hydrated, the inline DatePicker kept its prerendered calendar in the DOM and left it hidden.
+ * The case that kept the showcase's demos out of hydration until the library was fixed: hydrated,
+ * the inline DatePicker kept its prerendered calendar in the DOM and left it hidden, because
+ * `agl-motion` wrote its hide into the server HTML and restored it as the element's own display.
+ * The demos are hydrated now (`apps/showcase/src/components/demo-host.ts`), and
+ * `e2e/showcase-hydration.spec.ts` compares every demo with its client-only render.
  *
- * Proven to fail: with `ngSkipHydration` taken off the demo host, the calendar is not visible
- * and this test is red.
+ * Proven to fail: on the library before that fix, the calendar is not visible and this test is red.
  *
  * What hydration was turned on FOR — no layout jump, no second render — is not asserted here.
  * It was tried, and on the development server this gate runs against, the old two-pass render
