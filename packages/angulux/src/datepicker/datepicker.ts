@@ -3438,7 +3438,9 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
                         day = date.getDate();
                         break;
                     case '!':
-                        date = new Date((getNumber('!') - <number>this.ticksTo1970) / 10000);
+                        // Ticks pass Number.MAX_SAFE_INTEGER, so the number is off by up to a few hundred
+                        // ticks: rounded to the millisecond, not cut, the last one of a day stays in it.
+                        date = new Date(Math.round((getNumber('!') - <number>this.ticksTo1970) / 10000));
                         year = date.getFullYear();
                         month = date.getMonth() + 1;
                         day = date.getDate();

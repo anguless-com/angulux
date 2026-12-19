@@ -22,6 +22,7 @@ import { SortMeta, TreeNode } from '@anguless/angulux/api';
  *   English and in Swiss German ("US-Dollar", a name with a hyphen).
  * - `datepicker-day-of-year`: a picker in the day-of-year format `yy-oo`.
  * - `datepicker-epoch`: a picker in the epoch format `@`, given a day before 1970 and one after 5138.
+ * - `datepicker-ticks`: a picker in the ticks format `!`, given the last millisecond of a day before 1970.
  * - `filter-date-after`: a table of visits with times of day, filtered with `dateAfter`.
  * - `filter-number`: a table of numeric part codes, filtered with a number through `startsWith`
  *   and `endsWith`.
@@ -107,6 +108,13 @@ interface Person {
                     <label for="dep-input">Day as epoch milliseconds</label>
                     <agl-datepicker inputId="dep-input" dateFormat="@" [(ngModel)]="epochDay" />
                     <output id="dep-value">{{ epochDay?.toDateString() }}</output>
+                </section>
+            }
+            @case ('datepicker-ticks') {
+                <section id="sec-datepicker-ticks">
+                    <label for="dtk-input">Day as ticks</label>
+                    <agl-datepicker inputId="dtk-input" dateFormat="!" [(ngModel)]="ticksDay" />
+                    <output id="dtk-value">{{ ticksDay?.toDateString() }}</output>
                 </section>
             }
             @case ('datepicker-day-of-year') {
@@ -249,6 +257,7 @@ export class Invariants {
     swissNamed: number | null = 12;
 
     epochDay: Date | null = null;
+    ticksDay: Date | null = null;
 
     readonly tenth = new Date(2026, 0, 10);
     readonly visits: Visit[] = [
