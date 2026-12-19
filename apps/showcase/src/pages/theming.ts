@@ -179,12 +179,14 @@ import { CONTRAST_ROWS } from './contrast-rows';
                 <div class="mt-4">
                     <agl-code-block [lines]="snippet('pin')" [palette]="palette()" label="terminal" />
                 </div>
+                <!-- prime-names:attribution — the way to the migration page (spec group B): its title and address name the project it is about. -->
                 <p class="mt-4 text-sm text-muted">
                     What this means in practice: that package will not receive new MIT releases, so with one of its presets you are choosing to sit on a version that is finished
                     rather than one that is maintained. Lux is maintained here, and it is one preset, not four. That is a real cost either way, and it is the honest reason to read
                     <a class="text-brand hover:underline" href="primeng-21-to-angular-22">the migration page</a> before adopting anything here — it names the alternatives,
                     including the ones that are not angulux.
                 </p>
+                <!-- prime-names:end -->
 
                 <div class="mt-10 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-muted">
                     Next: <a class="text-brand hover:underline" routerLink="/getting-started">Getting started</a> if you have not installed it yet, or

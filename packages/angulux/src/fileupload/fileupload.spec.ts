@@ -1708,7 +1708,7 @@ describe('FileUpload Accessibility', () => {
     });
 
     // An icon class the app passes is drawn by its font in ::before, and generated content takes part
-    // in the accessible name. These icons were not hidden, so with a PrimeIcons class the button was
+    // in the accessible name. These icons were not hidden, so with an icon-font class the button was
     // named "<glyph> Cancel", "<glyph> Choose" or "<glyph> Upload".
     describe('an icon class the app sets on another button', () => {
         function expectHidden(icon: Element | null) {

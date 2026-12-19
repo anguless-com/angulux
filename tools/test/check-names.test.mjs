@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ATTRIBUTION_MAX, SIGNAL_PROP_RE, TEMPLATE_ATTR_RE, angularMajorFrom, attributeNameLiterals, attributionRanges, cssLiterals, exemptionState, pTypeSelectors, templateLiterals } from '../codemod/name-scan-lib.mjs';
+import { ATTRIBUTION_MAX, SIGNAL_PROP_RE, TEMPLATE_ATTR_RE, angularMajorFrom, attributeNameLiterals, attributionRanges, brandWords, cssLiterals, exemptionState, pTypeSelectors, templateLiterals } from '../codemod/name-scan-lib.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const at = (p) => join(repoRoot, p);
@@ -135,6 +135,34 @@ test('the cap is small enough that a region has to be read, not skimmed', () => 
 
     const [region] = attributionRanges(`<!-- prime-names:attribution -->${'x'.repeat(3000)}<!-- prime-names:end -->`);
     assert.ok(region.size > ATTRIBUTION_MAX, 'the scanner reports the size so it can enforce the cap');
+});
+
+/**
+ * Group 8 read only a domain or "primetek" until 2026-12-19, so "PrimeIcons glyph" stood in nine
+ * comments of the shipped source and reached the built package (26 lines in the fesm2022 and
+ * types of 22.7.28) while the gate was green.
+ */
+
+test('group 8 reads every PrimeTek product name as a bare word', () => {
+    const words = (s) => brandWords(s).map((h) => h.word);
+    assert.deepEqual(words('// its PrimeIcons glyph is generated content'), ['PrimeIcons']);
+    assert.deepEqual(words('primefaces/primeng#2026, @primeuix/themes, PrimeVue, PrimeReact, PrimeUI, PrimeTek'), ['primefaces', 'primeng', 'primeuix', 'PrimeVue', 'PrimeReact', 'PrimeUI', 'PrimeTek']);
+    assert.deepEqual(words('const prime = 7; // a prime number, a primer, primed'), []);
+});
+
+test('inside an attribution region the names are prose the spec allows, outside it they are caught', () => {
+    const page = '<!-- prime-names:attribution — the way to the migration page --><a href="primeng-21-to-angular-22">Migrating from PrimeNG 21</a><!-- prime-names:end -->';
+    assert.deepEqual(brandWords(page), []);
+    assert.deepEqual(brandWords(page + '<p>PrimeIcons</p>').map((h) => h.word), ['PrimeIcons']);
+});
+
+test('a PrimeIcons comment put back into the real avatar.ts is caught', () => {
+    // Mutation on the shipped source rather than a fixture, like the CSS net's.
+    const real = readFileSync(at('packages/angulux/src/avatar/avatar.ts'), 'utf8');
+    assert.deepEqual(brandWords(real), [], 'the shipped source is clean');
+    const mutated = real.replace('icon-font glyph', 'PrimeIcons glyph');
+    assert.notEqual(mutated, real, 'the mutation must apply');
+    assert.deepEqual(brandWords(mutated).map((h) => h.word), ['PrimeIcons']);
 });
 
 test('every declared attribution region is announced on green runs', () => {

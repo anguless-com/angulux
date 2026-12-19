@@ -42,7 +42,7 @@ export class BasicDoc {
             data: { name: 'Pictures', size: '150kb', type: 'Folder' },
             children: [
                 { data: { name: 'barcelona.jpg', size: '90kb', type: 'Picture' } },
-                { data: { name: 'primeui.png', size: '30kb', type: 'Picture' } }
+                { data: { name: 'logo.png', size: '30kb', type: 'Picture' } }
             ]
         }
     ];

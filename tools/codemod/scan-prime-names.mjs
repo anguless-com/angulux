@@ -62,7 +62,7 @@ import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from '
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ATTRIBUTION_MAX, SIGNAL_PROP_RE, TEMPLATE_ATTR_RE, angularMajorFrom, attributeNameLiterals, attributionRanges, cssLiterals, exemptionState, pTypeSelectors, templateLiterals } from './name-scan-lib.mjs';
+import { ATTRIBUTION_MAX, BRAND_WORD, SIGNAL_PROP_RE, TEMPLATE_ATTR_RE, angularMajorFrom, attributeNameLiterals, attributionRanges, cssLiterals, exemptionState, pTypeSelectors, templateLiterals } from './name-scan-lib.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const SRC = join(ROOT, 'packages/angulux/src');
@@ -157,8 +157,11 @@ const NG_CONTENT_SELECT = /select=(['"])((?:(?!\1)[^\\\n])*)\1/g;
  */
 const EXPORTED_DECL = /^export\s+(?:declare\s+)?(?:abstract\s+)?(?:class|function|const|let|var|type|interface|enum)\s+([A-Za-z_$][\w$]*)/gm;
 
-/** Group 8 — brand strings in code/JSDoc. Rendered into every consumer's IntelliSense. */
-const BRAND_STRING = /prime(?:ng|faces|tek|react|vue)\s*\.\s*(?:org|dev|com|net)|\bprimetek\b/gi;
+/**
+ * Group 8 — PrimeTek product names in code, JSDoc and pages. JSDoc is rendered into every
+ * consumer's IntelliSense, template comments travel in the published package, and a page is
+ * read on the site. The words are `BRAND_WORD` in name-scan-lib.
+ */
 
 /** Group 9 — DOM attributes written into the consumer's rendered HTML. */
 const BRAND_DOM_ATTR = /\bdata-prime[a-z]*(?:-[a-z]+)*/gi;
@@ -321,7 +324,7 @@ for (const [scope, dir] of [
         // ── Group 8: brand strings in code and JSDoc ──
         const attributions = attributionsIn(file, original);
 
-        for (const m of original.matchAll(BRAND_STRING)) {
+        for (const m of original.matchAll(BRAND_WORD)) {
             if (!inAttribution(attributions, m.index)) record(file, original, m.index, 'brand-string', m[0], false);
         }
 
@@ -358,7 +361,7 @@ const KIND_LABEL = {
     'exported-brand-symbol': 'EXPORTED SYMBOLS carrying the PrimeTek trademark',
     'public-prop-signal': 'public signal inputs/outputs (`pFoo = input()`) — invisible to the decorator matcher',
     'template-attribute': 'directive attributes used in inline templates',
-    'brand-string': 'brand strings in code/JSDoc (leak into IntelliSense)',
+    'brand-string': 'PrimeTek product names in code, JSDoc or a page (leak into IntelliSense, the package and the site)',
     'brand-dom-attribute': "brand DOM attributes (leak into the consumer's HTML)",
     'attic-leak': 'src/ importing from attic/',
     'css-type-selector': "element names in type-selector position in a style literal's CSS (`p-foo`, not `.p-foo`)",
@@ -422,9 +425,10 @@ if (exempted.length) {
 
 if (attributionRegions.length) {
     // Printed on every run, green included — a declared hole in a gate must stay visible.
-    console.log(`\n📎 ATTRIBUTION REGIONS — ${attributionRegions.length}, where PrimeTek brand PROSE is allowed and nothing else is:\n`);
+    console.log(`\n📎 ATTRIBUTION REGIONS — ${attributionRegions.length}, where PrimeTek names in PROSE are allowed and nothing else is:\n`);
     for (const r of attributionRegions) console.log(`     ${r.file}:${r.line}  (${r.size} chars)`);
-    console.log(`\n     MIT obliges retaining the copyright notice; these are where it is retained.`);
+    console.log(`\n     MIT obliges retaining the copyright notice; these are where it is retained, with the origin,`);
+    console.log(`     the way to the migration page, a preset's licence boundary and the icon font (spec groups A–C, I).`);
     console.log(`     Selectors, imports and branded API names are still failures inside them.\n`);
 }
 

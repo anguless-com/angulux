@@ -137,11 +137,13 @@ import { HomePreview } from './home-preview';
                 </p>
 
                 <!-- ── migration honesty ─────────────────────────────────────────────── -->
+                <!-- prime-names:attribution — the way to the migration page (spec group B): its title and address name the project it is about. -->
                 <h2 class="mt-14 scroll-mt-20 text-xl font-semibold tracking-tight" id="migrating">Migrating from PrimeNG 21</h2>
                 <p class="mt-3 text-[15px] text-muted">
                     There is a page for that, and it is honest about the options — most of which are not angulux:
                     <a class="text-brand hover:underline" href="primeng-21-to-angular-22">PrimeNG 21 to Angular 22</a>.
                 </p>
+                <!-- prime-names:end -->
 
                 <!-- ── machine-readable ──────────────────────────────────────────────── -->
                 <h2 class="mt-14 scroll-mt-20 text-xl font-semibold tracking-tight" id="assistants">For assistants</h2>
@@ -225,7 +227,9 @@ export class HomePage {
         { id: 'why', label: 'Why angulux' },
         { id: 'install', label: 'Install' },
         { id: 'two-packages', label: 'Components and themes' },
+        /* prime-names:attribution — the migration section in the contents (spec group B). */
         { id: 'migrating', label: 'Migrating from PrimeNG 21' },
+        /* prime-names:end */
         { id: 'assistants', label: 'For assistants' },
         { id: 'modules', label: 'Modules with demos' },
         { id: 'attribution', label: 'Attribution' }
