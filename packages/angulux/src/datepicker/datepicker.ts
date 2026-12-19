@@ -2885,7 +2885,7 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
     }
 
     onUserInput(event: KeyboardEvent | any) {
-        // IE 11 Workaround for input placeholder : https://github.com/primefaces/primeng/issues/2026
+        // IE 11 fired an input event when the placeholder was set: only input after a keydown counts.
 
         if (!this.isKeydown) {
             return;

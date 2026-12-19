@@ -44,7 +44,7 @@ export class InputIcon extends BaseComponent<InputIconPassThrough> {
     bindDirectiveInstance = inject(Bind, { self: true });
 
     /**
-     * Used as `<agl-inputicon class="pi pi-search" />`, the host is the icon: its PrimeIcons glyph is
+     * Used as `<agl-inputicon class="pi pi-search" />`, the host is the icon: its icon-font glyph is
      * generated content, which a screen reader read out beside the field. Such an InputIcon is
      * decoration and is hidden. One that holds content of its own, an element or text the app put
      * there, is left as it is: what it holds is the app's to name or hide.
