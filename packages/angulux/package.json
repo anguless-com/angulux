@@ -11,8 +11,7 @@
         "components",
         "component-library",
         "datatable",
-        "mit",
-        "primeng-fork"
+        "mit"
     ],
     "publishConfig": {
         "directory": "dist",

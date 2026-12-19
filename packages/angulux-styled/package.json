@@ -1,16 +1,12 @@
 {
     "name": "@anguless/angulux-styled",
     "version": "1.0.0",
-    "author": "PrimeTek Informatics",
+    "author": "Anguless",
     "description": "Design-token and CSS-variable engine used by angulux.",
     "keywords": [
         "styled",
         "css",
-        "style utilities",
-        "primeng",
-        "primereact",
-        "primevue",
-        "primeuix"
+        "style utilities"
     ],
     "license": "MIT",
     "homepage": "https://angulux.anguless.com/",
