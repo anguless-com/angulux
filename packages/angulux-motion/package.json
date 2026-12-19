@@ -1,17 +1,13 @@
 {
     "name": "@anguless/angulux-motion",
     "version": "1.0.0",
-    "author": "PrimeTek Informatics",
+    "author": "Anguless",
     "description": "Transition and animation primitives used by angulux.",
     "keywords": [
         "motion",
         "animation",
         "transition",
-        "composition utilities",
-        "primeng",
-        "primereact",
-        "primevue",
-        "primeuix"
+        "composition utilities"
     ],
     "license": "MIT",
     "homepage": "https://angulux.anguless.com/",

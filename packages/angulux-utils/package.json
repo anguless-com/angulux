@@ -1,15 +1,11 @@
 {
     "name": "@anguless/angulux-utils",
     "version": "1.0.0",
-    "author": "PrimeTek Informatics",
+    "author": "Anguless",
     "description": "Framework-agnostic DOM, object and type utilities used by angulux.",
     "keywords": [
         "utilities",
-        "helpers",
-        "primeng",
-        "primereact",
-        "primevue",
-        "primeuix"
+        "helpers"
     ],
     "license": "MIT",
     "homepage": "https://angulux.anguless.com/",

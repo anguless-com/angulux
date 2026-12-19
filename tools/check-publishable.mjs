@@ -39,6 +39,8 @@ import { tmpdir } from 'node:os';
 import { resolve, dirname, join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { brandProblems } from './publishable-lib.mjs';
+
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /**
@@ -55,9 +57,10 @@ const PUBLISHABLE = [
     { name: '@anguless/angulux-themes', dir: 'packages/angulux-themes' },
     // Unscoped on purpose: its audience is PrimeNG/PrimeVue/PrimeReact users who have never
     // heard of the anguless org. `zeroDeps` is a product claim, so it is checked on the
-    // tarball rather than trusted from the source manifest.
-    { name: 'angulux-license-guard', dir: 'packages/angulux-license-guard', zeroDeps: true },
-    { name: 'angulux-migrate', dir: 'packages/angulux-migrate', zeroDeps: true }
+    // tarball rather than trusted from the source manifest. For the same audience these two
+    // may keep keywords that name PrimeNG (`keywordsMayNamePrime`, rule 7).
+    { name: 'angulux-license-guard', dir: 'packages/angulux-license-guard', zeroDeps: true, keywordsMayNamePrime: true },
+    { name: 'angulux-migrate', dir: 'packages/angulux-migrate', zeroDeps: true, keywordsMayNamePrime: true }
 ];
 
 const problems = [];
@@ -101,7 +104,7 @@ function listTarball(tarball) {
 }
 
 try {
-    for (const { name, dir, zeroDeps } of PUBLISHABLE) {
+    for (const { name, dir, zeroDeps, keywordsMayNamePrime } of PUBLISHABLE) {
         const abs = resolve(repoRoot, dir);
 
         if (!existsSync(abs)) {
@@ -206,6 +209,13 @@ try {
                 `${leaked.length} file(s) emitted under dist/src/ (e.g. ${leaked[0].replace('package/', '')}) — ` +
                     'the build leaked the source prefix into the artifact layout'
             ]);
+        }
+
+        // 7. The name on the package. A keyword that names PrimeNG lists angulux under it in
+        //    npm search, and PrimeTek as author made the fork packages read as PrimeTek's own.
+        //    The copyright stays in LICENSE (rule 2); the rule itself is in publishable-lib.mjs.
+        for (const problem of brandProblems(pkg, { keywordsMayNamePrime })) {
+            problems.push([name, problem]);
         }
 
         if (!problems.some((p) => p[0] === name)) {
