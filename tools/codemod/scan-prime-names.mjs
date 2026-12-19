@@ -63,6 +63,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ATTRIBUTION_MAX, BRAND_WORD, SIGNAL_PROP_RE, TEMPLATE_ATTR_RE, angularMajorFrom, attributeNameLiterals, attributionRanges, cssLiterals, exemptionState, pTypeSelectors, templateLiterals } from './name-scan-lib.mjs';
+import { checkCommittedMap } from '../rename-23/map.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const SRC = join(ROOT, 'packages/angulux/src');
@@ -445,6 +446,16 @@ if (stylesheetsExamined === 0) {
     console.error('\n✗ scan-prime-names: group 12 examined no stylesheet in packages/angulux/src — the CSS net is not looking at anything\n');
     process.exit(1);
 }
+
+// The 23.0.0 rename map (CONSTITUTION P5 2.0.0) is generated from the same sources this gate
+// reads. A name added on main without regenerating the map would be missed by the rename, so
+// the drift fails here, the day it happens, rather than on trip day.
+const renameMap = checkCommittedMap();
+if (!renameMap.ok) {
+    console.error(`\n${renameMap.message}\n`);
+    process.exit(1);
+}
+console.log(renameMap.message);
 
 if (declaredAttributes === 0) {
     // The vacuous shape again: src/ declares dozens of `[agl…]` directives, and reading none means
