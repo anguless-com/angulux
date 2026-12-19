@@ -1,0 +1,24 @@
+// SCSS: nesting, the parent selector and interpolation.
+$gap: 4px;
+
+.agl-button {
+    gap: $gap;
+
+    &.agl-button-outlined {
+        border-width: 2px;
+    }
+
+    &-label {
+        font-weight: 600;
+    }
+
+    #{$scope} .agl-select & {
+        margin: var(--agl-form-field-padding-x);
+    }
+}
+
+@include breakpoint(md) {
+    .agl-datatable .agl-datatable-thead {
+        display: none;
+    }
+}

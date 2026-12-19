@@ -1,0 +1,6 @@
+.agl-button.agl-button-success {
+    background: dt('button.success.background');
+}
+.agl-select-overlay .agl-select-option[data-agl-highlight="true"] {
+    color: var(--agl-highlight-color);
+}

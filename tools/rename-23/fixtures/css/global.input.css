@@ -1,0 +1,44 @@
+/* An app's global stylesheet, as the AC-10 fixture seeds it. */
+@layer primeui, app;
+
+.p-button {
+    border-radius: 0;
+}
+
+button.p-button:not(.p-disabled) > .p-button-label,
+.p-datatable-thead > tr > th {
+    color: var(--p-primary-color);
+    background: var(--p-surface-0, var(--p-surface-50));
+}
+
+[data-pc-section="root"],
+[data-pc-name=button] [data-p-disabled],
+[data-p-disabled="true"],
+[data-p] {
+    opacity: 0.5;
+}
+
+:root {
+    --p-primary-color: #123456;
+}
+
+/* Not angulux's: Tailwind utilities, the app's own class and variable, and an image path. */
+.p-4 {
+    padding: 1rem;
+}
+
+.p-2,
+.p-mine {
+    padding: 0.5rem;
+    background: url("img/p-button.png");
+    --app-p-gap: 2px;
+}
+
+.p-toast-top-right {
+    top: 2rem;
+}
+
+[class~="p-button"],
+[class*="p-datatable"] {
+    outline: none;
+}

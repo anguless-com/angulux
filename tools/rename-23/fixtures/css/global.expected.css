@@ -1,0 +1,44 @@
+/* An app's global stylesheet, as the AC-10 fixture seeds it. */
+@layer angulux, app;
+
+.agl-button {
+    border-radius: 0;
+}
+
+button.agl-button:not(.agl-disabled) > .agl-button-label,
+.agl-datatable-thead > tr > th {
+    color: var(--agl-primary-color);
+    background: var(--agl-surface-0, var(--agl-surface-50));
+}
+
+[data-agl-section="root"],
+[data-agl-name=button] [data-agl-disabled],
+[data-agl-disabled="true"],
+[data-agl] {
+    opacity: 0.5;
+}
+
+:root {
+    --agl-primary-color: #123456;
+}
+
+/* Not angulux's: Tailwind utilities, the app's own class and variable, and an image path. */
+.p-4 {
+    padding: 1rem;
+}
+
+.p-2,
+.p-mine {
+    padding: 0.5rem;
+    background: url("img/p-button.png");
+    --app-p-gap: 2px;
+}
+
+.agl-toast-top-right {
+    top: 2rem;
+}
+
+[class~="agl-button"],
+[class*="agl-datatable"] {
+    outline: none;
+}
