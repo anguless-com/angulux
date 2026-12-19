@@ -1,9 +1,11 @@
 import { test } from 'node:test';
+import ts from 'typescript';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { join } from 'node:path';
-import { MAP_FILE, NOT_CLASSES, ROOT, codeClassNames, collect, cssClassNames, serializeMap } from '../rename-23/map.mjs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { MAP_FILE, NOT_CLASSES, ONE_OFF, ROOT, checkCommittedMap, codeClassNames, collect, cssClassNames, dataAttributeNames, pInputNames, pcNames, serializeMap } from '../rename-23/map.mjs';
 
 const { map, css } = collect();
 const classes = Object.entries(map.classes);
@@ -83,3 +85,140 @@ test('stylesheet reading: selectors only, compound ones included', () => {
     const names = cssClassNames('export const style = `button.p-button:not(.p-disabled) > .p-button-label { padding: dt("button.padding.x") }`;');
     assert.deepEqual([...names].sort(), ['p-button', 'p-button-label', 'p-disabled']);
 });
+
+// ── the other names (T2.3) ──
+
+test('data attributes: data-p, data-p-* and data-pc-* become data-agl…, and a name only in a comment stays out', () => {
+    const attributes = Object.entries(map.attributes);
+    assert.ok(attributes.length >= 23, `${attributes.length} data attributes`);
+    for (const [from, to] of attributes) {
+        assert.match(from, /^data-pc?(-[a-z][a-z0-9]*)*$/);
+        assert.equal(to, from.replace(/^data-pc?/, 'data-agl'), from);
+    }
+    for (const name of ['data-p', 'data-p-disabled', 'data-p-icon', 'data-pc-name', 'data-pc-section', 'data-pc-extend', 'data-pc-group-section']) assert.ok(Object.hasOwn(map.attributes, name), name);
+    assert.ok(!Object.hasOwn(map.attributes, 'data-pc-id'), 'data-pc-id appears only in a comment of basecomponent.ts');
+    const found = dataAttributeNames("// data-pc-commented\nconst t = `<div [attr.data-p-highlight]=\"x\" data-primevue-style-id=\"y\">`; el.closest('[data-pc-section=\"root\"]');");
+    assert.deepEqual([...found].sort(), ['data-p-highlight', 'data-pc-section']);
+});
+
+test('inputs: the 15 p… inputs of the published API become agl…, the same list the name exceptions hold', () => {
+    const exceptions = JSON.parse(readFileSync(join(ROOT, 'tools/codemod/name-exceptions.json'), 'utf8')).publicApiNames;
+    assert.deepEqual(Object.keys(map.inputs).sort(), [...exceptions].sort());
+    for (const [from, to] of Object.entries(map.inputs)) assert.equal(to, `agl${from.slice(1)}`);
+    const found = pInputNames(`class A {
+        pButtonPT = input<any>();
+        pTooltipUnstyled = input.required<boolean>();
+        pOther = input('pNotAnAlias');
+        label = input('', { alias: 'pAliased' });
+        @Input('pDecorated') x: string;
+        pPlain = signal(0);
+    }`);
+    assert.deepEqual([...found].sort(), ['pAliased', 'pButtonPT', 'pDecorated', 'pOther', 'pTooltipUnstyled']);
+});
+
+test('pc names: every pc… identifier, pass-through key or not, with its $ kept, and none read from a comment', () => {
+    const keys = Object.entries(map.ptKeys);
+    assert.ok(keys.length >= 124, `${keys.length} pc names`);
+    for (const [from, to] of keys) {
+        assert.match(from, /^\$?pc[A-Z]\w*$/);
+        assert.equal(to, from.replace(/^(\$?)pc/, '$1agl'), from);
+    }
+    for (const name of ['pcOverlay', 'pcSortBadge', 'pcFluid', 'pcTabs', '$pcButton']) assert.ok(Object.hasOwn(map.ptKeys, name), name);
+    assert.ok(!Object.hasOwn(map.ptKeys, 'pcChild'), 'pcChild appears only in a JSDoc of basecomponent.ts');
+    const found = pcNames(`
+        // pcCommented in a comment
+        interface P { pcBadge?: object; 'pcQuoted'?: object }
+        enum C { pcSortBadge = 'p-x' }
+        class A { $pcButton = inject(X); pcFluid = null; t = \`<agl-badge [pt]="ptm('pcInTemplate')">\`; }
+    `);
+    assert.deepEqual([...found].sort(), ['$pcButton', 'pcBadge', 'pcFluid', 'pcInTemplate', 'pcQuoted', 'pcSortBadge']);
+});
+
+test('one-off names: the CSS variable prefix, the style-tag attribute, the layer and the generated prefixes', () => {
+    assert.deepEqual(map.cssVarPrefix, { from: '--p-', to: '--agl-' });
+    assert.deepEqual(map.styleIdAttribute, { from: 'data-primevue-style-id', to: 'data-angulux-style-id' });
+    assert.deepEqual(map.layer, { from: 'primeui', to: 'angulux' });
+    assert.deepEqual(map.generated, { attribute: { from: 'pc', to: 'agl' }, ids: { pn_id_: 'agl_id_', pui_id_: 'agl_id_' } });
+});
+
+test('no attribute target is written anywhere, and no input or pc-name target is an identifier already', () => {
+    const files = execFileSync('git', ['ls-files', '-z', '--', 'packages/*/src/*.ts', 'apps/*/src/*.ts'], { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean);
+    const identifiers = new Set();
+    let text = '';
+    for (const file of files) {
+        const source = readFileSync(join(ROOT, file), 'utf8');
+        text += source;
+        const visit = (node) => {
+            if (ts.isIdentifier(node)) identifiers.add(node.text);
+            ts.forEachChild(node, visit);
+        };
+        visit(ts.createSourceFile(file, source, ts.ScriptTarget.Latest, false));
+    }
+    assert.ok(identifiers.has('pcFluid'), 'the identifier scan read nothing');
+    for (const to of Object.values(map.attributes)) assert.ok(!text.includes(to), `${to} is already written somewhere`);
+    // A pc-name target may share its spelling with a directive selector string ("[aglBadge]"):
+    // one is a key, the other an attribute, and they never meet. Identifiers would clash.
+    const clashes = [...Object.values(map.inputs), ...Object.values(map.ptKeys)].filter((to) => identifiers.has(to));
+    assert.deepEqual(clashes, []);
+});
+
+/** A checkout with just the files the generator reads, committed so `git ls-files` sees them. */
+function fixtureRepo(files) {
+    const root = mkdtempSync(join(tmpdir(), 'rename-map-'));
+    const all = { ...files };
+    for (const { evidence: [file, line] } of Object.values(ONE_OFF)) all[file] = `${all[file] ?? ''}\n// ${line}\n`;
+    for (const [file, text] of Object.entries(all)) {
+        mkdirSync(join(root, dirname(file)), { recursive: true });
+        writeFileSync(join(root, file), text);
+    }
+    mkdirSync(join(root, 'tools/rename-23'), { recursive: true });
+    const git = (...args) => execFileSync('git', args, { cwd: root, stdio: 'pipe' });
+    git('init', '-q');
+    git('add', '-A');
+    return { root, git, cleanup: () => rmSync(root, { recursive: true, force: true }) };
+}
+
+test('a class added to the styles without regenerating the map fails the check, until the map is regenerated', () => {
+    const fixture = fixtureRepo({
+        'packages/angulux-styles/src/x/index.ts': 'export const style = `.p-x { color: red }`;\n',
+        'packages/angulux/src/x/x.ts': "const classes = { root: 'p-x p-component' };\n"
+    });
+    try {
+        const map = join(fixture.root, MAP_FILE);
+        writeFileSync(map, serializeMap(collect(fixture.root).map));
+        assert.equal(checkCommittedMap(fixture.root).ok, true);
+        writeFileSync(join(fixture.root, 'packages/angulux-styles/src/x/index.ts'), 'export const style = `.p-x { color: red } .p-new { color: blue }`;\n');
+        const stale = checkCommittedMap(fixture.root);
+        assert.equal(stale.ok, false);
+        assert.match(stale.message, /Run: node tools\/rename-23\/map\.mjs/);
+        writeFileSync(map, serializeMap(collect(fixture.root).map));
+        assert.equal(checkCommittedMap(fixture.root).ok, true);
+        assert.equal(JSON.parse(readFileSync(map, 'utf8')).classes['p-new'], 'agl-new');
+    } finally {
+        fixture.cleanup();
+    }
+});
+
+test('the generator stops when two names would get one target, and when a one-off name loses its source line', () => {
+    const clash = fixtureRepo({ 'packages/angulux/src/x/x.ts': "setAttribute(el, 'data-p-name', '1'); setAttribute(el, 'data-pc-name', 'x');\n" });
+    try {
+        assert.throws(() => collect(clash.root), /"data-p-name" and "data-pc-name" would both become "data-agl-name"/);
+    } finally {
+        clash.cleanup();
+    }
+    const gone = fixtureRepo({});
+    try {
+        const [file, line] = ONE_OFF.layer.evidence;
+        writeFileSync(join(gone.root, file), readFileSync(join(gone.root, file), 'utf8').replace(line, 'the layer is named elsewhere now'));
+        assert.throws(() => collect(gone.root), /layer: .* no longer holds/);
+    } finally {
+        gone.cleanup();
+    }
+});
+
+test('check:names fails on a stale rename map: it runs the same comparison', () => {
+    const gate = readFileSync(join(ROOT, 'tools/codemod/scan-prime-names.mjs'), 'utf8');
+    assert.match(gate, /import \{ checkCommittedMap \} from '\.\.\/rename-23\/map\.mjs';/);
+    assert.match(gate, /const renameMap = checkCommittedMap\(\);\nif \(!renameMap\.ok\) \{[\s\S]*?process\.exit\(1\);/);
+});
+

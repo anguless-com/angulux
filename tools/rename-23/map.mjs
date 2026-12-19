@@ -4,19 +4,33 @@
  * migration and `angulux-migrate --target 23` all read it, so a name is renamed everywhere or
  * nowhere, and a name outside it (`p-4`, an app's own `.p-mine`) is never touched.
  *
- * This part reads the classes:
+ * Classes:
  * - the class names in the selectors of `angulux-styles` and of the Lux presets;
  * - the class names the library writes from script: style class maps, host bindings, inline
  *   templates, `classList` and `querySelector` strings, in `angulux` and `angulux-utils`;
  * - the class prefixes the library completes at run time (`p-button-${severity}`,
  *   `'p-timeline-' + align`), kept apart because the full names exist only in the browser.
  *
- * Only string literals and the text of template literals are read, never comments, so a class
- * named in a JSDoc line does not enter the map. Every class maps to the same name with `agl-` in
- * place of `p-`, which makes the map a bijection by construction; the tests hold it to that.
+ * The other names:
+ * - `attributes`: `data-p`, `data-p-*` and `data-pc-*`, read from the selectors and from script;
+ * - `inputs`: the inputs whose name starts with `p` and a capital (`pButtonPT`), read from their
+ *   declarations;
+ * - `ptKeys`: every identifier `pc` + capital in the library, with or without a leading `$`: the
+ *   pass-through keys of the types (`pcOverlay`), the style class keys and enum members
+ *   (`TableClasses.pcSortBadge`) and the parent-instance members (`$pcButton`, `pcFluid`). All of
+ *   them reach the built types, and spec AC-7 counts every key matching `pc[A-Z]` there;
+ * - one-off names, each checked against the line of source that holds it: the CSS variable
+ *   prefix, the style-tag attribute, the default layer, and the generated attribute and id prefixes.
  *
- *   node tools/rename-23/map.mjs           write the map
- *   node tools/rename-23/map.mjs --check   exit 1 when the committed map differs from a fresh one
+ * Only string literals, the text of template literals and identifiers are read, never comments,
+ * so a name in a JSDoc line does not enter the map. Each family maps by replacing its prefix
+ * (`p-` → `agl-`, `data-p` / `data-pc` → `data-agl`, `p` → `agl`, `pc` → `agl`); the generator
+ * stops if two names would get one target, so every family is a bijection. `generated.ids` is
+ * the one deliberate merge: `pn_id_` and `pui_id_` become `agl_id_`, one prefix with one counter.
+ *
+ *   node tools/rename-23/map.mjs                  write the map
+ *   node tools/rename-23/map.mjs --check          exit 1 when the committed map differs from a fresh one
+ *   node tools/rename-23/map.mjs --root <dir>     read and write another checkout (the tests' fixtures)
  */
 
 import ts from 'typescript';
@@ -33,6 +47,9 @@ export const CSS_SOURCES = ['packages/angulux-styles/src', 'packages/angulux-the
 /** Where script writes class names. Specs are readers of the names, not sources of them. */
 export const CODE_SOURCES = ['packages/angulux/src', 'packages/angulux-utils/src'];
 
+/** Where `p…` inputs and `pc…` identifiers are declared and used. */
+export const API_SOURCES = ['packages/angulux/src'];
+
 /** `p-` words in class-looking strings that are not classes, with the reason. */
 export const NOT_CLASSES = {
     'p-bind': 'the key createElement and setAttributes read pass-through attributes from; consumed in script, never written to the DOM'
@@ -44,6 +61,26 @@ const CSS_CLASS = /\.(p-[a-zA-Z][\w-]*)/g;
 /** Not after a word character or a dash, so `--p-color` and `data-p-disabled` stay out. */
 const CODE_CLASS = /(?<![\w-])\.?(p-[a-zA-Z][\w-]*)/g;
 const LOWERCASE = /^p-[a-z][a-z0-9_-]*$/;
+
+/** Not after a word character or a dash, so `data-primevue-style-id` and `x-data-p` stay out. */
+const DATA_ATTRIBUTE = /(?<![\w-])(data-pc?(?:-[a-z][a-z0-9]*)*)(?![\w-])/g;
+const PC_NAME = /^\$?pc[A-Z]\w*$/;
+const PC_IN_TEXT = /(?<![\w$.-])\$?pc[A-Z]\w*/g;
+const P_INPUT = /^p[A-Z]\w*$/;
+
+/**
+ * The names that are not lists, each with the source line that proves it is current. The
+ * generator stops when the evidence is gone: the map must not promise a rename of a name the
+ * library no longer writes.
+ */
+export const ONE_OFF = {
+    cssVarPrefix: { from: '--p-', to: '--agl-', evidence: ['packages/angulux-styled/src/config/index.ts', "prefix: 'p',"] },
+    styleIdAttribute: { from: 'data-primevue-style-id', to: 'data-angulux-style-id', evidence: ['packages/angulux-styled/src/utils/themeUtils.ts', 'data-primevue-style-id="'] },
+    layer: { from: 'primeui', to: 'angulux', evidence: ['packages/angulux-styled/src/utils/themeUtils.ts', "name: 'primeui',"] },
+    generatedAttribute: { from: 'pc', to: 'agl', evidence: ['packages/angulux/src/basecomponent/basecomponent.ts', "$attrSelector = uuid('pc');"] },
+    generatedIdPn: { from: 'pn_id_', to: 'agl_id_', evidence: ['packages/angulux/src/utils/uniquecomponentid.ts', "prefix = 'pn_id_'"] },
+    generatedIdPui: { from: 'pui_id_', to: 'agl_id_', evidence: ['packages/angulux-utils/src/uuid/index.ts', "prefix: string = 'pui_id_'"] }
+};
 
 const isSpec = (file) => /\.(spec|test)\.ts$/.test(file);
 
@@ -117,8 +154,98 @@ export function codeClassNames(source, where = 'source') {
     return { classes, prefixes };
 }
 
+/** The `data-p`, `data-p-*` and `data-pc-*` names in one source, selectors and script alike. */
+export function dataAttributeNames(source, where = 'source') {
+    const names = new Set();
+    for (const { text } of literalPieces(source, where)) for (const [, name] of text.matchAll(DATA_ATTRIBUTE)) names.add(name);
+    return names;
+}
+
+const isInputFactory = (expression) => {
+    if (!ts.isCallExpression(expression)) return false;
+    const callee = expression.expression;
+    const base = ts.isPropertyAccessExpression(callee) ? callee.expression : callee;
+    return ts.isIdentifier(base) && (base.text === 'input' || base.text === 'model');
+};
+/** `@Input('alias')` or `@Input({ alias })`; for `input()` / `model()` only the options object, the first argument being the default. */
+const aliasOf = (call, decorator) => {
+    for (const argument of call.arguments) {
+        if (decorator && ts.isStringLiteral(argument)) return argument.text;
+        if (ts.isObjectLiteralExpression(argument)) {
+            for (const property of argument.properties) {
+                if (ts.isPropertyAssignment(property) && property.name.getText() === 'alias' && ts.isStringLiteral(property.initializer)) return property.initializer.text;
+            }
+        }
+    }
+    return null;
+};
+
+/**
+ * The public names of the inputs declared in one source that start with `p` and a capital: the
+ * property of an `input()` / `model()` field or of an `@Input()` one, or its alias.
+ */
+export function pInputNames(source, where = 'source') {
+    const file = ts.createSourceFile(where, source, ts.ScriptTarget.Latest, true);
+    const names = new Set();
+    const visit = (node) => {
+        if (ts.isPropertyDeclaration(node) && node.name && ts.isIdentifier(node.name)) {
+            const decorator = (ts.getDecorators(node) ?? []).find((d) => ts.isCallExpression(d.expression) && d.expression.expression.getText(file) === 'Input');
+            const isInput = decorator || (node.initializer && isInputFactory(node.initializer));
+            if (isInput) {
+                const call = decorator ? decorator.expression : node.initializer;
+                const name = aliasOf(call, Boolean(decorator)) ?? node.name.text;
+                if (P_INPUT.test(name)) names.add(name);
+            }
+        }
+        ts.forEachChild(node, visit);
+    };
+    visit(file);
+    return names;
+}
+
+/** Every `pc` + capital identifier of one source, with or without `$`, in code and in template text. */
+export function pcNames(source, where = 'source') {
+    const file = ts.createSourceFile(where, source, ts.ScriptTarget.Latest, false);
+    const names = new Set();
+    const visit = (node) => {
+        if ((ts.isIdentifier(node) || ts.isPrivateIdentifier(node)) && PC_NAME.test(node.text)) names.add(node.text);
+        ts.forEachChild(node, visit);
+    };
+    visit(file);
+    for (const { text } of literalPieces(source, where)) for (const [name] of text.matchAll(PC_IN_TEXT)) names.add(name);
+    return names;
+}
+
 const renamed = (name) => NEW + name.slice(OLD.length);
-const sortedObject = (names) => Object.fromEntries([...names].sort().map((name) => [name, renamed(name)]));
+const sortedObject = (names, rename = renamed) => Object.fromEntries([...names].sort().map((name) => [name, rename(name)]));
+const renameDataAttribute = (name) => name.replace(/^data-pc?(?=-|$)/, 'data-agl');
+const renameInput = (name) => `agl${name.slice(1)}`;
+const renamePcName = (name) => name.replace(/^(\$?)pc/, '$1agl');
+
+/** Stops when two names of a family would get one target. */
+function injective(family, object) {
+    const seen = new Map();
+    for (const [from, to] of Object.entries(object)) {
+        if (seen.has(to)) throw new Error(`${family}: "${seen.get(to)}" and "${from}" would both become "${to}".`);
+        seen.set(to, from);
+    }
+    return object;
+}
+
+function oneOff(root, read) {
+    for (const [key, { from, evidence: [file, line] }] of Object.entries(ONE_OFF)) {
+        if (!read(file).includes(line)) throw new Error(`${key}: ${file} no longer holds \`${line}\`, the evidence that the library writes "${from}". Find where it went and update ONE_OFF.`);
+    }
+    return {
+        cssVarPrefix: { from: ONE_OFF.cssVarPrefix.from, to: ONE_OFF.cssVarPrefix.to },
+        styleIdAttribute: { from: ONE_OFF.styleIdAttribute.from, to: ONE_OFF.styleIdAttribute.to },
+        generated: {
+            attribute: { from: ONE_OFF.generatedAttribute.from, to: ONE_OFF.generatedAttribute.to },
+            ids: { [ONE_OFF.generatedIdPn.from]: ONE_OFF.generatedIdPn.to, [ONE_OFF.generatedIdPui.from]: ONE_OFF.generatedIdPui.to }
+        },
+        layer: { from: ONE_OFF.layer.from, to: ONE_OFF.layer.to }
+    };
+}
 
 /** Reads the sources and returns the map, with the per-source sets for reporting. */
 export function collect(root = ROOT) {
@@ -132,11 +259,24 @@ export function collect(root = ROOT) {
         found.classes.forEach((name) => code.add(name));
         found.prefixes.forEach((name) => prefixes.add(name));
     }
+    const attributes = new Set();
+    for (const file of trackedSources([...CSS_SOURCES, ...CODE_SOURCES], root)) for (const name of dataAttributeNames(read(file), file)) attributes.add(name);
+    const inputs = new Set();
+    const pc = new Set();
+    for (const file of trackedSources(API_SOURCES, root)) {
+        const text = read(file);
+        pInputNames(text, file).forEach((name) => inputs.add(name));
+        pcNames(text, file).forEach((name) => pc.add(name));
+    }
     const map = {
         version: 1,
-        source: `tools/rename-23/map.mjs: class selectors in ${CSS_SOURCES.join(', ')}; class strings and prefixes in ${CODE_SOURCES.join(', ')}`,
-        classes: sortedObject(new Set([...css, ...code])),
-        classPrefixes: sortedObject(prefixes)
+        source: `tools/rename-23/map.mjs: classes and data attributes in ${[...CSS_SOURCES, ...CODE_SOURCES].join(', ')}; inputs and pc names in ${API_SOURCES.join(', ')}; one-off names checked against their source line`,
+        classes: injective('classes', sortedObject(new Set([...css, ...code]))),
+        classPrefixes: injective('classPrefixes', sortedObject(prefixes)),
+        attributes: injective('attributes', sortedObject(attributes, renameDataAttribute)),
+        ...oneOff(root, read),
+        inputs: injective('inputs', sortedObject(inputs, renameInput)),
+        ptKeys: injective('ptKeys', sortedObject(pc, renamePcName))
     };
     return { map, css, code, prefixes };
 }
@@ -144,24 +284,38 @@ export function collect(root = ROOT) {
 export const buildMap = (root = ROOT) => collect(root).map;
 export const serializeMap = (map) => `${JSON.stringify(map, null, 4)}\n`;
 
+const describe = ({ map, css, code }) =>
+    `${Object.keys(map.classes).length} classes (${css.size} in selectors, ${[...code].filter((n) => !css.has(n)).length} only written by script), ` +
+    `${Object.keys(map.classPrefixes).length} class prefixes, ${Object.keys(map.attributes).length} data attributes, ${Object.keys(map.inputs).length} inputs, ${Object.keys(map.ptKeys).length} pc names`;
+
+/**
+ * Compares the committed map with a fresh generation. `check:names` calls this, so a name added
+ * to the library without regenerating the map turns the build red the same day.
+ */
+export function checkCommittedMap(root = ROOT) {
+    const found = collect(root);
+    let committed = '';
+    try {
+        committed = readFileSync(join(root, MAP_FILE), 'utf8');
+    } catch {}
+    const ok = committed === serializeMap(found.map);
+    const message = ok
+        ? `✓ ${MAP_FILE}: ${describe(found)}, equal to a fresh generation.`
+        : `✗ ${MAP_FILE} is not what map.mjs generates from the sources (${describe(found)}). Run: node tools/rename-23/map.mjs`;
+    return { ok, message };
+}
+
 function main(argv) {
-    const { map, css, code, prefixes } = collect();
-    const text = serializeMap(map);
-    const counts = `${Object.keys(map.classes).length} classes (${css.size} in selectors, ${code.size} written by script, ${[...code].filter((n) => !css.has(n)).length} of those only by script), ${prefixes.size} prefixes`;
+    const rootAt = argv.indexOf('--root');
+    const root = rootAt === -1 ? ROOT : argv[rootAt + 1];
     if (argv.includes('--check')) {
-        let committed = '';
-        try {
-            committed = readFileSync(join(ROOT, MAP_FILE), 'utf8');
-        } catch {}
-        if (committed !== text) {
-            console.error(`✗ ${MAP_FILE} is not what map.mjs generates from the sources (${counts}). Run: node tools/rename-23/map.mjs`);
-            return 1;
-        }
-        console.log(`✓ ${MAP_FILE}: ${counts}, equal to a fresh generation.`);
-        return 0;
+        const { ok, message } = checkCommittedMap(root);
+        (ok ? console.log : console.error)(message);
+        return ok ? 0 : 1;
     }
-    writeFileSync(join(ROOT, MAP_FILE), text);
-    console.log(`✓ ${MAP_FILE}: ${counts}.`);
+    const found = collect(root);
+    writeFileSync(join(root, MAP_FILE), serializeMap(found.map));
+    console.log(`✓ ${MAP_FILE}: ${describe(found)}.`);
     return 0;
 }
 
