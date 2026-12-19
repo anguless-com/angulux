@@ -51,7 +51,7 @@ class TestStyledInputIconComponent {
 class TestContentInputIconComponent {}
 
 // Used with an icon class and nothing inside, the host is the icon, and a screen reader read its
-// PrimeIcons glyph (generated content). Content the app put inside is the app's, and stays readable.
+// icon-font glyph (generated content). Content the app put inside is the app's, and stays readable.
 describe('InputIcon and assistive technology', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({

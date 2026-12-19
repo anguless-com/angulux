@@ -243,6 +243,11 @@ export function attributeNameLiterals(text, names) {
  *     fails: no licence obligation has ever required shipping those.
  *   • Capped, so nobody can quietly wrap a whole file in it.
  *
+ * Since group 8 reads bare product names (2026-12-19), a region also holds the other prose the
+ * spec allows on a page: where the code came from, the way to the migration page, the licence
+ * boundary of a preset package, and the icon font the user installs (spec primeng-trace-removal,
+ * groups A to C and I). Each region says which one in its opening marker.
+ *
  * Returns [{start, end, size}] over the whole marker, `size` being the excused body.
  */
 export const ATTRIBUTION_MAX = 2000;
@@ -251,6 +256,19 @@ const ATTRIBUTION_RE = /(?:\/\*|<!--)\s*prime-names:attribution\b(?:(?!\*\/|-->)
 
 export function attributionRanges(text) {
     return [...text.matchAll(ATTRIBUTION_RE)].map((m) => ({ start: m.index, end: m.index + m[0].length, size: m[1].length }));
+}
+
+/**
+ * Group 8's words: every PrimeTek product name, as a bare word. Until 2026-12-19 the group read
+ * only a domain (`primeng.org`) or "primetek", so "PrimeIcons glyph" stood in nine shipped
+ * comments and reached the built package while the gate was green.
+ */
+export const BRAND_WORD = /primeng|primetek|primeuix|primeicons|primevue|primereact|primeui|primefaces/gi;
+
+/** Group 8's hits in one file, outside its attribution regions: [{word, index}]. */
+export function brandWords(text) {
+    const regions = attributionRanges(text);
+    return [...text.matchAll(BRAND_WORD)].filter((m) => !regions.some((r) => m.index >= r.start && m.index < r.end)).map((m) => ({ word: m[0], index: m.index }));
 }
 
 /**

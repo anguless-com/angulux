@@ -28,10 +28,12 @@ import { DEMO_SECTIONS } from '../doc/registry';
                 </p>
 
                 <h2 class="mt-12 scroll-mt-20 text-xl font-semibold tracking-tight" id="install">1 · Install</h2>
+                <!-- prime-names:attribution — the icon font the user installs, by its package name (spec group I: out of scope until it has a fork of its own). -->
                 <p class="mb-4 mt-1 text-sm text-muted">
                     <code class="code-chip">&#64;anguless/angulux-themes</code> supplies the theme preset and <code class="code-chip">primeicons</code> the icon font. Both are
                     optional — see <a class="text-brand hover:underline" routerLink="/theming">Theming</a> for what you lose by dropping them.
                 </p>
+                <!-- prime-names:end -->
                 <agl-install-command [guide]="guide()" />
 
                 <h2 class="mt-12 scroll-mt-20 text-xl font-semibold tracking-tight" id="provide">2 · Provide it</h2>
@@ -67,11 +69,13 @@ import { DEMO_SECTIONS } from '../doc/registry';
                 <div class="mt-4 space-y-3">
                     <div class="rounded-xl border border-line px-4 py-3">
                         <div class="text-sm font-medium text-ink">MIT, and kept that way</div>
+                        <!-- prime-names:attribution — where the code came from (spec group A). -->
                         <p class="mt-1 text-sm text-muted">
                             The components and both presets, Lux and Lux Compact, are MIT and published by this project. The code started from PrimeNG 21.1.9, the last
                             MIT release of that project. A preset from another package is a separate question with a real edge:
                             <a class="text-brand hover:underline" routerLink="/theming">Theming</a> is honest about it.
                         </p>
+                        <!-- prime-names:end -->
                     </div>
                     <div class="rounded-xl border border-line px-4 py-3">
                         <div class="text-sm font-medium text-ink">{{ moduleCount() }} modules, {{ documentedCount() }} of them with runnable demos</div>
@@ -111,10 +115,12 @@ import { DEMO_SECTIONS } from '../doc/registry';
                             <div class="mt-0.5 text-xs text-muted">{{ documentedCount() }} modules with demos you can copy.</div>
                         </a>
                     }
+                    <!-- prime-names:attribution — the way to the migration page (spec group B): its title and address name the project it is about. -->
                     <a class="rounded-xl border border-line px-4 py-3 no-underline hover:border-brand hover:bg-surface" href="primeng-21-to-angular-22">
                         <div class="text-sm font-medium text-ink">Migrating from PrimeNG 21</div>
                         <div class="mt-0.5 text-xs text-muted">The options, most of which are not angulux.</div>
                     </a>
+                    <!-- prime-names:end -->
                     <a class="rounded-xl border border-line px-4 py-3 no-underline hover:border-brand hover:bg-surface" href="llms.txt">
                         <div class="text-sm font-medium text-ink">For assistants</div>
                         <div class="mt-0.5 text-xs text-muted">The whole API, machine-readable.</div>

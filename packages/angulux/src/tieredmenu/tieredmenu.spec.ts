@@ -304,7 +304,7 @@ describe('TieredMenu', () => {
     });
 
     describe('Menu Display and Interaction', () => {
-        // Only a router-link item's icon was hidden. The others' PrimeIcons glyphs (generated
+        // Only a router-link item's icon was hidden. The others' icon-font glyphs (generated
         // content) were read out as part of each item, in SplitButton's menu too.
         it('keeps the icon of an item without a router link out of what assistive technology reads', async () => {
             // Root items: a closed submenu renders nothing.
