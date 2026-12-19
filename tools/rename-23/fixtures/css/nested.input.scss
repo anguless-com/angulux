@@ -1,0 +1,24 @@
+// SCSS: nesting, the parent selector and interpolation.
+$gap: 4px;
+
+.p-button {
+    gap: $gap;
+
+    &.p-button-outlined {
+        border-width: 2px;
+    }
+
+    &-label {
+        font-weight: 600;
+    }
+
+    #{$scope} .p-select & {
+        margin: var(--p-form-field-padding-x);
+    }
+}
+
+@include breakpoint(md) {
+    .p-datatable .p-datatable-thead {
+        display: none;
+    }
+}
