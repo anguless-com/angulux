@@ -233,6 +233,84 @@ export function pcNames(source, where = 'source') {
     return names;
 }
 
+/**
+ * The Angular major angulux 23.0.0 ships with (CONSTITUTION P5 2.0.0). From it on, the map is
+ * history: the sources hold no PrimeNG DOM name, so check:names stops comparing the map with them
+ * and fails on any name the readers below still find (group 14 of scan-prime-names).
+ */
+export const RENAME_MAJOR = 23;
+
+/** Where group 14 looks: every source the map is read from, the theme engine, and the showcase. */
+export const DOM_NAME_SOURCES = [...CSS_SOURCES, ...CODE_SOURCES, 'packages/angulux-styled/src', 'apps/showcase/src'];
+
+const TEXT_TOKENS = [
+    ['class', CODE_CLASS],
+    ['keyframes', KEYFRAMES],
+    ['data attribute', DATA_ATTRIBUTE],
+    ['pc name', PC_IN_TEXT]
+];
+/** One-off names that are text: read in the literals of a script, like the other names. */
+const ONE_OFF_TEXT = [
+    ['CSS variable', /(?<![\w-])--p-(?=[\w-])/g],
+    ['generated id', /(?<![A-Za-z0-9])(?:pn|pui)_id_/g],
+    ['layer', /(?<![\w-])primeui(?![\w-])/g]
+];
+/** One-off names that are code: the call and the property that write them. */
+const ONE_OFF_CODE = [
+    ['generated attribute', /\buuid\(\s*['"]pc['"]\s*\)/g],
+    ['theme prefix', /\bprefix\s*:\s*['"]p['"]/g]
+];
+
+/**
+ * The PrimeNG DOM names one source still writes, read the way the map was generated: the classes,
+ * class prefixes, keyframes, data attributes, `p…` inputs and `pc…` names of a script (string
+ * literals, template text and identifiers, never comments), and the map's one-off names. A
+ * stylesheet or page is read token by token. Each entry is `{ kind, name, index }`; `p-bind` and
+ * the other NOT_CLASSES are not names.
+ */
+export function primeDomNamesIn(source, where = 'source.ts') {
+    const found = [];
+    const add = (kind, name, index = source.indexOf(name)) => found.push({ kind, name, index: Math.max(0, index) });
+    if (where.endsWith('.ts')) {
+        try {
+            const { classes, prefixes } = codeClassNames(source, where);
+            for (const name of [...classes, ...prefixes]) add('class', name);
+            for (const name of keyframeNames(source, where)) add('keyframes', name);
+        } catch (error) {
+            add('class', error.message, 0);
+        }
+        for (const name of dataAttributeNames(source, where)) add('data attribute', name);
+        for (const name of pInputNames(source, where)) add('input', name);
+        for (const name of pcNames(source, where)) add('pc name', name);
+        for (const { text } of literalPieces(source, where)) for (const [kind, token] of ONE_OFF_TEXT) for (const [name] of text.matchAll(token)) add(kind, name);
+        for (const [kind, token] of ONE_OFF_CODE) for (const m of source.matchAll(token)) add(kind, m[0], m.index);
+    } else {
+        for (const [kind, token] of [...TEXT_TOKENS, ...ONE_OFF_TEXT]) {
+            for (const m of source.matchAll(token)) if (!Object.hasOwn(NOT_CLASSES, m[1] ?? m[0])) add(kind, m[1] ?? m[0], m.index);
+        }
+    }
+    const seen = new Set();
+    return found.filter(({ kind, name }) => !seen.has(`${kind} ${name}`) && seen.add(`${kind} ${name}`));
+}
+
+/**
+ * Group 14 of check:names. `files` is a list of `{ file, text }`; `angularMajor` is the one the
+ * workspace catalog targets. Before RENAME_MAJOR the group is dormant and its findings are the
+ * rename's to-do list; from it on, every finding fails the build.
+ */
+export function primeDomNameState(files, angularMajor) {
+    const findings = files.flatMap(({ file, text }) => primeDomNamesIn(text, file).map((hit) => ({ file, ...hit })));
+    return { active: angularMajor >= RENAME_MAJOR, findings };
+}
+
+/** The tracked files group 14 reads: scripts that are not specs, stylesheets and pages. */
+export function domNameFiles(root = ROOT) {
+    return execFileSync('git', ['ls-files', '-z', '--', ...DOM_NAME_SOURCES], { cwd: root, encoding: 'utf8' })
+        .split('\0')
+        .filter((file) => file && /\.(?:ts|css|scss|html)$/.test(file) && !isSpec(file))
+        .sort();
+}
+
 const renamed = (name) => NEW + name.slice(OLD.length);
 const sortedObject = (names, rename = renamed) => Object.fromEntries([...names].sort().map((name) => [name, rename(name)]));
 const renameDataAttribute = (name) => name.replace(/^data-pc?(?=-|$)/, 'data-agl');

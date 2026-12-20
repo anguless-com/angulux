@@ -24,6 +24,7 @@
  *   node tools/codemod/scan-prime-names.mjs            # check, exit 1 on leftovers
  *   node tools/codemod/scan-prime-names.mjs --fix      # fix the auto-fixable groups
  *   node tools/codemod/scan-prime-names.mjs --verbose  # print every location
+ *   node tools/codemod/scan-prime-names.mjs --root <dir>  # another checkout (the tests use one)
  *
  * SCOPE. `src/` and `apps/showcase/src/` are strict: any finding fails the build. `attic/`
  * is reported as an inventory only.
@@ -56,16 +57,24 @@
  * reordering never worked until 22.6.31 while this gate stayed green. The names it looks for
  * are the allowlist plus the upstream name of every `[agl…]` directive `src/` declares, so a new
  * directive is covered without editing selectors.json.
+ *
+ * Group 14 holds the 23.0.0 rename (CONSTITUTION P5 2.0.0): every PrimeNG DOM name the rename map
+ * is read from — classes, keyframes, data attributes, `p…` inputs, `pc…` names and the one-off
+ * names — in the library, its styles, themes and forked packages, and the showcase. On 22.x it
+ * only counts them, as the rename's to-do list. From the Angular major 23.0.0 ships with, every
+ * one fails the build, a module promoted from attic included, and the map stops being compared
+ * with sources that no longer hold its names.
  */
 
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ATTRIBUTION_MAX, BRAND_WORD, SIGNAL_PROP_RE, TEMPLATE_ATTR_RE, angularMajorFrom, attributeNameLiterals, attributionRanges, cssLiterals, exemptionState, pTypeSelectors, templateLiterals } from './name-scan-lib.mjs';
-import { checkCommittedMap } from '../rename-23/map.mjs';
+import { RENAME_MAJOR, checkCommittedMap, domNameFiles, primeDomNameState } from '../rename-23/map.mjs';
 
-const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const rootAt = process.argv.indexOf('--root');
+const ROOT = rootAt >= 0 ? resolve(process.argv[rootAt + 1]) : fileURLToPath(new URL('../..', import.meta.url));
 const SRC = join(ROOT, 'packages/angulux/src');
 const ATTIC = join(ROOT, 'packages/angulux/attic');
 const SHOWCASE = join(ROOT, 'apps/showcase/src');
@@ -350,6 +359,19 @@ for (const [scope, dir] of [
 }
 
 // ── Report ────────────────────────────────────────────────────────────────
+// ── Group 14: PrimeNG DOM names, from the 23.0.0 rename on ──
+const domNames = primeDomNameState(
+    domNameFiles(ROOT).map((file) => ({ file, text: readFileSync(join(ROOT, file), 'utf8') })),
+    angularMajor()
+);
+if (domNames.active) {
+    SCOPE = 'dom-names';
+    for (const hit of domNames.findings) {
+        const text = readFileSync(join(ROOT, hit.file), 'utf8');
+        record(join(ROOT, hit.file), text, hit.index, 'prime-dom-name', `${hit.kind} ${hit.name}`, false);
+    }
+}
+
 const KIND_LABEL = {
     'css-selector-string': 'CSS selector strings in By.css/querySelector',
     'ng-content-select': 'content-projection selectors',
@@ -367,7 +389,8 @@ const KIND_LABEL = {
     'attic-leak': 'src/ importing from attic/',
     'css-type-selector': "element names in type-selector position in a style literal's CSS (`p-foo`, not `.p-foo`)",
     'attribution-oversized': 'attribution region larger than the cap — narrow it or split it',
-    'attribute-name-string': "PrimeNG attribute names as bare strings (`'preorderablecolumn'`) — no element carries them since the rename"
+    'attribute-name-string': "PrimeNG attribute names as bare strings (`'preorderablecolumn'`) — no element carries them since the rename",
+    'prime-dom-name': `PrimeNG DOM names (classes, keyframes, data attributes, p… inputs, pc… names, one-off names) — angulux ${RENAME_MAJOR} renamed them all: write the agl- name`
 };
 
 const allStrictFindings = findings.filter((f) => f.scope !== 'attic');
@@ -449,13 +472,25 @@ if (stylesheetsExamined === 0) {
 
 // The 23.0.0 rename map (CONSTITUTION P5 2.0.0) is generated from the same sources this gate
 // reads. A name added on main without regenerating the map would be missed by the rename, so
-// the drift fails here, the day it happens, rather than on trip day.
-const renameMap = checkCommittedMap();
-if (!renameMap.ok) {
-    console.error(`\n${renameMap.message}\n`);
-    process.exit(1);
+// the drift fails here, the day it happens, rather than on trip day. From the rename on, the
+// sources hold none of its names and group 14 fails on any: the map is history, not compared.
+if (domNames.active) {
+    console.log(`✓ rename map: frozen at angulux ${RENAME_MAJOR}; group 14 read ${new Set(domNames.findings.map((f) => f.file)).size || 'no'} file(s) with a PrimeNG DOM name.`);
+} else {
+    const renameMap = checkCommittedMap(ROOT);
+    if (!renameMap.ok) {
+        console.error(`\n${renameMap.message}\n`);
+        process.exit(1);
+    }
+    console.log(renameMap.message);
+    // Printed on every 22.x run: the names group 14 will fail on the day the catalog moves to ^23.
+    const files = new Set(domNames.findings.map((f) => f.file)).size;
+    if (!domNames.findings.length) {
+        console.error('\n✗ scan-prime-names: group 14 found no PrimeNG DOM name on 22.x, where every component writes them — it is not reading the sources\n');
+        process.exit(1);
+    }
+    console.log(`⏳ group 14 (PrimeNG DOM names) wakes at Angular ${RENAME_MAJOR}: ${domNames.findings.length} name(s) in ${files} file(s) today, the rename's to-do list (node tools/rename-23/apply.mjs).`);
 }
-console.log(renameMap.message);
 
 if (declaredAttributes === 0) {
     // The vacuous shape again: src/ declares dozens of `[agl…]` directives, and reading none means
