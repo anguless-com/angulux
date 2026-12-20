@@ -73,6 +73,10 @@ catalogs:
         '@angular/compiler-cli': 22.2.2
         '@angular/cli': 22.2.2
         '@angular/build': 22.2.2
+        # Only the tests of the ng update migration (tools/rename-23/ng-update): its test runner and Tree.
+        # The published package does not depend on it, because the CLI hands the migration its Tree. Keep it at
+        # the version @angular/cli above brings, so the lockfile resolves one copy.
+        '@angular-devkit/schematics': 22.2.2
         # Prerendering only, and only for the private showcase app. Pinned EXACTLY like the
         # rest of the build tooling — and it has a coupling the others do not: platform-server
         # peers on an EXACT @angular/core version, while '@angular/core' above is deliberately a

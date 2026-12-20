@@ -1,0 +1,7 @@
+:host ::ng-deep .p-select-overlay .p-select-option[data-p-highlight="true"] {
+    color: var(--p-highlight-color);
+}
+
+.p-2 {
+    margin: 0;
+}

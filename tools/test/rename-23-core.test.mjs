@@ -416,3 +416,40 @@ test('library scope: a class completed at run time from a prefix of the map, and
     assert.deepEqual(unresolved, []);
     for (const edit of edits) assert.equal(source.slice(edit.start, edit.end), edit.from);
 });
+
+test('app scope reports the bare prefix and a regular expression naming angulux classes, and reads a selector or stylesheet written with escaped quotes', () => {
+    const source = [
+        "const own = [...el.classList].find((c) => c.startsWith('p-'));",
+        "const dotted = selector.startsWith('.p-');",
+        'const own2 = [...el.classList].find((c) => /^p-/.test(c));',
+        'const isButton = /\\bp-button\\b/.test(cls) || /p-button-(?:sm|lg)$/.test(cls);',
+        'const mine = /p-4|p-mine|\\.p-zzz-/.test(cls);',
+        'document.querySelector("[class^=\\"p-\\"]");',
+        'document.querySelector("[data-pc-name=\\"button\\"] .p-button");',
+        "const s = { styles: '[data-pc-section=\\'root\\'] { color: var(--p-c) }' };",
+        'const both = "a\\\\\\"b" + document.querySelector(".md\\\\:p-4 [data-p-disabled=\\"true\\"]");',
+        "const padding = 'p-4';"
+    ].join('\n');
+    const { text, unresolved } = script(source);
+    const lines = text.split('\n');
+    assert.equal(lines[6], 'document.querySelector("[data-agl-name=\\"button\\"] .agl-button");');
+    assert.equal(lines[7], "const s = { styles: '[data-agl-section=\\'root\\'] { color: var(--agl-c) }' };");
+    assert.equal(lines[8], 'const both = "a\\\\\\"b" + document.querySelector(".md\\\\:p-4 [data-agl-disabled=\\"true\\"]");', 'every other escape stays as written: the escaped backslash of a Tailwind class, the one before an escaped quote');
+    for (const index of [0, 1, 2, 3, 4, 5, 9]) assert.equal(lines[index], source.split('\n')[index], `line ${index + 1} is reported or left, not rewritten`);
+    assert.deepEqual(
+        unresolved.map((u) => [u.line, u.snippet]),
+        [
+            [1, 'p-'],
+            [2, '.p-'],
+            [3, '/^p-/'],
+            [4, '/\\bp-button\\b/'],
+            [4, '/p-button-(?:sm|lg)$/'],
+            [6, '[class^="p-"]']
+        ],
+        'p-4, p-mine and p-zzz- are not angulux classes: their expression is not reported'
+    );
+    assert.match(unresolved[0].reason, /agl-/);
+    assert.match(unresolved[2].reason, /regular expression/);
+    const again = script(text);
+    assert.equal(again.text, text, 'rewriting the result changes nothing');
+});

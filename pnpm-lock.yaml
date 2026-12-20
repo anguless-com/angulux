@@ -6,6 +6,9 @@ settings:
 
 catalogs:
   angular22:
+    '@angular-devkit/schematics':
+      specifier: 22.2.2
+      version: 22.2.2
     '@angular/animations':
       specifier: ^22.0.0
       version: 22.2.2
@@ -121,6 +124,9 @@ importers:
 
   .:
     devDependencies:
+      '@angular-devkit/schematics':
+        specifier: catalog:angular22
+        version: 22.2.2(chokidar@5.0.0)
       '@angular/animations':
         specifier: catalog:angular22
         version: 22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))

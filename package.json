@@ -75,6 +75,7 @@
         }
     },
     "devDependencies": {
+        "@angular-devkit/schematics": "catalog:angular22",
         "@angular/animations": "catalog:angular22",
         "@angular/build": "catalog:angular22",
         "@angular/cli": "catalog:angular22",

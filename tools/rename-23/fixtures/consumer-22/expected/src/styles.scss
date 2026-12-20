@@ -1,0 +1,29 @@
+// The global stylesheet of an app on angulux 22, as the AC-10 fixture seeds it.
+@layer tailwind-base, angulux, tailwind-utilities;
+
+.agl-button {
+    border-radius: 0;
+
+    &.agl-button-outlined {
+        border-width: 2px;
+    }
+}
+
+.agl-datatable-thead > tr > th {
+    color: var(--agl-primary-color);
+    background: var(--agl-surface-50, var(--agl-surface-0));
+}
+
+[data-agl-section="root"] {
+    gap: 0.5rem;
+}
+
+[data-agl-disabled] {
+    opacity: 0.6;
+}
+
+// Not angulux names: the class of the app and the padding utilities stay.
+.p-mine,
+.p-4 {
+    padding: 1rem;
+}

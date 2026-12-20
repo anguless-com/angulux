@@ -1,0 +1,7 @@
+:host ::ng-deep .agl-select-overlay .agl-select-option[data-agl-highlight="true"] {
+    color: var(--agl-highlight-color);
+}
+
+.p-2 {
+    margin: 0;
+}
