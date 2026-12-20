@@ -11,6 +11,7 @@
  *
  * `rewriteCss` reads stylesheets: CSS, SCSS and LESS files, a component's `styles`, a preset's `css`.
  * `rewriteTemplate` reads Angular templates: `.html` files and the text of an inline `template`.
+ * `rewriteTs` reads TypeScript; it takes the compiler from its caller (`{ ts }`), the project's own.
  */
 
 /** The map's name for a class, completing a run-time name (`p-toast-top-right`) from its prefix; null when the class is not angulux's. */
@@ -164,6 +165,30 @@ function reportUnplaced(raw, at, right, map, report) {
     if (attribute) return report(at + raw.indexOf(attribute), attribute, 'names an angulux data attribute where the rename cannot tell it is one: rename it by hand if it is');
     if (ptPath(raw, map)) report(at, raw, 'names a pc key where the rename cannot tell it is a PassThrough key: rename it by hand if it is');
 }
+
+/** The head of a class finished at run time: the map's prefix, or the head of map classes; p- alone is reported. */
+function renameHead(head, at, map, report) {
+    if (Object.hasOwn(map.classPrefixes, head)) return map.classPrefixes[head];
+    if (head !== 'p-' && Object.keys(map.classes).some((c) => c.startsWith(head))) return `agl-${head.slice(2)}`;
+    if (head === 'p-') report(at, head, RUN_TIME);
+    return head;
+}
+
+/** A written class list at `at`, renamed. `left`: a value comes before it; `right`: a value comes after it. */
+function classListText(raw, at, { left = false, right = false } = {}, map, report) {
+    const parts = raw.split(/(\s+)/);
+    let offset = 0;
+    return parts
+        .map((part, index) => {
+            const start = offset;
+            offset += part.length;
+            if (!part.startsWith('p-') || (left && index === 0)) return part;
+            const whole = renameClass(part, map);
+            if (whole) return whole;
+            return right && index === parts.length - 1 ? renameHead(part, at + start, map, report) : part;
+        })
+        .join('');
+}
 const STYLE_BINDING = /^(?:style|ngStyle|attr\.style)$/;
 /** Bindings whose value is a PassThrough object: pt, ptOptions and the PT input of a directive (pButtonPT). */
 const PT_BINDING = /^(?:pt|ptOptions|[a-z][A-Za-z0-9]*PT)$/;
@@ -255,6 +280,21 @@ function ptPath(raw, map) {
     return [map.ptKeys[head], ...rest].join('.');
 }
 
+/** The new name of a template attribute (`[class.p-x]`, `[attr.data-pc-x]`, `[style.--p-x]`, `data-p-x`, an input); null when it keeps its name. */
+function renameAttributeName(name, map, cssVariables) {
+    const { kind, inner, at } = bindingOf(name);
+    const wrap = (to) => name.slice(0, at) + to + name.slice(at + inner.length);
+    if (kind === 'property') {
+        let found;
+        if ((found = /^class\.(p-.+)$/.exec(inner))) return renameClass(found[1], map) && wrap(`class.${renameClass(found[1], map)}`);
+        if ((found = /^attr\.(.+)$/.exec(inner))) return renameAttribute(found[1], map) && wrap(`attr.${renameAttribute(found[1], map)}`);
+        if ((found = /^style\.(--.+)$/.exec(inner)) && cssVariables && found[1].startsWith(map.cssVarPrefix.from)) return wrap(`style.${map.cssVarPrefix.to}${found[1].slice(map.cssVarPrefix.from.length)}`);
+    }
+    if ((kind === 'property' || kind === 'static') && Object.hasOwn(map.inputs, inner)) return wrap(map.inputs[inner]);
+    if (kind === 'static') return renameAttribute(name, map);
+    return null;
+}
+
 const isPunctuation = (token, ...values) => token?.type === 'punctuation' && values.includes(token.value);
 
 /** The kind of an attribute from its name, the name inside its brackets, and where that name starts. */
@@ -315,28 +355,7 @@ export function rewriteTemplate(text, map, { scope = 'app', cssVariables = true 
         for (const u of result.unresolved) report(at + u.index, u.snippet, u.reason);
     };
 
-    /** The head of a class finished at run time: the map's prefix, or the head of map classes; p- alone is reported. */
-    const renameHead = (head, at) => {
-        if (Object.hasOwn(map.classPrefixes, head)) return map.classPrefixes[head];
-        if (head !== 'p-' && Object.keys(map.classes).some((c) => c.startsWith(head))) return `agl-${head.slice(2)}`;
-        if (head === 'p-') report(at, head, RUN_TIME);
-        return head;
-    };
-
-    /** A written class list. `left`: a value comes before it; `right`: a value comes after it. */
-    const classList = (raw, at, { left = false, right = false } = {}) => {
-        const parts = raw.split(/(\s+)/);
-        let offset = 0;
-        const out = parts.map((part, index) => {
-            const start = offset;
-            offset += part.length;
-            if (!part.startsWith('p-') || (left && index === 0)) return part;
-            const whole = renameClass(part, map);
-            if (whole) return whole;
-            return right && index === parts.length - 1 ? renameHead(part, at + start) : part;
-        });
-        edit(at, at + raw.length, out.join(''));
-    };
+    const classList = (raw, at, sides) => edit(at, at + raw.length, classListText(raw, at, sides, map, report));
 
     /** One expression at `base`; `context` is class, style, pt or plain. */
     const expression = (src, base, context) => {
@@ -396,22 +415,8 @@ export function rewriteTemplate(text, map, { scope = 'app', cssVariables = true 
         }
     };
 
-    const renameName = (name) => {
-        const { kind, inner, at } = bindingOf(name);
-        const wrap = (to) => name.slice(0, at) + to + name.slice(at + inner.length);
-        if (kind === 'property') {
-            let found;
-            if ((found = /^class\.(p-.+)$/.exec(inner))) return renameClass(found[1], map) && wrap(`class.${renameClass(found[1], map)}`);
-            if ((found = /^attr\.(.+)$/.exec(inner))) return renameAttribute(found[1], map) && wrap(`attr.${renameAttribute(found[1], map)}`);
-            if ((found = /^style\.(--.+)$/.exec(inner)) && cssVariables && found[1].startsWith(map.cssVarPrefix.from)) return wrap(`style.${map.cssVarPrefix.to}${found[1].slice(map.cssVarPrefix.from.length)}`);
-        }
-        if ((kind === 'property' || kind === 'static') && Object.hasOwn(map.inputs, inner)) return wrap(map.inputs[inner]);
-        if (kind === 'static') return renameAttribute(name, map);
-        return null;
-    };
-
     const attribute = (name, nameAt, value, valueAt, tagName) => {
-        const renamed = renameName(name);
+        const renamed = renameAttributeName(name, map, cssVariables);
         if (renamed) edit(nameAt, nameAt + name.length, renamed);
         if (value === null) return;
         const { kind, inner } = bindingOf(name);
@@ -502,15 +507,7 @@ export function rewriteTemplate(text, map, { scope = 'app', cssVariables = true 
         } else i += 1;
     }
 
-    edits.sort((a, b) => a.start - b.start);
-    let out = '';
-    let at = 0;
-    for (const { start, end, replacement } of edits) {
-        if (start < at) throw new Error(`rewriteTemplate: two rewrites overlap at line ${lineAt(text, start)}.`);
-        out += text.slice(at, start) + replacement;
-        at = end;
-    }
-    return { text: out + text.slice(at), unresolved: unresolved.sort((a, b) => a.index - b.index) };
+    return applyEdits(text, edits, unresolved, 'rewriteTemplate');
 }
 
 /** The index of the `}}` that closes an interpolation whose expression starts at `from`. */
@@ -535,4 +532,264 @@ function statementEnd(src, from) {
         else i += 1;
     }
     return Math.min(i, src.length);
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * TypeScript
+ * --------------------------------------------------------------------------------------------- */
+
+/** A name of the library's literal text: a pc key or one of the 15 inputs, as an identifier would spell it. */
+const NAME_TOKEN = /(?<![\w$])\$?[A-Za-z_]\w*/g;
+
+/** Calls whose string argument is a CSS selector, a class, or an attribute name. */
+const SELECTOR_CALLS = new Set(['querySelector', 'querySelectorAll', 'closest', 'matches', 'waitForSelector', 'locator', '$', '$$']);
+const CLASS_LIST_CALLS = new Set(['add', 'remove', 'contains', 'toggle', 'replace']);
+const CLASS_CALLS = new Set(['addClass', 'removeClass', 'hasClass', 'toggleClass', 'toHaveClass']);
+const ATTRIBUTE_CALLS = new Set(['getAttribute', 'hasAttribute', 'setAttribute', 'removeAttribute', 'toggleAttribute', 'getAttributeNode', 'toHaveAttribute']);
+
+/**
+ * One literal text of the library, renamed by the rule the map was generated by: every class token
+ * of the map (or prefix, before a value), every data attribute, every pc name and input name, and
+ * `--p-` variables. The repo codemod applies it to angulux's own sources, where every such token is
+ * the library's by construction of the map.
+ */
+export function libraryText(raw, map, { cssVariables = true } = {}) {
+    let out = raw.replace(CODE_CLASS_TOKEN, (whole, dot, name) => {
+        const to = Object.hasOwn(map.classes, name) ? map.classes[name] : Object.hasOwn(map.classPrefixes, name) ? map.classPrefixes[name] : null;
+        return to ? dot + to : whole;
+    });
+    out = out.replace(DATA_ATTRIBUTE_TOKEN, (name) => (Object.hasOwn(map.attributes, name) ? map.attributes[name] : name));
+    out = out.replace(NAME_TOKEN, (name) => (Object.hasOwn(map.ptKeys, name) ? map.ptKeys[name] : Object.hasOwn(map.inputs, name) ? map.inputs[name] : name));
+    if (cssVariables) out = out.replace(new RegExp(`(?<![\\w-])${literal(map.cssVarPrefix.from)}(?=[\\w-])`, 'g'), map.cssVarPrefix.to);
+    return out;
+}
+
+/**
+ * Rewrites one TypeScript source. `ts` is the TypeScript compiler of the project being rewritten.
+ *
+ * In an app (`scope: 'app'`, the default), a string is renamed where its position says what it is:
+ *
+ * - a selector: `querySelector(All)`, `closest`, `matches`, `By.css`, `locator`, `cy.get`, … (rewriteCss);
+ * - a class: `classList.add/remove/contains/toggle/replace`, `addClass`/`removeClass`/`hasClass`,
+ *   `toHaveClass`, `expect(el.classList).toContain`, a `class` / `*Class` property;
+ * - an attribute name: `get/has/set/removeAttribute`, `toHaveAttribute`;
+ * - a host binding: `@HostBinding('class.p-x')`;
+ * - a stylesheet: the `css` of a preset and the `styles` of a component (rewriteCss); the `template`
+ *   of a component (rewriteTemplate);
+ * - a PassThrough object, typed `…PassThrough` (annotation, `as`, `satisfies`, a type argument) or
+ *   the `pt` / `ptOptions` of the configuration: its pc keys at any depth, its strings as classes.
+ *
+ * What it cannot place is returned in `unresolved` with `file` and `line`: a class finished at run
+ * time from `p-`, a string naming an angulux class elsewhere, a pc key in an object not known to be
+ * a PassThrough object.
+ *
+ * In the library (`scope: 'library'`), every literal text goes through `libraryText` and every
+ * identifier naming a pc key or one of the 15 inputs is renamed: the library's own fields
+ * (`$pcButton`), keys, enum members and input declarations. Comments stay in both scopes, and so do
+ * module paths.
+ */
+export function rewriteTs(text, map, { ts, scope = 'app', cssVariables = true, fileName = 'source.ts' } = {}) {
+    if (!ts) throw new Error('rewriteTs reads TypeScript with the compiler of the project it rewrites: pass { ts } (the typescript module).');
+    const file = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true);
+    const edits = [];
+    const unresolved = [];
+    const edit = (start, end, replacement) => {
+        if (text.slice(start, end) !== replacement) edits.push({ start, end, replacement });
+    };
+    const report = (index, snippet, reason) => unresolved.push({ file: fileName, index, line: lineAt(text, index), snippet, reason });
+
+    const isLiteral = (node) => ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateExpression(node);
+    const isModulePath = (node) => ts.isImportDeclaration(node.parent) || ts.isExportDeclaration(node.parent) || ts.isExternalModuleReference(node.parent) || ts.isLiteralTypeNode(node.parent);
+    const nameText = (name) => (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isPrivateIdentifier(name) ? name.text : null);
+
+    /** The raw text of a literal: one piece for a string, one per part of a template literal; `left` / `right` say a value touches it. */
+    const piecesOf = (node) => {
+        const concatLeft = /\+\s*$/.test(text.slice(0, node.getStart(file)));
+        const concatRight = /^\s*\+/.test(text.slice(node.end));
+        if (!ts.isTemplateExpression(node)) return [{ start: node.getStart(file) + 1, end: node.end - 1, left: concatLeft, right: concatRight }];
+        const pieces = [{ start: node.head.getStart(file) + 1, end: node.head.end - 2, left: concatLeft, right: true }];
+        node.templateSpans.forEach((span) => {
+            const tail = ts.isTemplateTail(span.literal);
+            pieces.push({ start: span.literal.getStart(file) + 1, end: span.literal.end - (tail ? 1 : 2), left: true, right: tail ? concatRight : true });
+        });
+        return pieces;
+    };
+    const rawOf = (piece) => text.slice(piece.start, piece.end);
+
+    if (scope === 'library') {
+        const visit = (node) => {
+            if (isLiteral(node) && !isModulePath(node)) {
+                for (const piece of piecesOf(node)) {
+                    const raw = rawOf(piece);
+                    edit(piece.start, piece.end, libraryText(raw, map, { cssVariables }));
+                    if (piece.right && ENDS_WITH_P.test(raw)) report(piece.end - 2, 'p-', RUN_TIME);
+                }
+            } else if (ts.isIdentifier(node) || ts.isPrivateIdentifier(node)) {
+                const to = Object.hasOwn(map.ptKeys, node.text) ? map.ptKeys[node.text] : Object.hasOwn(map.inputs, node.text) ? map.inputs[node.text] : null;
+                if (to) edit(node.getStart(file), node.end, to);
+            }
+            ts.forEachChild(node, visit);
+        };
+        visit(file);
+        return applyEdits(text, edits, unresolved, 'rewriteTs');
+    }
+
+    const isWrapper = (node) => node && (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isTypeAssertionExpression(node) || ts.isNonNullExpression(node));
+    const namesPassThrough = (type) => Boolean(type) && /PassThrough/.test(type.getText(file));
+
+    /** An object literal typed as a PassThrough object, or the pt / ptOptions of a configuration. */
+    const isPassThroughRoot = (object) => {
+        let child = object;
+        let parent = object.parent;
+        while (isWrapper(parent)) {
+            if ((ts.isAsExpression(parent) || ts.isSatisfiesExpression(parent) || ts.isTypeAssertionExpression(parent)) && namesPassThrough(parent.type)) return true;
+            child = parent;
+            parent = parent.parent;
+        }
+        if ((ts.isVariableDeclaration(parent) || ts.isPropertyDeclaration(parent) || ts.isParameter(parent)) && parent.initializer === child) return namesPassThrough(parent.type);
+        if (ts.isPropertyAssignment(parent) && parent.initializer === child) return /^(?:pt|ptOptions)$/.test(nameText(parent.name) ?? '');
+        if (ts.isCallExpression(parent) && parent.arguments.includes(child)) return (parent.typeArguments ?? []).some(namesPassThrough);
+        return false;
+    };
+
+    /** Whether a property sits in a PassThrough object, at any depth. */
+    const inPassThrough = (property) => {
+        let object = property.parent;
+        while (object && ts.isObjectLiteralExpression(object)) {
+            if (isPassThroughRoot(object)) return true;
+            let up = object.parent;
+            while (isWrapper(up)) up = up.parent;
+            if (!up || !ts.isPropertyAssignment(up)) return false;
+            object = up.parent;
+        }
+        return false;
+    };
+
+    /** What a call does with its string arguments: selector, class, attribute or binding; null when nothing known. */
+    const callContext = (call) => {
+        const callee = call.expression;
+        const name = ts.isPropertyAccessExpression(callee) ? callee.name.text : ts.isIdentifier(callee) ? callee.text : null;
+        let object = ts.isPropertyAccessExpression(callee) ? callee.expression : null;
+        const objectName = object && (ts.isIdentifier(object) ? object.text : ts.isPropertyAccessExpression(object) ? object.name.text : null);
+        if ((name === 'css' && objectName === 'By') || (name === 'get' && objectName === 'cy') || SELECTOR_CALLS.has(name)) return 'selector';
+        if ((objectName === 'classList' && CLASS_LIST_CALLS.has(name)) || CLASS_CALLS.has(name)) return 'class';
+        if (name === 'toContain') {
+            if (object && ts.isPropertyAccessExpression(object) && object.name.text === 'not') object = object.expression;
+            if (object && ts.isCallExpression(object) && object.expression.getText(file) === 'expect' && /\.classList$/.test(object.arguments[0]?.getText(file) ?? '')) return 'class';
+        }
+        if (ATTRIBUTE_CALLS.has(name)) return 'attribute';
+        if (name === 'HostBinding') return 'binding';
+        return null;
+    };
+
+    /** The context of an app string, from the nodes it sits in. */
+    const contextOf = (literalNode) => {
+        let child = literalNode;
+        let parent = literalNode.parent;
+        while (parent) {
+            if (ts.isCallExpression(parent)) return parent.arguments.includes(child) ? (callContext(parent) ?? 'plain') : 'plain';
+            if (ts.isPropertyAssignment(parent)) {
+                if (parent.initializer !== child) return 'plain';
+                const name = nameText(parent.name) ?? '';
+                if (name === 'template') return 'template';
+                if (name === 'styles' || name === 'css') return 'style';
+                if (CLASS_BINDING.test(name) || inPassThrough(parent)) return 'class';
+                return 'plain';
+            }
+            const passes =
+                isWrapper(parent) ||
+                ts.isArrayLiteralExpression(parent) ||
+                ts.isTemplateSpan(parent) ||
+                ts.isTemplateExpression(parent) ||
+                ts.isReturnStatement(parent) ||
+                (ts.isConditionalExpression(parent) && parent.condition !== child) ||
+                (ts.isBinaryExpression(parent) && [ts.SyntaxKind.PlusToken, ts.SyntaxKind.QuestionQuestionToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.AmpersandAmpersandToken].includes(parent.operatorToken.kind)) ||
+                ((ts.isArrowFunction(parent) || ts.isFunctionExpression(parent)) && parent.body === child) ||
+                (ts.isBlock(parent) && (ts.isArrowFunction(parent.parent) || ts.isFunctionExpression(parent.parent)));
+            if (!passes) return 'plain';
+            child = parent;
+            parent = parent.parent;
+        }
+        return 'plain';
+    };
+
+    const reportPlain = (raw, at, right) => reportUnplaced(raw, at, right, map, report);
+
+    /** A selector or stylesheet in a literal: each value is held by a marker while rewriteCss reads the whole. */
+    const css = (pieces) => {
+        const marker = (index) => `0_${index}_0`;
+        const marked = pieces.map((piece, index) => (index ? marker(index) : '') + rawOf(piece)).join('');
+        const result = rewriteCss(marked, map, { cssVariables });
+        const parts = result.text.split(/0_\d+_0/);
+        if (parts.length !== pieces.length) throw new Error(`rewriteTs: a value marker was lost in ${fileName}:${lineAt(text, pieces[0].start)}.`);
+        pieces.forEach((piece, index) => {
+            edit(piece.start, piece.end, parts[index]);
+            if (piece.right && index < pieces.length - 1 && ENDS_WITH_P.test(rawOf(piece))) report(piece.end - 2, 'p-', RUN_TIME);
+        });
+        let offset = 0;
+        const starts = pieces.map((piece, index) => {
+            const at = offset + (index ? marker(index).length : 0);
+            offset = at + piece.end - piece.start;
+            return at;
+        });
+        for (const u of result.unresolved) {
+            const index = starts.findLastIndex((start) => start <= u.index);
+            report(pieces[index].start + u.index - starts[index], u.snippet, u.reason);
+        }
+    };
+
+    const literalNode = (node) => {
+        if (ts.isPropertyAssignment(node.parent) && node.parent.name === node) return;
+        const pieces = piecesOf(node);
+        const context = contextOf(node);
+        if (context === 'template') {
+            if (pieces.length > 1) return report(pieces[0].start, 'template', 'an inline template built with ${…}: rewrite it by hand');
+            const result = rewriteTemplate(rawOf(pieces[0]), map, { scope: 'app', cssVariables });
+            edit(pieces[0].start, pieces[0].end, result.text);
+            for (const u of result.unresolved) report(pieces[0].start + u.index, u.snippet, u.reason);
+        } else if (context === 'style' || context === 'selector') css(pieces);
+        else if (context === 'class') pieces.forEach((piece) => edit(piece.start, piece.end, classListText(rawOf(piece), piece.start, piece, map, report)));
+        else if (context === 'attribute' && pieces.length === 1) {
+            const to = renameAttribute(rawOf(pieces[0]), map);
+            if (to) edit(pieces[0].start, pieces[0].end, to);
+        } else if (context === 'binding' && pieces.length === 1) {
+            const to = renameAttributeName(`[${rawOf(pieces[0])}]`, map, cssVariables);
+            if (to) edit(pieces[0].start, pieces[0].end, to.slice(1, -1));
+        } else pieces.forEach((piece) => reportPlain(rawOf(piece), piece.start, piece.right));
+    };
+
+    const property = (node) => {
+        const key = nameText(node.name);
+        if (key === null) return;
+        const quoted = ts.isStringLiteral(node.name);
+        const start = node.name.getStart(file) + (quoted ? 1 : 0);
+        const end = node.name.end - (quoted ? 1 : 0);
+        const passThrough = inPassThrough(node);
+        const path = ptPath(key, map);
+        if (path && passThrough) edit(start, end, ts.isShorthandPropertyAssignment(node) ? `${path}: ${key}` : path);
+        else if (path) report(start, key, 'a pc key in an object the rename cannot tell is a PassThrough object: type it as …PassThrough, or rename the key by hand');
+        else if (quoted && passThrough && Object.hasOwn(map.attributes, key)) edit(start, end, map.attributes[key]);
+        else if (quoted && !passThrough) reportPlain(key, start, false);
+    };
+
+    const visit = (node) => {
+        if (isLiteral(node) && !isModulePath(node)) literalNode(node);
+        else if (ts.isPropertyAssignment(node) || ts.isShorthandPropertyAssignment(node)) property(node);
+        ts.forEachChild(node, visit);
+    };
+    visit(file);
+    return applyEdits(text, edits, unresolved, 'rewriteTs');
+}
+
+/** The text with every edit applied, and the reports in source order. */
+function applyEdits(text, edits, unresolved, who) {
+    edits.sort((a, b) => a.start - b.start);
+    let out = '';
+    let at = 0;
+    for (const { start, end, replacement } of edits) {
+        if (start < at) throw new Error(`${who}: two rewrites overlap at line ${lineAt(text, start)}.`);
+        out += text.slice(at, start) + replacement;
+        at = end;
+    }
+    return { text: out + text.slice(at), unresolved: unresolved.sort((a, b) => a.index - b.index) };
 }

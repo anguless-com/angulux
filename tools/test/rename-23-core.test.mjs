@@ -4,8 +4,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import ts from 'typescript';
-import { ROOT, MAP_FILE } from '../rename-23/map.mjs';
-import { renameClass, rewriteCss, rewriteTemplate } from '../rename-23/rewrite-core.mjs';
+import { ROOT, MAP_FILE, codeClassNames, dataAttributeNames, pInputNames, pcNames, trackedSources } from '../rename-23/map.mjs';
+import { renameClass, rewriteCss, rewriteTemplate, rewriteTs } from '../rename-23/rewrite-core.mjs';
 
 const map = JSON.parse(readFileSync(join(ROOT, MAP_FILE), 'utf8'));
 const FIXTURES = join(ROOT, 'tools/rename-23/fixtures/css');
@@ -222,4 +222,87 @@ test('the library\'s own templates: each rewrites without a report, and no pc ke
     }
     assert.deepEqual(left, []);
     assert.ok(changed > 30, `only ${changed} templates changed`);
+});
+
+const TS_FIXTURES = join(ROOT, 'tools/rename-23/fixtures/ts');
+const tsPairs = readdirSync(TS_FIXTURES)
+    .filter((f) => f.includes('.input.'))
+    .map((input) => [input, input.replace('.input.', '.expected.')]);
+const script = (source, options = {}) => rewriteTs(source, map, { ts, ...options });
+
+test('the TypeScript fixtures exist: an app component with its preset and providers, an app spec, a library component', () => {
+    assert.deepEqual(tsPairs.map(([input]) => input).sort(), ['app.input.ts', 'app.spec.input.ts', 'library.input.ts']);
+});
+
+for (const [input, expected] of tsPairs) {
+    test(`rewriteTs: ${input} becomes ${expected}, and rewriting the result changes nothing`, () => {
+        const source = readFileSync(join(TS_FIXTURES, input), 'utf8');
+        const want = readFileSync(join(TS_FIXTURES, expected), 'utf8');
+        const options = { scope: scopeOf(input), fileName: input };
+        assert.equal(script(source, options).text, want);
+        assert.equal(script(want, options).text, want);
+    });
+}
+
+test('the report names file:line for what was built at run time or sits where the rename cannot tell what it is', () => {
+    const reported = (input) =>
+        script(readFileSync(join(TS_FIXTURES, input), 'utf8'), { scope: scopeOf(input), fileName: input }).unresolved.map(({ file, line, snippet }) => `${file}:${line} ${snippet}`);
+    assert.deepEqual(reported('app.input.ts'), ['app.input.ts:32 pcFilter', 'app.input.ts:39 p-', 'app.input.ts:40 p-button']);
+    assert.deepEqual(reported('app.spec.input.ts'), []);
+    assert.deepEqual(reported('library.input.ts'), ['library.input.ts:35 p-']);
+});
+
+test('rewriteTs takes the TypeScript compiler from its caller, so the core itself imports nothing', () => {
+    assert.throws(() => rewriteTs('const a = 1;', map), /pass \{ ts \}/);
+});
+
+test('a module path is not a class: imports and exports stay and are not reported', () => {
+    const source = "import { a } from './p-button';\nexport * from './p-select';\n";
+    assert.deepEqual(script(source), { text: source, unresolved: [] });
+});
+
+test('every way an app types a PassThrough object: annotation, as, satisfies, a typed field, a signal or input type argument, pt/ptOptions', () => {
+    const source = [
+        "const a = { pcOverlay: 'p-select' } as SelectPassThrough;",
+        "const b = { pcOverlay: {} } satisfies Partial<SelectPassThrough>;",
+        "class C { pt: SelectPassThrough = { pcFilter, root: { 'data-pc-section': 'x' } }; s = input<SelectPassThrough>({ pcOverlay: {} }); }",
+        "const d = { ptOptions: { mergeSections: true }, pt: { select: { pcFilter: 'p-mine' } } };"
+    ].join('\n');
+    assert.equal(
+        script(source).text,
+        [
+            "const a = { aglOverlay: 'agl-select' } as SelectPassThrough;",
+            "const b = { aglOverlay: {} } satisfies Partial<SelectPassThrough>;",
+            "class C { pt: SelectPassThrough = { aglFilter: pcFilter, root: { 'data-agl-section': 'x' } }; s = input<SelectPassThrough>({ aglOverlay: {} }); }",
+            "const d = { ptOptions: { mergeSections: true }, pt: { select: { aglFilter: 'p-mine' } } };"
+        ].join('\n')
+    );
+});
+
+test('a stylesheet built with a value: the class around the value is renamed by its prefix, p- before a value is reported, --p- kept on request', () => {
+    const { text, unresolved } = script('const css = `.p-button-${size} { color: var(--p-c); } .p-${kind} {}`;\nconst s = { styles: [css] };\nconst x = { css: `.p-button-${size} { color: var(--p-c); } .p-${kind} {}` };');
+    assert.equal(text.split('\n')[2], 'const x = { css: `.agl-button-${size} { color: var(--agl-c); } .p-${kind} {}` };');
+    assert.deepEqual(unresolved.map((u) => [u.line, u.snippet]), [[1, 'p-button-'], [1, 'p-'], [3, 'p-']]);
+    assert.equal(script('const x = { css: `.p-a { color: var(--p-c); }` };', { cssVariables: false }).text, 'const x = { css: `.p-a { color: var(--p-c); }` };');
+});
+
+test('the library\'s own sources: after the rewrite, the readers the map was generated by find none of the names it renames', () => {
+    const files = trackedSources(['packages/angulux/src']);
+    assert.ok(files.length > 300, `only ${files.length} sources`);
+    const left = [];
+    let changed = 0;
+    for (const file of files) {
+        const source = readFileSync(join(ROOT, file), 'utf8');
+        const { text, unresolved } = rewriteTs(source, map, { ts, scope: 'library', fileName: file });
+        if (text !== source) changed += 1;
+        for (const u of unresolved) left.push(`${file}:${u.line} reported ${u.snippet}`);
+        const { classes, prefixes } = codeClassNames(text, file);
+        for (const name of [...classes, ...prefixes]) if (Object.hasOwn(map.classes, name) || Object.hasOwn(map.classPrefixes, name)) left.push(`${file}: ${name}`);
+        for (const name of dataAttributeNames(text, file)) if (Object.hasOwn(map.attributes, name)) left.push(`${file}: ${name}`);
+        for (const name of pInputNames(text, file)) left.push(`${file}: input ${name}`);
+        for (const name of pcNames(text, file)) left.push(`${file}: ${name}`);
+        if (text !== source) assert.equal(rewriteTs(text, map, { ts, scope: 'library', fileName: file }).text, text, `${file}: a second rewrite changed it`);
+    }
+    assert.deepEqual(left, []);
+    assert.ok(changed > 100, `only ${changed} sources changed`);
 });
