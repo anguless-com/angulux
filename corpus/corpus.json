@@ -1,7 +1,7 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "717948c312d37dd31f435e424d1232b586b614d2f67bda5d76b33ca2dae96cd1",
+        "sourceHash": "7d2e8410556df7c97cf55eac0445982216943a89eabdbd993038e1c1623e3a90",
         "closureCount": 65
     },
     "modules": [
@@ -13197,7 +13197,7 @@
                             "name": "rowHover",
                             "field": "rowHover",
                             "type": "boolean | undefined",
-                            "description": "Adds hover effect to rows without the need for selectionMode. Note that tr elements that can be hovered need to have \"p-selectable-row\" class for rowHover to work.",
+                            "description": "Highlights the body row under the pointer, without the need for selectionMode.",
                             "group": "Props",
                             "default": null,
                             "defaultDeclared": false,

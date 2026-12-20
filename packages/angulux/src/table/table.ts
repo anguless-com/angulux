@@ -747,7 +747,7 @@ export class Table<RowData = any> extends BaseComponent<TablePassThrough> implem
      */
     @Input({ transform: booleanAttribute }) showLoader: boolean = true;
     /**
-     * Adds hover effect to rows without the need for selectionMode. Note that tr elements that can be hovered need to have "p-selectable-row" class for rowHover to work.
+     * Highlights the body row under the pointer, without the need for selectionMode.
      * @group Props
      */
     @Input({ transform: booleanAttribute }) rowHover: boolean | undefined;
