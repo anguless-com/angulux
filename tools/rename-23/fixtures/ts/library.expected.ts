@@ -32,6 +32,6 @@ export class Thing {
 
     mark(el: HTMLElement, kind: string) {
         el.setAttribute('data-agl-section', 'root');
-        el.classList.add('p-' + kind);
+        el.classList.add('agl-' + kind);
     }
 }
