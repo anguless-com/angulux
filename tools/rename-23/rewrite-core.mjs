@@ -174,6 +174,10 @@ const RUN_TIME = 'a class built at run time from p- and a value: the rename cann
 const CODE_CLASS_TOKEN = /(?<![\w-])(\.?)(p-[a-zA-Z][\w-]*)/g;
 const DATA_ATTRIBUTE_TOKEN = /(?<![\w-])data-pc?(?:-[a-z][a-z0-9]*)*(?![\w-])/g;
 const ENDS_WITH_P = /(?<![\w-])\.?p-$/;
+const BARE_PREFIX = 'the bare class prefix p-, as code that tests or builds a class writes it (startsWith(\'p-\')): every angulux class is agl- in 23, so write agl- by hand if it means angulux classes (Tailwind\'s p- utilities keep p-)';
+const REGEX_CLASS = 'a regular expression matching angulux classes by their p- name: the rename does not rewrite expressions; write agl- by hand where it tests angulux classes';
+/** In the source of a regular expression: p- at the start of a token (after ^, \b, \s or a character that is not a name's), bare or starting a name. */
+const REGEX_CLASS_TOKEN = /(?<=^|[^\w\\-]|\\[bBsS])p-([a-zA-Z][\w-]*)?(?![\w-])/g;
 
 /**
  * A string the rewrite cannot place, reported when it names an angulux class, data attribute or pc
@@ -181,6 +185,7 @@ const ENDS_WITH_P = /(?<![\w-])\.?p-$/;
  */
 function reportUnplaced(raw, at, right, map, report) {
     if (right && ENDS_WITH_P.test(raw)) return report(at + raw.length - 2, 'p-', RUN_TIME);
+    if (/^\.?p-$/.test(raw)) return report(at, raw, BARE_PREFIX);
     for (const found of raw.matchAll(CODE_CLASS_TOKEN)) {
         const name = found[2];
         if (Object.hasOwn(map.classPrefixes, name) || renameClass(name, map)) {
@@ -828,15 +833,18 @@ export function rewriteTs(text, map, { ts, scope = 'app', cssVariables = true, f
 
     const reportPlain = (raw, at, right) => reportUnplaced(raw, at, right, map, report);
 
-    /** A selector or stylesheet in a literal: each value is held by a marker while rewriteCss reads the whole. */
-    const css = (pieces) => {
+    /**
+     * A selector or stylesheet in a literal: each value is held by a marker while rewriteCss reads the whole.
+     * `quote`: the quote of a string literal, unescaped while it is read ("[data-pc-name=\"button\"]").
+     */
+    const css = (pieces, quote) => {
         const marker = (index) => `0_${index}_0`;
         const marked = pieces.map((piece, index) => (index ? marker(index) : '') + rawOf(piece)).join('');
-        const result = rewriteCss(marked, map, { cssVariables });
+        const result = rewriteCss(quote ? unescapeQuote(marked, quote) : marked, map, { cssVariables });
         const parts = result.text.split(/0_\d+_0/);
         if (parts.length !== pieces.length) throw new Error(`rewriteTs: a value marker was lost in ${fileName}:${lineAt(text, pieces[0].start)}.`);
         pieces.forEach((piece, index) => {
-            edit(piece.start, piece.end, parts[index]);
+            edit(piece.start, piece.end, quote ? escapeQuote(parts[index], quote) : parts[index]);
             if (piece.right && index < pieces.length - 1 && ENDS_WITH_P.test(rawOf(piece))) report(piece.end - 2, 'p-', RUN_TIME);
         });
         let offset = 0;
@@ -855,12 +863,14 @@ export function rewriteTs(text, map, { ts, scope = 'app', cssVariables = true, f
         if (ts.isPropertyAssignment(node.parent) && node.parent.name === node) return;
         const pieces = piecesOf(node);
         const context = contextOf(node);
+        const quote = ts.isStringLiteral(node) ? text[node.getStart(file)] : null;
         if (context === 'template') {
             if (pieces.length > 1) return report(pieces[0].start, 'template', 'an inline template built with ${…}: rewrite it by hand');
-            const result = rewriteTemplate(rawOf(pieces[0]), map, { scope: 'app', cssVariables });
-            edit(pieces[0].start, pieces[0].end, result.text);
+            const raw = rawOf(pieces[0]);
+            const result = rewriteTemplate(quote ? unescapeQuote(raw, quote) : raw, map, { scope: 'app', cssVariables });
+            edit(pieces[0].start, pieces[0].end, quote ? escapeQuote(result.text, quote) : result.text);
             for (const u of result.unresolved) report(pieces[0].start + u.index, u.snippet, u.reason);
-        } else if (context === 'style' || context === 'selector') css(pieces);
+        } else if (context === 'style' || context === 'selector') css(pieces, quote);
         else if (context === 'class') pieces.forEach((piece) => edit(piece.start, piece.end, classListText(rawOf(piece), piece.start, piece, map, report)));
         else if (context === 'attribute' && pieces.length === 1) {
             const to = renameAttribute(rawOf(pieces[0]), map);
@@ -885,14 +895,34 @@ export function rewriteTs(text, map, { ts, scope = 'app', cssVariables = true, f
         else if (quoted && !passThrough) reportPlain(key, start, false);
     };
 
+    /** A regular expression is never rewritten in an app: it is reported when it names an angulux class, a prefix of the map, or the bare p-. */
+    const regularExpression = (node) => {
+        const start = node.getStart(file);
+        const raw = text.slice(start, node.end);
+        const source = raw.slice(1, raw.lastIndexOf('/'));
+        for (const found of source.matchAll(REGEX_CLASS_TOKEN)) {
+            const name = found[0];
+            const angulux = !found[1] || Object.hasOwn(map.classPrefixes, name) || renameClass(name, map) || (name.endsWith('-') && Object.keys(map.classes).some((c) => c.startsWith(name)));
+            if (angulux) return report(start, raw, REGEX_CLASS);
+        }
+    };
+
     const visit = (node) => {
         if (isLiteral(node) && !isModulePath(node)) literalNode(node);
+        else if (ts.isRegularExpressionLiteral(node)) regularExpression(node);
         else if (ts.isPropertyAssignment(node) || ts.isShorthandPropertyAssignment(node)) property(node);
         ts.forEachChild(node, visit);
     };
     visit(file);
     return applyEdits(text, edits, unresolved, 'rewriteTs');
 }
+
+/**
+ * The raw text of a string literal with its own quote unescaped, so that a selector, stylesheet or template
+ * in it reads as written; escapeQuote puts the escapes back. Every other escape stays a pair, `\\` among them.
+ */
+const unescapeQuote = (raw, quote) => raw.replace(/\\([\s\S])/g, (pair, c) => (c === quote ? c : pair));
+const escapeQuote = (cooked, quote) => cooked.replace(/\\[\s\S]|["']/g, (found) => (found === quote ? `\\${quote}` : found));
 
 /** The text with every edit applied, and the reports in source order. */
 function applyEdits(text, edits, unresolved, who) {

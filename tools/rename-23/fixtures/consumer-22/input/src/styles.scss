@@ -1,0 +1,29 @@
+// The global stylesheet of an app on angulux 22, as the AC-10 fixture seeds it.
+@layer tailwind-base, primeui, tailwind-utilities;
+
+.p-button {
+    border-radius: 0;
+
+    &.p-button-outlined {
+        border-width: 2px;
+    }
+}
+
+.p-datatable-thead > tr > th {
+    color: var(--p-primary-color);
+    background: var(--p-surface-50, var(--p-surface-0));
+}
+
+[data-pc-section="root"] {
+    gap: 0.5rem;
+}
+
+[data-p-disabled] {
+    opacity: 0.6;
+}
+
+// Not angulux names: the class of the app and the padding utilities stay.
+.p-mine,
+.p-4 {
+    padding: 1rem;
+}

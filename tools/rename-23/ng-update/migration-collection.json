@@ -1,0 +1,9 @@
+{
+    "schematics": {
+        "rename-dom-names-23": {
+            "version": "23.0.0",
+            "description": "angulux 23: renames the DOM names of the components in the app (p- classes, data-pc- and data-p- attributes, --p- variables, pc pass-through keys, the p inputs) to agl-, and prints with file:line what it cannot rewrite.",
+            "factory": "./index.cjs#migrateTo23"
+        }
+    }
+}
