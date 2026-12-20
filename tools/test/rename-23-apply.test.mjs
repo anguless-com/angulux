@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { MAP_FILE, ROOT } from '../rename-23/map.mjs';
+import { MAP_FILE, ROOT, domNameFiles, primeDomNameState } from '../rename-23/map.mjs';
 import { REWORDS, isMapEntry, leftIn, reverseByPosition, rewriteFile, targetFiles } from '../rename-23/apply.mjs';
 
 const APPLY = join(ROOT, 'tools/rename-23/apply.mjs');
@@ -212,4 +212,12 @@ test('every rewording finds its comment once in the repository, takes the token 
         assert.equal(rewriteFile(rule.file, after, map).text, after, `${rule.file}: a second run changes nothing`);
     }
     assert.throws(() => rewriteFile(REWORDS[0].file, 'export default function resolveFieldData() {}\n', map), /found it nowhere; update REWORDS/);
+});
+
+test('the renamed repository passes group 14 of check:names, which fails from Angular 23 on any PrimeNG DOM name', () => {
+    const files = domNameFiles();
+    const before = primeDomNameState(files.map((file) => ({ file, text: readFileSync(join(ROOT, file), 'utf8') })), 23);
+    assert.ok(before.findings.length > 1000, `group 14 finds ${before.findings.length} names before the rename`);
+    const after = primeDomNameState(files.map((file) => ({ file, text: rewriteFile(file, readFileSync(join(ROOT, file), 'utf8'), map).text })), 23);
+    assert.deepEqual(after.findings.map(({ file, kind, name }) => `${file}: ${kind} ${name}`), []);
 });

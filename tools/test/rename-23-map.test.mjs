@@ -216,12 +216,11 @@ test('the generator stops when two names would get one target, and when a one-of
     }
 });
 
-test('check:names fails on a stale rename map: it runs the same comparison', () => {
+test('check:names fails on a stale rename map before the rename: it runs the same comparison', () => {
     const gate = readFileSync(join(ROOT, 'tools/codemod/scan-prime-names.mjs'), 'utf8');
-    assert.match(gate, /import \{ checkCommittedMap \} from '\.\.\/rename-23\/map\.mjs';/);
-    assert.match(gate, /const renameMap = checkCommittedMap\(\);\nif \(!renameMap\.ok\) \{[\s\S]*?process\.exit\(1\);/);
+    assert.match(gate, /import \{[^}]*\bcheckCommittedMap\b[^}]*\} from '\.\.\/rename-23\/map\.mjs';/);
+    assert.match(gate, /\} else \{\n\s+const renameMap = checkCommittedMap\(ROOT\);\n\s+if \(!renameMap\.ok\) \{[\s\S]*?process\.exit\(1\);/);
 });
-
 
 test('keyframes: every @keyframes the styles define with p-, by the class rule', () => {
     const defined = new Set();

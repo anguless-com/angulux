@@ -1,11 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ATTRIBUTION_MAX, SIGNAL_PROP_RE, TEMPLATE_ATTR_RE, angularMajorFrom, attributeNameLiterals, attributionRanges, brandWords, cssLiterals, exemptionState, pTypeSelectors, templateLiterals } from '../codemod/name-scan-lib.mjs';
+import { RENAME_MAJOR, primeDomNameState, primeDomNamesIn } from '../rename-23/map.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const at = (p) => join(repoRoot, p);
@@ -321,4 +323,125 @@ test('the gate learns the names from src, refuses to know none, and never fixes 
     const gate = readFileSync(at('tools/codemod/scan-prime-names.mjs'), 'utf8');
     assert.match(gate, /if \(declaredAttributes === 0\) \{[\s\S]*?process\.exit\(1\)/, 'reading no [agl…] selector must fail the gate, not pass it');
     assert.match(gate, /if \(FIX && scope !== 'attic' && text !== original\) writeFileSync/, '--fix must not rewrite the verbatim upstream code in attic');
+});
+
+/*
+ * Group 14 (spec primeng-trace-removal, CONSTITUTION P5 2.0.0): on 22.x every PrimeNG DOM name
+ * stays and the group only counts them; from the Angular major 23.0.0 ships with, one coming back
+ * fails the build.
+ */
+const domNames = (text, file = 'packages/angulux/src/x/x.ts') => primeDomNamesIn(text, file).map(({ kind, name }) => `${kind} ${name}`);
+
+test('group 14 reads every kind of PrimeNG DOM name the rename map holds, in script and in a stylesheet', () => {
+    const script = [
+        "const style = `.p-button[data-pc-section='root'] { color: var(--p-primary-color); } @keyframes p-spin {}`;",
+        "@Component({ host: { '[attr.data-p-disabled]': 'disabled' }, template: `<i [aglBind]=\"ptm('pcIcon')\"></i>` })",
+        'export class X { pFooPT = input(); $pcX = inject(X); id = uuid(\'pn_id_\'); $attrSelector = uuid(\'pc\'); }',
+        "const theme = { options: { prefix: 'p', cssLayer: { name: 'primeui' } } };"
+    ].join('\n');
+    assert.deepEqual(domNames(script).sort(), [
+        'CSS variable --p-',
+        'class p-button',
+        'class p-spin',
+        'data attribute data-p-disabled',
+        'data attribute data-pc-section',
+        'generated attribute uuid(\'pc\')',
+        'generated id pn_id_',
+        'input pFooPT',
+        'keyframes p-spin',
+        'layer primeui',
+        'pc name $pcX',
+        'pc name pcIcon',
+        "theme prefix prefix: 'p'"
+    ]);
+    assert.deepEqual(domNames('.p-datatable > [data-pc-name="x"] { color: var(--p-x); }', 'apps/showcase/src/styles.css').sort(), ['CSS variable --p-', 'class p-datatable', 'data attribute data-pc-name']);
+});
+
+test('group 14 leaves the renamed names, comments, p-bind, utilities and module paths alone', () => {
+    const script = [
+        '/** Styles the .p-button of data-pc-section="root", like var(--p-x) did. */',
+        "const style = `.agl-button[data-agl-section='root'] { color: var(--agl-primary-color); padding: 0; }`;",
+        "const el = createElement('span', { 'p-bind': this.ptm('root') }); const tw = 'p-4';",
+        "import { definePreset } from '@primeuix/themes'; const id = uuid('agl_id_'); const prefix = { prefix: 'agl' };"
+    ].join('\n');
+    assert.deepEqual(domNames(script), []);
+});
+
+test('group 14 is dormant before Angular 23 and fails from it, read against the catalog line', () => {
+    const files = [{ file: 'packages/angulux/src/x/x.ts', text: "const c = 'p-button';" }];
+    assert.equal(RENAME_MAJOR, 23);
+    assert.deepEqual(primeDomNameState(files, angularMajorFrom("    '@angular/core': ^22.2.0\n")), { active: false, findings: [{ file: 'packages/angulux/src/x/x.ts', kind: 'class', name: 'p-button', index: 11 }] });
+    assert.equal(primeDomNameState(files, angularMajorFrom("    '@angular/core': ^23.0.0\n")).active, true);
+    assert.equal(primeDomNameState(files, 24).active, true);
+});
+
+/** A checkout the gate can run on: the catalog at `major`, one stylesheet and one directive, the given files, committed. */
+function gateFixture(major, files) {
+    const dir = mkdtempSync(join(tmpdir(), 'check-names-'));
+    const write = (file, text) => {
+        mkdirSync(dirname(join(dir, file)), { recursive: true });
+        writeFileSync(join(dir, file), text);
+    };
+    write('pnpm-workspace.yaml', `catalogs:\n    angular22:\n        '@angular/core': ^${major}.0.0\n`);
+    write('tools/codemod/selectors.json', readFileSync(at('tools/codemod/selectors.json'), 'utf8'));
+    write('tools/codemod/name-exceptions.json', JSON.stringify({ untilAngularMajor: major, publicApiNames: [] }));
+    write('packages/angulux/src/badge/style/badgestyle.ts', 'export const style = `.agl-badge { display: inline-flex; }`;\n');
+    write('packages/angulux/src/badge/badge.ts', "@Directive({ selector: '[aglBadge]' }) export class BadgeDirective {}\n");
+    for (const [file, text] of Object.entries(files)) write(file, text);
+    const git = (...args) => execFileSync('git', ['-c', 'user.email=fixture@example.invalid', '-c', 'user.name=fixture', '-c', 'commit.gpgsign=false', ...args], { cwd: dir, stdio: 'pipe' });
+    git('init', '-q');
+    git('add', '-A');
+    git('commit', '-qm', 'fixture');
+    return { run: () => spawnSync(process.execPath, [at('tools/codemod/scan-prime-names.mjs'), '--root', dir], { encoding: 'utf8' }), done: () => rmSync(dir, { recursive: true, force: true }) };
+}
+
+test('on the catalog ^23, a renamed tree passes and the map is frozen; a .p-button, a data-pc-name or a --p- variable put back fails', () => {
+    const clean = gateFixture(23, {
+        'packages/angulux-styles/src/badge/index.ts': 'export const style = `.agl-badge { color: var(--agl-badge-color); }`;\n',
+        'packages/angulux/src/badge/badge.spec.ts': "it('drops the old class', () => expect(host.querySelector('.p-badge')).toBeNull());\n"
+    });
+    try {
+        const run = clean.run();
+        assert.equal(run.status, 0, run.stdout + run.stderr);
+        assert.match(run.stdout, /rename map: frozen at angulux 23/);
+        assert.doesNotMatch(run.stdout, /PrimeNG DOM names/, 'a spec reads the names, it does not write them');
+    } finally {
+        clean.done();
+    }
+    for (const planted of ['.p-badge { color: red; }', '[data-pc-name="badge"] { color: red; }', '.agl-badge { color: var(--p-badge-color); }']) {
+        const fixture = gateFixture(23, { 'packages/angulux-styles/src/badge/index.ts': `export const style = \`${planted}\`;\n` });
+        try {
+            const run = fixture.run();
+            assert.equal(run.status, 1, planted);
+            assert.match(run.stdout, /PrimeNG DOM names .*: 1\n\s+packages\/angulux-styles\/src\/badge\/index\.ts:1/, planted);
+        } finally {
+            fixture.done();
+        }
+    }
+});
+
+test('on the catalog ^23, a module promoted from attic as it is fails: attic keeps every PrimeNG name', () => {
+    const promoted = readFileSync(at('packages/angulux/attic/accordion/accordion.ts'), 'utf8');
+    const found = primeDomNamesIn(promoted, 'packages/angulux/src/accordion/accordion.ts');
+    assert.ok(found.length >= 5, `only ${found.length} names in attic's accordion`);
+    const fixture = gateFixture(23, { 'packages/angulux/src/accordion/accordion.ts': promoted });
+    try {
+        const run = fixture.run();
+        assert.equal(run.status, 1);
+        assert.match(run.stdout, /PrimeNG DOM names[^\n]*: \d+\n\s+packages\/angulux\/src\/accordion\/accordion\.ts:\d+/);
+    } finally {
+        fixture.done();
+    }
+});
+
+test('group 14 refuses to count nothing on 22.x, where every component still writes the names', () => {
+    const gate = readFileSync(at('tools/codemod/scan-prime-names.mjs'), 'utf8');
+    assert.match(gate, /if \(!domNames\.findings\.length\) \{[\s\S]*?process\.exit\(1\)/, 'reading no name before the rename means group 14 reads nothing');
+});
+
+test('on 22.x the real gate stays green, compares the map, and says how many names group 14 will fail on', () => {
+    const out = execFileSync(process.execPath, [at('tools/codemod/scan-prime-names.mjs')], { cwd: repoRoot, encoding: 'utf8' });
+    assert.match(out, /rename-map\.json: .*equal to a fresh generation/);
+    const count = Number(/group 14 \(PrimeNG DOM names\) wakes at Angular 23: (\d+) name\(s\) in (\d+) file\(s\)/.exec(out)?.[1]);
+    assert.ok(count > 1000, `group 14 counted ${count} names on 22.x`);
 });
