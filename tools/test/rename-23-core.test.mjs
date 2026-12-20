@@ -249,7 +249,7 @@ test('the report names file:line for what was built at run time or sits where th
         script(readFileSync(join(TS_FIXTURES, input), 'utf8'), { scope: scopeOf(input), fileName: input }).unresolved.map(({ file, line, snippet }) => `${file}:${line} ${snippet}`);
     assert.deepEqual(reported('app.input.ts'), ['app.input.ts:32 pcFilter', 'app.input.ts:39 p-', 'app.input.ts:40 p-button']);
     assert.deepEqual(reported('app.spec.input.ts'), []);
-    assert.deepEqual(reported('library.input.ts'), ['library.input.ts:35 p-']);
+    assert.deepEqual(reported('library.input.ts'), [], "the library's 'p-' + kind is renamed: every class of the library is agl- after the rename");
 });
 
 test('rewriteTs takes the TypeScript compiler from its caller, so the core itself imports nothing', () => {
@@ -392,4 +392,27 @@ test('libraryClassName: a class, a prefix, a keyframes name, and a prefix only a
 
     const spec = "const button = (root, part) => root.querySelector(`.p-datepicker-select-${part}`); const odd = `.p-zzz-${x}`;";
     assert.equal(script(spec, { scope: 'library' }).text, "const button = (root, part) => root.querySelector(`.agl-datepicker-select-${part}`); const odd = `.p-zzz-${x}`;");
+});
+
+test('library scope: a class completed at run time from a prefix of the map, and the bare prefix in code and in a selector, keep the class rule; comments keep a bare p-', () => {
+    const source = [
+        "expect(button.classList.contains('p-button-primary')).toBe(true); const upload = host.querySelector('.p-fileupload-upload');",
+        "const own = classes.some((token) => token.startsWith('p-') && token.slice('p-'.length) === key); el.classList.add('p-' + kind);",
+        "const owner = parent.closest('[class*=\"p-\"]'); const css = `.p-floatlabel:has([class^='p-'][class$='-fluid']) { top: 0; }`;",
+        "const built = `p-${kind}`; // a utility class that starts with `p-` stays a utility: p-4, p-px",
+        "const kept = ['p-4', 'p-px', 'p-mine', 'p-zzz-'];"
+    ].join('\n');
+    const { text, unresolved, edits } = script(source, { scope: 'library' });
+    assert.equal(
+        text,
+        [
+            "expect(button.classList.contains('agl-button-primary')).toBe(true); const upload = host.querySelector('.agl-fileupload-upload');",
+            "const own = classes.some((token) => token.startsWith('agl-') && token.slice('agl-'.length) === key); el.classList.add('agl-' + kind);",
+            "const owner = parent.closest('[class*=\"agl-\"]'); const css = `.agl-floatlabel:has([class^='agl-'][class$='-fluid']) { top: 0; }`;",
+            "const built = `agl-${kind}`; // a utility class that starts with `p-` stays a utility: p-4, p-px",
+            "const kept = ['p-4', 'p-px', 'p-mine', 'p-zzz-'];"
+        ].join('\n')
+    );
+    assert.deepEqual(unresolved, []);
+    for (const edit of edits) assert.equal(source.slice(edit.start, edit.end), edit.from);
 });

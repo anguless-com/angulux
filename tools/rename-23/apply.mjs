@@ -122,6 +122,7 @@ export function isMapEntry(from, to, map) {
     return (
         REWORDS.some((rule) => rule.from === from && rule.to === to) ||
         (from.startsWith('p-') && libraryClassName(from, map) === to) ||
+        (from === 'p-' && to === 'agl-') ||
         [map.attributes, map.inputs, map.ptKeys, map.generated.ids].some((family) => Object.hasOwn(family, from) && family[from] === to) ||
         [map.cssVarPrefix, map.styleIdAttribute, map.layer, map.generated.attribute].some((entry) => entry.from === from && entry.to === to) ||
         (from === bare(map.cssVarPrefix.from) && to === bare(map.cssVarPrefix.to))

@@ -135,7 +135,7 @@ export class BadgeDirective extends BaseComponent {
             .toLowerCase()
             .replace(/^[^-]+-/, '')
             .replace(/-/g, '');
-        const wearsOwnRootClass = Array.from(host.classList).some((token) => token.startsWith('p-') && token.slice(2).replace(/-/g, '') === tagKey);
+        const wearsOwnRootClass = Array.from(host.classList).some((token) => token.startsWith('p-') && token.slice('p-'.length).replace(/-/g, '') === tagKey);
 
         // firstElementChild, not firstChild: a comment node is a legal firstChild — Angular leaves
         // one as the anchor for every `@if` and `*ngIf` — and appending a badge to a comment throws
