@@ -222,3 +222,14 @@ test('check:names fails on a stale rename map: it runs the same comparison', () 
     assert.match(gate, /const renameMap = checkCommittedMap\(\);\nif \(!renameMap\.ok\) \{[\s\S]*?process\.exit\(1\);/);
 });
 
+
+test('keyframes: every @keyframes the styles define with p-, by the class rule', () => {
+    const defined = new Set();
+    for (const file of execFileSync('git', ['ls-files', '--', 'packages/angulux-styles/src', 'packages/angulux-themes/src', 'packages/angulux/src', 'packages/angulux-utils/src'], { cwd: ROOT, encoding: 'utf8' }).split('\n')) {
+        if (!file.endsWith('.ts') || file.endsWith('.spec.ts')) continue;
+        for (const [, name] of readFileSync(join(ROOT, file), 'utf8').matchAll(/@keyframes\s+(p-[\w-]+)/g)) defined.add(name);
+    }
+    assert.ok(defined.size >= 30, `only ${defined.size} keyframes found`);
+    assert.deepEqual(Object.keys(map.keyframes).sort(), [...defined].sort());
+    for (const [from, to] of Object.entries(map.keyframes)) assert.equal(to, `agl-${from.slice(2)}`);
+});
