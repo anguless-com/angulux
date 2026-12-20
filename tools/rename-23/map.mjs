@@ -11,6 +11,10 @@
  * - the class prefixes the library completes at run time (`p-button-${severity}`,
  *   `'p-timeline-' + align`), kept apart because the full names exist only in the browser.
  *
+ * Keyframes: the names of the `@keyframes` the styles define (`p-progressspinner-dash`). They are
+ * not classes, but they are global names an app's stylesheet can reach (`animation-name`), and
+ * they keep the class rule: `p-` → `agl-`.
+ *
  * The other names:
  * - `attributes`: `data-p`, `data-p-*` and `data-pc-*`, read from the selectors and from script;
  * - `inputs`: the inputs whose name starts with `p` and a capital (`pButtonPT`), read from their
@@ -58,6 +62,7 @@ export const NOT_CLASSES = {
 const OLD = 'p-';
 const NEW = 'agl-';
 const CSS_CLASS = /\.(p-[a-zA-Z][\w-]*)/g;
+const KEYFRAMES = /@keyframes\s+(p-[a-zA-Z][\w-]*)/g;
 /** Not after a word character or a dash, so `--p-color` and `data-p-disabled` stay out. */
 const CODE_CLASS = /(?<![\w-])\.?(p-[a-zA-Z][\w-]*)/g;
 const LOWERCASE = /^p-[a-z][a-z0-9_-]*$/;
@@ -152,6 +157,18 @@ export function codeClassNames(source, where = 'source') {
         }
     }
     return { classes, prefixes };
+}
+
+/** The names of the `@keyframes` one source defines that start with `p-`. */
+export function keyframeNames(source, where = 'source') {
+    const names = new Set();
+    for (const { text } of literalPieces(source, where)) {
+        for (const [, name] of text.matchAll(KEYFRAMES)) {
+            checkLowercase(name, where);
+            names.add(name);
+        }
+    }
+    return names;
 }
 
 /** The `data-p`, `data-p-*` and `data-pc-*` names in one source, selectors and script alike. */
@@ -260,7 +277,12 @@ export function collect(root = ROOT) {
         found.prefixes.forEach((name) => prefixes.add(name));
     }
     const attributes = new Set();
-    for (const file of trackedSources([...CSS_SOURCES, ...CODE_SOURCES], root)) for (const name of dataAttributeNames(read(file), file)) attributes.add(name);
+    const keyframes = new Set();
+    for (const file of trackedSources([...CSS_SOURCES, ...CODE_SOURCES], root)) {
+        const text = read(file);
+        dataAttributeNames(text, file).forEach((name) => attributes.add(name));
+        keyframeNames(text, file).forEach((name) => keyframes.add(name));
+    }
     const inputs = new Set();
     const pc = new Set();
     for (const file of trackedSources(API_SOURCES, root)) {
@@ -270,9 +292,10 @@ export function collect(root = ROOT) {
     }
     const map = {
         version: 1,
-        source: `tools/rename-23/map.mjs: classes and data attributes in ${[...CSS_SOURCES, ...CODE_SOURCES].join(', ')}; inputs and pc names in ${API_SOURCES.join(', ')}; one-off names checked against their source line`,
+        source: `tools/rename-23/map.mjs: classes, keyframes and data attributes in ${[...CSS_SOURCES, ...CODE_SOURCES].join(', ')}; inputs and pc names in ${API_SOURCES.join(', ')}; one-off names checked against their source line`,
         classes: injective('classes', sortedObject(new Set([...css, ...code]))),
         classPrefixes: injective('classPrefixes', sortedObject(prefixes)),
+        keyframes: injective('keyframes', sortedObject(keyframes)),
         attributes: injective('attributes', sortedObject(attributes, renameDataAttribute)),
         ...oneOff(root, read),
         inputs: injective('inputs', sortedObject(inputs, renameInput)),
@@ -286,7 +309,7 @@ export const serializeMap = (map) => `${JSON.stringify(map, null, 4)}\n`;
 
 const describe = ({ map, css, code }) =>
     `${Object.keys(map.classes).length} classes (${css.size} in selectors, ${[...code].filter((n) => !css.has(n)).length} only written by script), ` +
-    `${Object.keys(map.classPrefixes).length} class prefixes, ${Object.keys(map.attributes).length} data attributes, ${Object.keys(map.inputs).length} inputs, ${Object.keys(map.ptKeys).length} pc names`;
+    `${Object.keys(map.classPrefixes).length} class prefixes, ${Object.keys(map.keyframes).length} keyframes, ${Object.keys(map.attributes).length} data attributes, ${Object.keys(map.inputs).length} inputs, ${Object.keys(map.ptKeys).length} pc names`;
 
 /**
  * Compares the committed map with a fresh generation. `check:names` calls this, so a name added

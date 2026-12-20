@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { ROOT, MAP_FILE, codeClassNames, dataAttributeNames, pInputNames, pcNames, trackedSources } from '../rename-23/map.mjs';
-import { renameClass, rewriteCss, rewriteTemplate, rewriteTs } from '../rename-23/rewrite-core.mjs';
+import { libraryClassName, libraryEdits, renameClass, rewriteCss, rewriteTemplate, rewriteTs } from '../rename-23/rewrite-core.mjs';
 
 const map = JSON.parse(readFileSync(join(ROOT, MAP_FILE), 'utf8'));
 const FIXTURES = join(ROOT, 'tools/rename-23/fixtures/css');
@@ -258,7 +258,8 @@ test('rewriteTs takes the TypeScript compiler from its caller, so the core itsel
 
 test('a module path is not a class: imports and exports stay and are not reported', () => {
     const source = "import { a } from './p-button';\nexport * from './p-select';\n";
-    assert.deepEqual(script(source), { text: source, unresolved: [] });
+    const { text, unresolved } = script(source);
+    assert.deepEqual({ text, unresolved }, { text: source, unresolved: [] });
 });
 
 test('every way an app types a PassThrough object: annotation, as, satisfies, a typed field, a signal or input type argument, pt/ptOptions', () => {
@@ -305,4 +306,90 @@ test('the library\'s own sources: after the rewrite, the readers the map was gen
     }
     assert.deepEqual(left, []);
     assert.ok(changed > 100, `only ${changed} sources changed`);
+});
+
+test('library scope follows the names into comments and regular expressions, and leaves names outside the map there too', () => {
+    const source = [
+        '/** Passes attributes to the pcBadge of a .p-button; data-pc-id is not in the map. */',
+        "const id = /^pn_id_\\d+$/; // the p-4 utility stays",
+        "expect(el.matches('.p-button')).toBe(true); /* p-button-label */"
+    ].join('\n');
+    assert.equal(
+        script(source, { scope: 'library' }).text,
+        [
+            '/** Passes attributes to the aglBadge of a .agl-button; data-pc-id is not in the map. */',
+            "const id = /^agl_id_\\d+$/; // the p-4 utility stays",
+            "expect(el.matches('.agl-button')).toBe(true); /* agl-button-label */"
+        ].join('\n')
+    );
+});
+
+test('library scope renames the one-off names of the map and its two internal rules: uuid(\'pc\') with /^pc\\d/, and prefix: \'p\'', () => {
+    const source = [
+        "$attrSelector = uuid('pc'); const other = uuid('pcx');",
+        "expect(names.filter((n) => /^pc\\d+$/.test(n))).toEqual([]);",
+        "const ids = [uuid('pn_id_'), uuid('pui_id_')];",
+        "const theme = { options: { prefix: 'p', cssLayer: { name: 'primeui', order: 'primeui' } }, other: { prefix: 'px' } };",
+        "acc.push(`<style data-primevue-style-id=\"${id}\">`); import a from '@primeuix/themes';"
+    ].join('\n');
+    const { text, edits } = script(source, { scope: 'library' });
+    assert.equal(
+        text,
+        [
+            "$attrSelector = uuid('agl'); const other = uuid('pcx');",
+            "expect(names.filter((n) => /^agl\\d+$/.test(n))).toEqual([]);",
+            "const ids = [uuid('agl_id_'), uuid('agl_id_')];",
+            "const theme = { options: { prefix: 'agl', cssLayer: { name: 'angulux', order: 'angulux' } }, other: { prefix: 'px' } };",
+            "acc.push(`<style data-angulux-style-id=\"${id}\">`); import a from '@primeuix/themes';"
+        ].join('\n')
+    );
+    for (const edit of edits) assert.equal(source.slice(edit.start, edit.end), edit.from);
+});
+
+test('libraryEdits: one entry per token, with its index, never overlapping', () => {
+    const raw = '.p-button[data-pc-section="root"] { color: var(--p-c); } pcBadge pButtonPT';
+    assert.deepEqual(
+        libraryEdits(raw, map).map(({ index, from, to }) => [raw.slice(index, index + from.length) === from, from, to]),
+        [
+            [true, 'p-button', 'agl-button'],
+            [true, 'data-pc-section', 'data-agl-section'],
+            [true, '--p-', '--agl-'],
+            [true, 'pcBadge', 'aglBadge'],
+            [true, 'pButtonPT', 'aglButtonPT']
+        ]
+    );
+});
+
+test('rewriteCss renames the keyframes of the library where a stylesheet names them, and leaves an app\'s own', () => {
+    const css = [
+        '@keyframes p-progressspinner-dash { to { opacity: 1; } }',
+        '@-webkit-keyframes p-skeleton-animation { to { opacity: 1; } }',
+        '@keyframes p-mine { to { opacity: 1; } }',
+        '.spin { animation: p-progressspinner-dash 1.5s ease-in-out infinite, p-mine 2s; }',
+        '.load { animation-name: p-skeleton-animation; -webkit-animation-name: p-skeleton-animation; }',
+        '.other { transition-property: p-progressspinner-dash; }'
+    ].join('\n');
+    assert.deepEqual(rewriteCss(css, map), {
+        text: [
+            '@keyframes agl-progressspinner-dash { to { opacity: 1; } }',
+            '@-webkit-keyframes agl-skeleton-animation { to { opacity: 1; } }',
+            '@keyframes p-mine { to { opacity: 1; } }',
+            '.spin { animation: agl-progressspinner-dash 1.5s ease-in-out infinite, p-mine 2s; }',
+            '.load { animation-name: agl-skeleton-animation; -webkit-animation-name: agl-skeleton-animation; }',
+            '.other { transition-property: p-progressspinner-dash; }'
+        ].join('\n'),
+        unresolved: []
+    });
+});
+
+test('libraryClassName: a class, a prefix, a keyframes name, and a prefix only a reader of the classes writes', () => {
+    assert.equal(libraryClassName('p-button', map), 'agl-button');
+    assert.equal(libraryClassName('p-button-', map), 'agl-button-');
+    assert.equal(libraryClassName('p-progressspinner-dash', map), 'agl-progressspinner-dash');
+    assert.equal(libraryClassName('p-datepicker-select-', map), 'agl-datepicker-select-');
+    for (const name of ['p-', 'p-zzz-', 'p-4', 'p-px', 'p-bind', 'p-mine']) assert.equal(libraryClassName(name, map), null, name);
+    assert.ok(!Object.hasOwn(map.classPrefixes, 'p-datepicker-select-'), 'the spec prefix is not one the library writes');
+
+    const spec = "const button = (root, part) => root.querySelector(`.p-datepicker-select-${part}`); const odd = `.p-zzz-${x}`;";
+    assert.equal(script(spec, { scope: 'library' }).text, "const button = (root, part) => root.querySelector(`.agl-datepicker-select-${part}`); const odd = `.p-zzz-${x}`;");
 });
