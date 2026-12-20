@@ -1,0 +1,14 @@
+<!-- An app template, as the AC-10 fixture seeds it. -->
+<button aglButton class="p-button p-4 mine" [class.p-button-outlined]="outlined" [class.p-mine]="mine" label="Save"></button>
+<div [ngClass]="{ 'p-datatable-hoverable': hover, 'p-mine': mine, 'p-select p-component': both }"></div>
+<div [ngClass]="['p-chip', active ? 'p-chip-image' : 'p-2']"></div>
+<span [class]="'p-tag p-tag-' + severity"></span>
+<span class="p-button-{{ size }} mine-{{ x }}"></span>
+<agl-select styleClass="p-select-sm p-4" panelStyleClass="p-select-overlay mine" [pt]="{ pcOverlay: { root: { class: 'p-select-overlay p-mine' } }, pcFilter: { root: 'filter' }, root: 'r' }"></agl-select>
+<button aglButton [pButtonPT]="buttonPt" pTooltipUnstyled aglTooltip="Hi"></button>
+<input aglInputText [pInputTextUnstyled]="true" placeholder="p-button" />
+<div data-pc-section="root" [attr.data-p-disabled]="disabled" [attr.data-mine]="x" title="{{ 'p-button' }}"></div>
+<div [style.--p-primary-color]="color" style="color: var(--p-primary-color); padding: 1rem"></div>
+@if (items.length) {
+    <agl-table [pt]="{ pcPaginator: paginatorPt }">{{ label }} p-button</agl-table>
+}

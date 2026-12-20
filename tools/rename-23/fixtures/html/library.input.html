@@ -1,0 +1,11 @@
+<!-- An inline template of the library, the shape the repo codemod meets. -->
+@if ($pcButton) {
+    <button [class]="cx('root')" [pBind]="ptm('root')" [attr.data-pc-group-section]="'navigator'" [attr.data-p]="dataP">
+        <svg data-p-icon="spinner" [class]="cn(cx('loadingIcon'), 'p-icon-spin')" [pt]="ptm('pcCloseButton')"></svg>
+        <agl-badge data-phase="x" [pt]="ptm('pcBadge')" [unstyled]="unstyled()" [class.p-overlay-badge]="badge" />
+    </button>
+}
+@for (item of items; track item.id) {
+    <span [class]="cx('pcSortBadge')" (click)="pcFluid && toggle(item)">{{ $pcButton?.label }}</span>
+}
+@let section = 'p-' + kind;

@@ -1,0 +1,14 @@
+<!-- An app template, as the AC-10 fixture seeds it. -->
+<button aglButton class="agl-button p-4 mine" [class.agl-button-outlined]="outlined" [class.p-mine]="mine" label="Save"></button>
+<div [ngClass]="{ 'agl-datatable-hoverable': hover, 'p-mine': mine, 'agl-select agl-component': both }"></div>
+<div [ngClass]="['agl-chip', active ? 'agl-chip-image' : 'p-2']"></div>
+<span [class]="'agl-tag agl-tag-' + severity"></span>
+<span class="agl-button-{{ size }} mine-{{ x }}"></span>
+<agl-select styleClass="agl-select-sm p-4" panelStyleClass="agl-select-overlay mine" [pt]="{ aglOverlay: { root: { class: 'agl-select-overlay p-mine' } }, aglFilter: { root: 'filter' }, root: 'r' }"></agl-select>
+<button aglButton [aglButtonPT]="buttonPt" aglTooltipUnstyled aglTooltip="Hi"></button>
+<input aglInputText [aglInputTextUnstyled]="true" placeholder="p-button" />
+<div data-agl-section="root" [attr.data-agl-disabled]="disabled" [attr.data-mine]="x" title="{{ 'p-button' }}"></div>
+<div [style.--agl-primary-color]="color" style="color: var(--agl-primary-color); padding: 1rem"></div>
+@if (items.length) {
+    <agl-table [pt]="{ aglPaginator: paginatorPt }">{{ label }} p-button</agl-table>
+}

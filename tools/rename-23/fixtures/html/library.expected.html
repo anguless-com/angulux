@@ -1,0 +1,11 @@
+<!-- An inline template of the library, the shape the repo codemod meets. -->
+@if ($aglButton) {
+    <button [class]="cx('root')" [pBind]="ptm('root')" [attr.data-agl-group-section]="'navigator'" [attr.data-agl]="dataP">
+        <svg data-agl-icon="spinner" [class]="cn(cx('loadingIcon'), 'agl-icon-spin')" [pt]="ptm('aglCloseButton')"></svg>
+        <agl-badge data-phase="x" [pt]="ptm('aglBadge')" [unstyled]="unstyled()" [class.agl-overlay-badge]="badge" />
+    </button>
+}
+@for (item of items; track item.id) {
+    <span [class]="cx('aglSortBadge')" (click)="aglFluid && toggle(item)">{{ $aglButton?.label }}</span>
+}
+@let section = 'p-' + kind;
