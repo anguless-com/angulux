@@ -117,7 +117,7 @@ const SECTION = 'data-pc-section';
  * neither, `ptm()` has only the `data-pc-*` attributes to return and no hook exists, and that is
  * the state of nearly every component in nearly every application.
  *
- * A component nested in another one is handed `[pt]="ptm('pcChild')"` by its parent, which is
+ * A component nested in another one is handed `[pt]="ptm('pcBadge')"` by its parent, which is
  * never null: with nothing configured it is the parent's section name alone. That names the
  * child's root and holds no pass-through, so it counts as none.
  */
@@ -590,7 +590,7 @@ export class BaseComponent<PT = any> implements Lifecycle {
         const datasets: Record<string, string> = { 'data-pc-name': toFlatCase(isExtended ? extendedSection : this.$name) };
 
         if (isExtended) datasets['data-pc-extend'] = toFlatCase(this.$name);
-        datasets[this.$attrSelector] = ''; // @todo - use `data-pc-id: this.$attrSelector` instead.
+        datasets[this.$attrSelector] = ''; // @todo - an attribute named by the instance id is not valid HTML: make it a data- attribute.
         datasets[SECTION] = key;
 
         return datasets;
