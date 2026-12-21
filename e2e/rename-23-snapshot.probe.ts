@@ -13,8 +13,8 @@ import { showcaseModules } from './showcase-pages';
  *
  * With SNAPSHOT_STYLES=1 it records the computed style as well (plan T2.13, spec AC-6): every
  * property of every demo element, of its ::before and ::after when they render, and the value of
- * every declared custom property on :root. A property an infinite animation drives (a spinner)
- * reads `(animated)`: its value depends on the moment it is read.
+ * every declared custom property on :root. Infinite animations (a spinner, an indeterminate bar)
+ * are paused at their start first, so what they drive reads the same at every reading.
  *
  * Not part of either gate: it runs through its own config, against any served showcase.
  *
@@ -71,28 +71,17 @@ const readStyles = (page: Page, customProperties: string[]) =>
         const rootStyle = getComputedStyle(document.documentElement);
         const properties = [...rootStyle].filter((name) => !name.startsWith('--')).sort();
 
-        const kebab = (name: string) => (name === 'cssFloat' ? 'float' : name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`));
-        const moving = new Map<Element, Map<string, Set<string>>>();
         for (const animation of document.getAnimations()) {
-            const effect = animation.effect;
-            if (!(effect instanceof KeyframeEffect) || !effect.target || effect.getTiming().iterations !== Infinity) continue;
-            const byPseudo = moving.get(effect.target) ?? new Map<string, Set<string>>();
-            const names = byPseudo.get(effect.pseudoElement ?? '') ?? new Set<string>();
-            for (const frame of effect.getKeyframes()) {
-                Object.keys(frame)
-                    .filter((key) => !['offset', 'computedOffset', 'easing', 'composite'].includes(key))
-                    .forEach((key) => names.add(kebab(key)));
-            }
-            byPseudo.set(effect.pseudoElement ?? '', names);
-            moving.set(effect.target, byPseudo);
+            if (animation.effect?.getTiming().iterations !== Infinity) continue;
+            animation.pause();
+            animation.currentTime = 0;
         }
 
         const read = (element: Element, pseudo: '' | '::before' | '::after') => {
             const style = getComputedStyle(element, pseudo || null);
             const content = style.getPropertyValue('content');
             if (pseudo && (content === 'none' || content === 'normal')) return undefined;
-            const animated = moving.get(element)?.get(pseudo);
-            return properties.map((name) => (animated?.has(name) ? '(animated)' : style.getPropertyValue(name)));
+            return properties.map((name) => style.getPropertyValue(name));
         };
         return {
             properties,

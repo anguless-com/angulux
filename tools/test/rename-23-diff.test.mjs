@@ -119,7 +119,7 @@ const styled = (overrides = {}, styles = {}) =>
                 [
                     { s: ['none', 'rgba(0, 0, 0, 0)', 'rgb(0, 0, 0)', 'none'] },
                     { s: ['none', 'rgb(16, 185, 129)', 'rgb(255, 255, 255)', 'none'], before: ['none', 'rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)', 'none'] },
-                    { s: ['p-progressspinner-dash', 'rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)', '(animated)'] }
+                    { s: ['p-progressspinner-dash', 'rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)', 'matrix(1, 0, 0, 1, 0, 0)'] }
                 ]
             ],
             ...styles
@@ -163,7 +163,7 @@ test('diff.mjs prints a style difference with its element and property, and tall
     rmSync(dir, { recursive: true, force: true });
 });
 
-test('styles: a pseudo-element and a root variable are compared too; a property both sides animate is equal', () => {
+test('styles: a pseudo-element and a root variable are compared too', () => {
     const other = styled();
     other.styles.demos[0][1].before[2] = 'rgb(0, 0, 0)';
     other.styles.root['--x-own'] = '2px';

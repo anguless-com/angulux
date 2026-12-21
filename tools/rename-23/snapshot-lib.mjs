@@ -11,8 +11,8 @@
  *
  * Run with SNAPSHOT_STYLES=1, the probe also records `styles` (plan T2.13, spec AC-6): the computed
  * style of every element of every demo, of its ::before and ::after when they render, and the value
- * of every declared custom property on :root. Properties an infinite animation drives read
- * `(animated)`. `diffSnapshots` compares them property by property.
+ * of every declared custom property on :root, with infinite animations paused at their start.
+ * `diffSnapshots` compares them property by property.
  *
  * Used for the PrimeNG trace removal (spec `primeng-trace-removal`, AC-4, AC-5, AC-13): the 22.x
  * DOM must stay put, and the 23 build must carry no PrimeNG DOM name while matching 22.x once
