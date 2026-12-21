@@ -232,3 +232,9 @@ test('a data-pc-name value that is a pass-through key: its rename is a map entry
     assert.equal(text, "findSingle(el, '[data-agl-name=\"aglcolumnfilterbutton\"]');\n");
     assert.equal(reverseByPosition(text, edits, map), "findSingle(el, '[data-pc-name=\"pccolumnfilterbutton\"]');\n");
 });
+
+
+test('leftIn counts a script string that is a whole lowercased pass-through key, and nothing like it', () => {
+    assert.deepEqual(leftIn('e2e/upstream-repro.spec.ts', "await expect(clear).toHaveAttribute('data-agl-name', 'pcfilterclearbutton');\n", map), ['pcfilterclearbutton']);
+    assert.deepEqual(leftIn('e2e/upstream-repro.spec.ts', "const kept = ['pcmine', 'aglfilterclearbutton', `pcfilter clear`];\n", map), []);
+});

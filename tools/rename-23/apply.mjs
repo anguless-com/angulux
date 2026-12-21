@@ -166,6 +166,7 @@ export function leftIn(file, text, map) {
         left.push(...libraryEdits(text, map).map(({ from }) => from));
     }
     for (const m of text.matchAll(/data-(?:agl|pc)-name\s*[~|^$*]?=\s*\\?["']?(pc[a-z]+)/g)) if (ptKeyValue(m[1], map)) left.push(m[1]);
+    if (SCRIPT.test(file)) for (const m of text.matchAll(/(["'`])(pc[a-z]+)\1/g)) if (ptKeyValue(m[2], map)) left.push(m[2]);
     for (const name of [...Object.keys(map.generated.ids), map.styleIdAttribute.from]) if (text.includes(name)) left.push(name);
     if (new RegExp(`(?<![\\w-])${map.layer.from}(?![\\w-])`).test(text)) left.push(map.layer.from);
     if (/\buuid\(\s*'pc'\s*\)/.test(text)) left.push("uuid('pc')");

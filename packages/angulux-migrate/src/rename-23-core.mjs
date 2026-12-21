@@ -218,6 +218,8 @@ function reportUnplaced(raw, at, right, map, report) {
     }
     const attribute = raw.match(DATA_ATTRIBUTE_TOKEN)?.find((name) => Object.hasOwn(map.attributes, name));
     if (attribute) return report(at + raw.indexOf(attribute), attribute, 'names an angulux data attribute where the rename cannot tell it is one: rename it by hand if it is');
+    const value = ptKeyValue(raw, map);
+    if (value) return report(at, raw, `is a pass-through key as data-pc-name carries it (lowercase): if it is compared with that attribute, it is ${value} in 23`);
     if (ptPath(raw, map)) report(at, raw, 'names a pc key where the rename cannot tell it is a PassThrough key: rename it by hand if it is');
 }
 
@@ -728,6 +730,10 @@ export function rewriteTs(text, map, { ts, scope = 'app', cssVariables = true, f
                 // startsWith('p-'), 'p-' + kind. Every class of the library is agl- after the rename.
                 if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && /^\.?p-$/.test(node.text)) {
                     token(node.getStart(file) + 1 + node.text.indexOf('p-'), 'p-', 'agl-');
+                } else if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && ptKeyValue(node.text, map)) {
+                    // a pass-through key as data-pc-name carries it, compared with the attribute:
+                    // toHaveAttribute('data-pc-name', 'pcfilterclearbutton'), === 'pcmoveupbutton'
+                    token(node.getStart(file) + 1, node.text, ptKeyValue(node.text, map));
                 } else {
                     for (const piece of piecesOf(node)) {
                         const raw = rawOf(piece);
@@ -903,6 +909,8 @@ export function rewriteTs(text, map, { ts, scope = 'app', cssVariables = true, f
         else if (context === 'attribute' && pieces.length === 1) {
             const to = renameAttribute(rawOf(pieces[0]), map);
             if (to) edit(pieces[0].start, pieces[0].end, to);
+            // the value argument: toHaveAttribute('data-pc-name', 'pcfilter')
+            else if (ptKeyValue(rawOf(pieces[0]), map)) reportPlain(rawOf(pieces[0]), pieces[0].start, pieces[0].right);
         } else if (context === 'binding' && pieces.length === 1) {
             const to = renameAttributeName(`[${rawOf(pieces[0])}]`, map, cssVariables);
             if (to) edit(pieces[0].start, pieces[0].end, to.slice(1, -1));

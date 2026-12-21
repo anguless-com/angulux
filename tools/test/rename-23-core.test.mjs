@@ -489,6 +489,43 @@ test('ptKeyValue: a lowercased pass-through key of the map is renamed, another v
     assert.equal(ptKeyValue('pcmine', map), null);
 });
 
+test('a string that is a whole lowercased pass-through key: the library renames it, an app is told', () => {
+    const source = [
+        "await expect(clear).toHaveAttribute('data-pc-name', 'pcfilterclearbutton');",
+        'expect(root.getAttribute("data-pc-name")).toBe(`pcoptioncheckbox`);',
+        "const kept = ['pcmine', 'button', 'pcfilter clear', 'xpcfilter', 'pcFilter'];",
+        ''
+    ].join('\n');
+    const library = rewriteTs(source, map, { ts, scope: 'library', fileName: 'upstream-repro.spec.ts' });
+    assert.equal(
+        library.text,
+        [
+            "await expect(clear).toHaveAttribute('data-agl-name', 'aglfilterclearbutton');",
+            'expect(root.getAttribute("data-agl-name")).toBe(`agloptioncheckbox`);',
+            "const kept = ['pcmine', 'button', 'pcfilter clear', 'xpcfilter', 'aglFilter'];",
+            ''
+        ].join('\n')
+    );
+    assert.deepEqual(
+        library.edits.filter(({ from }) => /^pc[a-z]+$/.test(from)).map(({ from, to }) => [from, to]),
+        [
+            ['pcfilterclearbutton', 'aglfilterclearbutton'],
+            ['pcoptioncheckbox', 'agloptioncheckbox']
+        ]
+    );
+    const app = rewriteTs(source, map, { ts, scope: 'app', fileName: 'app.spec.ts' });
+    assert.match(app.text, /toHaveAttribute\('data-agl-name', 'pcfilterclearbutton'\)/, 'an app keeps the value: its position does not say it is the DOM name');
+    const told = app.unresolved.filter(({ snippet }) => /^pc[a-z]+$/.test(snippet));
+    assert.deepEqual(
+        told.map(({ snippet, line }) => [snippet, line]),
+        [
+            ['pcfilterclearbutton', 1],
+            ['pcoptioncheckbox', 2]
+        ]
+    );
+    assert.match(told[0].reason, /aglfilterclearbutton/, 'the report names the 23 value');
+});
+
 test('a data-pc-name selector naming a pass-through key gets the 23 value, in every scope', () => {
     const css = rewriteCss('[data-pc-name="pcpaginator"] .p-paginator, [data-pc-name=pcfilter], [data-pc-name="button"], [data-pc-name="pcmine"] {}', map);
     assert.equal(css.text, '[data-agl-name="aglpaginator"] .agl-paginator, [data-agl-name=aglfilter], [data-agl-name="button"], [data-agl-name="pcmine"] {}');
