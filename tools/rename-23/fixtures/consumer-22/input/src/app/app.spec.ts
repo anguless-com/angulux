@@ -11,6 +11,7 @@ describe('App', () => {
         expect(button.classList).toContain('p-button-sm');
         expect(button.classList).toContain('p-mine');
         expect(document.querySelector("[data-pc-section=\"root\"]")).toBeTruthy();
-        expect(fixture.debugElement.query(By.css('[data-pc-name="pcfilter"]'))).toBeTruthy();
+        // The select has no filter, so nothing answers to its pass-through key; the app runs this test on 22 and on 23.
+        expect(fixture.debugElement.query(By.css('[data-pc-name="pcfilter"]'))).toBeNull();
     });
 });
