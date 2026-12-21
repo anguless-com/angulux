@@ -11,9 +11,14 @@ import { showcaseModules } from './showcase-pages';
  * and the names the document carries outside the demos: style-tag attributes, CSS custom
  * properties declared in its stylesheets, CSS layer names.
  *
+ * With SNAPSHOT_STYLES=1 it records the computed style as well (plan T2.13, spec AC-6): every
+ * property of every demo element, of its ::before and ::after when they render, and the value of
+ * every declared custom property on :root. A property an infinite animation drives (a spinner)
+ * reads `(animated)`: its value depends on the moment it is read.
+ *
  * Not part of either gate: it runs through its own config, against any served showcase.
  *
- *   SNAPSHOT_BASE_URL=https://angulux.anguless.com SNAPSHOT_OUT=<dir> \
+ *   SNAPSHOT_BASE_URL=https://angulux.anguless.com SNAPSHOT_OUT=<dir> [SNAPSHOT_STYLES=1] \
  *     npx playwright test -c e2e/rename-23.config.ts
  *
  * `node tools/rename-23/diff.mjs` then counts the PrimeNG DOM names of a snapshot and compares two.
@@ -21,6 +26,7 @@ import { showcaseModules } from './showcase-pages';
 
 const PAGE_READY_MS = 30_000;
 const out = resolve(process.env['SNAPSHOT_OUT'] ?? '');
+const withStyles = process.env['SNAPSHOT_STYLES'] === '1';
 
 test.describe.configure({ timeout: 3 * PAGE_READY_MS });
 
@@ -59,6 +65,48 @@ const readDocument = (page: Page) =>
         };
     });
 
+/** The computed style of every demo element, in the order `readDemos` lists them. Values are arrays in the order of `properties`. */
+const readStyles = (page: Page, customProperties: string[]) =>
+    page.evaluate((declared) => {
+        const rootStyle = getComputedStyle(document.documentElement);
+        const properties = [...rootStyle].filter((name) => !name.startsWith('--')).sort();
+
+        const kebab = (name: string) => (name === 'cssFloat' ? 'float' : name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`));
+        const moving = new Map<Element, Map<string, Set<string>>>();
+        for (const animation of document.getAnimations()) {
+            const effect = animation.effect;
+            if (!(effect instanceof KeyframeEffect) || !effect.target || effect.getTiming().iterations !== Infinity) continue;
+            const byPseudo = moving.get(effect.target) ?? new Map<string, Set<string>>();
+            const names = byPseudo.get(effect.pseudoElement ?? '') ?? new Set<string>();
+            for (const frame of effect.getKeyframes()) {
+                Object.keys(frame)
+                    .filter((key) => !['offset', 'computedOffset', 'easing', 'composite'].includes(key))
+                    .forEach((key) => names.add(kebab(key)));
+            }
+            byPseudo.set(effect.pseudoElement ?? '', names);
+            moving.set(effect.target, byPseudo);
+        }
+
+        const read = (element: Element, pseudo: '' | '::before' | '::after') => {
+            const style = getComputedStyle(element, pseudo || null);
+            const content = style.getPropertyValue('content');
+            if (pseudo && (content === 'none' || content === 'normal')) return undefined;
+            const animated = moving.get(element)?.get(pseudo);
+            return properties.map((name) => (animated?.has(name) ? '(animated)' : style.getPropertyValue(name)));
+        };
+        return {
+            properties,
+            root: Object.fromEntries([...declared].sort().map((name) => [name, rootStyle.getPropertyValue(name).trim()])),
+            demos: [...document.querySelectorAll('agl-demo-host')].map((host) =>
+                [...host.querySelectorAll('*')].map((element) => {
+                    const before = read(element, '::before');
+                    const after = read(element, '::after');
+                    return { s: read(element, ''), ...(before && { before }), ...(after && { after }) };
+                })
+            )
+        };
+    }, customProperties);
+
 /** The demos stand still: no finite animation running and the same DOM half a second apart (as in showcase-hydration.spec.ts). */
 async function settled(page: Page, sectionIds: string[]): Promise<void> {
     for (const id of sectionIds) {
@@ -91,6 +139,12 @@ for (const { module, sectionIds } of showcaseModules()) {
         await settled(page, sectionIds);
         const demos = await readDemos(page);
         expect(demos.length, 'the page has no demo').toBeGreaterThan(0);
-        writeFileSync(join(out, `${module}.json`), JSON.stringify({ page: `/${module}`, demos, document: await readDocument(page) }) + '\n');
+        const names = await readDocument(page);
+        await page.evaluate(() => document.fonts.ready);
+        const styles = withStyles ? await readStyles(page, names.customProperties) : undefined;
+        if (styles) {
+            expect(JSON.stringify(styles.demos.map((demo) => demo.length)), 'the demos changed while their styles were read').toBe(JSON.stringify(demos.map((demo) => demo.length)));
+        }
+        writeFileSync(join(out, `${module}.json`), JSON.stringify({ page: `/${module}`, demos, document: names, ...(styles && { styles }) }) + '\n');
     });
 }
