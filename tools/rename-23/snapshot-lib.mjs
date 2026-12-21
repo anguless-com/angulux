@@ -7,7 +7,10 @@
  * The probe records the page as the browser has it. What changes from one render to the next is
  * taken out here, so two readings of the same build compare equal: inline styles, Angular's
  * encapsulation attributes, and the counter at the end of every generated id (`pn_id_7`, the
- * per-component attribute `pc12`; in 23, `agl_id_7` and `agl12`).
+ * per-component attribute `pc12`; in 23, `agl_id_7` and `agl12`). How many generated attributes
+ * an element carries is noise as well: the prerender stamps one and hydration stamps another, and
+ * when the two numbers coincide (a prerender worker that rendered no page before this one) they
+ * are one attribute. So each masked name is kept once.
  *
  * Run with SNAPSHOT_STYLES=1, the probe also records `styles` (plan T2.13, spec AC-6): the computed
  * style of every element of every demo, of its ::before and ::after when they render, and the value
@@ -21,11 +24,12 @@
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { libraryClassName } from './rewrite-core.mjs';
 
 /** Render noise, plus `class`: the class list is recorded on its own, where a rename map can reach it. */
 const NOISE_ATTRIBUTE = /^(?:class|style|ngh|ng-version|ng-reflect-.*|_ngcontent-.*|_nghost-.*)$/;
 const GENERATED_ID = /\b(pn_id_|pui_id_|agl_id_|pc|agl)\d+/g;
-const ATTRIBUTE_SELECTOR = /^(pc|agl)\d+$/;
+const GENERATED_NAME = /^(pn_id_|pui_id_|agl_id_|pc|agl)\d+$/;
 
 const nameOf = (attribute) => attribute.slice(0, attribute.indexOf('=') === -1 ? attribute.length : attribute.indexOf('='));
 const valueOf = (attribute) => (attribute.includes('=') ? attribute.slice(attribute.indexOf('=') + 1) : '');
@@ -34,15 +38,31 @@ function normalizeElement([tag, classes, attributes]) {
     return [
         tag,
         classes.filter((name) => !name.startsWith('ng-')).sort(),
-        attributes
-            .filter((attribute) => !NOISE_ATTRIBUTE.test(nameOf(attribute)))
-            .map((attribute) => {
-                const generated = ATTRIBUTE_SELECTOR.exec(nameOf(attribute));
-                const name = generated ? `${generated[1]}#` : nameOf(attribute);
-                return `${name}=${valueOf(attribute).replace(GENERATED_ID, '$1#')}`;
-            })
-            .sort()
+        [
+            ...new Set(
+                attributes
+                    .filter((attribute) => !NOISE_ATTRIBUTE.test(nameOf(attribute)))
+                    .map((attribute) => {
+                        const generated = GENERATED_NAME.exec(nameOf(attribute));
+                        const name = generated ? `${generated[1]}#` : nameOf(attribute);
+                        return `${name}=${valueOf(attribute).replace(GENERATED_ID, '$1#')}`;
+                    })
+            )
+        ].sort()
     ];
+}
+
+const maskStyle = (values) => values && values.map((value) => value.replace(GENERATED_ID, '$1#'));
+
+/** Computed values with their generated ids masked, as attribute values are (an SVG icon's `clip-path: url("#pui_id_3")`). */
+function normalizeStyles(styles) {
+    return {
+        properties: styles.properties,
+        root: Object.fromEntries(Object.entries(styles.root).map(([name, value]) => [name, value.replace(GENERATED_ID, '$1#')])),
+        demos: styles.demos.map((demo) =>
+            demo.map(({ s, before, after }) => ({ s: maskStyle(s), ...(before && { before: maskStyle(before) }), ...(after && { after: maskStyle(after) }) }))
+        )
+    };
 }
 
 /** One page as the probe wrote it → the form every comparison and count works on. */
@@ -55,7 +75,7 @@ export function normalizePage(page) {
             customProperties: [...new Set(page.document.customProperties)].sort(),
             layers: [...new Set(page.document.layers)].sort()
         },
-        ...(page.styles && { styles: page.styles })
+        ...(page.styles && { styles: normalizeStyles(page.styles) })
     };
 }
 
@@ -137,13 +157,29 @@ function mapGenerated(value, map) {
     return from ? out.replace(/(?<![\w-])([a-z]+)#/g, (whole, name) => (name === from ? `${to}#` : whole)) : out;
 }
 
-/** A computed value through the map: a keyframes name (`animation-name`) and a theme variable named in it. */
+/** A computed value through the map: a keyframes name (`animation-name`), a theme variable and a generated id named in it. */
 function mapValue(value, map) {
     const prefix = map.cssVarPrefix;
-    return value.replace(/(?<![\w-])(?:--)?p-[\w-]*/g, (token) => {
+    return mapGenerated(value, map).replace(/(?<![\w-])(?:--)?p-[\w-]*/g, (token) => {
         if (prefix && token.startsWith(prefix.from)) return prefix.to + token.slice(prefix.from.length);
         return map.keyframes?.[token] ?? token;
     });
+}
+
+/** A `p-` word of the library inside an attribute value (`.p-treetable-scrollable-body`, a motion name). */
+const LIBRARY_WORD = /(?<![\w-])p-[\w-]+/g;
+
+/**
+ * An attribute value through the map: generated names, the library's `p-` words (by the rule the
+ * rename applies to the library's own text), and in `data-pc-name` a pass-through key, which the
+ * library writes lowercased (`pcinputtext`).
+ */
+function mapAttributeValue(name, value, map) {
+    const families = { classes: {}, classPrefixes: {}, keyframes: {}, ...map };
+    const mapped = mapGenerated(value, map).replace(LIBRARY_WORD, (word) => libraryClassName(word, families) ?? word);
+    if (name !== 'data-pc-name' || !map.ptKeys) return mapped;
+    const key = Object.entries(map.ptKeys).find(([from]) => from.toLowerCase() === mapped);
+    return key ? key[1].toLowerCase() : mapped;
 }
 
 /** Renames one element's names through a rename map (the plan's `rename-map.json` contract). */
@@ -155,9 +191,9 @@ function mapElement([tag, classes, attributes], map) {
     };
     const mapAttribute = (attribute) => {
         const name = nameOf(attribute);
-        return mapGenerated(map.attributes?.[name] ?? name, map) + mapGenerated(attribute.slice(name.length), map);
+        return `${mapGenerated(map.attributes?.[name] ?? name, map)}=${mapAttributeValue(name, valueOf(attribute), map)}`;
     };
-    return [tag, classes.map(mapClass).sort(), attributes.map(mapAttribute).sort()];
+    return [tag, classes.map(mapClass).sort(), [...new Set(attributes.map(mapAttribute))].sort()];
 }
 
 function mapDocument(document, map) {
