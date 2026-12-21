@@ -28,14 +28,14 @@ catalog:
     # Used only by the private, unpublished angulux-mcp package. Pinned here rather than as a
     # literal in that package's manifest so check-catalog can see it: a version nothing gates
     # is a version that drifts.
-    '@modelcontextprotocol/sdk': 1.32.2
+    '@modelcontextprotocol/sdk': 1.32.3
     # Benchmark harness only (devDependency of angulux-mcp, which is private and unpublished).
-    '@anthropic-ai/sdk': 1.20.0
+    '@anthropic-ai/sdk': 1.22.0
     # The lint gate (`check:lint`). Root devDependencies only: nothing published depends on
     # them and none of them reaches a built package. `angular-eslint` peers on the other two.
     'eslint': 10.17.0
     'angular-eslint': 22.8.0
-    'typescript-eslint': 8.75.0
+    'typescript-eslint': 8.76.0
     # The accessibility engine the browser gate runs over every showcase page. Root
     # devDependency only. MPL-2.0, like lightningcss already in this tree: used as a tool,
     # never modified, never shipped.
@@ -43,7 +43,7 @@ catalog:
     # Property-based tests in the library's spec suite (`*.properties.spec.ts`): generated inputs
     # against stated invariants, shrunk to the smallest counterexample. Root devDependency only;
     # it never reaches a built package. MIT, as is its one dependency, pure-rand.
-    'fast-check': 4.11.0
+    'fast-check': 5.0.1
 
 # ---------------------------------------------------------------------------
 # angular22 catalog — two groups, two opposite rules:
