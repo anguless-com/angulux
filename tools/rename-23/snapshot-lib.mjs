@@ -102,8 +102,10 @@ const ranked = (tallies) => [...tallies].sort((x, y) => y[1] - x[1] || (x[0] < y
  * Every PrimeNG DOM name in the snapshot, as the spec defines them: `p-` class tokens, `data-pc-*`,
  * `data-p-*` and `data-p` attributes inside the demos; `data-primevue-*` style-tag attributes,
  * `--p-*` custom properties and the `primeui` layer in the document (counted once per page).
- * `generatedIds` counts the generated-id prefixes as well (`pc12` attributes, `pn_id_` / `pui_id_`
- * values), which the spec does not list.
+ * `generatedIds` counts the generated-id prefixes as well, which the spec does not list: elements
+ * with a `pc12` attribute (how many such attributes one element carries is render noise, so each
+ * counts once; the spec's inventory of 19/12 counted 2,116 attributes, 839 elements) and values
+ * naming `pn_id_` / `pui_id_`.
  */
 export function countBrandNames(snapshot) {
     const classes = new Map();

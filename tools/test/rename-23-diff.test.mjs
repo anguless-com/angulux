@@ -246,3 +246,13 @@ test('a generated id inside a style value is masked, and follows the rename thro
     const styleDifferences = diffSnapshots(snapshot(original), snapshot(renamed), REAL_MAP).filter((d) => d.property);
     assert.deepEqual(styleDifferences, []);
 });
+
+test('with the rename map: pn_id_ and pui_id_ names on one element become one agl_id_ name, as 23 has one counter for both', () => {
+    const original = page();
+    original.demos[0][2][2] = ['pn_id_3=', 'pui_id_5='];
+    const renamed = page();
+    renamed.demos[0][1] = ['button', ['agl-button', 'agl-component'], ['data-agl-name=button', 'data-agl-section=root', 'type=button', 'agl12=', 'id=agl_id_7']];
+    renamed.demos[0][2] = ['span', ['agl-button-label'], ['agl_id_8=']];
+    const elementDifferences = diffSnapshots(snapshot(original), snapshot(renamed), REAL_MAP).filter((d) => d.element !== undefined);
+    assert.deepEqual(elementDifferences, []);
+});
