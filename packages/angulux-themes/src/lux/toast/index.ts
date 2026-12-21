@@ -21,12 +21,12 @@ export const text: ToastTokenSections.Text = {
 };
 
 export const summary: ToastTokenSections.Summary = {
-    fontWeight: '500',
-    fontSize: '1rem'
+    fontWeight: '600',
+    fontSize: '0.875rem'
 };
 
 export const detail: ToastTokenSections.Detail = {
-    fontWeight: '500',
+    fontWeight: '400',
     fontSize: '0.875rem'
 };
 

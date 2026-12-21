@@ -39,6 +39,11 @@ const css = /*css*/ `
     .p-tag {
         box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
     }
+
+    /* A tooltip is a footnote to a control: a step smaller than the text it explains. */
+    .p-tooltip-text {
+        font-size: 0.8125rem;
+    }
 `;
 
 export default css satisfies ExtendedCSS;

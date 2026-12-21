@@ -34,23 +34,25 @@ interface Layer {
     shadow: string;
     /** One option of a select or one item of a menu. Null where a layer has no such row. */
     item: { height: number; radius: string } | null;
+    /** The font size of the layer's title, or of its text where it has no title. Null where neither is read. */
+    textSize: string | null;
 }
 
 /** How a layer is opened, the element whose corners and shadow are the layer's, and a row inside it. */
-const LAYERS: Record<View, { open?: (page: Page) => Promise<void>; layer: string; item?: string }> = {
-    dialog: { layer: '.p-dialog' },
+const LAYERS: Record<View, { open?: (page: Page) => Promise<void>; layer: string; item?: string; text?: string }> = {
+    dialog: { layer: '.p-dialog', text: '.p-dialog-title' },
     select: { open: (page) => page.locator('.p-select').click(), layer: '.p-select-overlay', item: '.p-select-option' },
     menu: { open: (page) => page.locator('#open button').click(), layer: '.p-menu', item: '.p-menu-item-content' },
     popover: { open: (page) => page.locator('#open button').click(), layer: '.p-popover' },
     // The tooltip is a positioned wrapper; the box that is drawn is its text.
-    tooltip: { open: (page) => page.locator('#open button').hover(), layer: '.p-tooltip-text' },
-    toast: { open: (page) => page.locator('#open button').click(), layer: '.p-toast-message' },
-    drawer: { layer: '.p-drawer' },
+    tooltip: { open: (page) => page.locator('#open button').hover(), layer: '.p-tooltip-text', text: '.p-tooltip-text' },
+    toast: { open: (page) => page.locator('#open button').click(), layer: '.p-toast-message', text: '.p-toast-summary' },
+    drawer: { layer: '.p-drawer', text: '.p-drawer-title' },
     datepicker: { open: (page) => page.locator('#due').click(), layer: '.p-datepicker-panel' }
 };
 
 async function measure(page: Page, preset: Preset, view: View): Promise<Layer> {
-    const { open, layer, item } = LAYERS[view];
+    const { open, layer, item, text } = LAYERS[view];
 
     await page.goto(`/lux-layers?preset=${preset}&view=${view}`);
     await open?.(page);
@@ -66,20 +68,23 @@ async function measure(page: Page, preset: Preset, view: View): Promise<Layer> {
     );
 
     return page.evaluate(
-        ({ layer, item }): Layer => {
+        ({ layer, item, text }): Layer => {
             const el = document.querySelector(layer);
             if (!el) throw new Error(`nothing matches ${layer}`);
             const style = getComputedStyle(el);
             const row = item ? document.querySelector(item) : null;
             if (item && !row) throw new Error(`nothing matches ${item}`);
+            const words = text ? document.querySelector(text) : null;
+            if (text && !words) throw new Error(`nothing matches ${text}`);
 
             return {
                 radius: style.borderRadius,
                 shadow: style.boxShadow,
-                item: row ? { height: Math.round(row.getBoundingClientRect().height * 10) / 10, radius: getComputedStyle(row).borderRadius } : null
+                item: row ? { height: Math.round(row.getBoundingClientRect().height * 10) / 10, radius: getComputedStyle(row).borderRadius } : null,
+                textSize: words ? getComputedStyle(words).fontSize : null
             };
         },
-        { layer, item }
+        { layer, item, text }
     );
 }
 
@@ -142,6 +147,18 @@ test('an option of a list is 4px shorter in Lux and a menu item 2px taller, and 
         // 2px less padding above and below.
         expect((lux.item?.height ?? 0) - (compact.item?.height ?? 0), `${view}: Lux against Lux Compact`).toBeCloseTo(4, 1);
     }
+});
+
+test('Lux sets the title of a dialog and a drawer in 18px, the summary of a toast in 14px and a tooltip in 13px', async ({ page }) => {
+    // The upstream sizes, which Lux is described as differing from.
+    expect((await measure(page, 'aura', 'dialog')).textSize).toBe('20px');
+    expect((await measure(page, 'aura', 'drawer')).textSize).toBe('24px');
+    expect((await measure(page, 'aura', 'toast')).textSize).toBe('16px');
+
+    expect((await measure(page, 'lux', 'dialog')).textSize).toBe('18px');
+    expect((await measure(page, 'lux', 'drawer')).textSize).toBe('18px');
+    expect((await measure(page, 'lux', 'toast')).textSize).toBe('14px');
+    expect((await measure(page, 'lux', 'tooltip')).textSize).toBe('13px');
 });
 
 test('Lux Compact changes no corner and no shadow of any layer', async ({ page }) => {

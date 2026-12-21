@@ -42,6 +42,11 @@ applies to Lux unchanged. It differs in two things.
 | Tag | 6px corners | fully round, with a hairline of its own colour |
 | Card | two drop shadows, 12px corners | a 1px line, no shadow, 8px |
 | Checkbox | 20px square | 18px square |
+| Switch | 40px wide | 44px |
+| Page button of a paginator | a 40px circle | a 36px square, 6px corners |
+| Title of a dialog, a drawer | 20px, 24px | 18px |
+| Summary of a toast | 16px | 14px |
+| Text of a tooltip | the size of the page's text | 13px |
 | Shadow under a floating layer | close and dark | wide and faint |
 
 A field, a button, a list option and a floating layer keep Aura's corners (6px, 4px and
@@ -52,7 +57,7 @@ between a line of 14px text and one of 16px. A table cell has 2px more padding a
 below, so a row of text is 4px taller; an option of a list is 4px shorter and an item of a
 menu 2px taller. Text outside a control (a table cell, a menu
 item, a tab) takes the size of the text around it: Lux is drawn for an application whose
-body text is 14px.
+body text is 14px. A tree table takes the header and the cells of a table.
 
 The contrast of each severity and every number in the table above are measured in a browser
 on every build of this repository (`e2e/contrast.spec.ts`, `e2e/lux-shape.spec.ts`,

@@ -42,6 +42,17 @@ interface Shape {
     checkboxRadius: string;
     fontSize: string;
     focusRing: string;
+    /** The border of a field at rest, and the shadow of one that has the focus. */
+    fieldBorder: string;
+    fieldFocusShadow: string;
+    /** A header cell of a table against a data cell. */
+    thColor: string;
+    thWeight: string;
+    tdColor: string;
+    tag: { height: number; radius: string; shadow: string };
+    checkbox: number;
+    pageButton: { width: number; height: number; radius: string };
+    switchWidth: number;
 }
 
 async function measure(page: Page, preset: 'aura' | 'lux' | 'compact'): Promise<Shape> {
@@ -57,7 +68,7 @@ async function measure(page: Page, preset: 'aura' | 'lux' | 'compact'): Promise<
     await page.keyboard.press('Shift+Tab');
     await expect(page.locator('#probe-button button')).toBeFocused();
 
-    return page.evaluate((): Shape => {
+    const shape = await page.evaluate((): Omit<Shape, 'fieldFocusShadow'> => {
         const el = (selector: string): Element => {
             const found = document.querySelector(selector);
             if (!found) throw new Error(`nothing matches ${selector}`);
@@ -79,9 +90,24 @@ async function measure(page: Page, preset: 'aura' | 'lux' | 'compact'): Promise<
             messageRadius: style('.p-message').borderRadius,
             checkboxRadius: style('.p-checkbox-box').borderRadius,
             fontSize: style('#name').fontSize,
-            focusRing: style('#probe-button button').outlineWidth
+            focusRing: style('#probe-button button').outlineWidth,
+            fieldBorder: style('#email').borderTopColor,
+            thColor: style('.p-datatable thead th').color,
+            thWeight: style('.p-datatable thead th').fontWeight,
+            tdColor: style('.p-datatable tbody td').color,
+            tag: { height: height('.p-tag'), radius: style('.p-tag').borderRadius, shadow: style('.p-tag').boxShadow },
+            checkbox: height('.p-checkbox-box'),
+            pageButton: { width: el('.p-paginator-page').getBoundingClientRect().width, height: height('.p-paginator-page'), radius: style('.p-paginator-page').borderRadius },
+            switchWidth: el('.p-toggleswitch').getBoundingClientRect().width
         };
     });
+
+    // The halo of a focused field is drawn by a transition: read it where it comes to rest.
+    await page.locator('#email').focus();
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
+    const fieldFocusShadow = await page.locator('#email').evaluate((input) => getComputedStyle(input).boxShadow);
+
+    return { ...shape, fieldFocusShadow };
 }
 
 test('premise: the upstream preset has 6px fields, a 1px focus ring and a card that casts a shadow', async ({ page }) => {
@@ -92,6 +118,13 @@ test('premise: the upstream preset has 6px fields, a 1px focus ring and a card t
     expect(aura.messageRadius).toBe('6px');
     expect(aura.checkboxRadius).toBe('4px');
     expect(aura.focusRing).toBe('1px');
+    expect(aura.checkbox).toBe(20);
+    expect(aura.pageButton).toEqual({ width: 40, height: 40, radius: '50%' });
+    expect(aura.switchWidth).toBe(40);
+    // A header cell is set apart by weight, in the colour of the data.
+    expect(aura.thWeight).toBe('600');
+    expect(aura.thColor).toBe(aura.tdColor);
+    expect(aura.tag.shadow).toBe('none');
     // Two offset shadows. Lux replaces them with one that has no offset and no blur, i.e. a border.
     expect(aura.cardShadow.split('rgba').length - 1).toBe(2);
     // A control is one line of text and its padding: taller than the 16px line, well short of two.
@@ -111,8 +144,9 @@ test('Lux sets a control in 14px text with a 2px focus ring, and pads a table ce
     expect(lux.checkboxRadius).toBe('4px');
     expect(lux.cardRadius).toBe('8px');
     expect(lux.focusRing).toBe('2px');
-    // A 1px line all round, drawn as a shadow: no offset, no blur, 1px of spread.
-    expect(lux.cardShadow).toMatch(/0px 0px 0px 1px$/);
+    // A 1px line all round, drawn as a shadow: no offset, no blur, 1px of spread, in the darkest
+    // surface at 9% (content.border.color, which every divider and layer border reads).
+    expect(lux.cardShadow).toMatch(/\/ 0\.09\) 0px 0px 0px 1px$/);
     // form.field.font.size: a field, a button and a select are set in 14px where Aura says 1rem.
     expect(lux.fontSize).toBe('14px');
     // The padding is Aura's, so a control is shorter by the difference of one line of 14px text
@@ -132,6 +166,31 @@ test('Lux sets a control in 14px text with a 2px focus ring, and pads a table ce
     expect(lux.cellPadding).toBe('14px');
 });
 
+test('Lux draws a field with a translucent border and a halo on focus, and sets a table header apart by colour', async ({ page }) => {
+    const lux = await measure(page, 'lux');
+
+    // form.field.border.color: the darkest surface at 14%, as Chrome reports a color-mix().
+    expect(lux.fieldBorder).toMatch(/^color\(srgb [\d. ]+ \/ 0\.14\)$/);
+    // form.field.focus.ring.shadow: 3px of the primary colour, at 20%.
+    expect(lux.fieldFocusShadow).toMatch(/ 0px 0px 0px 3px$/);
+    expect(lux.fieldFocusShadow).toMatch(/\/ 0\.2\)/);
+    // A header cell is set apart by colour, at weight 500.
+    expect(lux.thWeight).toBe('500');
+    expect(lux.thColor).not.toBe(lux.tdColor);
+});
+
+test('Lux makes a tag a pill with a hairline, a checkbox 18px, a page button a 36px square with 6px corners and a switch 44px wide', async ({ page }) => {
+    const lux = await measure(page, 'lux');
+
+    // Fully round: a radius of at least half the height.
+    expect(parseFloat(lux.tag.radius)).toBeGreaterThanOrEqual(lux.tag.height / 2);
+    // An inset ring of 1px, so the tag keeps its size.
+    expect(lux.tag.shadow).toMatch(/ 0px 0px 0px 1px inset$/);
+    expect(lux.checkbox).toBe(18);
+    expect(lux.pageButton).toEqual({ width: 36, height: 36, radius: '6px' });
+    expect(lux.switchWidth).toBe(44);
+});
+
 test('Lux Compact makes a control 4px shorter and a table row 8px shorter than Lux, and nothing else differs', async ({ page }) => {
     const lux = await measure(page, 'lux');
     const compact = await measure(page, 'compact');
@@ -145,5 +204,6 @@ test('Lux Compact makes a control 4px shorter and a table row 8px shorter than L
 
     // Everything that is not a height or a padding is Lux's, read off the same page.
     const withoutHeights = (shape: Shape): Shape => ({ ...shape, button: 0, input: 0, select: 0, row: 0, cellPadding: '' });
+    // A tag, a checkbox, a page button and a switch included: Compact pads fields, lists and cells, nothing else.
     expect(withoutHeights(compact)).toEqual(withoutHeights(lux));
 });

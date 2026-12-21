@@ -168,6 +168,14 @@
         background-position: -8px -8px;
     }
 
+    /* A layer the library appends to <body> (a tooltip, a popover, a popup menu, the mask of a
+       modal) leaves the demo it was opened from, and with it the text size above. It gets that
+       size back here, as it would get the body text of an application. */
+    body > :is(.p-component, .p-overlay-mask) {
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+
     /* Demos whose component IS the layout — cards, tabs, tables. Centring them in a flex row
        would misrepresent how they behave in a real page. */
     .card-block {
