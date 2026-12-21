@@ -141,8 +141,9 @@ test('Lux Compact makes a control 4px shorter and a table row 8px shorter than L
     expect(lux.input - compact.input).toBeCloseTo(4, 1);
     expect(lux.select - compact.select).toBeCloseTo(4, 1);
     expect(lux.row - compact.row).toBeCloseTo(8, 1);
+    expect(compact.cellPadding).toBe('10px');
 
-    // Everything that is not a height is Lux's, read off the same page.
-    const withoutHeights = (shape: Shape): Shape => ({ ...shape, button: 0, input: 0, select: 0, row: 0 });
+    // Everything that is not a height or a padding is Lux's, read off the same page.
+    const withoutHeights = (shape: Shape): Shape => ({ ...shape, button: 0, input: 0, select: 0, row: 0, cellPadding: '' });
     expect(withoutHeights(compact)).toEqual(withoutHeights(lux));
 });
