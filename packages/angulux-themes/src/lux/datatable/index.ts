@@ -23,11 +23,11 @@ export const headerCell: DataTableTokenSections.HeaderCell = {
     hoverBackground: '{content.hover.background}',
     selectedBackground: '{highlight.background}',
     borderColor: '{datatable.border.color}',
-    color: '{content.color}',
-    hoverColor: '{content.hover.color}',
+    color: '{text.muted.color}',
+    hoverColor: '{text.color}',
     selectedColor: '{highlight.color}',
     gap: '0.5rem',
-    padding: '0.75rem 1rem',
+    padding: '0.625rem 1rem',
     focusRing: {
         width: '{focus.ring.width}',
         style: '{focus.ring.style}',
@@ -44,7 +44,7 @@ export const headerCell: DataTableTokenSections.HeaderCell = {
 };
 
 export const columnTitle: DataTableTokenSections.ColumnTitle = {
-    fontWeight: '600'
+    fontWeight: '500'
 };
 
 export const row: DataTableTokenSections.Row = {
@@ -88,7 +88,7 @@ export const footerCell: DataTableTokenSections.FooterCell = {
 };
 
 export const columnFooter: DataTableTokenSections.ColumnFooter = {
-    fontWeight: '600'
+    fontWeight: '500'
 };
 
 export const footer: DataTableTokenSections.Footer = {

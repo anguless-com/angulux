@@ -94,7 +94,7 @@ export const style = /*css*/ `
         width: 100%;
         font-family: inherit;
         font-feature-settings: inherit;
-        font-size: 1rem;
+        font-size: dt('form.field.font.size');
         color: inherit;
     }
 

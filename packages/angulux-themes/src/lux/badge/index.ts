@@ -1,10 +1,10 @@
 import type { BadgeDesignTokens, BadgeTokenSections } from '@anguless/angulux-themes/types/badge';
 
 export const root: BadgeTokenSections.Root = {
-    borderRadius: '{border.radius.md}',
+    borderRadius: '{border.radius.xl}',
     padding: '0 0.5rem',
     fontSize: '0.75rem',
-    fontWeight: '700',
+    fontWeight: '600',
     minWidth: '1.5rem',
     height: '1.5rem'
 };

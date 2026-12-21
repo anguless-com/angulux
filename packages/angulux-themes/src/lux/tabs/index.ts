@@ -21,8 +21,8 @@ export const tab: TabsTokenSections.Tab = {
     color: '{text.muted.color}',
     hoverColor: '{text.color}',
     activeColor: '{primary.color}',
-    padding: '1rem 1.125rem',
-    fontWeight: '600',
+    padding: '0.75rem 1rem',
+    fontWeight: '500',
     margin: '0 0 -1px 0',
     gap: '0.5rem',
     focusRing: {
@@ -62,7 +62,7 @@ export const navButton: TabsTokenSections.NavButton = {
 };
 
 export const activeBar: TabsTokenSections.ActiveBar = {
-    height: '1px',
+    height: '2px',
     bottom: '-1px',
     background: '{primary.color}'
 };

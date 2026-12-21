@@ -2,7 +2,7 @@ export const style = /*css*/ `
     .p-textarea {
         font-family: inherit;
         font-feature-settings: inherit;
-        font-size: 1rem;
+        font-size: dt('form.field.font.size');
         color: dt('textarea.color');
         background: dt('textarea.background');
         padding-block: dt('textarea.padding.y');

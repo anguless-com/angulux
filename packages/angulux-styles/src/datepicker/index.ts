@@ -195,7 +195,7 @@ export const style = /*css*/ `
     .p-datepicker-day-view {
         width: 100%;
         border-collapse: collapse;
-        font-size: 1rem;
+        font-size: dt('form.field.font.size');
         margin: dt('datepicker.day.view.margin');
     }
 
@@ -387,7 +387,7 @@ export const style = /*css*/ `
     }
 
     .p-datepicker-time-picker span {
-        font-size: 1rem;
+        font-size: dt('form.field.font.size');
     }
 
     .p-datepicker-timeonly .p-datepicker-time-picker {
