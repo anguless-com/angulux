@@ -33,6 +33,7 @@ interface Shape {
     input: number;
     select: number;
     row: number;
+    cellPadding: string;
     fieldRadius: string;
     buttonRadius: string;
     cardRadius: string;
@@ -70,6 +71,7 @@ async function measure(page: Page, preset: 'aura' | 'lux' | 'compact'): Promise<
             input: height('#name'),
             select: height('.p-select'),
             row: height('.p-datatable tbody tr'),
+            cellPadding: style('.p-datatable tbody td').paddingTop,
             fieldRadius: style('#name').borderRadius,
             buttonRadius: style('#probe-button button').borderRadius,
             cardRadius: style('.p-card').borderRadius,
@@ -99,7 +101,7 @@ test('premise: the upstream preset has 6px fields, a 1px focus ring and a card t
     }
 });
 
-test('Lux sets a control in 14px text with a 2px focus ring, and a table row 4px taller than the preset it came from', async ({ page }) => {
+test('Lux sets a control in 14px text with a 2px focus ring, and pads a table cell 2px more above and below than the preset it came from', async ({ page }) => {
     const aura = await measure(page, 'aura');
     const lux = await measure(page, 'lux');
 
@@ -123,8 +125,11 @@ test('Lux sets a control in 14px text with a 2px focus ring, and a table row 4px
         expect(a - l, name).toBeGreaterThan(1);
         expect(a - l, name).toBeLessThan(6);
     }
-    // A table cell has 14px of padding above and below where Aura has 12px.
-    expect(lux.row - aura.row).toBeCloseTo(4, 1);
+    // A table cell is padded 14px above and below where Aura pads it 12px, so a row of text is 4px
+    // taller. The rows on this page are not: each holds a tag, which Lux sets in 12px text with 2px of
+    // padding, and the smaller tag gives back what the padding takes.
+    expect(aura.cellPadding).toBe('12px');
+    expect(lux.cellPadding).toBe('14px');
 });
 
 test('Lux Compact makes a control 4px shorter and a table row 8px shorter than Lux, and nothing else differs', async ({ page }) => {

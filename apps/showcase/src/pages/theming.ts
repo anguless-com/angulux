@@ -111,8 +111,9 @@ import { CONTRAST_ROWS } from './contrast-rows';
                 </p>
                 <p class="mb-4 mt-3 text-sm text-muted">
                     <strong class="font-medium text-ink">If you stay on Aura</strong>, <code class="code-chip">definePreset</code> reaches all of these without forking anything.
-                    The override below produces the right-hand column on top of Aura. It is measured in a browser on every build of this library, next to Lux, and the two are
-                    required to give the same ratio for every text node: the code is cut out of the file that test runs, not typed onto this page.
+                    The override below produces the right-hand column on top of Aura. It is measured in a browser on every build of this library, next to Lux: the two are
+                    required to give the same ratio on every row of the table, and Lux no lower a ratio on any other text node. The code is cut out of the file that test
+                    runs, not typed onto this page.
                 </p>
                 <agl-code-block [lines]="snippet('contrast')" [palette]="palette()" label="app.config.ts" />
                 <p class="mt-4 text-sm text-muted">

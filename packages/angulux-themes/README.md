@@ -48,8 +48,9 @@ A field, a button, a list option and a floating layer keep Aura's corners (6px, 
 6px; a dialog 12px).
 
 The padding of a control is Aura's, so a control is shorter than in Aura by the difference
-between a line of 14px text and one of 16px. A table row is 4px taller, an option of a list
-4px shorter and an item of a menu 2px taller. Text outside a control (a table cell, a menu
+between a line of 14px text and one of 16px. A table cell has 2px more padding above and
+below, so a row of text is 4px taller; an option of a list is 4px shorter and an item of a
+menu 2px taller. Text outside a control (a table cell, a menu
 item, a tab) takes the size of the text around it: Lux is drawn for an application whose
 body text is 14px.
 
