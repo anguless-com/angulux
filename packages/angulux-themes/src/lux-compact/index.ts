@@ -7,7 +7,7 @@ import type { Preset } from '@anguless/angulux-themes/types';
  *
  * It is Lux plus the overrides below and nothing else: every colour, radius and shadow is Lux's.
  * A field, a button and a select are 4px shorter than in Lux, an option of a list and an item of
- * a menu 4px shorter, and a table row 8px shorter (e2e/lux-shape.spec.ts and
+ * a menu 4px shorter, and a row of a table or a tree table 8px shorter (e2e/lux-shape.spec.ts and
  * e2e/lux-layers.spec.ts measure them). The totals depend on the line height of the font; the
  * differences do not. The text size does not change: a field keeps form.field.font.size, and
  * everything else keeps the size of the text around it.
@@ -34,6 +34,17 @@ export const compact: Preset = {
     },
     components: {
         datatable: {
+            headerCell: {
+                padding: '0.5rem 0.75rem'
+            },
+            bodyCell: {
+                padding: '0.625rem 0.75rem'
+            },
+            footerCell: {
+                padding: '0.5rem 0.75rem'
+            }
+        },
+        treetable: {
             headerCell: {
                 padding: '0.5rem 0.75rem'
             },

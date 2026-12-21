@@ -75,7 +75,7 @@ provideAngulux({ theme: { preset: LuxCompact } });
 
 Lux with less padding, for screens that are mostly tables and forms. A field, a button and a
 select are 4px shorter than in Lux, an option of a list and an item of a menu 4px shorter, and
-a table row 8px shorter. The totals depend on the line height of your font; the differences do
+a row of a table or a tree table 8px shorter. The totals depend on the line height of your font; the differences do
 not. Colours, corners, shadows and the text size are Lux's.
 
 It is not the default, on purpose. A control that short is comfortable with a mouse and small

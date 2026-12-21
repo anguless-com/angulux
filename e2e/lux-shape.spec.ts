@@ -53,6 +53,11 @@ interface Shape {
     checkbox: number;
     pageButton: { width: number; height: number; radius: string };
     switchWidth: number;
+    /** A tree table: the height of a row, the padding of a cell, and its header cell. */
+    treeRow: number;
+    treeCellPadding: string;
+    treeThColor: string;
+    treeThWeight: string;
 }
 
 async function measure(page: Page, preset: 'aura' | 'lux' | 'compact'): Promise<Shape> {
@@ -98,7 +103,11 @@ async function measure(page: Page, preset: 'aura' | 'lux' | 'compact'): Promise<
             tag: { height: height('.p-tag'), radius: style('.p-tag').borderRadius, shadow: style('.p-tag').boxShadow },
             checkbox: height('.p-checkbox-box'),
             pageButton: { width: el('.p-paginator-page').getBoundingClientRect().width, height: height('.p-paginator-page'), radius: style('.p-paginator-page').borderRadius },
-            switchWidth: el('.p-toggleswitch').getBoundingClientRect().width
+            switchWidth: el('.p-toggleswitch').getBoundingClientRect().width,
+            treeRow: height('.p-treetable tbody tr'),
+            treeCellPadding: style('.p-treetable tbody td').paddingTop,
+            treeThColor: style('.p-treetable thead th').color,
+            treeThWeight: style('.p-treetable thead th').fontWeight
         };
     });
 
@@ -177,6 +186,8 @@ test('Lux draws a field with a translucent border and a halo on focus, and sets 
     // A header cell is set apart by colour, at weight 500.
     expect(lux.thWeight).toBe('500');
     expect(lux.thColor).not.toBe(lux.tdColor);
+    // A tree table takes the header and the cell padding of a table.
+    expect([lux.treeThColor, lux.treeThWeight, lux.treeCellPadding]).toEqual([lux.thColor, lux.thWeight, lux.cellPadding]);
 });
 
 test('Lux makes a tag a pill with a hairline, a checkbox 18px, a page button a 36px square with 6px corners and a switch 44px wide', async ({ page }) => {
@@ -191,7 +202,7 @@ test('Lux makes a tag a pill with a hairline, a checkbox 18px, a page button a 3
     expect(lux.switchWidth).toBe(44);
 });
 
-test('Lux Compact makes a control 4px shorter and a table row 8px shorter than Lux, and nothing else differs', async ({ page }) => {
+test('Lux Compact makes a control 4px shorter and a row of a table or a tree table 8px shorter than Lux, and nothing else differs', async ({ page }) => {
     const lux = await measure(page, 'lux');
     const compact = await measure(page, 'compact');
 
@@ -201,9 +212,11 @@ test('Lux Compact makes a control 4px shorter and a table row 8px shorter than L
     expect(lux.select - compact.select).toBeCloseTo(4, 1);
     expect(lux.row - compact.row).toBeCloseTo(8, 1);
     expect(compact.cellPadding).toBe('10px');
+    expect(lux.treeRow - compact.treeRow).toBeCloseTo(8, 1);
+    expect(compact.treeCellPadding).toBe('10px');
 
     // Everything that is not a height or a padding is Lux's, read off the same page.
-    const withoutHeights = (shape: Shape): Shape => ({ ...shape, button: 0, input: 0, select: 0, row: 0, cellPadding: '' });
+    const withoutHeights = (shape: Shape): Shape => ({ ...shape, button: 0, input: 0, select: 0, row: 0, cellPadding: '', treeRow: 0, treeCellPadding: '' });
     // A tag, a checkbox, a page button and a switch included: Compact pads fields, lists and cells, nothing else.
     expect(withoutHeights(compact)).toEqual(withoutHeights(lux));
 });
