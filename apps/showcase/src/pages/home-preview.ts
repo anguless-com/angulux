@@ -49,7 +49,8 @@ const SEVERITY: Record<Order['status'], 'success' | 'warn' | 'danger'> = { Paid:
 @Component({
     selector: 'agl-home-preview',
     imports: [FormField, AvatarModule, ButtonModule, CardModule, CheckboxModule, InputTextModule, ProgressBarModule, SelectModule, SelectButtonModule, TableModule, TagModule, ToggleSwitchModule],
-    host: { class: 'block', 'data-hydrates-later': '' },
+    // text-sm: the text size of an application screen, which the components inherit (as in .card).
+    host: { class: 'block text-sm', 'data-hydrates-later': '' },
     template: `
         <div class="flex flex-wrap items-center justify-between gap-3">
             <p class="text-sm text-muted">Live components, in the preset this site uses.</p>
