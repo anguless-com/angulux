@@ -22,14 +22,13 @@
 
 /** Directories that hold no source of the app: installed packages, build output, caches. */
 const SKIP = new Set(['node_modules', 'dist', 'out-tsc', 'coverage', '.angular', '.git', '.nx', '.cache']);
-const SOURCE = /\.(?:css|scss|sass|less|html|ts)$/;
 
-/** Every source file of the tree, sorted, outside the skipped directories. */
-function sourcesOf(dir, found = []) {
+/** Every file of the tree the rename reads (`APP_SOURCE` of the core), sorted, outside the skipped directories. */
+function sourcesOf(dir, source, found = []) {
     for (const name of dir.subfiles) {
-        if (SOURCE.test(name)) found.push(dir.file(name).path);
+        if (source.test(name)) found.push(dir.file(name).path);
     }
-    for (const name of dir.subdirs) if (!SKIP.has(name)) sourcesOf(dir.dir(name), found);
+    for (const name of dir.subdirs) if (!SKIP.has(name)) sourcesOf(dir.dir(name), source, found);
     return found.sort();
 }
 
@@ -45,40 +44,14 @@ function projectTypeScript() {
     throw new Error('angulux 23 migration: TypeScript is not installed in this project; the migration reads .ts files with it.');
 }
 
-/**
- * Whether the app sets the theme prefix to `p` (`options: { prefix: 'p' }`): its theme variables then stay
- * `--p-*` in 23 (spec AC-9), so its stylesheets keep reading them.
- */
-function setsPrefixP(ts, path, text) {
-    const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
-    const nameOf = (name) => (ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : null);
-    let found = false;
-    const visit = (node) => {
-        if (
-            ts.isPropertyAssignment(node) &&
-            nameOf(node.name) === 'prefix' &&
-            ts.isStringLiteralLike(node.initializer) &&
-            node.initializer.text === 'p' &&
-            ts.isObjectLiteralExpression(node.parent) &&
-            ts.isPropertyAssignment(node.parent.parent) &&
-            nameOf(node.parent.parent.name) === 'options'
-        ) {
-            found = true;
-        }
-        if (!found) ts.forEachChild(node, visit);
-    };
-    visit(file);
-    return found;
-}
-
 function migrateTo23() {
     return async (tree, context) => {
-        const { rewriteCss, rewriteTemplate, rewriteTs } = await import('../rewrite-core.mjs');
+        const { APP_SOURCE, rewriteAppFile, setsThemePrefix } = await import('../rewrite-core.mjs');
         const map = require('../rename-map.json');
         const ts = projectTypeScript();
 
-        const sources = sourcesOf(tree.getDir('/')).map((path) => ({ path, name: path.replace(/^\//, ''), text: tree.read(path).toString('utf8') }));
-        const keepsPrefix = sources.find(({ name, text }) => name.endsWith('.ts') && setsPrefixP(ts, name, text));
+        const sources = sourcesOf(tree.getDir('/'), APP_SOURCE).map((path) => ({ path, name: path.replace(/^\//, ''), text: tree.read(path).toString('utf8') }));
+        const keepsPrefix = sources.find(({ name, text }) => name.endsWith('.ts') && setsThemePrefix(text, map, { ts, fileName: name }));
         const cssVariables = !keepsPrefix;
         if (keepsPrefix) {
             context.logger.info(
@@ -91,9 +64,7 @@ function migrateTo23() {
         for (const { path, name, text } of sources) {
             let result;
             try {
-                if (name.endsWith('.ts')) result = rewriteTs(text, map, { ts, scope: 'app', cssVariables, fileName: name });
-                else if (name.endsWith('.html')) result = rewriteTemplate(text, map, { scope: 'app', cssVariables });
-                else result = rewriteCss(text, map, { cssVariables });
+                result = rewriteAppFile(name, text, map, { ts, cssVariables });
             } catch (error) {
                 reports.push(`${name}: not migrated, rename its angulux names to agl- by hand (${error.message})`);
                 continue;

@@ -9,11 +9,12 @@ import { fileURLToPath } from 'node:url';
 const BIN = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'angulux-migrate.mjs');
 
 /**
- * Constitution P5: `.p-*` CSS class names are unchanged by the fork, so that
+ * Target 22. Constitution P5: angulux 22 keeps the `.p-*` CSS class names, so that
  * @primeuix/themes and every consumer's custom styling keep working. The invariant the
  * project has used for every rename wave is that the COUNT of `.p-…` strings is identical
  * before and after. It is reproduced here because migrate performs the same class of
- * transformation, in someone else's repository.
+ * transformation, in someone else's repository. Target 23 renames them on purpose, through
+ * the rename map: test/target-23.test.mjs.
  */
 const P_CLASS = /\.p-[a-zA-Z][a-zA-Z0-9-]*/g;
 
@@ -67,7 +68,7 @@ test('the number of .p-* class strings is IDENTICAL before and after a write', (
     try {
         const before = countPClasses(dir);
         assert.ok(before > 0, 'the fixture must actually contain .p-* classes');
-        execFileSync(process.execPath, [BIN, dir, '--write'], { encoding: 'utf8' });
+        execFileSync(process.execPath, [BIN, dir, '--write', '--target', '22'], { encoding: 'utf8' });
         assert.equal(countPClasses(dir), before, '.p-* class strings must not change in number');
     } finally {
         rmSync(dir, { recursive: true, force: true });
@@ -77,7 +78,7 @@ test('the number of .p-* class strings is IDENTICAL before and after a write', (
 test('stylesheets are byte-identical after a write', () => {
     const dir = gitProject();
     try {
-        execFileSync(process.execPath, [BIN, dir, '--write'], { encoding: 'utf8' });
+        execFileSync(process.execPath, [BIN, dir, '--write', '--target', '22'], { encoding: 'utf8' });
         assert.equal(readFileSync(join(dir, 'src/theme.css'), 'utf8'), FILES['src/theme.css']);
         assert.equal(readFileSync(join(dir, 'src/theme.scss'), 'utf8'), FILES['src/theme.scss']);
     } finally {
@@ -90,7 +91,7 @@ test('a class attribute keeps its p-button value while the TAG is renamed', () =
     // tag moves. This single line is the whole reason matching is positional.
     const dir = gitProject();
     try {
-        execFileSync(process.execPath, [BIN, dir, '--write'], { encoding: 'utf8' });
+        execFileSync(process.execPath, [BIN, dir, '--write', '--target', '22'], { encoding: 'utf8' });
         const html = readFileSync(join(dir, 'src/app.html'), 'utf8');
         assert.match(html, /<agl-button class="p-button p-button-lg"><\/agl-button>/);
         assert.doesNotMatch(html, /agl-button-lg/, 'a class value must never be rewritten');
@@ -102,7 +103,7 @@ test('a class attribute keeps its p-button value while the TAG is renamed', () =
 test('a styles block inside a component is left alone while its template is migrated', () => {
     const dir = gitProject();
     try {
-        execFileSync(process.execPath, [BIN, dir, '--write'], { encoding: 'utf8' });
+        execFileSync(process.execPath, [BIN, dir, '--write', '--target', '22'], { encoding: 'utf8' });
         const ts = readFileSync(join(dir, 'src/app.ts'), 'utf8');
         assert.match(ts, /<agl-card>/, 'the inline template must be migrated');
         assert.match(ts, /\.p-card \{ padding: 0; \} \.p-card-body \{ margin: 0; \}/, 'the styles block must not be');

@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { ELEMENTS, ATTRIBUTES, IMPORT_FROM, IMPORT_TO } from './selector-map.mjs';
+import { namesIn } from './rename-23.mjs';
 
 /**
  * Can we safely write here?
@@ -118,11 +119,12 @@ export function rewriteManifest(text) {
 }
 
 /**
- * Apply the migration.
+ * Apply the migration. At target 23 (`target: 23`, `ts`, `cssVariables`, as `scan` took them) each file
+ * then goes through the rename map, as the report listed it.
  *
  * @returns {{filesChanged: number, edits: number}}
  */
-export function apply(projectRoot, findings) {
+export function apply(projectRoot, findings, { target: major = 22, ts = null, cssVariables = true } = {}) {
     const byFile = new Map();
     for (const f of findings) {
         if (!byFile.has(f.file)) byFile.set(f.file, []);
@@ -150,11 +152,14 @@ export function apply(projectRoot, findings) {
         const before = readFileSync(full, 'utf8');
         const isManifest = file === 'package.json';
         const isCode = /\.(ts|js|mjs|tsx|jsx)$/.test(file);
-        const after = isManifest ? rewriteManifest(before) : rewriteText(before, { code: isCode });
+        // A stylesheet has findings only at target 23: the selector rewrite never applies to one.
+        const isSheet = /\.(?:css|scss|sass|less)$/.test(file);
+        let after = isManifest ? rewriteManifest(before) : isSheet ? before : rewriteText(before, { code: isCode });
+        if (major === 23 && !isManifest) after = namesIn(file, after, { ts, cssVariables }).text;
         if (after !== before) {
             writeFileSync(full, after);
             filesChanged++;
-            edits += group.length;
+            edits += group.filter((f) => f.category !== 'manual').length;
         }
     }
 

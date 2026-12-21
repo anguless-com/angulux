@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { ROOT, MAP_FILE, codeClassNames, dataAttributeNames, pInputNames, pcNames, trackedSources } from '../rename-23/map.mjs';
-import { libraryClassName, libraryEdits, renameClass, rewriteCss, rewriteTemplate, rewriteTs } from '../rename-23/rewrite-core.mjs';
+import { APP_SOURCE, libraryClassName, libraryEdits, renameClass, rewriteAppFile, rewriteCss, rewriteTemplate, rewriteTs, setsThemePrefix } from '../rename-23/rewrite-core.mjs';
 
 const map = JSON.parse(readFileSync(join(ROOT, MAP_FILE), 'utf8'));
 const FIXTURES = join(ROOT, 'tools/rename-23/fixtures/css');
@@ -452,4 +452,29 @@ test('app scope reports the bare prefix and a regular expression naming angulux 
     assert.match(unresolved[2].reason, /regular expression/);
     const again = script(text);
     assert.equal(again.text, text, 'rewriting the result changes nothing');
+});
+
+test('rewriteAppFile: what an app migration reads, chosen by extension, with the report naming the file', () => {
+    for (const name of ['a.css', 'a.scss', 'a.sass', 'a.less', 'a.html', 'a.ts', 'a.spec.ts']) assert.ok(APP_SOURCE.test(name), name);
+    for (const name of ['a.md', 'a.js', 'a.mjs', 'a.json', 'a.htm', 'a.tsx']) assert.equal(rewriteAppFile(name, '.p-button', map, { ts }), null, name);
+    assert.equal(rewriteAppFile('src/a.scss', '.p-button { color: var(--p-c); }', map, { ts }).text, '.agl-button { color: var(--agl-c); }');
+    assert.equal(rewriteAppFile('src/a.less', '.p-select { gap: 0; }', map, { ts }).text, '.agl-select { gap: 0; }');
+    assert.equal(rewriteAppFile('src/a.html', '<div class="p-button p-4" [pButtonPT]="pt"></div>', map, { ts }).text, '<div class="agl-button p-4" [aglButtonPT]="pt"></div>');
+    assert.equal(rewriteAppFile('src/a.ts', "el.querySelector('.p-button');", map, { ts }).text, "el.querySelector('.agl-button');");
+    assert.equal(rewriteAppFile('src/a.scss', 'a { color: var(--p-c); }', map, { ts, cssVariables: false }).text, 'a { color: var(--p-c); }');
+    const { unresolved } = rewriteAppFile('src/app/a.ts', "\nel.classList.add('p-' + kind);", map, { ts });
+    assert.deepEqual(unresolved.map((u) => [u.file, u.line, u.snippet]), [['src/app/a.ts', 2, 'p-']]);
+    for (const [name, text] of [['src/a.css', '[class^="p-"] {}'], ['src/a.html', "<div [class]=\"'p-' + kind\"></div>"]]) {
+        assert.deepEqual(rewriteAppFile(name, text, map, { ts }).unresolved.map((u) => u.file), [name], `a report from ${name} names it`);
+    }
+});
+
+test('setsThemePrefix: the theme options of an app set the prefix to p, and nothing else does', () => {
+    const sets = (text) => setsThemePrefix(text, map, { ts });
+    assert.equal(sets("provideAngulux({ theme: { preset: Lux, options: { prefix: 'p', darkModeSelector: '.dark' } } });"), true);
+    assert.equal(sets('providePrimeNG({ theme: { options: { "prefix": "p" } } });'), true);
+    assert.equal(sets("const o = { options: { cssLayer: { name: 'x' }, prefix: 'p' } };"), true, 'after a nested object');
+    assert.equal(sets("const o = { options: { prefix: 'app' } };"), false, 'another prefix');
+    assert.equal(sets("const o = { icons: { prefix: 'p' } };"), false, 'not the options');
+    assert.equal(sets("const o = { prefix: 'p' };"), false, 'not in an object of its own');
 });

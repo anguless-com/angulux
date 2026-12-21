@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
-import { scan } from './scan.mjs';
+import { scan, themePrefixFile } from './scan.mjs';
 import { checkWritable, apply, trackedFiles, gitPath } from './apply.mjs';
+import { TARGETS, defaultTarget, projectTypeScript } from './rename-23.mjs';
 
 export { scan } from './scan.mjs';
 export { checkWritable, apply, rewriteText, rewriteManifest } from './apply.mjs';
@@ -13,18 +14,51 @@ const CATEGORIES = [
     ['dependency', 'dependency declaration'],
     ['import', 'import path'],
     ['element', 'element selector'],
-    ['attribute', 'attribute selector']
+    ['attribute', 'attribute selector'],
+    ['name', 'DOM name, angulux 23']
+];
+
+/** What a run at target 23 says instead of `kept`: what moved, what stayed, what is left to the reader. */
+const MOVED_23 = [
+    'At target 23 the DOM names of the components move to agl-: .p-* classes, data-pc-* and',
+    'data-p-* attributes, --p-* variables, pc pass-through keys and the p…PT / p…Unstyled inputs.',
+    "Names that are not angulux's stay: p-4, your own .p-mine. What is listed under \"needs a hand\"",
+    'is left as written. Your TypeScript symbols do not change: Button, ButtonModule and the rest',
+    'keep their names.'
 ];
 
 /**
- * Produce the report for a project. Writes nothing, ever — this function has no filesystem
- * write in it and no code path that acquires one.
+ * Produce the report for a project, at a target: the angulux major whose names it writes (22, or
+ * 23, which also renames the DOM names). Without one, 23 once angulux 23 or later is installed in
+ * the project, else 22. With `write`, the apply step below is the only filesystem write.
  *
  * @returns {{code: number, lines: string[], findings: Array}}
  */
-export function report(projectRoot = process.cwd(), { write = false } = {}) {
+export function report(projectRoot = process.cwd(), { write = false, target: wanted } = {}) {
     const root = resolve(projectRoot);
-    const findings = scan(root);
+    const refuse = (reason) => ({ code: EXIT_REFUSED, lines: [`✗ ${reason}`, '', 'Nothing was written.'], findings: [] });
+
+    let target;
+    let targetLine;
+    if (wanted === undefined) ({ target, line: targetLine } = defaultTarget(root));
+    else {
+        target = /^\d+$/.test(String(wanted)) ? Number(wanted) : NaN;
+        if (!TARGETS.includes(target)) return refuse(`unknown target ${wanted === '' ? '(none given)' : wanted}: use --target 22 or --target 23.`);
+        targetLine = `Target: angulux ${target} (--target ${target}).`;
+    }
+
+    let ts = null;
+    let prefixFile = null;
+    if (target === 23) {
+        ts = projectTypeScript(root);
+        if (!ts) return refuse(`TypeScript is not installed in ${root}: --target 23 reads the .ts files with the project's own compiler. Install the project's dependencies first.`);
+        prefixFile = themePrefixFile(root, ts);
+    }
+    const options = { target, ts, cssVariables: !prefixFile };
+
+    const findings = scan(root, options);
+    const changes = findings.filter((f) => f.category !== 'manual');
+    const manual = findings.filter((f) => f.category === 'manual');
     const lines = [];
 
     if (!findings.length) {
@@ -35,7 +69,7 @@ export function report(projectRoot = process.cwd(), { write = false } = {}) {
         return { code: EXIT_OK, lines, findings };
     }
 
-    lines.push(`angulux-migrate — ${findings.length} change(s) would be made in ${root}`, '');
+    lines.push(`angulux-migrate — ${changes.length} change(s) would be made in ${root}`, targetLine, '');
 
     for (const [key, label] of CATEGORIES) {
         const group = findings.filter((f) => f.category === key);
@@ -46,13 +80,20 @@ export function report(projectRoot = process.cwd(), { write = false } = {}) {
         }
         lines.push('');
     }
+    if (manual.length) {
+        lines.push(`  needs a hand — ${manual.length}`);
+        for (const f of manual) lines.push(`    ${f.file}:${f.line}  ${f.from}: ${f.to}`);
+        lines.push('');
+    }
 
-    const kept = [
+    const kept22 = [
         'Your .p-* CSS class names are NOT part of this list and are never changed —',
         'angulux keeps them so your theming and custom styles keep working.',
         'Your TypeScript symbols do not change either: Button, ButtonModule and the rest',
         'keep their names, so only import paths and template selectors move.'
     ];
+    const kept = target === 23 ? [...MOVED_23] : kept22;
+    if (prefixFile) kept.push(`${prefixFile} sets the theme prefix to 'p', so the theme variables stay --p-* in angulux 23: the --p- variables were kept.`);
 
     if (!write) {
         lines.push('Nothing was written. This run only reported what it found.', ...kept, '', 'Re-run with --write to apply it.');
@@ -70,9 +111,9 @@ export function report(projectRoot = process.cwd(), { write = false } = {}) {
     // `git checkout -- .` cannot undo. Write only the intersection, and say what was left.
     const tracked = trackedFiles(root);
     const writable = findings.filter((f) => tracked.has(gitPath(f.file)));
-    const skipped = findings.length - writable.length;
+    const skipped = changes.length - writable.filter((f) => f.category !== 'manual').length;
 
-    const { filesChanged, edits } = apply(root, writable);
+    const { filesChanged, edits } = apply(root, writable, options);
     lines.push(`✓ Applied ${edits} edit(s) across ${filesChanged} file(s).`);
     if (skipped) {
         lines.push(

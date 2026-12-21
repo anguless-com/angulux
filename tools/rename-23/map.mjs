@@ -32,13 +32,18 @@
  * stops if two names would get one target, so every family is a bijection. `generated.ids` is
  * the one deliberate merge: `pn_id_` and `pui_id_` become `agl_id_`, one prefix with one counter.
  *
- *   node tools/rename-23/map.mjs                  write the map
+ * `angulux-migrate` runs where there is no checkout (`npx angulux-migrate --target 23`), so it ships a copy
+ * of the map and of the core (`BUNDLES`). Writing the map writes them too; `--bundle` writes only them,
+ * after an edit of the core, and after Angular 23, when the map is frozen. Its test fails when they drift.
+ *
+ *   node tools/rename-23/map.mjs                  write the map, and the copies angulux-migrate ships
+ *   node tools/rename-23/map.mjs --bundle         write only the copies
  *   node tools/rename-23/map.mjs --check          exit 1 when the committed map differs from a fresh one
  *   node tools/rename-23/map.mjs --root <dir>     read and write another checkout (the tests' fixtures)
  */
 
 import ts from 'typescript';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -385,6 +390,23 @@ export function collect(root = ROOT) {
 export const buildMap = (root = ROOT) => collect(root).map;
 export const serializeMap = (map) => `${JSON.stringify(map, null, 4)}\n`;
 
+/** The copies angulux-migrate ships: the map as it is, the core under a line that says where it comes from. */
+export const BUNDLES = [
+    { from: MAP_FILE, to: 'packages/angulux-migrate/src/rename-23-map.json', banner: '' },
+    {
+        from: 'tools/rename-23/rewrite-core.mjs',
+        to: 'packages/angulux-migrate/src/rename-23-core.mjs',
+        banner: '// GENERATED from tools/rename-23/rewrite-core.mjs by `node tools/rename-23/map.mjs --bundle`: edit the source, then run it.\n'
+    }
+];
+export const bundleText = (bundle, root = ROOT) => bundle.banner + readFileSync(join(root, bundle.from), 'utf8');
+const writeBundles = (root) => {
+    // a checkout without the package (a test's fixture) has nothing to copy into
+    if (!BUNDLES.every((bundle) => existsSync(dirname(join(root, bundle.to))))) return console.log(`· ${root} has no packages/angulux-migrate: no copy written.`);
+    for (const bundle of BUNDLES) writeFileSync(join(root, bundle.to), bundleText(bundle, root));
+    console.log(`✓ ${BUNDLES.map((bundle) => bundle.to).join(', ')}: copied from ${BUNDLES.map((bundle) => bundle.from).join(', ')}.`);
+};
+
 const describe = ({ map, css, code }) =>
     `${Object.keys(map.classes).length} classes (${css.size} in selectors, ${[...code].filter((n) => !css.has(n)).length} only written by script), ` +
     `${Object.keys(map.classPrefixes).length} class prefixes, ${Object.keys(map.keyframes).length} keyframes, ${Object.keys(map.attributes).length} data attributes, ${Object.keys(map.inputs).length} inputs, ${Object.keys(map.ptKeys).length} pc names`;
@@ -414,9 +436,14 @@ function main(argv) {
         (ok ? console.log : console.error)(message);
         return ok ? 0 : 1;
     }
+    if (argv.includes('--bundle')) {
+        writeBundles(root);
+        return 0;
+    }
     const found = collect(root);
     writeFileSync(join(root, MAP_FILE), serializeMap(found.map));
     console.log(`✓ ${MAP_FILE}: ${describe(found)}.`);
+    writeBundles(root);
     return 0;
 }
 
