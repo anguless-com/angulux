@@ -221,3 +221,14 @@ test('the renamed repository passes group 14 of check:names, which fails from An
     const after = primeDomNameState(files.map((file) => ({ file, text: rewriteFile(file, readFileSync(join(ROOT, file), 'utf8'), map).text })), 23);
     assert.deepEqual(after.findings.map(({ file, kind, name }) => `${file}: ${kind} ${name}`), []);
 });
+
+test('a data-pc-name value that is a pass-through key: its rename is a map entry, and a value left behind is reported', () => {
+    const map = JSON.parse(readFileSync(join(ROOT, MAP_FILE), 'utf8'));
+    assert.ok(isMapEntry('pccolumnfilterbutton', 'aglcolumnfilterbutton', map));
+    assert.ok(!isMapEntry('pccolumnfilterbutton', 'aglpaginator', map));
+    assert.deepEqual(leftIn('packages/angulux/src/table/table.ts', "findSingle(el, '[data-agl-name=\"pccolumnfilterbutton\"]');\n", map), ['pccolumnfilterbutton']);
+    assert.deepEqual(leftIn('packages/angulux/src/table/table.ts', "findSingle(el, '[data-agl-name=\"aglcolumnfilterbutton\"]');\n", map), []);
+    const { text, edits } = rewriteFile('packages/angulux/src/table/table.ts', "findSingle(el, '[data-pc-name=\"pccolumnfilterbutton\"]');\n", map);
+    assert.equal(text, "findSingle(el, '[data-agl-name=\"aglcolumnfilterbutton\"]');\n");
+    assert.equal(reverseByPosition(text, edits, map), "findSingle(el, '[data-pc-name=\"pccolumnfilterbutton\"]');\n");
+});

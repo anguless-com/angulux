@@ -11,5 +11,6 @@ describe('App', () => {
         expect(button.classList).toContain('agl-button-sm');
         expect(button.classList).toContain('p-mine');
         expect(document.querySelector("[data-agl-section=\"root\"]")).toBeTruthy();
+        expect(fixture.debugElement.query(By.css('[data-agl-name="aglfilter"]'))).toBeTruthy();
     });
 });
