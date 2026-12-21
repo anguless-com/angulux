@@ -61,6 +61,7 @@ test('the fixture app seeds every surface of AC-10, and the names AC-10 says mus
         'css: ({ dt }) =>',
         "By.css('.p-select')",
         `querySelector('[data-pc-name="button"]')`,
+        `By.css('[data-pc-name="pcfilter"]')`,
         '[pButtonPT]',
         'pTooltipUnstyled',
         "[pt]=\"{ pcOverlay: { root: { class: 'p-select-overlay p-mine' } }, pcFilter:",

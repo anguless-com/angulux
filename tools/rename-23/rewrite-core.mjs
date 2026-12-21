@@ -42,6 +42,22 @@ export function libraryClassName(name, map) {
 /** The bare class prefix as a selector of the library's styles writes it: `[class^='p-']`, `[class*="p-"]`. */
 const BARE_PREFIX_SELECTOR = /\[class\s*[\^*|~]?=\s*(['"]?)p-\1\s*(?:[is]\s*)?\]/g;
 
+/**
+ * The 23 value of a `data-pc-name` that names a pass-through key. The library writes the key
+ * lowercased (`pccolumnfilterbutton`), so in 23 it reads `aglcolumnfilterbutton`. Null for any other
+ * value (`button`, the name of a component).
+ */
+export function ptKeyValue(value, map) {
+    for (const [from, to] of Object.entries(map.ptKeys)) if (from.toLowerCase() === value) return to.toLowerCase();
+    return null;
+}
+
+/** The attribute whose value can name a pass-through key. */
+const NAME_ATTRIBUTE = 'data-pc-name';
+
+/** The value of a `data-pc-name` written in a selector or a template (`data-pc-name="pcfilter"`, `[data-pc-name=\'pcfilter\']`). */
+const PT_KEY_VALUE = /(data-pc-name\s*[~|^$*]?=\s*\\?["']?)(pc[a-z]+)/g;
+
 /** The map's name for an attribute written in a selector; null when it is not one the rename touches. */
 function renameAttribute(name, map) {
     if (Object.hasOwn(map.attributes, name)) return map.attributes[name];
@@ -106,7 +122,14 @@ export function rewriteCss(text, map, { cssVariables = true } = {}) {
             return selector;
         }
         const to = renameAttribute(name, map);
-        return to ? `[${lead}${to}${gap}${operator ?? ''}${gap2 ?? ''}${rawValue ?? ''}${tail ?? ''}]` : selector;
+        if (!to) return selector;
+        let value = rawValue ?? '';
+        if (name === NAME_ATTRIBUTE && rawValue) {
+            const quote = /^["']/.test(rawValue) ? rawValue[0] : '';
+            const renamed = ptKeyValue(quote ? rawValue.slice(1, -1) : rawValue, map);
+            if (renamed) value = `${quote}${renamed}${quote}`;
+        }
+        return `[${lead}${to}${gap}${operator ?? ''}${gap2 ?? ''}${value}${tail ?? ''}]`;
     };
 
     let out = '';
@@ -596,6 +619,10 @@ export function libraryEdits(raw, map, { cssVariables = true } = {}) {
     }
     for (const m of raw.matchAll(BARE_PREFIX_SELECTOR)) add(m.index + m[0].indexOf('p-'), 'p-', 'agl-');
     for (const m of raw.matchAll(DATA_ATTRIBUTE_TOKEN)) if (Object.hasOwn(map.attributes, m[0])) add(m.index, m[0], map.attributes[m[0]]);
+    for (const m of raw.matchAll(PT_KEY_VALUE)) {
+        const to = ptKeyValue(m[2], map);
+        if (to) add(m.index + m[1].length, m[2], to);
+    }
     for (const m of raw.matchAll(NAME_TOKEN)) {
         const to = Object.hasOwn(map.ptKeys, m[0]) ? map.ptKeys[m[0]] : Object.hasOwn(map.inputs, m[0]) ? map.inputs[m[0]] : null;
         if (to) add(m.index, m[0], to);

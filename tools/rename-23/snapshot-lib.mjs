@@ -24,7 +24,7 @@
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { libraryClassName } from './rewrite-core.mjs';
+import { libraryClassName, ptKeyValue } from './rewrite-core.mjs';
 
 /** Render noise, plus `class`: the class list is recorded on its own, where a rename map can reach it. */
 const NOISE_ATTRIBUTE = /^(?:class|style|ngh|ng-version|ng-reflect-.*|_ngcontent-.*|_nghost-.*)$/;
@@ -180,8 +180,7 @@ function mapAttributeValue(name, value, map) {
     const families = { classes: {}, classPrefixes: {}, keyframes: {}, ...map };
     const mapped = mapGenerated(value, map).replace(LIBRARY_WORD, (word) => libraryClassName(word, families) ?? word);
     if (name !== 'data-pc-name' || !map.ptKeys) return mapped;
-    const key = Object.entries(map.ptKeys).find(([from]) => from.toLowerCase() === mapped);
-    return key ? key[1].toLowerCase() : mapped;
+    return ptKeyValue(mapped, map) ?? mapped;
 }
 
 /** Renames one element's names through a rename map (the plan's `rename-map.json` contract). */
