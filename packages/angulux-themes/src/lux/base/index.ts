@@ -109,7 +109,7 @@ export const semantic: LuxBaseTokenSections.Semantic = {
             gap: '2px'
         },
         item: {
-            padding: '0.375rem 0.5rem',
+            padding: '0.5625rem 0.5rem',
             borderRadius: '{border.radius.sm}',
             gap: '0.5rem'
         },
@@ -123,11 +123,11 @@ export const semantic: LuxBaseTokenSections.Semantic = {
     },
     overlay: {
         select: {
-            borderRadius: '{border.radius.lg}',
+            borderRadius: '{border.radius.md}',
             shadow: '0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px rgba(0, 0, 0, 0.08)'
         },
         popover: {
-            borderRadius: '{border.radius.lg}',
+            borderRadius: '{border.radius.md}',
             padding: '0.75rem',
             shadow: '0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px rgba(0, 0, 0, 0.08)'
         },

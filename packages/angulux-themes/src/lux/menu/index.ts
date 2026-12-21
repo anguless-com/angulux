@@ -4,7 +4,7 @@ export const root: MenuTokenSections.Root = {
     background: '{content.background}',
     borderColor: '{content.border.color}',
     color: '{content.color}',
-    borderRadius: '{content.border.radius}',
+    borderRadius: '{border.radius.md}',
     shadow: '{overlay.navigation.shadow}',
     transitionDuration: '{transition.duration}'
 };

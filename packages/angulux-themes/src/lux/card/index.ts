@@ -2,7 +2,7 @@ import type { CardDesignTokens, CardTokenSections } from '@anguless/angulux-them
 
 export const root: CardTokenSections.Root = {
     background: '{content.background}',
-    borderRadius: '{border.radius.xl}',
+    borderRadius: '{border.radius.lg}',
     color: '{content.color}',
     shadow: '0 0 0 1px {content.border.color}'
 };

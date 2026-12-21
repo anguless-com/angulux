@@ -4,7 +4,7 @@ export const root: BadgeTokenSections.Root = {
     borderRadius: '{border.radius.xl}',
     padding: '0 0.5rem',
     fontSize: '0.75rem',
-    fontWeight: '600',
+    fontWeight: '500',
     minWidth: '1.5rem',
     height: '1.5rem'
 };

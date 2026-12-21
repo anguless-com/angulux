@@ -65,7 +65,7 @@ export const row: DataTableTokenSections.Row = {
 
 export const bodyCell: DataTableTokenSections.BodyCell = {
     borderColor: '{datatable.border.color}',
-    padding: '0.75rem 1rem',
+    padding: '0.875rem 1rem',
     sm: {
         padding: '0.375rem 0.5rem'
     },

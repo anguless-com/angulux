@@ -5,7 +5,7 @@ export const root: TagTokenSections.Root = {
     fontWeight: '500',
     padding: '0.125rem 0.5rem',
     gap: '0.25rem',
-    borderRadius: '{border.radius.md}',
+    borderRadius: '{border.radius.xl}',
     roundedBorderRadius: '{border.radius.xl}'
 };
 
