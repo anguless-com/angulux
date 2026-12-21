@@ -6,10 +6,11 @@ import type { Preset } from '@anguless/angulux-themes/types';
  * Lux with less padding, for screens that are mostly tables and forms.
  *
  * It is Lux plus the overrides below and nothing else: every colour, radius and shadow is Lux's.
- * A field, a button and a select are 4px shorter than in Lux and a table row 8px shorter
- * (e2e/lux-shape.spec.ts measures both). With the system font of macOS that is 32px instead of
- * 36px and 42px instead of 50px; another font has another line height and so other totals. The
- * font size does not change: it is the root font size of the application, not a token.
+ * A field, a button and a select are 4px shorter than in Lux, an option of a list and an item of
+ * a menu 4px shorter, and a table row 8px shorter (e2e/lux-shape.spec.ts and
+ * e2e/lux-layers.spec.ts measure them). The totals depend on the line height of the font; the
+ * differences do not. The text size does not change: a field keeps form.field.font.size, and
+ * everything else keeps the size of the text around it.
  *
  * Not the default, on purpose. A 32px control and a 28px menu item are comfortable with a mouse and
  * small under a finger, so an application chooses this for the screens where it fits.
@@ -22,12 +23,12 @@ export const compact: Preset = {
         },
         list: {
             option: {
-                padding: '0.375rem 0.625rem'
+                padding: '0.25rem 0.5rem'
             }
         },
         navigation: {
             item: {
-                padding: '0.375rem 0.625rem'
+                padding: '0.4375rem 0.5rem'
             }
         }
     },
@@ -37,7 +38,7 @@ export const compact: Preset = {
                 padding: '0.5rem 0.75rem'
             },
             bodyCell: {
-                padding: '0.5rem 0.75rem'
+                padding: '0.625rem 0.75rem'
             },
             footerCell: {
                 padding: '0.5rem 0.75rem'

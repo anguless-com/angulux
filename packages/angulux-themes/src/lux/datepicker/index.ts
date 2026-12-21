@@ -8,7 +8,7 @@ export const panel: DatePickerTokenSections.Panel = {
     background: '{content.background}',
     borderColor: '{content.border.color}',
     color: '{content.color}',
-    borderRadius: '{content.border.radius}',
+    borderRadius: '{overlay.popover.border.radius}',
     shadow: '{overlay.popover.shadow}',
     padding: '{overlay.popover.padding}'
 };

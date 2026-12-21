@@ -6,9 +6,10 @@ import { expect, test, type Page } from '@playwright/test';
  * picker.
  *
  * WHY A SECOND FILE. e2e/lux-shape.spec.ts measures a page of ordinary UI, and nothing on that page
- * floats. Lux changes four tokens that only a floating layer reads (the radius and the shadow of a
+ * floats. Lux sets four tokens that only a floating layer reads (the radius and the shadow of a
  * select's list, of a popover, of a modal, and the shadow of a navigation layer), and eight
- * components take their look from those four. When Lux got its shape they were photographed and
+ * components take their look from those four. Lux now keeps the upstream corners on all of them
+ * but the toast; what tells it apart is the shadow. When Lux got its shape they were photographed and
  * read by hand. This file is that reading, made repeatable.
  *
  * One layer per page load: most of them close when another opens. Each is measured after its enter
@@ -88,14 +89,14 @@ const MODAL = 'rgba(0, 0, 0, 0.06) 0px 2px 4px 0px, rgba(0, 0, 0, 0.14) 0px 16px
 
 /** Corner radius of each layer: in the upstream preset, and in Lux. A drawer is flush with the screen edge in both. */
 const RADIUS: Record<View, [upstream: string, lux: string]> = {
-    dialog: ['12px', '16px'],
-    select: ['6px', '8px'],
-    menu: ['6px', '8px'],
-    popover: ['6px', '8px'],
-    tooltip: ['6px', '8px'],
+    dialog: ['12px', '12px'],
+    select: ['6px', '6px'],
+    menu: ['6px', '6px'],
+    popover: ['6px', '6px'],
+    tooltip: ['6px', '6px'],
     toast: ['6px', '8px'],
     drawer: ['0px', '0px'],
-    datepicker: ['6px', '8px']
+    datepicker: ['6px', '6px']
 };
 
 const VIEWS = Object.keys(LAYERS) as View[];
@@ -121,20 +122,23 @@ test('Lux draws one shadow under every layer that drops from a control, and one 
     expect((await measure(page, 'lux', 'toast')).shadow).toBe((await measure(page, 'aura', 'toast')).shadow);
 });
 
-test('an option of a select and an item of a menu have 6px corners in Lux, where the upstream preset has 4px', async ({ page }) => {
+test('an option of a select and an item of a menu have 4px corners in Lux, as in the upstream preset', async ({ page }) => {
     for (const view of ['select', 'menu'] as const) {
         expect((await measure(page, 'aura', view)).item?.radius, `${view}, upstream`).toBe('4px');
-        expect((await measure(page, 'lux', view)).item?.radius, `${view}, Lux`).toBe('6px');
+        expect((await measure(page, 'lux', view)).item?.radius, `${view}, Lux`).toBe('4px');
     }
 });
 
-test('Lux is as tall per row as the upstream preset, and Lux Compact is 4px shorter per row', async ({ page }) => {
+test('an option of a list is 4px shorter in Lux and a menu item 2px taller, and Lux Compact is 4px shorter per row than Lux', async ({ page }) => {
+    // Lux pads an option 6px above and below where the upstream preset pads it 8px, and a menu
+    // item 9px where it pads it 8px.
+    const LUX_AGAINST_UPSTREAM = { select: -4, menu: 2 };
     for (const view of ['select', 'menu'] as const) {
         const aura = await measure(page, 'aura', view);
         const lux = await measure(page, 'lux', view);
         const compact = await measure(page, 'compact', view);
 
-        expect(lux.item?.height, `${view}: Lux against upstream`).toBe(aura.item?.height);
+        expect((lux.item?.height ?? 0) - (aura.item?.height ?? 0), `${view}: Lux against upstream`).toBeCloseTo(LUX_AGAINST_UPSTREAM[view], 1);
         // 2px less padding above and below.
         expect((lux.item?.height ?? 0) - (compact.item?.height ?? 0), `${view}: Lux against Lux Compact`).toBeCloseTo(4, 1);
     }

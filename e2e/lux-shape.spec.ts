@@ -11,7 +11,7 @@ import { expect, test, type Page } from '@playwright/test';
  * so a token changed without the prose changing turns the browser gate red.
  *
  * The first test is the premise: the upstream preset, on the same page, gives the numbers Lux is
- * described as differing from. Without it, "Lux is rounder" would pass on a page where nothing
+ * described as differing from. Without it, "Lux is smaller" would pass on a page where nothing
  * rendered the way the reader's application does.
  *
  * HEIGHTS ARE COMPARED, NEVER STATED. The first version of this file required a field to be 36px
@@ -99,21 +99,32 @@ test('premise: the upstream preset has 6px fields, a 1px focus ring and a card t
     }
 });
 
-test('Lux is rounder and has a 2px focus ring, and is exactly as tall as the preset it came from', async ({ page }) => {
+test('Lux sets a control in 14px text with a 2px focus ring, and a table row 4px taller than the preset it came from', async ({ page }) => {
     const aura = await measure(page, 'aura');
     const lux = await measure(page, 'lux');
 
-    expect(lux.fieldRadius).toBe('8px');
-    expect(lux.buttonRadius).toBe('8px');
+    expect(lux.fieldRadius).toBe('6px');
+    expect(lux.buttonRadius).toBe('6px');
     expect(lux.messageRadius).toBe('8px');
-    expect(lux.checkboxRadius).toBe('5px');
-    expect(lux.cardRadius).toBe('12px');
+    expect(lux.checkboxRadius).toBe('4px');
+    expect(lux.cardRadius).toBe('8px');
     expect(lux.focusRing).toBe('2px');
     // A 1px line all round, drawn as a shadow: no offset, no blur, 1px of spread.
     expect(lux.cardShadow).toMatch(/0px 0px 0px 1px$/);
-    // Density is unchanged: an application that moves to Lux keeps its layout.
-    expect([lux.button, lux.input, lux.select, lux.row]).toEqual([aura.button, aura.input, aura.select, aura.row]);
-    expect(lux.fontSize).toBe('16px');
+    // form.field.font.size: a field, a button and a select are set in 14px where Aura says 1rem.
+    expect(lux.fontSize).toBe('14px');
+    // The padding is Aura's, so a control is shorter by the difference of one line of 14px text
+    // and one of 16px: what that is depends on the font, so it is bounded, not stated.
+    for (const [name, a, l] of [
+        ['button', aura.button, lux.button],
+        ['input', aura.input, lux.input],
+        ['select', aura.select, lux.select]
+    ] as const) {
+        expect(a - l, name).toBeGreaterThan(1);
+        expect(a - l, name).toBeLessThan(6);
+    }
+    // A table cell has 14px of padding above and below where Aura has 12px.
+    expect(lux.row - aura.row).toBeCloseTo(4, 1);
 });
 
 test('Lux Compact makes a control 4px shorter and a table row 8px shorter than Lux, and nothing else differs', async ({ page }) => {
