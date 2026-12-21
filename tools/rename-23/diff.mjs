@@ -9,6 +9,9 @@
  *   node tools/rename-23/diff.mjs diff <dirA> <dirB> [--map rename-map.json] [--max 20]
  *       Every difference, page by page (at most --max lines per page). Exit 1 when there is any.
  *       With --map, the names of <dirA> are renamed first: a renamed build must then match.
+ *       Snapshots taken with SNAPSHOT_STYLES=1 are compared property by property as well: a
+ *       style difference names its element and property, and the run ends with how many
+ *       differences each property has.
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -43,9 +46,18 @@ if (command === 'count') {
     for (const [page, list] of byPage) {
         console.log(`${page}: ${list.length} difference(s)`);
         for (const d of list.slice(0, max)) {
-            const where = d.part ?? (d.element !== undefined ? `demo ${d.demo} element ${d.element}` : d.demo !== undefined ? `demo ${d.demo}` : 'page');
+            const element = d.element !== undefined ? `demo ${d.demo} element ${d.element}` : d.demo !== undefined ? `demo ${d.demo}` : undefined;
+            const where = [element, d.node, d.part, d.property].filter((x) => x !== undefined).join(' ') || 'page';
             console.log(`  ${where}\n    a: ${d.a ?? '(missing)'}\n    b: ${d.b ?? '(missing)'}`);
         }
+    }
+    const byProperty = Map.groupBy(
+        differences.filter((d) => d.property),
+        (d) => d.property
+    );
+    if (byProperty.size) {
+        const ranked = [...byProperty].sort((x, y) => y[1].length - x[1].length || (x[0] < y[0] ? -1 : 1));
+        console.log(`by property: ${ranked.map(([property, list]) => `${property} ${list.length}`).join(', ')}`);
     }
     console.log(`${differences.length} difference(s) across ${byPage.size} page(s)${map ? ', names of a renamed through the map' : ''}`);
     process.exitCode = differences.length ? 1 : 0;
