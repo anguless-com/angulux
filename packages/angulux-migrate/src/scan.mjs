@@ -1,12 +1,14 @@
 import { readFileSync, readdirSync, lstatSync, existsSync } from 'node:fs';
 import { join, relative, extname } from 'node:path';
 import { ELEMENTS, ATTRIBUTES, IMPORT_FROM, IMPORT_TO } from './selector-map.mjs';
+import { rewriteText } from './apply.mjs';
+import { APP_SOURCE, map, namesIn, setsThemePrefix } from './rename-23.mjs';
 
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', '.angular', 'coverage', '.next', 'out']);
 const TEMPLATE_EXT = new Set(['.html', '.htm']);
 const CODE_EXT = new Set(['.ts', '.js', '.mjs', '.tsx', '.jsx']);
 
-function* walk(dir, root = dir) {
+export function* walk(dir, root = dir) {
     let entries;
     try {
         entries = readdirSync(dir);
@@ -80,9 +82,13 @@ function scanTemplate(text, file, findings) {
  * properties matter: position keeps CSS classes out of it, and the allowlist keeps a
  * project's own `<p-widget>` out of it.
  *
+ * At target 23 (`target: 23`, with the project's TypeScript as `ts`) it also lists the DOM names
+ * angulux 23 renames, through the rename map (rename-23.mjs): category `name`, one per name, and
+ * `manual`, what the rename cannot see. `cssVariables: false` keeps the `--p-*` variables.
+ *
  * @returns {Array<{category: string, file: string, line?: number, from: string, to: string}>}
  */
-export function scan(projectRoot) {
+export function scan(projectRoot, { target = 22, ts = null, cssVariables = true } = {}) {
     const findings = [];
 
     const pkgPath = join(projectRoot, 'package.json');
@@ -115,9 +121,12 @@ export function scan(projectRoot) {
         const file = relative(projectRoot, full);
         if (file === 'package.json') continue;
 
-        // Stylesheets are never read. `.p-*` class names are unchanged by the fork, so there
-        // is nothing here to migrate and everything here to get wrong.
-        if (!TEMPLATE_EXT.has(ext) && !CODE_EXT.has(ext)) continue;
+        // At target 22 stylesheets are never read: angulux 22 keeps the `.p-*` class names, so
+        // there is nothing here to migrate and everything here to get wrong. At target 23 they
+        // are, through the map, which renames only the names angulux 23 renames.
+        const legacy = TEMPLATE_EXT.has(ext) || CODE_EXT.has(ext);
+        const names = target === 23 && APP_SOURCE.test(file);
+        if (!legacy && !names) continue;
 
         let text;
         try {
@@ -138,10 +147,30 @@ export function scan(projectRoot) {
             }
         }
 
-        // Templates live in .html files and in `template:` blocks inside components; both
-        // are scanned the same way, because the same selectors appear in both.
-        scanTemplate(text, file, findings);
+        if (legacy) {
+            // Templates live in .html files and in `template:` blocks inside components; both
+            // are scanned the same way, because the same selectors appear in both.
+            scanTemplate(text, file, findings);
+        }
+
+        // The 23 names, read in the text the target-22 rewrite leaves, as --write applies both.
+        if (names) findings.push(...namesIn(file, legacy ? rewriteText(text, { code: CODE_EXT.has(ext) }) : text, { ts, cssVariables }).findings);
     }
 
     return findings;
+}
+
+/** The first .ts file whose theme options set the prefix to `p` (spec AC-9: its variables stay `--p-*`), or null. */
+export function themePrefixFile(projectRoot, ts) {
+    for (const full of walk(projectRoot)) {
+        if (extname(full) !== '.ts') continue;
+        let text;
+        try {
+            text = readFileSync(full, 'utf8');
+        } catch {
+            continue;
+        }
+        if (setsThemePrefix(text, map, { ts, fileName: full })) return relative(projectRoot, full);
+    }
+    return null;
 }

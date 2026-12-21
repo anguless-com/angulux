@@ -1,4 +1,4 @@
-<p-table [value]="items">
+<p-table [value]="items" [pt]="{ pcPaginator: { root: 'p-mine' } }">
     <ng-template pTemplate="header">
         <tr><th pSortableColumn="name">Name</th></tr>
     </ng-template>
@@ -6,3 +6,4 @@
 <p-card>
     <p-badge value="3"></p-badge>
 </p-card>
+<button pButton [pButtonPT]="{ root: 'p-4' }" pTooltip="hint" pTooltipUnstyled class="p-button-sm p-mine"></button>

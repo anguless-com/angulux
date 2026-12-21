@@ -917,6 +917,42 @@ export function rewriteTs(text, map, { ts, scope = 'app', cssVariables = true, f
     return applyEdits(text, edits, unresolved, 'rewriteTs');
 }
 
+/* ------------------------------------------------------------------------------------------------
+ * Apps: what the ng update migration and angulux-migrate --target 23 share
+ * --------------------------------------------------------------------------------------------- */
+
+/** The files of an app the rename reads: stylesheets, templates, TypeScript (specs included). */
+export const APP_SOURCE = /\.(?:css|scss|sass|less|html|ts)$/;
+
+/** One file of an app, read by its extension: `{ text, unresolved }`, or null for a file the rename does not read. */
+export function rewriteAppFile(fileName, text, map, { ts, cssVariables = true } = {}) {
+    if (!APP_SOURCE.test(fileName)) return null;
+    if (fileName.endsWith('.ts')) return rewriteTs(text, map, { ts, scope: 'app', cssVariables, fileName });
+    const result = fileName.endsWith('.html') ? rewriteTemplate(text, map, { scope: 'app', cssVariables }) : rewriteCss(text, map, { cssVariables });
+    return { ...result, unresolved: result.unresolved.map((u) => ({ file: fileName, ...u })) };
+}
+
+/**
+ * Whether the theme options of an app set the prefix of the theme variables to the map's (`options: { prefix: 'p' }`,
+ * as PrimeNG's theming docs show). Its variables then stay `--p-*` in 23 (spec AC-9), so a migration keeps the ones
+ * its stylesheets read: pass `cssVariables: false`.
+ */
+export function setsThemePrefix(text, map, { ts, fileName = 'source.ts' } = {}) {
+    const prefix = map.cssVarPrefix.from.replace(/^--|-$/g, '');
+    const file = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true);
+    const nameOf = (name) => (ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : null);
+    const sets = (node) =>
+        (ts.isPropertyAssignment(node) &&
+            nameOf(node.name) === 'prefix' &&
+            ts.isStringLiteralLike(node.initializer) &&
+            node.initializer.text === prefix &&
+            ts.isObjectLiteralExpression(node.parent) &&
+            ts.isPropertyAssignment(node.parent.parent) &&
+            nameOf(node.parent.parent.name) === 'options') ||
+        Boolean(ts.forEachChild(node, sets));
+    return sets(file);
+}
+
 /**
  * The raw text of a string literal with its own quote unescaped, so that a selector, stylesheet or template
  * in it reads as written; escapeQuote puts the escapes back. Every other escape stays a pair, `\\` among them.

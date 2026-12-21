@@ -1,3 +1,5 @@
-/* Custom theming that must NOT be rewritten — .p-* class names are unchanged by the fork. */
+/* Custom theming. Target 22 leaves it as written: angulux 22 keeps the .p-* class names. Target 23 moves the angulux names to agl-, and leaves the rest, such as a pTooltip in a comment. */
 .p-button { font-weight: 600; }
 .p-datatable .p-datatable-header { padding: 0; }
+.p-datatable [data-pc-section="header"] { color: var(--p-primary-color); }
+.p-mine, .p-4 { padding: 1rem; }
