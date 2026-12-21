@@ -10,7 +10,6 @@ packages:
 # referenced through the workspace: protocol, not resolved from a registry.
 # ---------------------------------------------------------------------------
 catalog:
-    '@primeuix/themes': 2.0.3
     'primeicons': 7.0.0
     'tailwindcss-primeui': 0.6.1
     # Chrome of the private showcase app only — the shell, the nav, the code blocks, the API

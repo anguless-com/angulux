@@ -16,7 +16,7 @@ import { ToggleButtonModule } from '@anguless/angulux/togglebutton';
  * Every component that carries a severity colour, in every severity, for a contrast sweep (WCAG
  * 1.4.3). e2e/contrast.spec.ts reads each text node here against the background painted behind it.
  *
- * `?preset=` names the preset (main.ts). `?under=` names what the components sit on: `content` is
+ * The preset is Lux (main.ts). `?under=` names what the components sit on: `content` is
  * the surface a card, dialog or panel paints, `ground` is a page canvas behind them. It matters
  * because several dark fills are translucent, so their contrast depends on what is underneath.
  */

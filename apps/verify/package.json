@@ -15,7 +15,6 @@
         "@angular/platform-browser": "catalog:angular22",
         "@angular/router": "catalog:angular22",
         "@anguless/angulux-themes": "workspace:^",
-        "@primeuix/themes": "catalog:",
         "rxjs": "catalog:angular22",
         "tslib": "catalog:angular22",
         "zone.js": "catalog:angular22"

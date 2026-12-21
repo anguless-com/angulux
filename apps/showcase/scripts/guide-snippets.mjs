@@ -11,34 +11,6 @@
  * written by hand and can. Keep them short, keep them boring, and prefer sending the reader to
  * a module page — those are the ones the machinery guarantees.
  */
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const HERE = dirname(fileURLToPath(import.meta.url));
-
-/**
- * The one exception to the warning above: a snippet cut out of code that ran.
- *
- * Returns the text between `// guide:<name>:start` and `// guide:<name>:end` in a source file, with
- * the file's imports in front. The contrast override is cut this way from the file the browser gate
- * measures (e2e/contrast.spec.ts), so the numbers the guide quotes for it are numbers of the very
- * code the reader copies.
- */
-function cut(file, name) {
-    const source = readFileSync(resolve(HERE, file), 'utf8').replace(/\r\n/g, '\n');
-    const start = `// guide:${name}:start\n`;
-    const end = `// guide:${name}:end`;
-    const from = source.indexOf(start);
-    const to = source.indexOf(end);
-
-    if (from === -1 || to === -1 || to < from) throw new Error(`guide-snippets: ${file} has no guide:${name} region`);
-
-    const imports = source.split('\n').filter((line) => line.startsWith('import ')).join('\n');
-
-    return `${imports}\n\n${source.slice(from + start.length, to).trimEnd()}`;
-}
-
 /**
  * The packages to install, written once. The four install commands below are the same list
  * behind each package manager's own verb, so they cannot disagree about what to install.
@@ -157,21 +129,5 @@ const Brand = definePreset(Lux, {
 });
 
 provideAngulux({ theme: { preset: Brand } });`
-    },
-
-    contrast: {
-        lang: 'source',
-        code: `${cut('../../verify/src/contrast-preset.ts', 'contrast')}
-
-provideAngulux({ theme: { preset: Accessible } });`
-    },
-
-    pin: {
-        lang: 'shell',
-        code: `# Only if you use a preset from the upstream package instead of Lux.
-# The range angulux declares is a WARNING, not a lock: installing 3.x
-# still succeeds and only prints a resolution warning. If the licence
-# boundary matters to your review, pin it and check it in your own build.
-pnpm add @primeuix/themes@2.0.3 --save-exact`
     }
 };

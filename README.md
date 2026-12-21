@@ -30,18 +30,17 @@ one. Both packages are MIT and published by this project, and together they inst
 for text. Drop the second package and `provideAngulux()` still works; the components render
 unstyled.
 
-**Presets from another package still work.** `@primeuix/themes` — PrimeTek's, and MIT through `2.0.3`
-— carries Aura, Lara, Nora and Material, and angulux accepts any of them. It is declared as
-an **optional** peer ranged `^2.0.0`, and the ceiling is deliberate:
-`3.0.0` is the first commercial release. Be clear about what that buys you — a peer range is
-a *warning*, not a lock. `npm install @primeuix/themes@3` still succeeds; it just prints an
-`ERESOLVE` warning naming the range it broke. That is enough for the case that actually
-happens (a routine `npm update`, or an agent bumping dependencies, sliding across a license
-boundary in silence) and it is not enough for anything else. If the boundary matters to you,
-pin the version exactly and run a licence guard in your own build. That gate is published as
-its own MIT package, [`angulux-license-guard`](packages/angulux-license-guard) — it reads your
-lockfile, fails closed on any PrimeTek package it cannot verify, and has no dependencies of
-its own. It works in any project; it does not require angulux.
+**Lux is the preset family angulux supports.** From 23.0.0 angulux declares no PrimeTek
+package, not even an optional peer. The presets of `@primeuix/themes` (Aura, Lara, Nora,
+Material) are no longer tested here, and some of their rules name the class names angulux 22
+rendered (four in Aura, 32 in Material), which 23 no longer renders. Code that reads the theme
+variables by their old names, such as a Tailwind plugin, keeps working with
+`provideAngulux({ theme: { preset: Lux, options: { prefix: 'p' } } })`, which brings back
+`--p-*`. If a licence boundary matters to your review, run a licence guard in your own build.
+That gate is published as its own MIT package,
+[`angulux-license-guard`](packages/angulux-license-guard) — it reads your lockfile, fails
+closed on any PrimeTek package it cannot verify, and has no dependencies of its own. It works
+in any project; it does not require angulux.
 
 ---
 
@@ -54,8 +53,10 @@ community's continuation of it. Three facts decide whether you should keep readi
    OrderList and Listbox are among those not ported — all 52 are listed in
    [`packages/angulux/attic/`](packages/angulux/attic/). See
    [What angulux is NOT](#what-angulux-is-not).
-2. **Selectors were renamed.** `p-button` is `agl-button`, `pTooltip` is `aglTooltip`.
-   CSS class names (`p-*`) were deliberately kept — see [NOTICE](NOTICE) for why.
+2. **Every name was renamed.** `p-button` is `agl-button`, `pTooltip` is `aglTooltip`, the
+   class `p-button` is `agl-button` and the variable `--p-primary-color` is
+   `--agl-primary-color`. Coming from angulux 22, `ng update @anguless/angulux` rewrites your
+   styles, templates and tests.
 3. **Bus factor is 1.** One maintainer, a permanent obligation of two Angular majors per
    year. MIT, best-effort, **no SLA**. If that is disqualifying for you, it should be.
 
@@ -232,13 +233,13 @@ with 22.6.28 or earlier, raise `maximumError` for the `initial` budget in `angul
 | Package | Version | Purpose |
 |---|---|---|
 | [`angulux`](packages/angulux) | `22.x` | the component library — major locked to Angular's major |
-| [`angulux-styled`](packages/angulux-styled) | `1.x` | style engine, forked from `@primeuix/styled` |
-| [`angulux-utils`](packages/angulux-utils) | `1.x` | DOM/object utilities, forked from `@primeuix/utils` |
-| [`angulux-styles`](packages/angulux-styles) | `1.x` | base style definitions |
-| [`angulux-motion`](packages/angulux-motion) | `1.x` | animation primitives |
-| [`angulux-themes`](packages/angulux-themes) | `1.x` | the Lux preset, derived from Aura in `@primeuix/themes` |
+| [`angulux-styled`](packages/angulux-styled) | `2.x` | style engine, forked from `@primeuix/styled` |
+| [`angulux-utils`](packages/angulux-utils) | `2.x` | DOM/object utilities, forked from `@primeuix/utils` |
+| [`angulux-styles`](packages/angulux-styles) | `2.x` | base style definitions |
+| [`angulux-motion`](packages/angulux-motion) | `2.x` | animation primitives |
+| [`angulux-themes`](packages/angulux-themes) | `2.x` | the Lux preset, derived from Aura in `@primeuix/themes` |
 
-The five forked packages version **independently on `1.x`** — they do not depend on Angular,
+The five forked packages version **independently on `2.x`** — they do not depend on Angular,
 so locking them to Angular's major would be a lie about their compatibility.
 
 ## Development

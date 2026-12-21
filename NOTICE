@@ -28,13 +28,12 @@ name for, or endorsement of, angulux.
 Angular and is not affiliated with, endorsed by, or sponsored by Google.
 
 
-A NOTE ON CSS CLASS NAMES
--------------------------
+A NOTE ON NAMES
+---------------
 
-angulux deliberately keeps the `p-*` CSS class names inherited from PrimeNG 21.1.9.
-This is a compatibility decision, not a branding one: it is what allows themes built
-for the MIT releases of @primeuix/themes to keep working, and it gives projects
-migrating from PrimeNG 21 a path that does not require restyling everything.
-
-Element and attribute selectors are NOT inherited — those were renamed to `agl-*`
-and `agl*` respectively.
+From 23.0.0 angulux renders none of the names inherited from PrimeNG 21.1.9. Element
+and attribute selectors, CSS class names, `data-` attributes, theme variables and
+pass-through keys all carry the `agl` prefix. angulux 22 kept the `p-*` class names so
+that themes built for the MIT releases of @primeuix/themes kept working; 23 drops that
+compatibility, and `ng update @anguless/angulux` rewrites an application's own styles,
+templates and tests.

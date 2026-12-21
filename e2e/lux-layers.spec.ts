@@ -16,7 +16,9 @@ import { expect, test, type Page } from '@playwright/test';
  *
  * NO HEIGHT IS STATED IN PIXELS, for the reason lux-shape.spec.ts gives: a line of text is as tall
  * as the platform's font makes it. Heights are compared between two presets on the same page.
- * Corners and shadows are tokens with no font in them, and those are stated.
+ * Corners and shadows are tokens with no font in them, and those are stated. Up to angulux 22 each
+ * was also read on the upstream preset Lux came from, on the same page; angulux 23 no longer
+ * installs it, and the numbers it gave are the ones in the comments below.
  *
  * NOT COVERED: the dark scheme, whose shape tokens are the same ones; a layer placed where it does
  * not fit and has to flip; and whether a shadow can be SEEN. In the dark scheme it mostly cannot,
@@ -25,7 +27,7 @@ import { expect, test, type Page } from '@playwright/test';
  * The page is apps/verify/src/lux-layers.ts.
  */
 
-type Preset = 'aura' | 'lux' | 'compact';
+type Preset = 'lux' | 'compact';
 type View = 'dialog' | 'select' | 'menu' | 'popover' | 'tooltip' | 'toast' | 'drawer' | 'datepicker';
 
 interface Layer {
@@ -86,27 +88,26 @@ async function measure(page: Page, preset: Preset, view: View): Promise<Layer> {
 const SOFT = 'rgba(0, 0, 0, 0.06) 0px 1px 2px 0px, rgba(0, 0, 0, 0.08) 0px 6px 16px 0px';
 const MODAL = 'rgba(0, 0, 0, 0.06) 0px 2px 4px 0px, rgba(0, 0, 0, 0.14) 0px 16px 40px 0px';
 
-/** Corner radius of each layer: in the upstream preset, and in Lux. A drawer is flush with the screen edge in both. */
-const RADIUS: Record<View, [upstream: string, lux: string]> = {
-    dialog: ['12px', '16px'],
-    select: ['6px', '8px'],
-    menu: ['6px', '8px'],
-    popover: ['6px', '8px'],
-    tooltip: ['6px', '8px'],
-    toast: ['6px', '8px'],
-    drawer: ['0px', '0px'],
-    datepicker: ['6px', '8px']
+/**
+ * Corner radius of each layer in Lux. A drawer is flush with the screen edge. The upstream preset,
+ * read on angulux 22: dialog 12px, a drawer 0px, every other layer here 6px.
+ */
+const RADIUS: Record<View, string> = {
+    dialog: '16px',
+    select: '8px',
+    menu: '8px',
+    popover: '8px',
+    tooltip: '8px',
+    toast: '8px',
+    drawer: '0px',
+    datepicker: '8px'
 };
 
 const VIEWS = Object.keys(LAYERS) as View[];
 
 for (const view of VIEWS) {
-    test(`${view}: Lux has the corners it is described with, and the upstream preset the ones it is compared to`, async ({ page }) => {
-        const aura = await measure(page, 'aura', view);
-        const lux = await measure(page, 'lux', view);
-
-        expect(aura.radius, 'upstream').toBe(RADIUS[view][0]);
-        expect(lux.radius, 'Lux').toBe(RADIUS[view][1]);
+    test(`${view}: Lux has the corners it is described with`, async ({ page }) => {
+        expect((await measure(page, 'lux', view)).radius).toBe(RADIUS[view]);
     });
 }
 
@@ -117,24 +118,24 @@ test('Lux draws one shadow under every layer that drops from a control, and one 
     for (const view of ['dialog', 'drawer'] as const) {
         expect((await measure(page, 'lux', view)).shadow, view).toBe(MODAL);
     }
-    // A toast keeps the shadow tinted with its severity colour, which Lux does not change.
-    expect((await measure(page, 'lux', 'toast')).shadow).toBe((await measure(page, 'aura', 'toast')).shadow);
+    // A toast keeps the shadow of the preset Lux came from: one layer, 4px down with 8px of blur, tinted with its severity colour.
+    const toast = (await measure(page, 'lux', 'toast')).shadow;
+    expect(toast).toMatch(/ 0px 4px 8px 0px$/);
+    expect(toast.split('px, ').length, 'one layer').toBe(1);
+    expect(toast, 'tinted, not black').not.toMatch(/^rgba\(0, 0, 0,/);
 });
 
-test('an option of a select and an item of a menu have 6px corners in Lux, where the upstream preset has 4px', async ({ page }) => {
+test('an option of a select and an item of a menu have 6px corners in Lux, where the upstream preset had 4px', async ({ page }) => {
     for (const view of ['select', 'menu'] as const) {
-        expect((await measure(page, 'aura', view)).item?.radius, `${view}, upstream`).toBe('4px');
-        expect((await measure(page, 'lux', view)).item?.radius, `${view}, Lux`).toBe('6px');
+        expect((await measure(page, 'lux', view)).item?.radius, view).toBe('6px');
     }
 });
 
-test('Lux is as tall per row as the upstream preset, and Lux Compact is 4px shorter per row', async ({ page }) => {
+test('Lux Compact is 4px shorter per row than Lux', async ({ page }) => {
     for (const view of ['select', 'menu'] as const) {
-        const aura = await measure(page, 'aura', view);
         const lux = await measure(page, 'lux', view);
         const compact = await measure(page, 'compact', view);
 
-        expect(lux.item?.height, `${view}: Lux against upstream`).toBe(aura.item?.height);
         // 2px less padding above and below.
         expect((lux.item?.height ?? 0) - (compact.item?.height ?? 0), `${view}: Lux against Lux Compact`).toBeCloseTo(4, 1);
     }

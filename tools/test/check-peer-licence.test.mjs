@@ -16,9 +16,10 @@ const at = (p) => join(repoRoot, p);
  *
  * `check:license` proves the tree installed here is clean. A consumer never installs that
  * tree — they install the published package and their package manager resolves whatever the
- * RANGE in its manifest admits. Widening `"@primeuix/themes": "^2.0.0"` would make angulux's
- * own manifest the thing that pulls commercially-licensed software onto a stranger's
- * machine, under our name, with nothing here going red.
+ * RANGE in its manifest admits. Up to angulux 22 the manifest named `"@primeuix/themes": "^2.0.0"`
+ * as an optional peer; widening it would have made angulux's own manifest the thing that pulls
+ * commercially-licensed software onto a stranger's machine. From 23 it names no PrimeTek package,
+ * and the gate keeps proving any range that comes back.
  */
 
 test('a caret stops exactly where the boundary starts, which is why ^2.0.0 is safe', () => {
@@ -66,19 +67,21 @@ test('the matcher it trusts is the one the licence guard already publishes', () 
     assert.ok(!isPrimeTekPackage('prettier'), 'deliberately narrow — a consumer package named prime-* is not theirs');
 });
 
-test('the published peer range is, right now, provably below the boundary', () => {
-    // The claim the README makes to a reader deciding whether to adopt this library. It is
-    // asserted here so that changing the manifest cannot quietly make the sentence false.
-    const manifest = JSON.parse(readFileSync(at('packages/angulux/package.json'), 'utf8'));
-    const range = manifest.peerDependencies['@primeuix/themes'];
-
-    assert.equal(staysBelow(range, FIRST_COMMERCIAL['@primeuix/themes']), true, `peer range ${range} must stay below ${FIRST_COMMERCIAL['@primeuix/themes']}`);
-    assert.equal(manifest.peerDependenciesMeta['@primeuix/themes'].optional, true, 'the README calls it an optional peer; the manifest has to agree');
+test('the published manifests name no PrimeTek package, not even an optional peer', () => {
+    // The claim the README makes to a reader deciding whether to adopt this library (spec AC-8).
+    // It is asserted here so that changing a manifest cannot quietly make the sentence false.
+    for (const path of ['packages/angulux/package.json', 'packages/angulux/src/package.json']) {
+        const manifest = JSON.parse(readFileSync(at(path), 'utf8'));
+        for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies', 'peerDependenciesMeta']) {
+            assert.deepEqual(Object.keys(manifest[field] ?? {}).filter(isPrimeTekPackage), [], `${path} → ${field}`);
+        }
+    }
 });
 
 test('the gate runs green and names every range it proved', () => {
     const out = execFileSync(process.execPath, [at('tools/check-peer-licence.mjs')], { cwd: repoRoot, encoding: 'utf8' });
 
     assert.match(out, /✓ check-peer-licence: \d+ PrimeTek range\(s\), every one provably below its commercial boundary/);
-    assert.match(out, /@primeuix\/themes = "\^2\.0\.0" < 3\.0\.0/);
+    assert.match(out, /apps\/showcase\/package\.json → dependencies\.primeicons = "7\.0\.0" < 8\.0\.0/);
+    assert.doesNotMatch(out, /@primeuix\/themes/, 'no manifest and no catalog entry names the preset package');
 });

@@ -158,7 +158,7 @@ for (const dpr of [1, 1.25, 1.5, 2]) {
     test.describe(`device pixel ratio ${dpr}`, () => {
         test.use({ deviceScaleFactor: dpr, viewport: { width: 1280, height: 900 } });
 
-        for (const preset of ['aura', 'lara', 'nora', 'material']) {
+        for (const preset of ['lux', 'compact']) {
             for (const scheme of ['light', 'dark'] as const) {
                 test(`${preset} ${scheme}: the class draws the line above a selected row exactly as the sibling :has() did`, async ({ page }) => {
                     const errors: string[] = [];
@@ -208,7 +208,7 @@ for (const dpr of [1, 1.25, 1.5, 2]) {
 }
 
 test('the class follows the selected row through selection changes and sorting', async ({ page }) => {
-    await page.goto('/table-edge?preset=aura');
+    await page.goto('/table-edge?preset=lux');
     const rows = page.locator('#d-live .p-datatable-tbody > tr');
     await expect(rows).toHaveCount(6);
     const marked = () => page.locator('#d-live .p-datatable-tbody > tr.p-datatable-row-before-selected');
@@ -248,7 +248,7 @@ test('the class follows the selected row through selection changes and sorting',
 });
 
 test('the class follows the selected row as virtual scrolling brings it into view and out again', async ({ page }) => {
-    await page.goto('/table-edge?preset=aura');
+    await page.goto('/table-edge?preset=lux');
     const scene = page.locator('#d-virtual');
     await expect(scene.locator('.p-datatable-tbody > tr').first()).toBeVisible();
     const selected = scene.locator('.p-datatable-tbody > tr.p-datatable-row-selected');
@@ -270,7 +270,7 @@ test('the class follows the selected row as virtual scrolling brings it into vie
 });
 
 test('the shipped Table stylesheet draws the line from the class and has no sibling :has()', async ({ page }) => {
-    await page.goto('/table-edge?preset=aura');
+    await page.goto('/table-edge?preset=lux');
     await expect(page.locator('#d-default .p-datatable-tbody > tr').first()).toBeVisible();
     const found = await page.evaluate(() => {
         let siblingHas = 0;

@@ -1,6 +1,6 @@
 import { Type, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection, provideZoneChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import Aura from '@primeuix/themes/aura';
+import Lux from '@anguless/angulux-themes/lux';
 import { provideAngulux } from '@anguless/angulux/config';
 import { AppComponent } from './app';
 import { Upstream221 } from './upstream-22-1';
@@ -17,25 +17,15 @@ if (path.startsWith('/upstream-zone')) {
         .then(() => import('./upstream-zone'))
         .then(({ UpstreamZone }) =>
             bootstrapApplication(UpstreamZone, {
-                providers: [provideBrowserGlobalErrorListeners(), provideZoneChangeDetection(), provideAngulux({ theme: { preset: Aura } })]
+                providers: [provideBrowserGlobalErrorListeners(), provideZoneChangeDetection(), provideAngulux({ theme: { preset: Lux } })]
             })
         )
         .catch((err) => console.error(err));
 } else if (path.startsWith('/table-edge')) {
     /* The line above a selected row (table-edge.ts), in the preset `?preset=` names, so the
        comparison in e2e/table-selected-edge.spec.ts covers every preset the themes package ships. */
-    const loadPreset = (): Promise<{ default: unknown }> => {
-        switch (new URLSearchParams(location.search).get('preset')) {
-            case 'lara':
-                return import('@primeuix/themes/lara');
-            case 'nora':
-                return import('@primeuix/themes/nora');
-            case 'material':
-                return import('@primeuix/themes/material');
-            default:
-                return import('@primeuix/themes/aura');
-        }
-    };
+    const loadPreset = (): Promise<{ default: unknown }> =>
+        new URLSearchParams(location.search).get('preset') === 'compact' ? import('@anguless/angulux-themes/lux-compact') : import('@anguless/angulux-themes/lux');
     Promise.all([loadPreset(), import('./table-edge')])
         .then(([preset, { TableEdge }]) =>
             bootstrapApplication(TableEdge, {
@@ -44,43 +34,21 @@ if (path.startsWith('/upstream-zone')) {
         )
         .catch((err) => console.error(err));
 } else if (path.startsWith('/contrast')) {
-    /* Severity colours for the contrast sweep (contrast.ts, e2e/contrast.spec.ts), in the preset
-       `?preset=` names: the stock one, the one the Theming guide prints, the one it warns against,
-       and Lux, the preset angulux ships, which has the guide's override written into its tokens. */
-    const loadPreset = (): Promise<unknown> => {
-        switch (new URLSearchParams(location.search).get('preset')) {
-            case 'accessible':
-                return import('./contrast-preset').then((m) => m.Accessible);
-            case 'primitive-shift':
-                return import('./contrast-preset').then((m) => m.PrimitiveShift);
-            case 'lux':
-                return import('@anguless/angulux-themes/lux').then((m) => m.default);
-            default:
-                return Promise.resolve(Aura);
-        }
-    };
-    Promise.all([loadPreset(), import('./contrast')])
-        .then(([preset, { Contrast }]) =>
+    /* Severity colours for the contrast sweep (contrast.ts, e2e/contrast.spec.ts), in Lux, the
+       preset angulux ships. */
+    import('./contrast')
+        .then(({ Contrast }) =>
             bootstrapApplication(Contrast, {
-                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset } })]
+                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Lux } })]
             })
         )
         .catch((err) => console.error(err));
 } else if (path.startsWith('/lux-shape') || path.startsWith('/lux-layers')) {
-    /* The shape of a preset, measured, in the preset `?preset=` names: the upstream one Lux was
-       derived from, Lux, or Lux Compact. /lux-shape is a page of ordinary UI (lux-shape.ts,
-       e2e/lux-shape.spec.ts); /lux-layers is one floating layer at a time (lux-layers.ts,
-       e2e/lux-layers.spec.ts). */
-    const loadPreset = (): Promise<unknown> => {
-        switch (new URLSearchParams(location.search).get('preset')) {
-            case 'aura':
-                return Promise.resolve(Aura);
-            case 'compact':
-                return import('@anguless/angulux-themes/lux-compact').then((m) => m.default);
-            default:
-                return import('@anguless/angulux-themes/lux').then((m) => m.default);
-        }
-    };
+    /* The shape of a preset, measured, in the preset `?preset=` names: Lux, or Lux Compact.
+       /lux-shape is a page of ordinary UI (lux-shape.ts, e2e/lux-shape.spec.ts); /lux-layers is
+       one floating layer at a time (lux-layers.ts, e2e/lux-layers.spec.ts). */
+    const loadPreset = (): Promise<unknown> =>
+        new URLSearchParams(location.search).get('preset') === 'compact' ? import('@anguless/angulux-themes/lux-compact').then((m) => m.default) : Promise.resolve(Lux);
     const loadScene = (): Promise<Type<unknown>> => (path.startsWith('/lux-layers') ? import('./lux-layers').then((m) => m.LuxLayers) : import('./lux-shape').then((m) => m.LuxShape));
     Promise.all([loadPreset(), loadScene()])
         .then(([preset, scene]) =>
@@ -94,7 +62,7 @@ if (path.startsWith('/upstream-zone')) {
     import('./overlay-race')
         .then(({ OverlayRace }) =>
             bootstrapApplication(OverlayRace, {
-                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Aura } })]
+                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Lux } })]
             })
         )
         .catch((err) => console.error(err));
@@ -103,7 +71,7 @@ if (path.startsWith('/upstream-zone')) {
     import('./menu-links')
         .then(({ MenuLinks }) =>
             bootstrapApplication(MenuLinks, {
-                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Aura } })]
+                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Lux } })]
             })
         )
         .catch((err) => console.error(err));
@@ -112,7 +80,7 @@ if (path.startsWith('/upstream-zone')) {
     import('./reported')
         .then(({ Reported }) =>
             bootstrapApplication(Reported, {
-                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Aura } })]
+                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Lux } })]
             })
         )
         .catch((err) => console.error(err));
@@ -121,7 +89,7 @@ if (path.startsWith('/upstream-zone')) {
     import('./invariants')
         .then(({ Invariants }) =>
             bootstrapApplication(Invariants, {
-                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Aura } })]
+                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Lux } })]
             })
         )
         .catch((err) => console.error(err));
@@ -130,7 +98,7 @@ if (path.startsWith('/upstream-zone')) {
     import('./reduced-motion')
         .then(({ ReducedMotion }) =>
             bootstrapApplication(ReducedMotion, {
-                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ ripple: true, theme: { preset: Aura } })]
+                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ ripple: true, theme: { preset: Lux } })]
             })
         )
         .catch((err) => console.error(err));
@@ -139,7 +107,7 @@ if (path.startsWith('/upstream-zone')) {
     import('./probes')
         .then(({ Probes }) =>
             bootstrapApplication(Probes, {
-                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Aura } })]
+                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Lux } })]
             })
         )
         .catch((err) => console.error(err));
@@ -148,7 +116,7 @@ if (path.startsWith('/upstream-zone')) {
     import('./speed')
         .then(({ Speed }) =>
             bootstrapApplication(Speed, {
-                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Aura } })]
+                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Lux } })]
             })
         )
         .catch((err) => console.error(err));
@@ -157,7 +125,7 @@ if (path.startsWith('/upstream-zone')) {
     import('./focus-trap')
         .then(({ FocusTrapPage }) =>
             bootstrapApplication(FocusTrapPage, {
-                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Aura } })]
+                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Lux } })]
             })
         )
         .catch((err) => console.error(err));
@@ -166,7 +134,7 @@ if (path.startsWith('/upstream-zone')) {
     import('./narrow')
         .then(({ Narrow }) =>
             bootstrapApplication(Narrow, {
-                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Aura } })]
+                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Lux } })]
             })
         )
         .catch((err) => console.error(err));
@@ -188,6 +156,6 @@ if (path.startsWith('/upstream-zone')) {
        would hollow out the browser gate: what needs proving is that the library is correct in
        the very mode real projects will ship it in. */
     bootstrapApplication(root, {
-        providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Aura } })]
+        providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Lux } })]
     }).catch((err) => console.error(err));
 }

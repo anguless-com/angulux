@@ -102,8 +102,8 @@ archived 2026-06-28\), which published as `@primeuix/themes 2.0.3`.
 
 Unlike its sibling packages, this one is **not** a complete copy of that release. The Lara,
 Nora and Material presets, the UMD builds and the generated token catalogue are not here.
-If you need one of those presets, `@primeuix/themes@2.0.3` is MIT and still works with
-angulux: pin it exactly, because `3.0.0` is the first commercial release.
+From angulux 23 those presets are not supported: some of their rules name the class names
+angulux 22 rendered, and nothing in angulux tests them.
 
 This package is versioned **independently of angulux**. angulux locks its major to Angular's,
 but nothing here depends on Angular, so tying these versions to an Angular release would

@@ -13,7 +13,7 @@ import { TableModule } from '@anguless/angulux/table';
  * with each rule and requires the screenshots to be identical, byte for byte, in every preset,
  * colour scheme and device pixel ratio it tries.
  *
- * main.ts bootstraps this page with the preset named by `?preset=` (aura, lara, nora, material).
+ * main.ts bootstraps this page with the preset named by `?preset=` (lux, compact).
  */
 interface Row {
     id: string;

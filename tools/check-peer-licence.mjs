@@ -8,12 +8,13 @@
  * They install ours, read its manifest, and their package manager resolves whatever the
  * RANGE in that manifest admits.
  *
- * So there is one surface no gate watched: `"@primeuix/themes": "^2.0.0"` in the published
- * peerDependencies. Today that range is correct — the boundary is `3.0.0`, and a caret on
- * `2.x` cannot reach it. But widening it to `^2 || ^3`, or bumping it the day PrimeTek ships
- * a 3.x feature someone wants, would make angulux's own manifest the thing that instructs a
- * stranger's package manager to install commercially-licensed software. Nothing here would
- * have gone red. The install would simply succeed, on their machine, under our name.
+ * So there was one surface no gate watched: `"@primeuix/themes": "^2.0.0"` in the published
+ * peerDependencies of angulux 22. That range was correct — the boundary is `3.0.0`, and a caret
+ * on `2.x` cannot reach it. But widening it to `^2 || ^3`, or bumping it the day PrimeTek ships
+ * a 3.x feature someone wants, would have made angulux's own manifest the thing that instructs
+ * a stranger's package manager to install commercially-licensed software. Nothing here would
+ * have gone red. From 23 the manifest names no PrimeTek package at all; this gate proves any
+ * range that comes back, and the showcase's icon font keeps it from watching nothing.
  *
  * WHAT IT CHECKS. Every PrimeTek package named in any workspace manifest — dependencies,
  * peerDependencies, optionalDependencies — plus the built artifact when one is present, and

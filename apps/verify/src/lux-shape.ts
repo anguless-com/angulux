@@ -18,7 +18,7 @@ import { ToggleSwitchModule } from '@anguless/angulux/toggleswitch';
  * paginator), for measuring the shape of a preset: how tall a control is, how round, how wide the
  * focus ring. e2e/lux-shape.spec.ts reads those off this page.
  *
- * `?preset=` names the preset (main.ts): the upstream one Lux was derived from, Lux, or Lux Compact.
+ * `?preset=` names the preset (main.ts): Lux, or Lux Compact with `compact`.
  * The numbers in the README of packages/angulux-themes are the ones measured here.
  */
 @Component({

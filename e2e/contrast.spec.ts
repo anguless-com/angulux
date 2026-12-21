@@ -3,23 +3,16 @@ import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { CONTRAST_ROWS } from '../apps/showcase/src/pages/contrast-rows';
 
 /**
- * Text contrast of the severity colours (WCAG 1.4.3), in the stock preset and in the override the
- * Theming guide prints.
+ * Text contrast of the severity colours (WCAG 1.4.3) in Lux, the preset angulux ships.
  *
- * The stock colours are not angulux's: they come from the upstream preset package. What is ours is
- * the page that tells a reader how to correct them, so this test holds that page to its word. The
- * override it measures (apps/verify/src/contrast-preset.ts) is the very text the guide prints:
- * apps/showcase/scripts/guide-snippets.mjs cuts it out of that file.
+ * Lux (packages/angulux-themes) moved the severity colours of the preset it was derived from to
+ * palette steps that meet AA. The Theming guide prints what it moved, step and ratio, and this test
+ * holds the guide to its word: every Lux ratio in its table is the one measured here, and no text
+ * node in Lux falls below its ratio, in either scheme, over a card or over the page.
  *
- * Lux (packages/angulux-themes) is the preset angulux ships, and it is that override written into
- * the tokens instead of layered on top. The tests at the end hold it to the same numbers, so the
- * preset and the override cannot come apart without this file saying so.
- *
- * Measured 2026-11-18. The guide used to print a shorter override, made on the primitive palette.
- * A primitive has no colour scheme, and the dark scheme uses the same palette steps as text on a
- * dark surface. So that override, while fixing light mode, took the dark success message from 5.92
- * to 3.05 over a card. The override printed now is scoped to the light scheme, and the last test
- * keeps the old one failing so the warning in the guide stays true.
+ * The left column of that table is a record. It was measured here against the upstream preset in
+ * November 2026, on angulux 22; angulux 23 no longer installs that preset, so it is not measured
+ * again. The test only holds each recorded ratio below 4.5, which is why its row is in the table.
  *
  * How a node is measured: its computed colour against the backgrounds of its ancestors, composited
  * from the page down, because several dark fills are translucent. 4.5:1 is required, 3:1 for large
@@ -28,7 +21,6 @@ import { CONTRAST_ROWS } from '../apps/showcase/src/pages/contrast-rows';
  * The page is apps/verify/src/contrast.ts.
  */
 
-type Preset = 'aura' | 'accessible' | 'primitive-shift' | 'lux';
 type Under = 'content' | 'ground';
 type Scheme = 'light' | 'dark';
 
@@ -48,9 +40,9 @@ interface Sweep {
     unreadable: string[];
 }
 
-async function sweep(page: Page, preset: Preset, under: Under, scheme: Scheme, testInfo: TestInfo): Promise<Sweep> {
+async function sweep(page: Page, under: Under, scheme: Scheme, testInfo: TestInfo): Promise<Sweep> {
     await page.emulateMedia({ colorScheme: scheme });
-    await page.goto(`/contrast?preset=${preset}&under=${under}`);
+    await page.goto(`/contrast?under=${under}`);
     await page.locator('#show-toasts').click();
     await expect(page.locator('.p-toast-message')).toHaveCount(6);
     // Wait for the enter motion to end: a toast is measured at full opacity, where it comes to rest.
@@ -128,7 +120,7 @@ async function sweep(page: Page, preset: Preset, under: Under, scheme: Scheme, t
     });
 
     // The whole table is kept as evidence, pass or fail: it is what the numbers in the guide come from.
-    writeFileSync(testInfo.outputPath(`contrast-${preset}-${scheme}-${under}.json`), JSON.stringify(result, null, 2));
+    writeFileSync(testInfo.outputPath(`contrast-lux-${scheme}-${under}.json`), JSON.stringify(result, null, 2));
 
     // A sweep that read nothing would pass every assertion below.
     expect(result.readings.length, 'text nodes read').toBeGreaterThan(60);
@@ -146,78 +138,22 @@ const find = (s: Sweep, part: string, text: string): Reading => {
     return reading;
 };
 
-test('premise: the stock light preset puts white text on six fills that fall short of 4.5:1', async ({ page }, testInfo) => {
-    const stock = await sweep(page, 'aura', 'content', 'light', testInfo);
-    const pairs = new Set(failing(stock).map((r) => `${r.fg} on ${r.bg}`));
-    // primary, success, info, warn, danger, help: the -500 step of each palette.
-    for (const fill of ['#10b981', '#22c55e', '#0ea5e9', '#f97316', '#ef4444', '#a855f7']) {
-        expect(pairs, describe(failing(stock))).toContain(`#ffffff on ${fill}`);
-    }
-});
-
-for (const scheme of ['light', 'dark'] as const) {
-    for (const under of ['content', 'ground'] as const) {
-        test(`the override the guide prints leaves no text below its ratio: ${scheme}, over the ${under}`, async ({ page }, testInfo) => {
-            const fixed = await sweep(page, 'accessible', under, scheme, testInfo);
-            expect(describe(failing(fixed))).toBe('');
-        });
-    }
-}
-
-test('every ratio in the table the guide prints is the one measured here', async ({ page }, testInfo) => {
-    for (const scheme of ['light', 'dark'] as const) {
-        // Over the content surface: where a message sits when it is inside a card, and the worse of the two in dark.
-        const stock = await sweep(page, 'aura', 'content', scheme, testInfo);
-        const fixed = await sweep(page, 'accessible', 'content', scheme, testInfo);
-        for (const row of CONTRAST_ROWS.filter((r) => r.scheme === scheme)) {
-            expect(find(stock, row.part, row.text).ratio, `${row.where}, ${scheme}, stock`).toBe(row.stockRatio);
-            expect(find(fixed, row.part, row.text).ratio, `${row.where}, ${scheme}, override`).toBe(row.overrideRatio);
-            expect(row.stockRatio, `${row.where} is in the table because it falls short`).toBeLessThan(4.5);
-        }
-    }
-});
-
-test('premise: in the stock dark preset, the info and error messages fall short over a card', async ({ page }, testInfo) => {
-    const stock = await sweep(page, 'aura', 'content', 'dark', testInfo);
-    expect(find(stock, 'p-message-text', 'info message').ratio).toBeLessThan(4.5);
-    expect(find(stock, 'p-message-text', 'error message').ratio).toBeLessThan(4.5);
-    // And nothing else does: the override has a dark block for these two alone.
-    expect([...new Set(failing(stock).map((r) => r.text.split(' ')[0]))].sort()).toEqual(['error', 'info']);
-});
-
-test('an override made on the primitive palette fixes the light fills and breaks dark mode', async ({ page }, testInfo) => {
-    // Every number here is quoted in the guide, in the paragraph that warns against this override.
-    const light = await sweep(page, 'primitive-shift', 'content', 'light', testInfo);
-    expect(find(light, 'p-button-label', 'success').ratio).toBeGreaterThanOrEqual(4.5);
-    // What it never reaches in light mode: neither of these reads a step it changes.
-    expect(find(light, 'p-message-text', 'warn message').ratio).toBe(2.85);
-    expect(find(light, 'p-togglebutton-label', 'No').ratio).toBe(4.34);
-
-    const stock = await sweep(page, 'aura', 'content', 'dark', testInfo);
-    const shifted = await sweep(page, 'primitive-shift', 'content', 'dark', testInfo);
-    // The stock success message passes, so the first of these is a failure the override introduces.
-    expect(find(stock, 'p-message-text', 'success message').ratio).toBe(5.92);
-    expect(find(shifted, 'p-message-text', 'success message').ratio).toBe(3.05);
-    expect(find(stock, 'p-message-text', 'error message').ratio).toBe(3.98);
-    expect(find(shifted, 'p-message-text', 'error message').ratio).toBe(3.26);
-});
-
 for (const scheme of ['light', 'dark'] as const) {
     for (const under of ['content', 'ground'] as const) {
         test(`Lux leaves no text below its ratio: ${scheme}, over the ${under}`, async ({ page }, testInfo) => {
-            const lux = await sweep(page, 'lux', under, scheme, testInfo);
+            const lux = await sweep(page, under, scheme, testInfo);
             expect(describe(failing(lux))).toBe('');
         });
     }
 }
 
-test('Lux measures exactly what the override the guide prints measures', async ({ page }, testInfo) => {
+test('every Lux ratio in the table the guide prints is the one measured here', async ({ page }, testInfo) => {
     for (const scheme of ['light', 'dark'] as const) {
-        for (const under of ['content', 'ground'] as const) {
-            const fixed = await sweep(page, 'accessible', under, scheme, testInfo);
-            const lux = await sweep(page, 'lux', under, scheme, testInfo);
-            // Every text node, not only the rows of the table: a token Lux changed and the override did not would show here.
-            expect(lux.readings, `${scheme}, over the ${under}`).toEqual(fixed.readings);
+        // Over the content surface: where a message sits when it is inside a card, and the worse of the two in dark.
+        const lux = await sweep(page, 'content', scheme, testInfo);
+        for (const row of CONTRAST_ROWS.filter((r) => r.scheme === scheme)) {
+            expect(find(lux, row.part, row.text).ratio, `${row.where}, ${scheme}, Lux`).toBe(row.luxRatio);
+            expect(row.upstreamRatio, `${row.where} is in the table because the upstream preset fell short`).toBeLessThan(4.5);
         }
     }
 });

@@ -153,8 +153,9 @@ suggests.
 A promotion is complete when:
 
 1. the module moves from `attic/<name>/` to `src/<name>/`;
-2. selectors are renamed to the `agl-*` / `agl*` convention (`p-*` **CSS class names stay**
-   — see [NOTICE](NOTICE) for why that distinction exists);
+2. every name is renamed to the `agl` convention: selectors, CSS classes, `data-` attributes,
+   theme variables and pass-through keys. After the move, `node tools/rename-23/apply.mjs`
+   renames them through the map, and `check:names` refuses a PrimeNG name left behind;
 3. `npm run check` is green, including `check:scope` — promoting a module changes the
    warranted closure, so the closure file is regenerated with
    `node tools/scope/gen-closure.mjs` and the diff is part of your pull request;

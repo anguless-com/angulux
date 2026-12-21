@@ -10,16 +10,17 @@ import { expect, test, type Page } from '@playwright/test';
  * packages/angulux-themes and on the Theming guide. This file is what those numbers are read from,
  * so a token changed without the prose changing turns the browser gate red.
  *
- * The first test is the premise: the upstream preset, on the same page, gives the numbers Lux is
- * described as differing from. Without it, "Lux is rounder" would pass on a page where nothing
- * rendered the way the reader's application does.
+ * Up to angulux 22 the first test was a premise measured on the upstream preset, on the same page:
+ * 6px fields and buttons, 4px checkboxes, a 1px focus ring, a card with two offset shadows, and
+ * heights Lux matched exactly. angulux 23 no longer installs that preset, so what Lux keeps from it,
+ * its density, is now stated as the padding the two share.
  *
  * HEIGHTS ARE COMPARED, NEVER STATED. The first version of this file required a field to be 36px
  * tall and passed on macOS. On the Linux runner the same field is 37px and a table row 49px
  * instead of 50px: a control's height is its padding plus one line of text, and the height of a
- * line is the font's, which is the platform's. What a preset decides is the padding, so the tests
- * compare two presets on the same page in the same browser. Radii and the focus ring are tokens
- * with no font in them, and those are stated in pixels.
+ * line is the font's, which is the platform's. What a preset decides is the padding, so padding is
+ * stated in pixels and heights are compared between two presets on the same page in the same
+ * browser. Radii and the focus ring are tokens with no font in them, and those are stated too.
  *
  * NOT COVERED HERE: anything that floats (a dialog, the list of a select, a menu) is not on this
  * page. e2e/lux-layers.spec.ts opens those one at a time. Nor is the dark scheme, whose shape tokens
@@ -41,9 +42,13 @@ interface Shape {
     checkboxRadius: string;
     fontSize: string;
     focusRing: string;
+    /** Top, right, bottom and left. */
+    fieldPadding: string;
+    buttonPadding: string;
+    cellPadding: string;
 }
 
-async function measure(page: Page, preset: 'aura' | 'lux' | 'compact'): Promise<Shape> {
+async function measure(page: Page, preset: 'lux' | 'compact'): Promise<Shape> {
     await page.goto(`/lux-shape?preset=${preset}`);
     await expect(page.locator('.p-datatable tbody tr')).toHaveCount(5);
 
@@ -64,6 +69,10 @@ async function measure(page: Page, preset: 'aura' | 'lux' | 'compact'): Promise<
         };
         const height = (selector: string): number => Math.round(el(selector).getBoundingClientRect().height * 10) / 10;
         const style = (selector: string): CSSStyleDeclaration => getComputedStyle(el(selector));
+        const padding = (selector: string): string => {
+            const s = style(selector);
+            return `${s.paddingTop} ${s.paddingRight} ${s.paddingBottom} ${s.paddingLeft}`;
+        };
 
         return {
             button: height('#probe-button button'),
@@ -77,30 +86,15 @@ async function measure(page: Page, preset: 'aura' | 'lux' | 'compact'): Promise<
             messageRadius: style('.p-message').borderRadius,
             checkboxRadius: style('.p-checkbox-box').borderRadius,
             fontSize: style('#name').fontSize,
-            focusRing: style('#probe-button button').outlineWidth
+            focusRing: style('#probe-button button').outlineWidth,
+            fieldPadding: padding('#name'),
+            buttonPadding: padding('#probe-button button'),
+            cellPadding: padding('.p-datatable tbody td')
         };
     });
 }
 
-test('premise: the upstream preset has 6px fields, a 1px focus ring and a card that casts a shadow', async ({ page }) => {
-    const aura = await measure(page, 'aura');
-
-    expect(aura.fieldRadius).toBe('6px');
-    expect(aura.buttonRadius).toBe('6px');
-    expect(aura.messageRadius).toBe('6px');
-    expect(aura.checkboxRadius).toBe('4px');
-    expect(aura.focusRing).toBe('1px');
-    // Two offset shadows. Lux replaces them with one that has no offset and no blur, i.e. a border.
-    expect(aura.cardShadow.split('rgba').length - 1).toBe(2);
-    // A control is one line of text and its padding: taller than the 16px line, well short of two.
-    for (const height of [aura.button, aura.input, aura.select]) {
-        expect(height).toBeGreaterThan(30);
-        expect(height).toBeLessThan(44);
-    }
-});
-
-test('Lux is rounder and has a 2px focus ring, and is exactly as tall as the preset it came from', async ({ page }) => {
-    const aura = await measure(page, 'aura');
+test('Lux is rounder and has a 2px focus ring, and keeps the density of the preset it came from', async ({ page }) => {
     const lux = await measure(page, 'lux');
 
     expect(lux.fieldRadius).toBe('8px');
@@ -111,8 +105,13 @@ test('Lux is rounder and has a 2px focus ring, and is exactly as tall as the pre
     expect(lux.focusRing).toBe('2px');
     // A 1px line all round, drawn as a shadow: no offset, no blur, 1px of spread.
     expect(lux.cardShadow).toMatch(/0px 0px 0px 1px$/);
-    // Density is unchanged: an application that moves to Lux keeps its layout.
-    expect([lux.button, lux.input, lux.select, lux.row]).toEqual([aura.button, aura.input, aura.select, aura.row]);
+    // Density is the upstream preset's: 8px above and below a field or a button, 12px above and below a table cell.
+    expect([lux.fieldPadding, lux.buttonPadding, lux.cellPadding]).toEqual(['8px 12px 8px 12px', '8px 12px 8px 12px', '12px 16px 12px 16px']);
+    // A control is one line of text and its padding: taller than the 16px line, well short of two.
+    for (const height of [lux.button, lux.input, lux.select]) {
+        expect(height).toBeGreaterThan(30);
+        expect(height).toBeLessThan(44);
+    }
     expect(lux.fontSize).toBe('16px');
 });
 
@@ -127,6 +126,6 @@ test('Lux Compact makes a control 4px shorter and a table row 8px shorter than L
     expect(lux.row - compact.row).toBeCloseTo(8, 1);
 
     // Everything that is not a height is Lux's, read off the same page.
-    const withoutHeights = (shape: Shape): Shape => ({ ...shape, button: 0, input: 0, select: 0, row: 0 });
+    const withoutHeights = (shape: Shape): Shape => ({ ...shape, button: 0, input: 0, select: 0, row: 0, fieldPadding: '', buttonPadding: '', cellPadding: '' });
     expect(withoutHeights(compact)).toEqual(withoutHeights(lux));
 });

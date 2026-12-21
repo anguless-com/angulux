@@ -74,8 +74,8 @@ import { CONTRAST_ROWS } from './contrast-rows';
                     and two more colours fall short: they are the last two rows below.
                 </p>
                 <p class="mt-3 text-[15px] text-muted">
-                    The table is what Lux changes. The left column is the upstream value, the right column is the value Lux carries. If you use Lux, you have the right column
-                    already, and the override further down is not for you.
+                    The table is what Lux changes. The left column is the value of the preset Lux was derived from, measured on angulux 22; the right column is the value Lux
+                    carries, measured in a browser on every build of this library.
                 </p>
                 <div class="thin-scroll mt-4 overflow-x-auto rounded-xl border border-line">
                     <table class="w-full border-collapse text-[13px]">
@@ -93,9 +93,9 @@ import { CONTRAST_ROWS } from './contrast-rows';
                                     <td class="px-3 py-2 align-top text-ink">{{ row.where }}</td>
                                     <td class="px-3 py-2 align-top text-muted">{{ row.scheme }}</td>
                                     <td class="whitespace-nowrap px-3 py-2 align-top font-mono text-muted">
-                                        {{ row.stock }} — <span class="text-caution">{{ row.stockRatio.toFixed(2) }}:1</span>
+                                        {{ row.upstream }} — <span class="text-caution">{{ row.upstreamRatio.toFixed(2) }}:1</span>
                                     </td>
-                                    <td class="whitespace-nowrap px-3 py-2 align-top font-mono text-muted">{{ row.override }} — {{ row.overrideRatio.toFixed(2) }}:1</td>
+                                    <td class="whitespace-nowrap px-3 py-2 align-top font-mono text-muted">{{ row.lux }} — {{ row.luxRatio.toFixed(2) }}:1</td>
                                 </tr>
                             }
                         </tbody>
@@ -108,24 +108,10 @@ import { CONTRAST_ROWS } from './contrast-rows';
                     <strong class="font-medium text-ink">one step darker is not enough for four of the six</strong>: at <code class="code-chip">-600</code>, green still measures
                     3.30 and sky 4.10. Only danger and help clear AA there.
                 </p>
-                <p class="mb-4 mt-3 text-sm text-muted">
-                    <strong class="font-medium text-ink">If you stay on Aura</strong>, <code class="code-chip">definePreset</code> reaches all of these without forking anything.
-                    The override below produces the right-hand column on top of Aura. It is measured in a browser on every build of this library, next to Lux, and the two are
-                    required to give the same ratio for every text node: the code is cut out of the file that test runs, not typed onto this page.
-                </p>
-                <agl-code-block [lines]="snippet('contrast')" [palette]="palette()" label="app.config.ts" />
-                <p class="mt-4 text-sm text-muted">
-                    <strong class="font-medium text-ink">Keep it scoped to the light scheme.</strong> The shorter way is to darken the palette steps themselves, under
-                    <code class="code-chip">primitive</code>, and until November 2026 this page printed exactly that. It was wrong. A primitive has no colour scheme, and the dark
-                    scheme uses those same steps as text on a dark surface: measured over a card, that override took the dark success message from 5.92 to 3.05 and the dark error
-                    message from 3.98 to 3.26. It also left the light warning message at 2.85 and the toggle label at 4.34, because neither reads a step it changed. If you copied
-                    it, replace it with the one above.
-                </p>
                 <p class="mt-3 text-sm text-muted">
-                    What this costs you, in Lux and in the override alike, and what it does not cover. The primary colour in light mode is two steps darker than Aura's
-                    everywhere it is read, focus rings and checked boxes included. The tokens name palette steps, not ratios: if you swap the primary palette for a brand
-                    colour, step 700 of your palette is a different colour and has to be measured again. Anything that extends Aura rather than Lux starts from Aura's colours.
-                    And the measurement reads resting text only — hover, focus and disabled states are not in it, nor are icons.
+                    What this costs you, and what it does not cover. The primary colour in light mode is two steps darker than Aura's everywhere it is read, focus rings and
+                    checked boxes included. The tokens name palette steps, not ratios: if you swap the primary palette for a brand colour, step 700 of your palette is a
+                    different colour and has to be measured again. And the measurement reads resting text only — hover, focus and disabled states are not in it, nor are icons.
                 </p>
 
                 <h2 class="mt-12 scroll-mt-20 text-xl font-semibold tracking-tight" id="dark">Dark mode</h2>
@@ -151,7 +137,7 @@ import { CONTRAST_ROWS } from './contrast-rows';
                 <h2 class="mt-12 scroll-mt-20 text-xl font-semibold tracking-tight" id="unstyled">Running without a preset</h2>
                 <p class="mb-4 mt-1 text-sm text-muted">
                     Supported, and not a degraded mode by accident — it is what makes a preset package genuinely optional. Structure, behaviour, accessibility and the
-                    <code class="code-chip">p-*</code> class names are all still there; the colours are not.
+                    <code class="code-chip">agl-*</code> class names are all still there; the colours are not.
                 </p>
                 <agl-code-block [lines]="snippet('unstyled')" [palette]="palette()" label="app.config.ts" />
 
@@ -160,29 +146,15 @@ import { CONTRAST_ROWS } from './contrast-rows';
                      grant ends. Saying less than this would be the dishonest option: a reader can check
                      the registry in one command. check:names allows brand PROSE here and nothing else. -->
                 <p class="mt-3 text-[15px] text-muted">
-                    Lux is MIT and is published by this project, so an application that uses it has no PrimeTek package to pin. This section is for the other case: you want
-                    Lara, Nora or Material, which angulux does not ship, or you are already on Aura and are staying there.
-                </p>
-                <p class="mt-3 text-[15px] text-muted">
-                    <code class="code-chip">&#64;primeuix/themes</code> is MIT through <code class="code-chip">2.0.3</code>, and
-                    <code class="code-chip">3.0.0</code> is the first commercial release. That release exists and is what the registry serves as
-                    <code class="code-chip">latest</code>, so the MIT line is <strong class="font-medium text-ink">closed rather than paused</strong>. angulux declares the
-                    package as an <strong class="font-medium text-ink">optional</strong> peer ranged <code class="code-chip">^2.0.0</code>, and installing angulux alone pulls in
-                    zero PrimeTek packages.
+                    Lux is MIT and is published by this project. From 23.0.0 angulux declares no PrimeTek package, not even an optional peer, so an application that installs
+                    angulux and its themes has none in its tree. The presets of <code class="code-chip">&#64;primeuix/themes</code> — Aura, Lara, Nora and Material — are not
+                    supported on 23: some of their rules name the class names angulux 22 rendered, and nothing here tests them. That package is MIT through
+                    <code class="code-chip">2.0.3</code>, and <code class="code-chip">3.0.0</code> is its first commercial release.
                 </p>
                 <!-- prime-names:end -->
-                <p class="mt-3 text-[15px] text-muted">
-                    Be clear about what that range buys you, though — it is a <em>warning</em>, not a lock. Installing a version above it still succeeds and only prints a
-                    resolution warning naming the range it broke. If the boundary matters to your legal review, pin it exactly and run a licence check in your own build rather
-                    than trusting ours.
-                </p>
-                <div class="mt-4">
-                    <agl-code-block [lines]="snippet('pin')" [palette]="palette()" label="terminal" />
-                </div>
                 <!-- prime-names:attribution — the way to the migration page (spec group B): its title and address name the project it is about. -->
                 <p class="mt-4 text-sm text-muted">
-                    What this means in practice: that package will not receive new MIT releases, so with one of its presets you are choosing to sit on a version that is finished
-                    rather than one that is maintained. Lux is maintained here, and it is one preset, not four. That is a real cost either way, and it is the honest reason to read
+                    What this means in practice: Lux is maintained here, and it is one preset family, not four. That is a real cost, and it is the honest reason to read
                     <a class="text-brand hover:underline" href="primeng-21-to-angular-22">the migration page</a> before adopting anything here — it names the alternatives,
                     including the ones that are not angulux.
                 </p>
