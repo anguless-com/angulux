@@ -39,7 +39,7 @@ import { tmpdir } from 'node:os';
 import { resolve, dirname, join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { brandProblems } from './publishable-lib.mjs';
+import { brandProblems, ngUpdateProblems } from './publishable-lib.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -49,7 +49,8 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
  * publish from their own root.
  */
 const PUBLISHABLE = [
-    { name: '@anguless/angulux', dir: 'packages/angulux/dist' },
+    // `ngUpdate`: the package must carry its `ng update` migration (rule 8).
+    { name: '@anguless/angulux', dir: 'packages/angulux/dist', ngUpdate: true },
     { name: '@anguless/angulux-styled', dir: 'packages/angulux-styled' },
     { name: '@anguless/angulux-utils', dir: 'packages/angulux-utils' },
     { name: '@anguless/angulux-styles', dir: 'packages/angulux-styles' },
@@ -104,7 +105,7 @@ function listTarball(tarball) {
 }
 
 try {
-    for (const { name, dir, zeroDeps, keywordsMayNamePrime } of PUBLISHABLE) {
+    for (const { name, dir, zeroDeps, keywordsMayNamePrime, ngUpdate } of PUBLISHABLE) {
         const abs = resolve(repoRoot, dir);
 
         if (!existsSync(abs)) {
@@ -215,6 +216,13 @@ try {
         //    npm search, and PrimeTek as author made the fork packages read as PrimeTek's own.
         //    The copyright stays in LICENSE (rule 2); the rule itself is in publishable-lib.mjs.
         for (const problem of brandProblems(pkg, { keywordsMayNamePrime })) {
+            problems.push([name, problem]);
+        }
+
+        // 8. The migration `ng update` runs. The CLI reads the collection the manifest names and
+        //    loads its factory from the INSTALLED package, so a file the build left out is an
+        //    upgrade that moves the version and renames nothing. The rule is in publishable-lib.mjs.
+        for (const problem of ngUpdateProblems(pkg, entries, (member) => readFromTarball(tarball, member), { required: ngUpdate })) {
             problems.push([name, problem]);
         }
 

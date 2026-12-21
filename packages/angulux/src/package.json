@@ -16,6 +16,13 @@
     "publishConfig": {
         "access": "public"
     },
+    "ng-update": {
+        "migrations": "./schematics/ng-update/migration-collection.json",
+        "packageGroup": {
+            "@anguless/angulux": "workspace:*",
+            "@anguless/angulux-themes": "workspace:^"
+        }
+    },
     "peerDependencies": {
         "@angular/common": "catalog:angular22",
         "@angular/core": "catalog:angular22",

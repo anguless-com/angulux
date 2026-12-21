@@ -32,6 +32,10 @@
  *    is made). Without it every app that imports TableModule carries Button, Checkbox,
  *    RadioButton, Badge and the filter icons, 71 kB for a bare table.
  *
+ * 5. Put the `ng update` migration into the package when its manifest names one
+ *    (`ng-update-files.mjs` says what is copied where), and resolve the `workspace:` ranges of
+ *    its `packageGroup` like a dependency's.
+ *
  * Usage: PKG_DIR=packages/angulux INPUT_DIR=src/ OUTPUT_DIR=dist/ node tools/build/postbuild.mjs
  */
 
@@ -39,6 +43,7 @@ import fs from 'fs-extra';
 import path from 'path';
 import { resolvePath } from './build-helper.mjs';
 import { trimInjectors } from './trim-injector-imports.mjs';
+import { NG_UPDATE_FILES, resolvePackageGroup } from './ng-update-files.mjs';
 
 const { __root, __workspace, OUTPUT_PATH } = resolvePath(import.meta.url);
 
@@ -201,6 +206,13 @@ for (const field of DEP_FIELDS) {
     }
 }
 
+if (pkg['ng-update']) {
+    const { group, unresolved: left } = resolvePackageGroup(pkg['ng-update'].packageGroup, resolveWorkspaceSpec);
+    pkg['ng-update'].packageGroup = group;
+    unresolved.push(...left.map((u) => `ng-update.${u}`));
+    for (const [name, range] of Object.entries(Array.isArray(group) ? {} : group)) resolved.push(`ng-update.packageGroup.${name}: ${range}`);
+}
+
 if (unresolved.length) {
     console.error('\n✗ postbuild: could not resolve pnpm protocols in the artifact package.json\n');
     for (const u of unresolved) console.error(`   ${u}`);
@@ -223,6 +235,24 @@ if (leftover) {
 
 console.log(`✓ postbuild: artifact package.json is free of pnpm protocols (${resolved.length} resolved)`);
 for (const r of resolved) console.log(`    ${r}`);
+
+// ── The ng update migration ───────────────────────────────────────────────────
+if (pkg['ng-update']) {
+    for (const [from, to] of NG_UPDATE_FILES) {
+        const source = path.resolve(__workspace, from);
+        if (!fs.existsSync(source)) {
+            console.error(`✗ postbuild: the manifest names an ng update migration, and ${from} is missing.`);
+            process.exit(1);
+        }
+        fs.copySync(source, path.join(OUTPUT_PATH, to));
+    }
+    const collection = path.join(OUTPUT_PATH, pkg['ng-update'].migrations);
+    if (!fs.existsSync(collection)) {
+        console.error(`✗ postbuild: ng-update.migrations names ${pkg['ng-update'].migrations}, and the copy put nothing there.`);
+        process.exit(1);
+    }
+    console.log(`✓ postbuild: copied the ng update migration (${NG_UPDATE_FILES.length} files) to ${path.join(OUTPUT_PATH, 'schematics')}`);
+}
 
 /* ── Publish traps: metadata mistakes that git cannot undo ─────────────────────
    Once a version is published, that version belongs to the registry forever, even after

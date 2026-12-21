@@ -935,7 +935,7 @@ export function rewriteAppFile(fileName, text, map, { ts, cssVariables = true } 
 
 /**
  * Whether the theme options of an app set the prefix of the theme variables to the map's (`options: { prefix: 'p' }`,
- * as PrimeNG's theming docs show). Its variables then stay `--p-*` in 23 (spec AC-9), so a migration keeps the ones
+ * as the upstream theming docs show). Its variables then stay `--p-*` in 23 (spec AC-9), so a migration keeps the ones
  * its stylesheets read: pass `cssVariables: false`.
  */
 export function setsThemePrefix(text, map, { ts, fileName = 'source.ts' } = {}) {

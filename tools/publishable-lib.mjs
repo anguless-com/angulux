@@ -1,5 +1,8 @@
 /**
- * The pure half of check-publishable's brand rule: what a manifest may say about PrimeNG.
+ * The pure halves of two check-publishable rules: what a manifest may say about PrimeNG, and
+ * whether the `ng update` migration a package names is in its tarball (`ngUpdateProblems`).
+ *
+ * The brand rule:
  *
  * A package the library ships under the angulux name carries no keyword that names a PrimeTek
  * product and does not name PrimeTek as its author. npm search and the package page read both
@@ -45,5 +48,60 @@ export function brandProblems(pkg, { keywordsMayNamePrime = false } = {}) {
         problems.push(`author is "${author}": the copyright stays in LICENSE, the package is published by Anguless`);
     }
 
+    return problems;
+}
+
+/** A path the factory loads, relative to it: `require('../x')` or `import('../x')`. */
+const LOADS = /\b(?:require|import)\(\s*'(\.{1,2}\/[^']+)'\s*\)/g;
+
+/** `dir/../x` → `x`, for paths inside the tarball. */
+function normalise(path) {
+    const parts = [];
+    for (const part of path.split('/')) {
+        if (part === '..') parts.pop();
+        else if (part !== '.' && part !== '') parts.push(part);
+    }
+    return parts.join('/');
+}
+
+/**
+ * Every problem of a package's `ng update` migration, read off the tarball: the collection
+ * `ng-update.migrations` names, each factory it names, every file a factory loads by a relative
+ * path, and a `packageGroup` an install can resolve. `entries` are the tarball's paths
+ * (`package/...`); `read(path)` returns the text of one. `required` is for a package that must
+ * carry a migration. Empty when clean.
+ */
+export function ngUpdateProblems(pkg, entries, read, { required = false } = {}) {
+    const field = pkg['ng-update'];
+    if (!field) return required ? ['no ng-update field: `ng update` would move the version and run no migration'] : [];
+
+    const problems = [];
+    const has = (path) => entries.includes(`package/${path}`);
+    const group = field.packageGroup;
+    if (Array.isArray(group)) {
+        problems.push("ng-update.packageGroup is an array: the CLI moves every member to this package's version");
+    } else {
+        for (const [name, range] of Object.entries(group ?? {})) {
+            if (typeof range !== 'string' || !range || /^(workspace|catalog):/.test(range)) problems.push(`ng-update.packageGroup.${name} = "${range}": not a range an install can resolve`);
+        }
+    }
+
+    const collection = normalise(String(field.migrations ?? ''));
+    if (!has(collection)) return [...problems, `ng-update.migrations names ${collection || 'nothing'}, which is NOT in the tarball`];
+
+    const dir = collection.split('/').slice(0, -1).join('/');
+    const schematics = JSON.parse(read(`package/${collection}`)).schematics ?? {};
+    for (const [id, schematic] of Object.entries(schematics)) {
+        const factory = normalise(`${dir}/${String(schematic.factory ?? '').split('#')[0]}`);
+        if (!has(factory)) {
+            problems.push(`migration ${id}: its factory ${factory} is NOT in the tarball`);
+            continue;
+        }
+        const factoryDir = factory.split('/').slice(0, -1).join('/');
+        for (const [, relative] of read(`package/${factory}`).matchAll(LOADS)) {
+            const loaded = normalise(`${factoryDir}/${relative}`);
+            if (!has(loaded)) problems.push(`migration ${id}: ${factory} loads ${relative}, and ${loaded} is NOT in the tarball`);
+        }
+    }
     return problems;
 }
