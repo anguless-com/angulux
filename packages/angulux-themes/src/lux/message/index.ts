@@ -18,13 +18,13 @@ export const content: MessageTokenSections.Content = {
 };
 
 export const text: MessageTokenSections.Text = {
-    fontSize: '1rem',
+    fontSize: '0.875rem',
     fontWeight: '500',
     sm: {
-        fontSize: '0.875rem'
+        fontSize: '0.8125rem'
     },
     lg: {
-        fontSize: '1.125rem'
+        fontSize: '1rem'
     }
 };
 

@@ -1,17 +1,17 @@
 import type { CheckboxDesignTokens, CheckboxTokenSections } from '@anguless/angulux-themes/types/checkbox';
 
 export const root: CheckboxTokenSections.Root = {
-    borderRadius: '5px',
-    width: '1.25rem',
-    height: '1.25rem',
+    borderRadius: '{border.radius.sm}',
+    width: '1.125rem',
+    height: '1.125rem',
     background: '{form.field.background}',
     checkedBackground: '{primary.color}',
     checkedHoverBackground: '{primary.hover.color}',
     disabledBackground: '{form.field.disabled.background}',
     filledBackground: '{form.field.filled.background}',
-    borderColor: '{form.field.border.color}',
-    hoverBorderColor: '{form.field.hover.border.color}',
-    focusBorderColor: '{form.field.border.color}',
+    borderColor: '{form.field.hover.border.color}',
+    hoverBorderColor: '{text.muted.color}',
+    focusBorderColor: '{form.field.hover.border.color}',
     checkedBorderColor: '{primary.color}',
     checkedHoverBorderColor: '{primary.hover.color}',
     checkedFocusBorderColor: '{primary.color}',

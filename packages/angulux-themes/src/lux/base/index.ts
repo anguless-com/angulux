@@ -34,7 +34,7 @@ export const primitive: LuxBaseTokenSections.Primitive = {
 };
 
 export const semantic: LuxBaseTokenSections.Semantic = {
-    transitionDuration: '0.2s',
+    transitionDuration: '0.15s',
     focusRing: {
         width: '2px',
         style: 'solid',
@@ -59,25 +59,26 @@ export const semantic: LuxBaseTokenSections.Semantic = {
         950: '{emerald.950}'
     },
     formField: {
+        fontSize: '0.875rem',
         paddingX: '0.75rem',
         paddingY: '0.5rem',
         sm: {
-            fontSize: '0.875rem',
+            fontSize: '0.8125rem',
             paddingX: '0.625rem',
             paddingY: '0.375rem'
         },
         lg: {
-            fontSize: '1.125rem',
+            fontSize: '1rem',
             paddingX: '0.875rem',
             paddingY: '0.625rem'
         },
-        borderRadius: '{border.radius.lg}',
+        borderRadius: '{border.radius.md}',
         focusRing: {
             width: '0',
             style: 'none',
             color: 'transparent',
             offset: '0',
-            shadow: 'none'
+            shadow: '0 0 0 3px color-mix(in srgb, {primary.color}, transparent 80%)'
         },
         transitionDuration: '{transition.duration}'
     },
@@ -85,15 +86,15 @@ export const semantic: LuxBaseTokenSections.Semantic = {
         padding: '0.25rem 0.25rem',
         gap: '2px',
         header: {
-            padding: '0.5rem 1rem 0.25rem 1rem'
+            padding: '0.5rem 0.5rem 0.25rem 0.5rem'
         },
         option: {
-            padding: '0.5rem 0.75rem',
-            borderRadius: '{border.radius.md}'
+            padding: '0.375rem 0.5rem',
+            borderRadius: '{border.radius.sm}'
         },
         optionGroup: {
-            padding: '0.5rem 0.75rem',
-            fontWeight: '600'
+            padding: '0.375rem 0.5rem',
+            fontWeight: '500'
         }
     },
     content: {
@@ -108,13 +109,13 @@ export const semantic: LuxBaseTokenSections.Semantic = {
             gap: '2px'
         },
         item: {
-            padding: '0.5rem 0.75rem',
-            borderRadius: '{border.radius.md}',
+            padding: '0.5625rem 0.5rem',
+            borderRadius: '{border.radius.sm}',
             gap: '0.5rem'
         },
         submenuLabel: {
-            padding: '0.5rem 0.75rem',
-            fontWeight: '600'
+            padding: '0.375rem 0.5rem',
+            fontWeight: '500'
         },
         submenuIcon: {
             size: '0.875rem'
@@ -122,16 +123,16 @@ export const semantic: LuxBaseTokenSections.Semantic = {
     },
     overlay: {
         select: {
-            borderRadius: '{border.radius.lg}',
+            borderRadius: '{border.radius.md}',
             shadow: '0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px rgba(0, 0, 0, 0.08)'
         },
         popover: {
-            borderRadius: '{border.radius.lg}',
+            borderRadius: '{border.radius.md}',
             padding: '0.75rem',
             shadow: '0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px rgba(0, 0, 0, 0.08)'
         },
         modal: {
-            borderRadius: '1rem',
+            borderRadius: '{border.radius.xl}',
             padding: '1.25rem',
             shadow: '0 2px 4px rgba(0, 0, 0, 0.06), 0 16px 40px rgba(0, 0, 0, 0.14)'
         },
@@ -173,15 +174,15 @@ export const semantic: LuxBaseTokenSections.Semantic = {
             },
             formField: {
                 background: '{surface.0}',
-                disabledBackground: '{surface.200}',
+                disabledBackground: '{surface.100}',
                 filledBackground: '{surface.50}',
                 filledHoverBackground: '{surface.50}',
                 filledFocusBackground: '{surface.50}',
-                borderColor: '{surface.300}',
-                hoverBorderColor: '{surface.400}',
+                borderColor: 'color-mix(in srgb, {surface.950}, transparent 86%)',
+                hoverBorderColor: 'color-mix(in srgb, {surface.950}, transparent 72%)',
                 focusBorderColor: '{primary.color}',
                 invalidBorderColor: '{red.400}',
-                color: '{surface.700}',
+                color: '{surface.900}',
                 disabledColor: '{surface.500}',
                 placeholderColor: '{surface.500}',
                 invalidPlaceholderColor: '{red.600}',
@@ -190,35 +191,35 @@ export const semantic: LuxBaseTokenSections.Semantic = {
                 floatLabelActiveColor: '{surface.500}',
                 floatLabelInvalidColor: '{form.field.invalid.placeholder.color}',
                 iconColor: '{surface.400}',
-                shadow: '0 0 #0000, 0 0 #0000, 0 1px 2px 0 rgba(18, 18, 23, 0.05)'
+                shadow: '0 0 #0000'
             },
             text: {
-                color: '{surface.700}',
-                hoverColor: '{surface.800}',
+                color: '{surface.900}',
+                hoverColor: '{surface.950}',
                 mutedColor: '{surface.500}',
                 hoverMutedColor: '{surface.600}'
             },
             content: {
                 background: '{surface.0}',
                 hoverBackground: '{surface.100}',
-                borderColor: '{surface.200}',
+                borderColor: 'color-mix(in srgb, {surface.950}, transparent 91%)',
                 color: '{text.color}',
                 hoverColor: '{text.hover.color}'
             },
             overlay: {
                 select: {
                     background: '{surface.0}',
-                    borderColor: '{surface.200}',
+                    borderColor: '{content.border.color}',
                     color: '{text.color}'
                 },
                 popover: {
                     background: '{surface.0}',
-                    borderColor: '{surface.200}',
+                    borderColor: '{content.border.color}',
                     color: '{text.color}'
                 },
                 modal: {
                     background: '{surface.0}',
-                    borderColor: '{surface.200}',
+                    borderColor: '{content.border.color}',
                     color: '{text.color}'
                 }
             },
@@ -302,8 +303,8 @@ export const semantic: LuxBaseTokenSections.Semantic = {
                 filledBackground: '{surface.800}',
                 filledHoverBackground: '{surface.800}',
                 filledFocusBackground: '{surface.800}',
-                borderColor: '{surface.600}',
-                hoverBorderColor: '{surface.500}',
+                borderColor: 'color-mix(in srgb, {surface.0}, transparent 86%)',
+                hoverBorderColor: 'color-mix(in srgb, {surface.0}, transparent 74%)',
                 focusBorderColor: '{primary.color}',
                 invalidBorderColor: '{red.300}',
                 color: '{surface.0}',
@@ -315,7 +316,7 @@ export const semantic: LuxBaseTokenSections.Semantic = {
                 floatLabelActiveColor: '{surface.400}',
                 floatLabelInvalidColor: '{form.field.invalid.placeholder.color}',
                 iconColor: '{surface.400}',
-                shadow: '0 0 #0000, 0 0 #0000, 0 1px 2px 0 rgba(18, 18, 23, 0.05)'
+                shadow: '0 0 #0000'
             },
             text: {
                 color: '{surface.0}',
@@ -326,24 +327,24 @@ export const semantic: LuxBaseTokenSections.Semantic = {
             content: {
                 background: '{surface.900}',
                 hoverBackground: '{surface.800}',
-                borderColor: '{surface.700}',
+                borderColor: 'color-mix(in srgb, {surface.0}, transparent 90%)',
                 color: '{text.color}',
                 hoverColor: '{text.hover.color}'
             },
             overlay: {
                 select: {
                     background: '{surface.900}',
-                    borderColor: '{surface.700}',
+                    borderColor: '{content.border.color}',
                     color: '{text.color}'
                 },
                 popover: {
                     background: '{surface.900}',
-                    borderColor: '{surface.700}',
+                    borderColor: '{content.border.color}',
                     color: '{text.color}'
                 },
                 modal: {
                     background: '{surface.900}',
-                    borderColor: '{surface.700}',
+                    borderColor: '{content.border.color}',
                     color: '{text.color}'
                 }
             },

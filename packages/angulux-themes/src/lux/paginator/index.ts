@@ -16,9 +16,9 @@ export const navButton: PaginatorTokenSections.NavButton = {
     color: '{text.muted.color}',
     hoverColor: '{text.hover.muted.color}',
     selectedColor: '{highlight.color}',
-    width: '2.5rem',
-    height: '2.5rem',
-    borderRadius: '50%',
+    width: '2.25rem',
+    height: '2.25rem',
+    borderRadius: '{border.radius.md}',
     focusRing: {
         width: '{focus.ring.width}',
         style: '{focus.ring.style}',

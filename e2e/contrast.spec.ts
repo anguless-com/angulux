@@ -11,9 +11,12 @@ import { CONTRAST_ROWS } from '../apps/showcase/src/pages/contrast-rows';
  * override it measures (apps/verify/src/contrast-preset.ts) is the very text the guide prints:
  * apps/showcase/scripts/guide-snippets.mjs cuts it out of that file.
  *
- * Lux (packages/angulux-themes) is the preset angulux ships, and it is that override written into
- * the tokens instead of layered on top. The tests at the end hold it to the same numbers, so the
- * preset and the override cannot come apart without this file saying so.
+ * Lux (packages/angulux-themes) is the preset angulux ships, and it carries that override in its
+ * tokens instead of layered on top. The tests at the end hold it to the same numbers for every row
+ * of the guide's table, and to no lower a number for any other text node, so the preset and the
+ * override cannot come apart without this file saying so. Lux reads higher than the override in
+ * two places only because it changes more than contrast: body text is a step darker, and a
+ * secondary button is white.
  *
  * Measured 2026-11-18. The guide used to print a shorter override, made on the primitive palette.
  * A primitive has no colour scheme, and the dark scheme uses the same palette steps as text on a
@@ -211,13 +214,25 @@ for (const scheme of ['light', 'dark'] as const) {
     }
 }
 
-test('Lux measures exactly what the override the guide prints measures', async ({ page }, testInfo) => {
+test('Lux measures what the override the guide prints measures on every row of the table, and no text node lower', async ({ page }, testInfo) => {
     for (const scheme of ['light', 'dark'] as const) {
         for (const under of ['content', 'ground'] as const) {
+            const where = `${scheme}, over the ${under}`;
             const fixed = await sweep(page, 'accessible', under, scheme, testInfo);
             const lux = await sweep(page, 'lux', under, scheme, testInfo);
-            // Every text node, not only the rows of the table: a token Lux changed and the override did not would show here.
-            expect(lux.readings, `${scheme}, over the ${under}`).toEqual(fixed.readings);
+            // The same text nodes in the same order: only their colours may differ.
+            expect(lux.readings.map((r) => `${r.part} ${r.text}`), where).toEqual(fixed.readings.map((r) => `${r.part} ${r.text}`));
+            // Every text node, not only the rows of the table: a token Lux changed for the worse would show here.
+            const lower = lux.readings
+                .map((reading, i) => ({ reading, override: fixed.readings[i].ratio }))
+                .filter(({ reading, override }) => reading.ratio < override)
+                .map(({ reading, override }) => `${reading.part} "${reading.text}": ${reading.ratio} where the override gives ${override}`);
+            expect(lower, where).toEqual([]);
+            if (under === 'content') {
+                for (const row of CONTRAST_ROWS.filter((r) => r.scheme === scheme)) {
+                    expect(find(lux, row.part, row.text).ratio, `${row.where}, ${where}, Lux`).toBe(row.overrideRatio);
+                }
+            }
         }
     }
 });

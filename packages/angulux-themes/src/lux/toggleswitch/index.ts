@@ -1,7 +1,7 @@
 import type { ToggleSwitchDesignTokens, ToggleSwitchTokenSections } from '@anguless/angulux-themes/types/toggleswitch';
 
 export const root: ToggleSwitchTokenSections.Root = {
-    width: '2.5rem',
+    width: '2.75rem',
     height: '1.5rem',
     borderRadius: '30px',
     gap: '0.25rem',
