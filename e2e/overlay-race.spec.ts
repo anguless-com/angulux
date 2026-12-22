@@ -141,8 +141,9 @@ for (const { name, trigger, panel } of CASES) {
  *
  * One frame wide, so it is rare by hand and a matter of luck in a test: an application's suite hit it
  * on a language menu clicked 140 ms after an item was picked, with a leave of 150 ms. Here it is not
- * luck. The page listens for the end of the animation in the capture phase, which runs before the
- * motion's own listener on the panel, and clicks the trigger from inside it.
+ * luck. The motion takes `data-phase` off the panel and then tells the component, in one turn, so the
+ * page clicks the trigger from inside that removal. Listening for `animationend` is not enough: the
+ * motion also ends on a timer 1 ms longer than the animation, and either may come first.
  */
 const AT_LEAVE_END: Required<Race>[] = [
     { name: 'Menu', trigger: '#race-menu button', panel: '.p-menu' },
@@ -167,13 +168,15 @@ for (const { name, trigger, panel } of AT_LEAVE_END) {
             ({ trigger, panel }) =>
                 new Promise<boolean>((resolve) => {
                     const el = document.querySelector<HTMLElement>(trigger)!;
-                    const onEnd = (event: Event) => {
-                        if (!(event.target as Element).matches(panel)) return;
-                        document.removeEventListener('animationend', onEnd, true);
+                    const leaving = document.querySelector<HTMLElement>(panel)!;
+                    leaving.removeAttribute = (attribute: string) => {
+                        Element.prototype.removeAttribute.call(leaving, attribute);
+                        if (attribute !== 'data-phase') return;
+                        // Once: the enter that follows ends the same way.
+                        Reflect.deleteProperty(leaving, 'removeAttribute');
                         el.click();
                         resolve(true);
                     };
-                    document.addEventListener('animationend', onEnd, true);
                     setTimeout(() => resolve(false), 2000);
                     el.click();
                 }),
