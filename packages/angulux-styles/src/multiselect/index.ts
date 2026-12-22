@@ -80,6 +80,7 @@ export const style = /*css*/ `
         text-overflow: ellipsis;
         padding: dt('multiselect.padding.y') dt('multiselect.padding.x');
         color: dt('multiselect.color');
+        font-size: dt('form.field.font.size', 'inherit');
     }
 
     .p-multiselect-display-chip .p-multiselect-label {
