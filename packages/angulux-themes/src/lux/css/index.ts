@@ -1,6 +1,7 @@
+import type { StyleOptions } from '@anguless/angulux-styled';
 import { ExtendedCSS } from '@anguless/angulux-themes/types';
 
-const css = /*css*/ `
+const css = ({ dt }: StyleOptions) => /*css*/ `
     li.p-autocomplete-option,
     div.p-cascadeselect-option-content,
     li.p-listbox-option,
@@ -43,6 +44,46 @@ const css = /*css*/ `
     /* A tooltip is a footnote to a control: a step smaller than the text it explains. */
     .p-tooltip-text {
         font-size: 0.8125rem;
+    }
+
+    /* A floating layer arrives on a curve that decelerates and leaves faster, on one that
+       accelerates: semantic.motion. The motion package sets data-phase on a layer while it moves,
+       which puts these over the component's own timing whatever order the stylesheets load in. */
+    .p-anchored-overlay-enter-active[data-phase] {
+        animation-duration: ${dt('motion.overlay.enter.duration')};
+        animation-timing-function: ${dt('motion.enter.easing')};
+    }
+
+    .p-anchored-overlay-leave-active[data-phase] {
+        animation-duration: ${dt('motion.overlay.leave.duration')};
+        animation-timing-function: ${dt('motion.leave.easing')};
+    }
+
+    .p-dialog[data-phase='enter'] {
+        animation-duration: ${dt('motion.modal.enter.duration')};
+        animation-timing-function: ${dt('motion.enter.easing')};
+    }
+
+    .p-dialog[data-phase='leave'] {
+        animation-duration: ${dt('motion.modal.leave.duration')};
+        animation-timing-function: ${dt('motion.leave.easing')};
+    }
+
+    .p-drawer[data-phase='enter'] {
+        animation-duration: ${dt('motion.drawer.enter.duration')};
+        animation-timing-function: ${dt('motion.drawer.enter.easing')};
+    }
+
+    .p-drawer[data-phase='leave'] {
+        animation-duration: ${dt('motion.drawer.leave.duration')};
+        animation-timing-function: ${dt('motion.leave.easing')};
+    }
+
+    /* The dimmed page clears no later than the dialog over it: the dialog takes it away when its
+       own leave ends, and a mask still half dark then would vanish in one frame. A drawer's mask
+       is not moved by the motion package, so this one goes by the element. */
+    div.p-overlay-mask-leave-active {
+        animation-duration: ${dt('motion.mask.leave.duration')};
     }
 `;
 
