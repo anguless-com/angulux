@@ -9,6 +9,8 @@ import { Upstream2216 } from './upstream-22-1-6';
 import { UpstreamSelect } from './upstream-select';
 
 const path = location.pathname;
+/* `?motion=off` turns motion off for the whole application (e2e/invariants-motion-switch.spec.ts). */
+const motionOn = new URLSearchParams(location.search).get('motion') !== 'off';
 
 if (path.startsWith('/upstream-zone')) {
     /* The one zone-based page (upstream-zone.ts). zone.js is loaded here, before bootstrap, and
@@ -62,7 +64,7 @@ if (path.startsWith('/upstream-zone')) {
     Promise.all([loadPreset(), import('./contrast')])
         .then(([preset, { Contrast }]) =>
             bootstrapApplication(Contrast, {
-                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset } })]
+                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset }, motion: motionOn })]
             })
         )
         .catch((err) => console.error(err));
@@ -130,7 +132,7 @@ if (path.startsWith('/upstream-zone')) {
     import('./reduced-motion')
         .then(({ ReducedMotion }) =>
             bootstrapApplication(ReducedMotion, {
-                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ ripple: true, theme: { preset: Aura } })]
+                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ ripple: true, theme: { preset: Aura }, motion: motionOn })]
             })
         )
         .catch((err) => console.error(err));

@@ -661,7 +661,7 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
     private fadeIn() {
         this.cancelFade();
         const el = this.container as HTMLElement | null;
-        if (!el || prefersReducedMotion()) return;
+        if (!el || prefersReducedMotion() || !this.config.motion()) return;
         el.style.opacity = '0';
         let last = performance.now();
         const tick = () => {

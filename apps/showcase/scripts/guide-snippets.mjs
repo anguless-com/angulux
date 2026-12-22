@@ -180,6 +180,11 @@ const Calm = definePreset(Lux, {
 provideAngulux({ theme: { preset: Calm } });`
     },
 
+    motionOff: {
+        lang: 'source',
+        code: `provideAngulux({ theme: { preset: Lux }, motion: false });`
+    },
+
     contrast: {
         lang: 'source',
         code: `${cut('../../verify/src/contrast-preset.ts', 'contrast')}

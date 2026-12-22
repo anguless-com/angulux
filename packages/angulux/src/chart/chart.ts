@@ -160,11 +160,16 @@ export class UIChart extends BaseComponent<ChartPassThrough> {
                 opts.maintainAspectRatio = false;
             }
 
+            // With motion turned off for the application, a chart animates only where its own options ask for it.
+            const still = !this.config.motion();
+
+            if (still) opts.animation ??= false;
+
             this.zone.runOutsideAngular(() => {
                 this.chart = new Chart(this.el.nativeElement.children[0], {
                     type: this.type,
                     data: this.data,
-                    options: this.options,
+                    options: still ? opts : this.options,
                     plugins: this.plugins
                 });
             });

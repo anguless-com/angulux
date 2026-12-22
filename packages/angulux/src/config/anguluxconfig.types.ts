@@ -189,6 +189,14 @@ export interface GlobalPassThrough {
 
 export type AnguluxConfigType = {
     ripple?: boolean;
+    /**
+     * Whether components move. With `false`, layers appear and go in place and changes of state are immediate, for every
+     * reader. Spinners and the indeterminate progress bar keep turning: they say that work is going on.
+     *
+     * It is not needed for a reader who asked the system for reduced motion: layers are already still for them.
+     * @defaultValue true
+     */
+    motion?: boolean;
     overlayAppendTo?: HTMLElement | ElementRef | TemplateRef<any> | string | null | undefined | any;
     /**
      * @deprecated Since v20. Use `inputVariant` instead.
