@@ -2,7 +2,7 @@ export const style = /*css*/ `
     .p-inputtext {
         font-family: inherit;
         font-feature-settings: inherit;
-        font-size: dt('form.field.font.size');
+        font-size: dt('form.field.font.size', '1rem');
         color: dt('inputtext.color');
         background: dt('inputtext.background');
         padding-block: dt('inputtext.padding.y');

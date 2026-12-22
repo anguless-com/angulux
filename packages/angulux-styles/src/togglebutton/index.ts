@@ -9,7 +9,7 @@ export const style = /*css*/ `
         background: dt('togglebutton.background');
         border: 1px solid dt('togglebutton.border.color');
         padding: dt('togglebutton.padding');
-        font-size: dt('form.field.font.size');
+        font-size: dt('form.field.font.size', '1rem');
         font-family: inherit;
         font-feature-settings: inherit;
         transition:

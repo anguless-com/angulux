@@ -230,7 +230,7 @@ export const style = /*css*/ `
         width: 100%;
         font-family: inherit;
         font-feature-settings: inherit;
-        font-size: dt('form.field.font.size');
+        font-size: dt('form.field.font.size', '1rem');
         color: inherit;
     }
 
