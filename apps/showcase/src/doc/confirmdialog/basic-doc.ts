@@ -27,6 +27,9 @@ export class BasicDoc {
             icon: 'pi pi-exclamation-triangle',
             // A destructive action: the dialog opens on No, so Enter keeps the record.
             defaultFocus: 'reject',
+            // Without these the two answers are drawn alike. No is the quiet one; Yes is the colour of what it does.
+            rejectButtonProps: { label: 'No', severity: 'secondary', outlined: true },
+            acceptButtonProps: { label: 'Yes', severity: 'danger' },
             accept: () => this.result.set('accepted'),
             reject: () => this.result.set('rejected')
         });
