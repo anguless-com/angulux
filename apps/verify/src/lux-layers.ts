@@ -59,7 +59,7 @@ import { TooltipModule } from '@anguless/angulux/tooltip';
         <main>
             @switch (view) {
                 @case ('dialog') {
-                    <agl-dialog header="Delete this account?" [visible]="true" [modal]="true" [style]="{ width: '26rem' }">
+                    <agl-dialog header="Delete this account?" [(visible)]="dialogShown" [modal]="true" [style]="{ width: '26rem' }">
                         <p style="margin: 0 0 16px">Invoices and order history are removed with it. This cannot be undone.</p>
                         <div class="field">
                             <label for="confirm">Type the account name to confirm</label>
@@ -120,6 +120,7 @@ export class LuxLayers {
     private readonly messages = inject(MessageService);
 
     readonly view = new URLSearchParams(location.search).get('view') ?? 'dialog';
+    dialogShown = true;
     confirm = '';
     link = 'https://example.com/orders/A-1042';
     cities = [{ name: 'Hanoi' }, { name: 'Da Nang' }, { name: 'Ho Chi Minh City' }, { name: 'Hai Phong' }, { name: 'Can Tho' }];

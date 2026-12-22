@@ -64,7 +64,7 @@ if (path.startsWith('/upstream-zone')) {
     Promise.all([loadPreset(), import('./contrast')])
         .then(([preset, { Contrast }]) =>
             bootstrapApplication(Contrast, {
-                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset }, motion: motionOn })]
+                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset } })]
             })
         )
         .catch((err) => console.error(err));
@@ -87,7 +87,7 @@ if (path.startsWith('/upstream-zone')) {
     Promise.all([loadPreset(), loadScene()])
         .then(([preset, scene]) =>
             bootstrapApplication(scene, {
-                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset } })]
+                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset }, motion: motionOn })]
             })
         )
         .catch((err) => console.error(err));
