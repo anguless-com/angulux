@@ -17,11 +17,11 @@ export const headerCell: TreeTableTokenSections.HeaderCell = {
     hoverBackground: '{content.hover.background}',
     selectedBackground: '{highlight.background}',
     borderColor: '{treetable.border.color}',
-    color: '{content.color}',
-    hoverColor: '{content.hover.color}',
+    color: '{text.muted.color}',
+    hoverColor: '{text.color}',
     selectedColor: '{highlight.color}',
     gap: '0.5rem',
-    padding: '0.75rem 1rem',
+    padding: '0.625rem 1rem',
     focusRing: {
         width: '{focus.ring.width}',
         style: '{focus.ring.style}',
@@ -32,7 +32,7 @@ export const headerCell: TreeTableTokenSections.HeaderCell = {
 };
 
 export const columnTitle: TreeTableTokenSections.ColumnTitle = {
-    fontWeight: '600'
+    fontWeight: '500'
 };
 
 export const row: TreeTableTokenSections.Row = {
@@ -53,7 +53,7 @@ export const row: TreeTableTokenSections.Row = {
 
 export const bodyCell: TreeTableTokenSections.BodyCell = {
     borderColor: '{treetable.border.color}',
-    padding: '0.75rem 1rem',
+    padding: '0.875rem 1rem',
     gap: '0.5rem'
 };
 
@@ -65,7 +65,7 @@ export const footerCell: TreeTableTokenSections.FooterCell = {
 };
 
 export const columnFooter: TreeTableTokenSections.ColumnFooter = {
-    fontWeight: '600'
+    fontWeight: '500'
 };
 
 export const footer: TreeTableTokenSections.Footer = {

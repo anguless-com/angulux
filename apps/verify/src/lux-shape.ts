@@ -12,10 +12,12 @@ import { TableModule } from '@anguless/angulux/table';
 import { TabsModule } from '@anguless/angulux/tabs';
 import { TagModule } from '@anguless/angulux/tag';
 import { ToggleSwitchModule } from '@anguless/angulux/toggleswitch';
+import { TreeNode } from '@anguless/angulux/api';
+import { TreeTableModule } from '@anguless/angulux/treetable';
 
 /**
- * One screen of ordinary application UI (buttons, a form in a card, messages, tabs, a table and a
- * paginator), for measuring the shape of a preset: how tall a control is, how round, how wide the
+ * One screen of ordinary application UI (buttons, a form in a card, messages, tabs, a table, a
+ * paginator and a tree table), for measuring the shape of a preset: how tall a control is, how round, how wide the
  * focus ring. e2e/lux-shape.spec.ts reads those off this page.
  *
  * `?preset=` names the preset (main.ts): Lux, or Lux Compact with `compact`.
@@ -23,7 +25,7 @@ import { ToggleSwitchModule } from '@anguless/angulux/toggleswitch';
  */
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, ButtonModule, CardModule, CheckboxModule, InputTextModule, MessageModule, PaginatorModule, RadioButtonModule, SelectModule, TableModule, TabsModule, TagModule, ToggleSwitchModule],
+    imports: [FormsModule, ButtonModule, CardModule, CheckboxModule, InputTextModule, MessageModule, PaginatorModule, RadioButtonModule, SelectModule, TableModule, TabsModule, TagModule, ToggleSwitchModule, TreeTableModule],
     styles: `
         main {
             box-sizing: border-box;
@@ -152,6 +154,24 @@ import { ToggleSwitchModule } from '@anguless/angulux/toggleswitch';
                         <agl-tabpanel value="2"><p>No invoices.</p></agl-tabpanel>
                     </agl-tabpanels>
                 </agl-tabs>
+
+                <agl-treeTable [value]="folders">
+                    <ng-template #header>
+                        <tr>
+                            <th>Folder</th>
+                            <th>Size</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template #body let-rowNode let-rowData="rowData">
+                        <tr [ttRow]="rowNode">
+                            <td>
+                                <agl-treeTableToggler [rowNode]="rowNode" />
+                                {{ rowData.name }}
+                            </td>
+                            <td>{{ rowData.size }}</td>
+                        </tr>
+                    </ng-template>
+                </agl-treeTable>
             </div>
         </main>
     `
@@ -171,5 +191,9 @@ export class LuxShape {
         { code: 'A-1044', customer: 'Lotus Studio', status: 'Failed', severity: 'danger', total: '412.00' },
         { code: 'A-1045', customer: 'Red River', status: 'Paid', severity: 'success', total: '2,005.10' },
         { code: 'A-1046', customer: 'Saigon Works', status: 'Draft', severity: 'secondary', total: '59.00' }
+    ];
+    folders: TreeNode[] = [
+        { data: { name: 'Invoices', size: '1.2 MB' }, children: [{ data: { name: 'January.pdf', size: '84 kB' } }] },
+        { data: { name: 'Receipts', size: '640 kB' }, children: [{ data: { name: 'Taxi.pdf', size: '12 kB' } }] }
     ];
 }

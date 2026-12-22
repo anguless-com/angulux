@@ -6,16 +6,18 @@ import { expect, test, type Page } from '@playwright/test';
  * picker.
  *
  * WHY A SECOND FILE. e2e/lux-shape.spec.ts measures a page of ordinary UI, and nothing on that page
- * floats. Lux changes four tokens that only a floating layer reads (the radius and the shadow of a
+ * floats. Lux sets four tokens that only a floating layer reads (the radius and the shadow of a
  * select's list, of a popover, of a modal, and the shadow of a navigation layer), and eight
- * components take their look from those four. When Lux got its shape they were photographed and
+ * components take their look from those four. Lux keeps the upstream corners on all of them but
+ * the toast; what tells it apart is the shadow. When Lux got its shape they were photographed and
  * read by hand. This file is that reading, made repeatable.
  *
  * One layer per page load: most of them close when another opens. Each is measured after its enter
  * motion has ended.
  *
  * NO HEIGHT IS STATED IN PIXELS, for the reason lux-shape.spec.ts gives: a line of text is as tall
- * as the platform's font makes it. Heights are compared between two presets on the same page.
+ * as the platform's font makes it. The padding of a row is stated, and heights are compared between
+ * two presets on the same page.
  * Corners and shadows are tokens with no font in them, and those are stated. Up to angulux 22 each
  * was also read on the upstream preset Lux came from, on the same page; angulux 23 no longer
  * installs it, and the numbers it gave are the ones in the comments below.
@@ -33,25 +35,30 @@ type View = 'dialog' | 'select' | 'menu' | 'popover' | 'tooltip' | 'toast' | 'dr
 interface Layer {
     radius: string;
     shadow: string;
-    /** One option of a select or one item of a menu. Null where a layer has no such row. */
-    item: { height: number; radius: string } | null;
+    /** One option of a select or one item of a menu, and the padding of its text. Null where a layer has no such row. */
+    item: { height: number; radius: string; padding: string } | null;
+    /** The font size of the layer's title, or of its text where it has no title. Null where neither is read. */
+    textSize: string | null;
 }
 
-/** How a layer is opened, the element whose corners and shadow are the layer's, and a row inside it. */
-const LAYERS: Record<View, { open?: (page: Page) => Promise<void>; layer: string; item?: string }> = {
-    dialog: { layer: '.p-dialog' },
-    select: { open: (page) => page.locator('.p-select').click(), layer: '.p-select-overlay', item: '.p-select-option' },
-    menu: { open: (page) => page.locator('#open button').click(), layer: '.p-menu', item: '.p-menu-item-content' },
+/**
+ * How a layer is opened, the element whose corners and shadow are the layer's, a row inside it and
+ * the element that pads the row's text, and the element whose font size is the layer's.
+ */
+const LAYERS: Record<View, { open?: (page: Page) => Promise<void>; layer: string; item?: string; pad?: string; text?: string }> = {
+    dialog: { layer: '.p-dialog', text: '.p-dialog-title' },
+    select: { open: (page) => page.locator('.p-select').click(), layer: '.p-select-overlay', item: '.p-select-option', pad: '.p-select-option' },
+    menu: { open: (page) => page.locator('#open button').click(), layer: '.p-menu', item: '.p-menu-item-content', pad: '.p-menu-item-link' },
     popover: { open: (page) => page.locator('#open button').click(), layer: '.p-popover' },
     // The tooltip is a positioned wrapper; the box that is drawn is its text.
-    tooltip: { open: (page) => page.locator('#open button').hover(), layer: '.p-tooltip-text' },
-    toast: { open: (page) => page.locator('#open button').click(), layer: '.p-toast-message' },
-    drawer: { layer: '.p-drawer' },
+    tooltip: { open: (page) => page.locator('#open button').hover(), layer: '.p-tooltip-text', text: '.p-tooltip-text' },
+    toast: { open: (page) => page.locator('#open button').click(), layer: '.p-toast-message', text: '.p-toast-summary' },
+    drawer: { layer: '.p-drawer', text: '.p-drawer-title' },
     datepicker: { open: (page) => page.locator('#due').click(), layer: '.p-datepicker-panel' }
 };
 
 async function measure(page: Page, preset: Preset, view: View): Promise<Layer> {
-    const { open, layer, item } = LAYERS[view];
+    const { open, layer, item, pad, text } = LAYERS[view];
 
     await page.goto(`/lux-layers?preset=${preset}&view=${view}`);
     await open?.(page);
@@ -67,20 +74,30 @@ async function measure(page: Page, preset: Preset, view: View): Promise<Layer> {
     );
 
     return page.evaluate(
-        ({ layer, item }): Layer => {
-            const el = document.querySelector(layer);
-            if (!el) throw new Error(`nothing matches ${layer}`);
-            const style = getComputedStyle(el);
-            const row = item ? document.querySelector(item) : null;
-            if (item && !row) throw new Error(`nothing matches ${item}`);
+        ({ layer, item, pad, text }): Layer => {
+            const find = (selector: string): Element => {
+                const found = document.querySelector(selector);
+                if (!found) throw new Error(`nothing matches ${selector}`);
+                return found;
+            };
+            const style = getComputedStyle(find(layer));
+            const row = item ? find(item) : null;
+            const padded = pad ? getComputedStyle(find(pad)) : null;
 
             return {
                 radius: style.borderRadius,
                 shadow: style.boxShadow,
-                item: row ? { height: Math.round(row.getBoundingClientRect().height * 10) / 10, radius: getComputedStyle(row).borderRadius } : null
+                item: row
+                    ? {
+                          height: Math.round(row.getBoundingClientRect().height * 10) / 10,
+                          radius: getComputedStyle(row).borderRadius,
+                          padding: padded ? `${padded.paddingTop} ${padded.paddingRight} ${padded.paddingBottom} ${padded.paddingLeft}` : ''
+                      }
+                    : null,
+                textSize: text ? getComputedStyle(find(text)).fontSize : null
             };
         },
-        { layer, item }
+        { layer, item, pad, text }
     );
 }
 
@@ -90,17 +107,18 @@ const MODAL = 'rgba(0, 0, 0, 0.06) 0px 2px 4px 0px, rgba(0, 0, 0, 0.14) 0px 16px
 
 /**
  * Corner radius of each layer in Lux. A drawer is flush with the screen edge. The upstream preset,
- * read on angulux 22: dialog 12px, a drawer 0px, every other layer here 6px.
+ * read on angulux 22: dialog 12px, a drawer 0px, every other layer here 6px. Lux differs on the
+ * toast alone, which takes the 8px of a message.
  */
 const RADIUS: Record<View, string> = {
-    dialog: '16px',
-    select: '8px',
-    menu: '8px',
-    popover: '8px',
-    tooltip: '8px',
+    dialog: '12px',
+    select: '6px',
+    menu: '6px',
+    popover: '6px',
+    tooltip: '6px',
     toast: '8px',
     drawer: '0px',
-    datepicker: '8px'
+    datepicker: '6px'
 };
 
 const VIEWS = Object.keys(LAYERS) as View[];
@@ -125,10 +143,24 @@ test('Lux draws one shadow under every layer that drops from a control, and one 
     expect(toast, 'tinted, not black').not.toMatch(/^rgba\(0, 0, 0,/);
 });
 
-test('an option of a select and an item of a menu have 6px corners in Lux, where the upstream preset had 4px', async ({ page }) => {
+test('an option of a select and an item of a menu have 4px corners in Lux, as in the upstream preset', async ({ page }) => {
     for (const view of ['select', 'menu'] as const) {
-        expect((await measure(page, 'lux', view)).item?.radius, view).toBe('6px');
+        expect((await measure(page, 'lux', view)).item?.radius, view).toBe('4px');
     }
+});
+
+test('Lux pads an option of a select 6px above and below, and an item of a menu 9px', async ({ page }) => {
+    // The upstream preset, read on angulux 22, padded both 8px above and below and 12px at the sides.
+    expect((await measure(page, 'lux', 'select')).item?.padding).toBe('6px 8px 6px 8px');
+    expect((await measure(page, 'lux', 'menu')).item?.padding).toBe('9px 8px 9px 8px');
+});
+
+test('Lux sets the title of a dialog and a drawer in 18px, the summary of a toast in 14px and a tooltip in 13px', async ({ page }) => {
+    // The upstream preset, read on angulux 22: a dialog title 20px, a drawer title 24px, a toast summary 16px.
+    expect((await measure(page, 'lux', 'dialog')).textSize).toBe('18px');
+    expect((await measure(page, 'lux', 'drawer')).textSize).toBe('18px');
+    expect((await measure(page, 'lux', 'toast')).textSize).toBe('14px');
+    expect((await measure(page, 'lux', 'tooltip')).textSize).toBe('13px');
 });
 
 test('Lux Compact is 4px shorter per row than Lux', async ({ page }) => {

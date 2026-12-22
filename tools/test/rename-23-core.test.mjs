@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { ROOT, MAP_FILE, codeClassNames, dataAttributeNames, pInputNames, pcNames, trackedSources } from '../rename-23/map.mjs';
-import { APP_SOURCE, libraryClassName, libraryEdits, renameClass, rewriteAppFile, rewriteCss, rewriteTemplate, rewriteTs, setsThemePrefix } from '../rename-23/rewrite-core.mjs';
+import { APP_SOURCE, libraryClassName, libraryEdits, ptKeyValue, renameClass, rewriteAppFile, rewriteCss, rewriteTemplate, rewriteTs, setsThemePrefix } from '../rename-23/rewrite-core.mjs';
 
 const map = JSON.parse(readFileSync(join(ROOT, MAP_FILE), 'utf8'));
 const FIXTURES = join(ROOT, 'tools/rename-23/fixtures/css');
@@ -477,4 +477,69 @@ test('setsThemePrefix: the theme options of an app set the prefix to p, and noth
     assert.equal(sets("const o = { options: { prefix: 'app' } };"), false, 'another prefix');
     assert.equal(sets("const o = { icons: { prefix: 'p' } };"), false, 'not the options');
     assert.equal(sets("const o = { prefix: 'p' };"), false, 'not in an object of its own');
+});
+
+/* data-pc-name carries a pass-through key lowercased (`pccolumnfilterbutton`); in 23 the key is aglColumnFilterButton, so the value is `aglcolumnfilterbutton`. */
+
+test('ptKeyValue: a lowercased pass-through key of the map is renamed, another value is not', () => {
+    assert.equal(ptKeyValue('pccolumnfilterbutton', map), 'aglcolumnfilterbutton');
+    assert.equal(ptKeyValue('pcpaginator', map), 'aglpaginator');
+    assert.equal(ptKeyValue('button', map), null);
+    assert.equal(ptKeyValue('pcColumnFilterButton', map), null, 'the DOM value is lowercase');
+    assert.equal(ptKeyValue('pcmine', map), null);
+});
+
+test('a string that is a whole lowercased pass-through key: the library renames it, an app is told', () => {
+    const source = [
+        "await expect(clear).toHaveAttribute('data-pc-name', 'pcfilterclearbutton');",
+        'expect(root.getAttribute("data-pc-name")).toBe(`pcoptioncheckbox`);',
+        "const kept = ['pcmine', 'button', 'pcfilter clear', 'xpcfilter', 'pcFilter'];",
+        ''
+    ].join('\n');
+    const library = rewriteTs(source, map, { ts, scope: 'library', fileName: 'upstream-repro.spec.ts' });
+    assert.equal(
+        library.text,
+        [
+            "await expect(clear).toHaveAttribute('data-agl-name', 'aglfilterclearbutton');",
+            'expect(root.getAttribute("data-agl-name")).toBe(`agloptioncheckbox`);',
+            "const kept = ['pcmine', 'button', 'pcfilter clear', 'xpcfilter', 'aglFilter'];",
+            ''
+        ].join('\n')
+    );
+    assert.deepEqual(
+        library.edits.filter(({ from }) => /^pc[a-z]+$/.test(from)).map(({ from, to }) => [from, to]),
+        [
+            ['pcfilterclearbutton', 'aglfilterclearbutton'],
+            ['pcoptioncheckbox', 'agloptioncheckbox']
+        ]
+    );
+    const app = rewriteTs(source, map, { ts, scope: 'app', fileName: 'app.spec.ts' });
+    assert.match(app.text, /toHaveAttribute\('data-agl-name', 'pcfilterclearbutton'\)/, 'an app keeps the value: its position does not say it is the DOM name');
+    const told = app.unresolved.filter(({ snippet }) => /^pc[a-z]+$/.test(snippet));
+    assert.deepEqual(
+        told.map(({ snippet, line }) => [snippet, line]),
+        [
+            ['pcfilterclearbutton', 1],
+            ['pcoptioncheckbox', 2]
+        ]
+    );
+    assert.match(told[0].reason, /aglfilterclearbutton/, 'the report names the 23 value');
+});
+
+test('a data-pc-name selector naming a pass-through key gets the 23 value, in every scope', () => {
+    const css = rewriteCss('[data-pc-name="pcpaginator"] .p-paginator, [data-pc-name=pcfilter], [data-pc-name="button"], [data-pc-name="pcmine"] {}', map);
+    assert.equal(css.text, '[data-agl-name="aglpaginator"] .agl-paginator, [data-agl-name=aglfilter], [data-agl-name="button"], [data-agl-name="pcmine"] {}');
+    const spec = "const input = fixture.debugElement.query(By.css('[data-pc-name=\"pcfilter\"]'));\nconst el = document.querySelector(\"[data-pc-name='pcoverlay']\");\n";
+    const app = rewriteTs(spec, map, { ts, scope: 'app', fileName: 'select.spec.ts' });
+    assert.equal(app.text, "const input = fixture.debugElement.query(By.css('[data-agl-name=\"aglfilter\"]'));\nconst el = document.querySelector(\"[data-agl-name='agloverlay']\");\n");
+    const source = "const button = findSingle(this.el.nativeElement, '[data-pc-name=\"pccolumnfilterbutton\"]');\nconst label = event.target.closest('[data-pc-name=\\'pcaddrulebuttonlabel\\']');\n";
+    const library = rewriteTs(source, map, { ts, scope: 'library', fileName: 'table.ts' });
+    assert.equal(library.text, "const button = findSingle(this.el.nativeElement, '[data-agl-name=\"aglcolumnfilterbutton\"]');\nconst label = event.target.closest('[data-agl-name=\\'agladdrulebuttonlabel\\']');\n");
+    assert.deepEqual(
+        libraryEdits('[data-pc-name="pcfilter"]', map).map(({ from, to }) => [from, to]),
+        [
+            ['data-pc-name', 'data-agl-name'],
+            ['pcfilter', 'aglfilter']
+        ]
+    );
 });

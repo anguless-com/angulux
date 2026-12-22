@@ -58,6 +58,7 @@ export declare namespace LuxBaseTokenSections {
         anchorGutter?: string;
         primary?: ColorScale;
         formField?: {
+            fontSize?: string;
             paddingX?: string;
             paddingY?: string;
             sm?: {

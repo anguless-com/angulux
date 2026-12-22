@@ -24,6 +24,26 @@ const css = /*css*/ `
     .p-treetable thead.p-treetable-thead>tr>th {
         transition: none;
     }
+
+    /* A menu item is a command, set a step heavier than the text around it. */
+    .p-menu-item-label,
+    .p-tieredmenu-item-label,
+    .p-contextmenu-item-label,
+    .p-menubar-item-label,
+    .p-panelmenu-item-label {
+        font-weight: 500;
+    }
+
+    /* A tag carries a hairline of its own colour, so a pale tag still has an edge on a pale page.
+       An inset ring rather than a border: the tag keeps its size. */
+    .p-tag {
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
+    }
+
+    /* A tooltip is a footnote to a control: a step smaller than the text it explains. */
+    .p-tooltip-text {
+        font-size: 0.8125rem;
+    }
 `;
 
 export default css satisfies ExtendedCSS;

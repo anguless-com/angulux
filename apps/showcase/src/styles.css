@@ -155,6 +155,10 @@
         align-items: center;
         justify-content: center;
         gap: 0.75rem;
+        /* The text size of an application screen, not of this page's prose: the components in a
+           demo inherit it, as they inherit the body text of the application they are used in. */
+        font-size: 0.875rem;
+        line-height: 1.5;
         padding: 2rem 1.75rem;
         border: 1px solid var(--color-line);
         border-radius: 0.75rem 0.75rem 0 0;
@@ -162,6 +166,14 @@
         background-image: radial-gradient(var(--color-line-soft) 1px, transparent 0);
         background-size: 16px 16px;
         background-position: -8px -8px;
+    }
+
+    /* A layer the library appends to <body> (a tooltip, a popover, a popup menu, the mask of a
+       modal) leaves the demo it was opened from, and with it the text size above. It gets that
+       size back here, as it would get the body text of an application. */
+    body > :is(.p-component, .p-overlay-mask) {
+        font-size: 0.875rem;
+        line-height: 1.5;
     }
 
     /* Demos whose component IS the layout — cards, tabs, tables. Centring them in a flex row

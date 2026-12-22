@@ -33,7 +33,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { MAP_FILE, ROOT, codeClassNames, dataAttributeNames, keyframeNames, pInputNames, pcNames } from './map.mjs';
-import { libraryClassName, libraryEdits, rewriteTs } from './rewrite-core.mjs';
+import { libraryClassName, libraryEdits, ptKeyValue, rewriteTs } from './rewrite-core.mjs';
 
 export const TARGETS = [
     'packages/angulux/src',
@@ -123,6 +123,7 @@ export function isMapEntry(from, to, map) {
         REWORDS.some((rule) => rule.from === from && rule.to === to) ||
         (from.startsWith('p-') && libraryClassName(from, map) === to) ||
         (from === 'p-' && to === 'agl-') ||
+        ptKeyValue(from, map) === to ||
         [map.attributes, map.inputs, map.ptKeys, map.generated.ids].some((family) => Object.hasOwn(family, from) && family[from] === to) ||
         [map.cssVarPrefix, map.styleIdAttribute, map.layer, map.generated.attribute].some((entry) => entry.from === from && entry.to === to) ||
         (from === bare(map.cssVarPrefix.from) && to === bare(map.cssVarPrefix.to))
@@ -164,6 +165,8 @@ export function leftIn(file, text, map) {
     } else {
         left.push(...libraryEdits(text, map).map(({ from }) => from));
     }
+    for (const m of text.matchAll(/data-(?:agl|pc)-name\s*[~|^$*]?=\s*\\?["']?(pc[a-z]+)/g)) if (ptKeyValue(m[1], map)) left.push(m[1]);
+    if (SCRIPT.test(file)) for (const m of text.matchAll(/(["'`])(pc[a-z]+)\1/g)) if (ptKeyValue(m[2], map)) left.push(m[2]);
     for (const name of [...Object.keys(map.generated.ids), map.styleIdAttribute.from]) if (text.includes(name)) left.push(name);
     if (new RegExp(`(?<![\\w-])${map.layer.from}(?![\\w-])`).test(text)) left.push(map.layer.from);
     if (/\buuid\(\s*'pc'\s*\)/.test(text)) left.push("uuid('pc')");

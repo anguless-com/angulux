@@ -1,0 +1,30 @@
+{
+    "name": "consumer-22",
+    "version": "0.0.0",
+    "private": true,
+    "description": "The app of the 23 rehearsal: the consumer-22 fixture's src/ goes into this shell, an `ng new` of Angular 22 with angulux 22 from npm.",
+    "scripts": {
+        "ng": "ng"
+    },
+    "dependencies": {
+        "@angular/common": "^22.3.0",
+        "@angular/compiler": "^22.3.0",
+        "@angular/core": "^22.3.0",
+        "@angular/forms": "^22.3.0",
+        "@angular/platform-browser": "^22.3.0",
+        "@angular/router": "^22.3.0",
+        "@anguless/angulux": "^22.7.29",
+        "@anguless/angulux-themes": "^1.4.2",
+        "rxjs": "~7.8.0",
+        "tslib": "^2.3.0"
+    },
+    "devDependencies": {
+        "@angular/build": "^22.3.0",
+        "@angular/cli": "^22.3.0",
+        "@angular/compiler-cli": "^22.3.0",
+        "jsdom": "^31.0.0",
+        "sass": "^1.90.0",
+        "typescript": "~6.0.2",
+        "vitest": "^5.0.0"
+    }
+}

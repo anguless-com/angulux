@@ -51,15 +51,15 @@ export const colorScheme: ButtonTokenSections.ColorScheme = {
                 }
             },
             secondary: {
-                background: '{surface.100}',
-                hoverBackground: '{surface.200}',
-                activeBackground: '{surface.300}',
-                borderColor: '{surface.100}',
-                hoverBorderColor: '{surface.200}',
-                activeBorderColor: '{surface.300}',
-                color: '{surface.600}',
-                hoverColor: '{surface.700}',
-                activeColor: '{surface.800}',
+                background: '{surface.0}',
+                hoverBackground: '{surface.50}',
+                activeBackground: '{surface.100}',
+                borderColor: '{form.field.border.color}',
+                hoverBorderColor: '{form.field.hover.border.color}',
+                activeBorderColor: '{form.field.hover.border.color}',
+                color: '{surface.900}',
+                hoverColor: '{surface.950}',
+                activeColor: '{surface.950}',
                 focusRing: {
                     color: '{surface.600}',
                     shadow: 'none'
@@ -283,15 +283,15 @@ export const colorScheme: ButtonTokenSections.ColorScheme = {
                 }
             },
             secondary: {
-                background: '{surface.800}',
-                hoverBackground: '{surface.700}',
-                activeBackground: '{surface.600}',
-                borderColor: '{surface.800}',
-                hoverBorderColor: '{surface.700}',
-                activeBorderColor: '{surface.600}',
-                color: '{surface.300}',
-                hoverColor: '{surface.200}',
-                activeColor: '{surface.100}',
+                background: '{surface.900}',
+                hoverBackground: '{surface.800}',
+                activeBackground: '{surface.700}',
+                borderColor: '{form.field.border.color}',
+                hoverBorderColor: '{form.field.hover.border.color}',
+                activeBorderColor: '{form.field.hover.border.color}',
+                color: '{surface.50}',
+                hoverColor: '{surface.0}',
+                activeColor: '{surface.0}',
                 focusRing: {
                     color: '{surface.300}',
                     shadow: 'none'

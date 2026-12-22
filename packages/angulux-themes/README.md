@@ -29,26 +29,41 @@ applies to Lux unchanged. It differs in two things.
 - **Dark scheme.** The info and error text of a message and a toast move one step lighter.
   Nothing else in the dark scheme changes.
 
-**The shape** (since 1.4).
+**The shape.**
 
 | | Aura | Lux |
 |---|---|---|
-| Field, button, message, tag | 6px corners | 8px |
-| An option in a list, an item in a menu | 4px | 6px |
-| The list of a select, a popover, a menu | 6px | 8px |
-| Dialog | 12px | 16px |
-| Checkbox | 4px | 5px |
+| Text of a field, a button, a select | 16px (`1rem`) | 14px (`form.field.font.size`) |
+| Border of a field, a divider | an opaque grey | the text colour at 14% and 9% |
+| A focused field | a coloured border | a coloured border and a 3px halo |
 | Focus ring | 1px | 2px |
-| Card | two drop shadows | a 1px line, no shadow |
+| Table header | the text colour, weight 600 | the muted colour, weight 500 |
+| Message, toast | 6px corners | 8px |
+| Tag | 6px corners | fully round, with a hairline of its own colour |
+| Card | two drop shadows, 12px corners | a 1px line, no shadow, 8px |
+| Checkbox | 20px square | 18px square |
+| Switch | 40px wide | 44px |
+| Page button of a paginator | a 40px circle | a 36px square, 6px corners |
+| Title of a dialog, a drawer | 20px, 24px | 18px |
+| Summary of a toast | 16px | 14px |
+| Text of a tooltip | the size of the page's text | 13px |
 | Shadow under a floating layer | close and dark | wide and faint |
 
-Heights do not change: a field, a button, a select and a table row are exactly as tall in
-Lux as in Aura, so an application that moves from one to the other keeps its layout.
+A field, a button, a list option and a floating layer keep Aura's corners (6px, 4px and
+6px; a dialog 12px).
+
+The padding of a control is Aura's, so a control is shorter than in Aura by the difference
+between a line of 14px text and one of 16px. A table cell has 2px more padding above and
+below, so a row of text is 4px taller; an option of a list is 4px shorter and an item of a
+menu 2px taller. Text outside a control (a table cell, a menu
+item, a tab) takes the size of the text around it: Lux is drawn for an application whose
+body text is 14px. A tree table takes the header and the cells of a table.
 
 The contrast of each severity and every number in the table above are measured in a browser
 on every build of this repository (`e2e/contrast.spec.ts`, `e2e/lux-shape.spec.ts`,
-`e2e/lux-layers.spec.ts`). A tooltip, a toast and the panel of a date picker take the same
-8px corners; a drawer stays flush with the edge of the screen.
+`e2e/lux-layers.spec.ts`). A tooltip and the panel of a date picker take the 6px corners of
+the list of a select, a toast the 8px of a message; a drawer stays flush with the edge of the
+screen.
 
 ## Lux Compact
 
@@ -59,10 +74,9 @@ provideAngulux({ theme: { preset: LuxCompact } });
 ```
 
 Lux with less padding, for screens that are mostly tables and forms. A field, a button and a
-select are 4px shorter than in Lux, and a table row 8px shorter. With the system font of macOS
-that is 32px instead of 36px, and 42px instead of 50px; the totals depend on the line height
-of your font, the differences do not. Colours, corners and shadows are Lux's. The font size is
-not a token: it is the root font size of your application.
+select are 4px shorter than in Lux, an option of a list and an item of a menu 4px shorter, and
+a row of a table or a tree table 8px shorter. The totals depend on the line height of your font; the differences do
+not. Colours, corners, shadows and the text size are Lux's.
 
 It is not the default, on purpose. A control that short is comfortable with a mouse and small
 under a finger, so choose it for the screens where it fits.
