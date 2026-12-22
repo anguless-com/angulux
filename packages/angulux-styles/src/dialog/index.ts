@@ -76,11 +76,11 @@ export const style = /*css*/ `
     }
 
     .p-dialog-enter-active {
-        animation: p-animate-dialog-enter dt('motion.modal.enter.duration', '300ms') dt('motion.enter.easing', 'cubic-bezier(.19,1,.22,1)');
+        animation: p-animate-dialog-enter 300ms cubic-bezier(.19,1,.22,1);
     }
 
     .p-dialog-leave-active {
-        animation: p-animate-dialog-leave dt('motion.modal.leave.duration', '300ms') dt('motion.leave.easing', 'cubic-bezier(.19,1,.22,1)');
+        animation: p-animate-dialog-leave 300ms cubic-bezier(.19,1,.22,1);
     }
 
     @keyframes p-animate-dialog-enter {

@@ -69,7 +69,7 @@ export const style = /*css*/ `
     }
 
     .p-overlay-mask-leave-active {
-        animation: p-animate-overlay-mask-leave dt('motion.mask.leave.duration', dt('mask.transition.duration')) forwards;
+        animation: p-animate-overlay-mask-leave dt('mask.transition.duration') forwards;
     }
 
     @keyframes p-animate-overlay-mask-enter {
@@ -90,11 +90,11 @@ export const style = /*css*/ `
     }
 
     .p-anchored-overlay-enter-active {
-        animation: p-animate-anchored-overlay-enter dt('motion.overlay.enter.duration', '300ms') dt('motion.enter.easing', 'cubic-bezier(.19,1,.22,1)');
+        animation: p-animate-anchored-overlay-enter 300ms cubic-bezier(.19,1,.22,1);
     }
 
     .p-anchored-overlay-leave-active {
-        animation: p-animate-anchored-overlay-leave dt('motion.overlay.leave.duration', '300ms') dt('motion.leave.easing', 'cubic-bezier(.19,1,.22,1)');
+        animation: p-animate-anchored-overlay-leave 300ms cubic-bezier(.19,1,.22,1);
     }
 
     @keyframes p-animate-anchored-overlay-enter {

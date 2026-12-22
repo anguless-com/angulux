@@ -158,8 +158,8 @@ import { CONTRAST_ROWS } from './contrast-rows';
                     leave, a drawer <strong class="font-medium text-ink">500 ms</strong> and <strong class="font-medium text-ink">300 ms</strong>.
                 </p>
                 <p class="mb-4 mt-3 text-sm text-muted">
-                    The timing is in the preset, under <code class="code-chip">semantic.motion</code>, so one override sets the rhythm of every layer. A preset that does not
-                    name these tokens keeps the timing each layer had before they existed.
+                    The timing is in the preset, under <code class="code-chip">semantic.motion</code>, so one override sets the rhythm of every layer. Lux applies these tokens
+                    in its own stylesheet: a preset built on Lux takes them, and any other preset keeps the timing of each component's style.
                 </p>
                 <agl-code-block [lines]="snippet('motion')" [palette]="palette()" label="app.config.ts" />
                 <p class="mt-4 text-sm text-muted">

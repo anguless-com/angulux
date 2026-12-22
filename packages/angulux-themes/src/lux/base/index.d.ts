@@ -107,7 +107,8 @@ export declare namespace LuxBaseTokenSections {
          * and leaves on `leaveEasing`, which accelerates, in a shorter time than it took to arrive.
          * `overlay` is a panel anchored to a control (select, menu, popover, date picker), `modal` a
          * dialog, `drawer` a drawer, and `mask` the dimmed page behind a modal layer as it clears.
-         * A preset without these leaves every layer as it was before they existed.
+         * Lux applies them in its own CSS, so they reach a preset built on Lux; under any other
+         * preset each layer keeps the timing of its component's style.
          */
         motion?: {
             enterEasing?: string;

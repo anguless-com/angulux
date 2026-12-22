@@ -59,53 +59,43 @@ ${drawer_style}
 
 /* Animations */
 .p-drawer-enter-left {
-    animation-name: p-animate-drawer-enter-left;
+    animation: p-animate-drawer-enter-left 0.5s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .p-drawer-leave-left {
-    animation-name: p-animate-drawer-leave-left;
+    animation: p-animate-drawer-leave-left 0.5s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .p-drawer-enter-right {
-    animation-name: p-animate-drawer-enter-right;
+    animation: p-animate-drawer-enter-right 0.5s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .p-drawer-leave-right {
-    animation-name: p-animate-drawer-leave-right;
+    animation: p-animate-drawer-leave-right 0.5s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .p-drawer-enter-top {
-    animation-name: p-animate-drawer-enter-top;
+    animation: p-animate-drawer-enter-top 0.5s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .p-drawer-leave-top {
-    animation-name: p-animate-drawer-leave-top;
+    animation: p-animate-drawer-leave-top 0.5s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .p-drawer-enter-bottom {
-    animation-name: p-animate-drawer-enter-bottom;
+    animation: p-animate-drawer-enter-bottom 0.5s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .p-drawer-leave-bottom {
-    animation-name: p-animate-drawer-leave-bottom;
+    animation: p-animate-drawer-leave-bottom 0.5s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .p-drawer-enter-full {
-    animation-name: p-animate-drawer-enter-full;
+    animation: p-animate-drawer-enter-full 0.5s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .p-drawer-leave-full {
-    animation-name: p-animate-drawer-leave-full;
-}
-
-.p-drawer-enter-left, .p-drawer-enter-right, .p-drawer-enter-top, .p-drawer-enter-bottom, .p-drawer-enter-full {
-    animation-duration: dt('motion.drawer.enter.duration', '0.5s');
-    animation-timing-function: dt('motion.drawer.enter.easing', 'cubic-bezier(0.32, 0.72, 0, 1)');
-}
-
-.p-drawer-leave-left, .p-drawer-leave-right, .p-drawer-leave-top, .p-drawer-leave-bottom, .p-drawer-leave-full {
-    animation-duration: dt('motion.drawer.leave.duration', '0.5s');
-    animation-timing-function: dt('motion.leave.easing', 'cubic-bezier(0.32, 0.72, 0, 1)');
+    animation: p-animate-drawer-leave-full 0.5s cubic-bezier(0.32, 0.72, 0, 1);
 }
 `;
 

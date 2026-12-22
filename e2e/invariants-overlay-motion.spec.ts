@@ -4,20 +4,20 @@ import { expect, test, type Page } from '@playwright/test';
  * How a floating layer comes and goes: an anchored panel (select, menu, popover, date picker), a
  * dialog, a drawer, and the dimmed page behind a modal one.
  *
- * Lux names the timing in `semantic.motion`. A layer arrives on a decelerating curve and leaves on
- * an accelerating one, in less time than it took to arrive: the reader asked for it to go, and a
- * layer that lingers is in the way. The dimmed page clears no later than the dialog over it,
- * because the dialog takes the mask away when its own leave ends, and a mask still half dark at
- * that moment would vanish in one frame.
+ * Lux names the timing in `semantic.motion` and applies it in its own CSS. A layer arrives on a
+ * decelerating curve and leaves on an accelerating one, in less time than it took to arrive: the
+ * reader asked for it to go, and a layer that lingers is in the way. The dimmed page clears no
+ * later than the dialog over it, because the dialog takes the mask away when its own leave ends,
+ * and a mask still half dark at that moment would vanish in one frame.
  *
- * The rules that read those tokens ship in @anguless/angulux-styles and in the drawer's own style,
- * to every application, whatever preset it runs. Under a preset that has no `motion` tokens (the
- * upstream one here) every value is the one it had before the tokens existed: the fallback of
- * each variable is the old literal, and the second test holds it there.
+ * The components' own styles are untouched, so under a preset that is not Lux (the upstream one
+ * here) every layer keeps the timing it had before: the second test holds it there.
  *
  * The page is apps/verify/src/lux-layers.ts: `view=dialog` loads the dialog's style and the shared
- * one, `view=drawer` the drawer's. The timing is read from a hidden element given the class the
- * motion puts on a layer, so it is the timing the motion waits for, without waiting for it.
+ * one, `view=drawer` the drawer's. The timing is read from a hidden element marked the way the
+ * motion package marks a layer while it moves (its class for the phase, and `data-phase`), so it is
+ * the timing the motion waits for, without waiting for it. A drawer's mask is not moved by the
+ * motion package and carries no `data-phase`, so its probe has none either.
  */
 
 interface Timing {
@@ -25,30 +25,34 @@ interface Timing {
     easing: string;
 }
 
+/** A probe: the element's classes, and the phase the motion package would mark it with. */
+type Probe = [classes: string, phase: 'enter' | 'leave' | null];
+
 const DIALOG_VIEW = {
-    overlayEnter: 'p-anchored-overlay-enter-active',
-    overlayLeave: 'p-anchored-overlay-leave-active',
-    modalEnter: 'p-dialog-enter-active',
-    modalLeave: 'p-dialog-leave-active',
-    maskEnter: 'p-overlay-mask-enter-active',
-    maskLeave: 'p-overlay-mask-leave-active'
-};
+    overlayEnter: ['p-anchored-overlay-enter-active', 'enter'],
+    overlayLeave: ['p-anchored-overlay-leave-active', 'leave'],
+    modalEnter: ['p-dialog p-dialog-enter-active', 'enter'],
+    modalLeave: ['p-dialog p-dialog-leave-active', 'leave'],
+    maskEnter: ['p-overlay-mask p-overlay-mask-enter-active', null],
+    maskLeave: ['p-overlay-mask p-overlay-mask-leave-active', null]
+} satisfies Record<string, Probe>;
 
 const DRAWER_VIEW = {
-    drawerEnter: 'p-drawer-enter-right',
-    drawerLeave: 'p-drawer-leave-right'
-};
+    drawerEnter: ['p-drawer p-drawer-enter-right', 'enter'],
+    drawerLeave: ['p-drawer p-drawer-leave-right', 'leave']
+} satisfies Record<string, Probe>;
 
-async function timings<T extends Record<string, string>>(page: Page, preset: string, view: 'dialog' | 'drawer', classes: T): Promise<Record<keyof T, Timing>> {
+async function timings<T extends Record<string, Probe>>(page: Page, preset: string, view: 'dialog' | 'drawer', probes: T): Promise<Record<keyof T, Timing>> {
     await page.goto(`/lux-layers?preset=${preset}&view=${view}`);
     await expect(page.locator(view === 'dialog' ? '.p-dialog' : '.p-drawer')).toBeVisible();
 
     return page.evaluate((names) => {
         const read: Record<string, Timing> = {};
 
-        for (const [key, name] of Object.entries(names)) {
+        for (const [key, [classes, phase]] of Object.entries(names)) {
             const probe = document.createElement('div');
-            probe.className = name;
+            probe.className = classes;
+            if (phase) probe.setAttribute('data-phase', phase);
             probe.style.display = 'none';
             document.body.append(probe);
             const style = getComputedStyle(probe);
@@ -57,7 +61,7 @@ async function timings<T extends Record<string, string>>(page: Page, preset: str
         }
 
         return read;
-    }, classes) as Promise<Record<keyof T, Timing>>;
+    }, probes) as Promise<Record<keyof T, Timing>>;
 }
 
 const DECELERATE = 'cubic-bezier(0.19, 1, 0.22, 1)';
