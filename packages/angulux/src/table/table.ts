@@ -6355,6 +6355,8 @@ export class ColumnFilter extends BaseComponent {
     }
 
     onOverlayAnimationAfterLeave(event: MotionEvent) {
+        // Opened again in the frame its leave ended: the enter motion is about to run on this element.
+        if (this.overlayVisible) return;
         this.restoreOverlayAppend();
         this.onOverlayHide();
         this.renderOverlay.set(false);

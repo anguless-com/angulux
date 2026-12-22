@@ -1121,6 +1121,8 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
     }
 
     onOverlayAfterLeave() {
+        // Opened again in the frame its leave ended: the enter motion is about to run on this element.
+        if (this.visible) return;
         this.restoreOverlayAppend();
         this.onOverlayHide();
         this.render.set(false);

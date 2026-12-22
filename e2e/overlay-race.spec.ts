@@ -132,6 +132,68 @@ for (const { name, trigger, panel } of CASES) {
     });
 }
 
+/**
+ * The last moment to open a panel again: its leave has just ended, and the component has not yet
+ * heard. The trigger's click sets the panel visible, then the end of the leave is handled, before
+ * change detection has told the motion anything. A component that tears its panel down there without
+ * asking whether it is open again ends with nothing on the page and a flag that says it is open: the
+ * next click only closes what is gone, and it takes a third to open it.
+ *
+ * One frame wide, so it is rare by hand and a matter of luck in a test: an application's suite hit it
+ * on a language menu clicked 140 ms after an item was picked, with a leave of 150 ms. Here it is not
+ * luck. The page listens for the end of the animation in the capture phase, which runs before the
+ * motion's own listener on the panel, and clicks the trigger from inside it.
+ */
+const AT_LEAVE_END: Required<Race>[] = [
+    { name: 'Menu', trigger: '#race-menu button', panel: '.p-menu' },
+    { name: 'TieredMenu', trigger: '#race-tieredmenu button', panel: '.p-tieredmenu' },
+    { name: 'Popover', trigger: '#race-popover button', panel: '.p-popover' },
+    { name: 'the column filter menu', trigger: '#race-filter .p-datatable-column-filter-button', panel: '.p-datatable-filter-overlay' }
+];
+
+for (const { name, trigger, panel } of AT_LEAVE_END) {
+    test(`${name}: opened again as its leave ends, the panel is open, and one click closes it and one opens it`, async ({ page }) => {
+        const errors: string[] = [];
+        page.on('pageerror', (e) => errors.push(e.message));
+        await page.goto('/overlay-race');
+        await expect(page.locator(trigger)).toBeVisible();
+
+        await page.locator(trigger).click();
+        await expect(page.locator(panel)).toBeVisible();
+        // Longer than the enter motion, so the close below starts a full leave.
+        await page.waitForTimeout(500);
+
+        const clicked = await page.evaluate(
+            ({ trigger, panel }) =>
+                new Promise<boolean>((resolve) => {
+                    const el = document.querySelector<HTMLElement>(trigger)!;
+                    const onEnd = (event: Event) => {
+                        if (!(event.target as Element).matches(panel)) return;
+                        document.removeEventListener('animationend', onEnd, true);
+                        el.click();
+                        resolve(true);
+                    };
+                    document.addEventListener('animationend', onEnd, true);
+                    setTimeout(() => resolve(false), 2000);
+                    el.click();
+                }),
+            { trigger, panel }
+        );
+        expect(clicked, 'the leave motion ended, and the trigger was clicked as it did').toBe(true);
+
+        // Longer than any enter or leave motion, so what is measured is where the panel came to rest.
+        await page.waitForTimeout(700);
+        await expect(page.locator(panel)).toBeVisible();
+
+        await page.locator(trigger).click();
+        await expect(page.locator(panel)).toBeHidden();
+        await page.waitForTimeout(500);
+        await page.locator(trigger).click();
+        await expect(page.locator(panel)).toBeVisible();
+        expect(errors).toEqual([]);
+    });
+}
+
 test('the MultiSelect panel says where it is appended, as the Select panel does', async ({ page }) => {
     // It read `overlay-[Input Signal: undefined]`: the input was joined into the string, not read.
     await page.goto('/overlay-race');

@@ -536,6 +536,10 @@ export class Menu extends BaseComponent<MenuPassThrough> {
     }
 
     onOverlayAfterLeave() {
+        // Opened again in the frame its leave ended, before change detection could cancel the leave:
+        // the enter motion is about to run on this same element. Taking it away here left `visible`
+        // true with nothing on the page, and the next click on the target only closed what was gone.
+        if (this.visible) return;
         this.restoreOverlayAppend();
         this.onOverlayHide();
         this.overlayVisible = false;
