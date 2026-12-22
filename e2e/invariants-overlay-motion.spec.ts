@@ -38,8 +38,8 @@ const DIALOG_VIEW = {
 } satisfies Record<string, Probe>;
 
 const DRAWER_VIEW = {
-    drawerEnter: ['p-drawer p-drawer-enter-right', 'enter'],
-    drawerLeave: ['p-drawer p-drawer-leave-right', 'leave']
+    drawerEnter: ['p-drawer p-drawer-enter-left', 'enter'],
+    drawerLeave: ['p-drawer p-drawer-leave-left', 'leave']
 } satisfies Record<string, Probe>;
 
 async function timings<T extends Record<string, Probe>>(page: Page, preset: string, view: 'dialog' | 'drawer', probes: T): Promise<Record<keyof T, Timing>> {
@@ -115,8 +115,9 @@ for (const reduced of [false, true]) {
             new MutationObserver((records) => {
                 for (const record of records) {
                     const target = record.target as Element;
-                    for (const name of ['p-dialog-enter-active', 'p-drawer-enter-right']) {
-                        if (target.classList?.contains(name)) seen.add(name);
+                    // The drawer's class names its side: p-drawer-enter-left on the page's drawer.
+                    for (const name of Array.from(target.classList ?? [])) {
+                        if (name === 'p-dialog-enter-active' || name.startsWith('p-drawer-enter-')) seen.add(name.startsWith('p-drawer') ? 'drawer' : 'dialog');
                     }
                 }
             }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });
@@ -129,9 +130,7 @@ for (const reduced of [false, true]) {
             await expect.poll(() => page.evaluate((layer) => !!document.activeElement?.closest(layer), `.p-${view}`)).toBe(true);
 
             const seen = await page.evaluate(() => [...(window as unknown as { motionSeen: Set<string> }).motionSeen]);
-            const name = view === 'dialog' ? 'p-dialog-enter-active' : 'p-drawer-enter-right';
-
-            expect(seen.includes(name)).toBe(!reduced);
+            expect(seen.includes(view)).toBe(!reduced);
         }
     });
 }
