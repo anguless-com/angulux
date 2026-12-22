@@ -162,6 +162,12 @@ import { CONTRAST_ROWS } from './contrast-rows';
                     in its own stylesheet: a preset built on Lux takes them, and any other preset keeps the timing of each component's style.
                 </p>
                 <agl-code-block [lines]="snippet('motion')" [palette]="palette()" label="app.config.ts" />
+                <p class="mb-4 mt-4 text-sm text-muted">
+                    To turn motion off for everyone, under any preset, set <code class="code-chip">motion</code> to <code class="code-chip">false</code>. Layers then appear and go in
+                    place, and changes of state are immediate. Spinners and the indeterminate progress bar keep turning, because they say that work is going on, and a chart
+                    animates only if its own <code class="code-chip">options</code> ask for it.
+                </p>
+                <agl-code-block [lines]="snippet('motionOff')" [palette]="palette()" label="app.config.ts" />
                 <p class="mt-4 text-sm text-muted">
                     When the reader's system asks for reduced motion, a panel, a dialog and a drawer appear and go in place, and there is nothing to configure for it. What
                     angulux does not move is your page: the order its content enters in, the pace of a list, how one page hands over to the next. That is part of your design,

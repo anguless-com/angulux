@@ -1,4 +1,4 @@
-import { ElementRef, inject, Injectable, PLATFORM_ID, signal, TemplateRef } from '@angular/core';
+import { ElementRef, inject, Injectable, PLATFORM_ID, signal, TemplateRef, WritableSignal } from '@angular/core';
 import { FilterMatchMode, OverlayOptions, Translation } from '@anguless/angulux/api';
 import { Subject } from 'rxjs';
 import type { AnguluxConfigType, ThemeConfigType, ZIndex } from './anguluxconfig.types';
@@ -7,6 +7,8 @@ import { ThemeProvider } from './themeprovider';
 @Injectable({ providedIn: 'root' })
 export class AnguluxConfig extends ThemeProvider {
     ripple = signal<boolean>(false);
+
+    motion = signal<boolean>(true);
 
     public platformId: any = inject(PLATFORM_ID);
     /**
@@ -186,20 +188,19 @@ export class AnguluxConfig extends ThemeProvider {
     }
 
     setConfig(config: AnguluxConfigType): void {
-        const { csp, ripple, inputStyle, inputVariant, theme, overlayOptions, translation, filterMatchModeOptions, overlayAppendTo, zIndex, ptOptions, pt, unstyled } = config || {};
+        const { csp, motion, theme, overlayOptions, translation, filterMatchModeOptions, zIndex } = config || {};
 
-        if (csp) this.csp.set(csp);
-        if (overlayAppendTo) this.overlayAppendTo.set(overlayAppendTo);
-        if (ripple) this.ripple.set(ripple);
-        if (inputStyle) this.inputStyle.set(inputStyle);
-        if (inputVariant) this.inputVariant.set(inputVariant);
+        for (const key of ['csp', 'overlayAppendTo', 'ripple', 'inputStyle', 'inputVariant', 'pt', 'ptOptions', 'unstyled'] as const) {
+            const value: unknown = config?.[key];
+
+            if (value) (this[key] as WritableSignal<unknown>).set(value);
+        }
+
+        if (motion != null) this.motion.set(motion);
         if (overlayOptions) this.overlayOptions = overlayOptions;
         if (translation) this.setTranslation(translation);
         if (filterMatchModeOptions) this.filterMatchModeOptions = filterMatchModeOptions;
         if (zIndex) this.zIndex = zIndex;
-        if (pt) this.pt.set(pt);
-        if (ptOptions) this.ptOptions.set(ptOptions);
-        if (unstyled) this.unstyled.set(unstyled);
 
         if (theme)
             this.setThemeConfig({

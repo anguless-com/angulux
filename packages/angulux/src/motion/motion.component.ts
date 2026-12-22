@@ -219,7 +219,7 @@ export class Motion extends BaseComponent<MotionPassThrough> {
             name: options.name ?? this.name(),
             type: options.type ?? this.type(),
             safe: options.safe ?? this.safe(),
-            disabled: options.disabled ?? this.disabled(),
+            disabled: options.disabled ?? (this.disabled() || !this.config.motion()),
             appear: false,
             enter: options.enter ?? this.enter(),
             leave: options.leave ?? this.leave(),
