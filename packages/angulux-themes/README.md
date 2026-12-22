@@ -33,7 +33,7 @@ applies to Lux unchanged. It differs in two things.
 
 | | Aura | Lux |
 |---|---|---|
-| Text of a field, a button, a select | 16px (`1rem`) | 14px (`form.field.font.size`) |
+| Text of a field, a button, a select, a multi-select | 16px (`1rem`) | 14px (`form.field.font.size`) |
 | Border of a field, a divider | an opaque grey | the text colour at 14% and 9% |
 | A focused field | a coloured border | a coloured border and a 3px halo |
 | Focus ring | 1px | 2px |

@@ -5,6 +5,7 @@ import { CardModule } from '@anguless/angulux/card';
 import { CheckboxModule } from '@anguless/angulux/checkbox';
 import { InputTextModule } from '@anguless/angulux/inputtext';
 import { MessageModule } from '@anguless/angulux/message';
+import { MultiSelectModule } from '@anguless/angulux/multiselect';
 import { PaginatorModule } from '@anguless/angulux/paginator';
 import { RadioButtonModule } from '@anguless/angulux/radiobutton';
 import { SelectModule } from '@anguless/angulux/select';
@@ -25,7 +26,7 @@ import { TreeTableModule } from '@anguless/angulux/treetable';
  */
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, ButtonModule, CardModule, CheckboxModule, InputTextModule, MessageModule, PaginatorModule, RadioButtonModule, SelectModule, TableModule, TabsModule, TagModule, ToggleSwitchModule, TreeTableModule],
+    imports: [FormsModule, ButtonModule, CardModule, CheckboxModule, InputTextModule, MessageModule, MultiSelectModule, PaginatorModule, RadioButtonModule, SelectModule, TableModule, TabsModule, TagModule, ToggleSwitchModule, TreeTableModule],
     styles: `
         main {
             box-sizing: border-box;
@@ -67,7 +68,8 @@ import { TreeTableModule } from '@anguless/angulux/treetable';
             gap: 12px;
         }
         input,
-        agl-select {
+        agl-select,
+        agl-multiselect {
             width: 100%;
         }
     `,
@@ -97,6 +99,10 @@ import { TreeTableModule } from '@anguless/angulux/treetable';
                         <div class="field">
                             <label for="city">City</label>
                             <agl-select inputId="city" [(ngModel)]="city" [options]="cities" optionLabel="name" placeholder="Select a city" />
+                        </div>
+                        <div class="field">
+                            <label for="branches">Branches</label>
+                            <agl-multiselect inputId="branches" [(ngModel)]="branches" [options]="cities" optionLabel="name" placeholder="Select branches" />
                         </div>
                         <div class="row">
                             <agl-checkbox [(ngModel)]="newsletter" [binary]="true" inputId="newsletter" />
@@ -181,6 +187,7 @@ export class LuxShape {
     email = '';
     cities = [{ name: 'Hanoi' }, { name: 'Da Nang' }, { name: 'Ho Chi Minh City' }];
     city: { name: string } | undefined;
+    branches: { name: string }[] = [];
     newsletter = true;
     plans = ['Monthly', 'Yearly'];
     selectedPlan = 'Yearly';
