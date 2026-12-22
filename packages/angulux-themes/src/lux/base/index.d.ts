@@ -102,6 +102,33 @@ export declare namespace LuxBaseTokenSections {
         mask?: {
             transitionDuration?: string;
         };
+        /**
+         * How the floating layers come and go. A layer arrives on `enterEasing`, which decelerates,
+         * and leaves on `leaveEasing`, which accelerates, in a shorter time than it took to arrive.
+         * `overlay` is a panel anchored to a control (select, menu, popover, date picker), `modal` a
+         * dialog, `drawer` a drawer, and `mask` the dimmed page behind a modal layer as it clears.
+         * A preset without these leaves every layer as it was before they existed.
+         */
+        motion?: {
+            enterEasing?: string;
+            leaveEasing?: string;
+            overlay?: {
+                enterDuration?: string;
+                leaveDuration?: string;
+            };
+            modal?: {
+                enterDuration?: string;
+                leaveDuration?: string;
+            };
+            drawer?: {
+                enterDuration?: string;
+                leaveDuration?: string;
+                enterEasing?: string;
+            };
+            mask?: {
+                leaveDuration?: string;
+            };
+        };
         navigation?: {
             list?: {
                 padding?: string;

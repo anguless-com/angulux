@@ -159,6 +159,27 @@ const Brand = definePreset(Lux, {
 provideAngulux({ theme: { preset: Brand } });`
     },
 
+    motion: {
+        lang: 'source',
+        code: `import { definePreset } from '@anguless/angulux-themes';
+import Lux from '@anguless/angulux-themes/lux';
+
+// A calmer rhythm for every layer at once. Keep each leave shorter
+// than its enter, and the mask no slower than the dialog over it.
+const Calm = definePreset(Lux, {
+    semantic: {
+        motion: {
+            overlay: { enterDuration: '400ms', leaveDuration: '200ms' },
+            modal: { enterDuration: '400ms', leaveDuration: '200ms' },
+            drawer: { enterDuration: '600ms', leaveDuration: '350ms' },
+            mask: { leaveDuration: '200ms' }
+        }
+    }
+});
+
+provideAngulux({ theme: { preset: Calm } });`
+    },
+
     contrast: {
         lang: 'source',
         code: `${cut('../../verify/src/contrast-preset.ts', 'contrast')}

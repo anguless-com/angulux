@@ -150,6 +150,26 @@ import { CONTRAST_ROWS } from './contrast-rows';
                     <code class="code-chip">.dark</code> class for exactly that reason — the button in the header is the proof.
                 </p>
 
+                <h2 class="mt-12 scroll-mt-20 text-xl font-semibold tracking-tight" id="motion">Motion</h2>
+                <p class="mt-3 text-[15px] text-muted">
+                    angulux moves its own layers: a panel anchored to a control (a select, a menu, a popover, a date picker), a dialog, a drawer, and the dimmed page behind a
+                    modal one. A layer arrives on a decelerating curve and leaves on an accelerating one, in less time than it took to arrive: the reader asked for it to go. In
+                    Lux a panel or a dialog takes <strong class="font-medium text-ink">300 ms</strong> to arrive and <strong class="font-medium text-ink">150 ms</strong> to
+                    leave, a drawer <strong class="font-medium text-ink">500 ms</strong> and <strong class="font-medium text-ink">300 ms</strong>.
+                </p>
+                <p class="mb-4 mt-3 text-sm text-muted">
+                    The timing is in the preset, under <code class="code-chip">semantic.motion</code>, so one override sets the rhythm of every layer. A preset that does not
+                    name these tokens keeps the timing each layer had before they existed.
+                </p>
+                <agl-code-block [lines]="snippet('motion')" [palette]="palette()" label="app.config.ts" />
+                <p class="mt-4 text-sm text-muted">
+                    When the reader's system asks for reduced motion, a panel, a dialog and a drawer appear and go in place, and there is nothing to configure for it. What
+                    angulux does not move is your page: the order its content enters in, the pace of a list, how one page hands over to the next. That is part of your design,
+                    so it belongs in your application. The router can run a navigation inside a view transition with
+                    <code class="code-chip">withViewTransitions()</code>, the Web Animations API covers the rest without a dependency, and <code class="code-chip">onShow</code>
+                    tells you when to start the content of a layer: a dialog emits it once it has arrived, a drawer as it begins to.
+                </p>
+
                 <h2 class="mt-12 scroll-mt-20 text-xl font-semibold tracking-tight" id="unstyled">Running without a preset</h2>
                 <p class="mb-4 mt-1 text-sm text-muted">
                     Supported, and not a degraded mode by accident — it is what makes a preset package genuinely optional. Structure, behaviour, accessibility and the
@@ -214,6 +234,7 @@ export class ThemingPage {
         { id: 'customise', label: 'Customising a preset' },
         { id: 'contrast', label: 'Contrast' },
         { id: 'dark', label: 'Dark mode' },
+        { id: 'motion', label: 'Motion' },
         { id: 'unstyled', label: 'Without a preset' },
         { id: 'licence', label: 'The licence boundary' }
     ];

@@ -103,6 +103,26 @@ export const semantic: LuxBaseTokenSections.Semantic = {
     mask: {
         transitionDuration: '0.3s'
     },
+    motion: {
+        enterEasing: 'cubic-bezier(0.19, 1, 0.22, 1)',
+        leaveEasing: 'cubic-bezier(0.4, 0, 1, 1)',
+        overlay: {
+            enterDuration: '300ms',
+            leaveDuration: '150ms'
+        },
+        modal: {
+            enterDuration: '300ms',
+            leaveDuration: '150ms'
+        },
+        drawer: {
+            enterDuration: '500ms',
+            leaveDuration: '300ms',
+            enterEasing: 'cubic-bezier(0.32, 0.72, 0, 1)'
+        },
+        mask: {
+            leaveDuration: '150ms'
+        }
+    },
     navigation: {
         list: {
             padding: '0.25rem 0.25rem',
