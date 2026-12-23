@@ -4,9 +4,8 @@ import * as fc from 'fast-check';
 import { DatePicker } from './datepicker';
 
 /** Runs a property and fails the spec with fast-check's report: the seed and the shrunk counterexample. */
-function holds<T>(property: fc.IProperty<T>, params?: fc.Parameters<T>): void {
-    const details = fc.check(property, params);
-    expect(details.failed).withContext(fc.defaultReportMessage(details) ?? '').toBeFalse();
+async function holds<T>(property: fc.Property<T>, params?: fc.Parameters<T>): Promise<void> {
+    await expectAsync(fc.assert(property, params)).toBeResolved();
 }
 
 /**
@@ -43,8 +42,8 @@ describe('DatePicker properties', () => {
 
     const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-    it('reads back the day it displays, in every format', () => {
-        holds(
+    it('reads back the day it displays, in every format', async () => {
+        await holds(
             fc.property(
                 fc.constantFrom(...FORMATS).chain((format) => fc.tuple(fc.constant(format), dateFor(format))),
                 ([format, date]) => {
@@ -81,8 +80,8 @@ describe('DatePicker properties', () => {
         expect(misread).toEqual([]);
     });
 
-    it('reads back the time it displays, with a 12- or 24-hour clock, with or without seconds', () => {
-        holds(
+    it('reads back the time it displays, with a 12- or 24-hour clock, with or without seconds', async () => {
+        await holds(
             fc.property(
                 fc.constantFrom(...FORMATS.filter((f) => f !== '@' && f !== '!')).chain((format) => fc.tuple(fc.constant(format), dateFor(format))),
                 fc.constantFrom<'12' | '24'>('12', '24'),

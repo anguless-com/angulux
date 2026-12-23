@@ -6,9 +6,8 @@ import { FilterService } from '@anguless/angulux/api';
 import { TreeTable, TreeTableModule } from './treetable';
 
 /** Runs a property and fails the spec with fast-check's report: the seed and the shrunk counterexample. */
-function holds<T>(property: fc.IProperty<T>): void {
-    const details = fc.check(property, { numRuns: 200 });
-    expect(details.failed).withContext(fc.defaultReportMessage(details) ?? '').toBeFalse();
+async function holds<T>(property: fc.Property<T>): Promise<void> {
+    await expectAsync(fc.assert(property, { numRuns: 200 })).toBeResolved();
 }
 
 const sign = (n: number) => (n > 0 ? 1 : n < 0 ? -1 : 0);
@@ -86,8 +85,8 @@ describe('TreeTable properties', () => {
         }
 
         for (const mode of ['lenient', 'strict'] as const) {
-            it(`shows exactly the nodes a ${mode} column filter selects, in their order`, () => {
-                holds(
+            it(`shows exactly the nodes a ${mode} column filter selects, in their order`, async () => {
+                await holds(
                     fc.property(tree, filter, (nodes, f) => {
                         const matches = (node: TreeNode) => service.filters[f.matchMode](node.data.name, f.value);
                         expect(shape(filtered(nodes, mode, { name: f }))).toEqual(oracle(nodes, mode, matches));
@@ -96,8 +95,8 @@ describe('TreeTable properties', () => {
                 );
             });
 
-            it(`shows exactly the nodes a ${mode} global filter selects, matching any of its fields`, () => {
-                holds(
+            it(`shows exactly the nodes a ${mode} global filter selects, matching any of its fields`, async () => {
+                await holds(
                     fc.property(tree, filter, (nodes, f) => {
                         const matches = (node: TreeNode) => ['name', 'size'].some((field) => service.filters[f.matchMode](node.data[field], f.value));
                         expect(shape(filtered(nodes, mode, { global: f }, ['name', 'size']))).toEqual(oracle(nodes, mode, matches));
@@ -106,8 +105,8 @@ describe('TreeTable properties', () => {
                 );
             });
 
-            it(`leaves the application's tree as it was after a ${mode} filter`, () => {
-                holds(
+            it(`leaves the application's tree as it was after a ${mode} filter`, async () => {
+                await holds(
                     fc.property(tree, filter, (nodes, f) => {
                         const before = shape(nodes);
                         filtered(nodes, mode, { name: f });
@@ -140,12 +139,12 @@ describe('TreeTable properties', () => {
 
         for (const column of columns) {
             describe(`over a column of ${column.name}`, () => {
-                it('gives opposite answers when the two rows swap places', () => {
-                    holds(fc.property(column.value, column.value, order, (x, y, o) => sign(compare(node(x), node(y), o)) === -sign(compare(node(y), node(x), o))));
+                it('gives opposite answers when the two rows swap places', async () => {
+                    await holds(fc.property(column.value, column.value, order, (x, y, o) => sign(compare(node(x), node(y), o)) === -sign(compare(node(y), node(x), o))));
                 });
 
-                it('is transitive', () => {
-                    holds(
+                it('is transitive', async () => {
+                    await holds(
                         fc.property(column.value, column.value, column.value, order, (x, y, z, o) => {
                             const [a, b, c] = [node(x), node(y), node(z)];
                             return !(compare(a, b, o) <= 0 && compare(b, c, o) <= 0) || compare(a, c, o) <= 0;
@@ -153,8 +152,8 @@ describe('TreeTable properties', () => {
                     );
                 });
 
-                it('orders rows the same way single sort does, for one column', () => {
-                    holds(
+                it('orders rows the same way single sort does, for one column', async () => {
+                    await holds(
                         fc.property(fc.array(column.value, { maxLength: 8 }), order, (values, o) => {
                             const single = values.map((v, i) => node(v, 0, i));
                             const multiple = values.map((v, i) => node(v, 0, i));
@@ -168,8 +167,8 @@ describe('TreeTable properties', () => {
                     );
                 });
 
-                it('breaks a tie on the first column with the second', () => {
-                    holds(
+                it('breaks a tie on the first column with the second', async () => {
+                    await holds(
                         fc.property(column.value, fc.integer({ min: 0, max: 3 }), fc.integer({ min: 0, max: 3 }), (x, s1, s2) => {
                             const twin = x instanceof Date ? new Date(x.getTime()) : x;
                             return sign(compare(node(x, s1), node(twin, s2), 1, 1)) === sign(s1 - s2);

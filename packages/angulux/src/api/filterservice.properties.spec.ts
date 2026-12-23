@@ -4,9 +4,8 @@ import * as fc from 'fast-check';
 import { FilterService } from './filterservice';
 
 /** Runs a property and fails the spec with fast-check's report: the seed and the shrunk counterexample. */
-function holds<T>(property: fc.IProperty<T>): void {
-    const details = fc.check(property, { numRuns: 200 });
-    expect(details.failed).withContext(fc.defaultReportMessage(details) ?? '').toBeFalse();
+async function holds<T>(property: fc.Property<T>): Promise<void> {
+    await expectAsync(fc.assert(property, { numRuns: 200 })).toBeResolved();
 }
 
 /**
@@ -38,16 +37,16 @@ describe('FilterService properties', () => {
     const finite = fc.double({ noNaN: true, noDefaultInfinity: true });
 
     describe('the text matchers', () => {
-        it('"not contains" is the opposite of "contains" for every present value', () => {
-            holds(fc.property(cell, typed, (value, filter) => match('notContains', value, filter) === !match('contains', value, filter)));
+        it('"not contains" is the opposite of "contains" for every present value', async () => {
+            await holds(fc.property(cell, typed, (value, filter) => match('notContains', value, filter) === !match('contains', value, filter)));
         });
 
-        it('"not equals" is the opposite of "equals" for every present value', () => {
-            holds(fc.property(cell, typed, (value, filter) => match('notEquals', value, filter) === !match('equals', value, filter)));
+        it('"not equals" is the opposite of "equals" for every present value', async () => {
+            await holds(fc.property(cell, typed, (value, filter) => match('notEquals', value, filter) === !match('equals', value, filter)));
         });
 
-        it('a value that starts or ends with the filter also contains it', () => {
-            holds(
+        it('a value that starts or ends with the filter also contains it', async () => {
+            await holds(
                 fc.property(cell, typed, (value, filter) => {
                     const contains = match('contains', value, filter);
                     return (!match('startsWith', value, filter) || contains) && (!match('endsWith', value, filter) || contains);
@@ -55,8 +54,8 @@ describe('FilterService properties', () => {
             );
         });
 
-        it('a value starts with its own beginning, ends with its own end and contains its own middle', () => {
-            holds(
+        it('a value starts with its own beginning, ends with its own end and contains its own middle', async () => {
+            await holds(
                 fc.property(typed, cell, typed, cell, typed, (head, gap1, middle, gap2, tail) => {
                     const value = head + gap1 + middle + gap2 + tail;
                     return match('startsWith', value, head) && match('contains', value, middle) && match('endsWith', value, tail) && match('equals', value, value);
@@ -64,9 +63,9 @@ describe('FilterService properties', () => {
             );
         });
 
-        it('ignores letter case, as the filter row promises by lower-casing both sides', () => {
+        it('ignores letter case, as the filter row promises by lower-casing both sides', async () => {
             const letters = fc.string({ unit: fc.constantFrom(...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 '), minLength: 1, maxLength: 12 }).filter((s) => s.trim() !== '');
-            holds(
+            await holds(
                 fc.property(letters, letters, (value, filter) =>
                     ['startsWith', 'contains', 'notContains', 'endsWith', 'equals', 'notEquals'].every((rule) => match(rule, value.toUpperCase(), filter.toLowerCase()) === match(rule, value.toLowerCase(), filter.toUpperCase()))
                 )
@@ -82,24 +81,24 @@ describe('FilterService properties', () => {
         const combined = fc.tuple(fc.constantFrom(...'aeiouycnsztdAEIOUYCNSZTD'), fc.constantFrom(...marks)).map(([base, mark]) => base + mark);
         const accented = fc.string({ unit: fc.oneof(fc.constantFrom(...precomposed), combined), minLength: 1, maxLength: 10 });
 
-        it('ignores accents, as it strips them from both sides', () => {
+        it('ignores accents, as it strips them from both sides', async () => {
             const plain = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '');
-            holds(fc.property(accented, (value) => match('equals', value, plain(value)) && match('startsWith', value, plain(value)) && match('contains', plain(value), value)));
+            await holds(fc.property(accented, (value) => match('equals', value, plain(value)) && match('startsWith', value, plain(value)) && match('contains', plain(value), value)));
         });
 
-        it('leaves punctuation and digits alone in text that has accents', () => {
+        it('leaves punctuation and digits alone in text that has accents', async () => {
             const plainText = fc.string({ unit: fc.constantFrom(...' ,.;:-_/()0123456789abc'), minLength: 1, maxLength: 6 }).filter((s) => s.trim() !== '');
-            holds(fc.property(accented, plainText, accented, (head, middle, tail) => match('contains', head + middle + tail, middle)));
+            await holds(fc.property(accented, plainText, accented, (head, middle, tail) => match('contains', head + middle + tail, middle)));
         });
     });
 
     describe('the number matchers', () => {
-        it('"less than" is the opposite of "greater than or equal", and "greater than" of "less than or equal"', () => {
-            holds(fc.property(finite, finite, (value, filter) => match('lt', value, filter) === !match('gte', value, filter) && match('gt', value, filter) === !match('lte', value, filter)));
+        it('"less than" is the opposite of "greater than or equal", and "greater than" of "less than or equal"', async () => {
+            await holds(fc.property(finite, finite, (value, filter) => match('lt', value, filter) === !match('gte', value, filter) && match('gt', value, filter) === !match('lte', value, filter)));
         });
 
-        it('"between" holds exactly when the value is at or above the low end and at or below the high end', () => {
-            holds(
+        it('"between" holds exactly when the value is at or above the low end and at or below the high end', async () => {
+            await holds(
                 fc.property(finite, finite, finite, (value, a, b) => {
                     const [low, high] = a <= b ? [a, b] : [b, a];
                     return match('between', value, [low, high]) === (match('gte', value, low) && match('lte', value, high));
@@ -107,14 +106,14 @@ describe('FilterService properties', () => {
             );
         });
 
-        it('"in" holds exactly when the list holds an equal value', () => {
-            holds(fc.property(fc.integer({ min: 0, max: 9 }), fc.array(fc.integer({ min: 0, max: 9 }), { minLength: 1, maxLength: 5 }), (value, list) => match('in', value, list) === list.includes(value)));
+        it('"in" holds exactly when the list holds an equal value', async () => {
+            await holds(fc.property(fc.integer({ min: 0, max: 9 }), fc.array(fc.integer({ min: 0, max: 9 }), { minLength: 1, maxLength: 5 }), (value, list) => match('in', value, list) === list.includes(value)));
         });
     });
 
     describe('the date matchers', () => {
-        it('put a date-time on exactly one side of a day: before it, on it, or after it', () => {
-            holds(
+        it('put a date-time on exactly one side of a day: before it, on it, or after it', async () => {
+            await holds(
                 fc.property(dateTime, day, (value, filter) => {
                     const sides = ['dateBefore', 'dateIs', 'dateAfter'].filter((rule) => match(rule, new Date(value.getTime()), filter));
                     return sides.length === 1;
@@ -122,8 +121,8 @@ describe('FilterService properties', () => {
             );
         });
 
-        it('"date is not" is the opposite of "date is"', () => {
-            holds(fc.property(dateTime, day, (value, filter) => match('dateIsNot', value, filter) === !match('dateIs', value, filter)));
+        it('"date is not" is the opposite of "date is"', async () => {
+            await holds(fc.property(dateTime, day, (value, filter) => match('dateIsNot', value, filter) === !match('dateIs', value, filter)));
         });
     });
 
@@ -131,10 +130,10 @@ describe('FilterService properties', () => {
         const TEXT_RULES = ['startsWith', 'contains', 'notContains', 'endsWith'];
         const RULES = [...TEXT_RULES, 'equals', 'notEquals', 'in', 'between', 'lt', 'lte', 'gt', 'gte', 'is', 'isNot', 'before', 'after', 'dateIs', 'dateIsNot', 'dateBefore', 'dateAfter'];
 
-        it('leaves the row value and the filter value as they were', () => {
+        it('leaves the row value and the filter value as they were', async () => {
             // A matcher reads a cell of the application's data. Writing to it would change the
             // data behind the table, and it would still be changed after the filter is cleared.
-            holds(
+            await holds(
                 fc.property(fc.constantFrom(...RULES), dateTime, day, (rule, value, filter) => {
                     const before = [value.getTime(), filter.getTime()];
                     // Each matcher gets the filter value its column filter sends: text to the text
@@ -148,11 +147,11 @@ describe('FilterService properties', () => {
     });
 
     describe('a numeric filter value', () => {
-        it('is matched as text by the four text matchers, as "contains" already did, never thrown on', () => {
+        it('is matched as text by the four text matchers, as "contains" already did, never thrown on', async () => {
             // A filter set through the API (`table.filter(12, 'code', 'startsWith')`) or bound to a
             // number input arrives as a number. ("equals" compares with == first, so it is not a
             // pure text match: an empty cell == 0. That is a separate question, not asserted here.)
-            holds(
+            await holds(
                 fc.property(fc.oneof(cell, fc.integer()), fc.integer({ min: 0 }), (value, filter) =>
                     ['startsWith', 'contains', 'notContains', 'endsWith'].every((rule) => match(rule, value, filter) === match(rule, value, String(filter)))
                 )
@@ -163,8 +162,8 @@ describe('FilterService properties', () => {
     describe('filter() over rows', () => {
         const row = fc.record({ name: cell, code: cell });
 
-        it('keeps, in their order, exactly the rows where some field matches', () => {
-            holds(
+        it('keeps, in their order, exactly the rows where some field matches', async () => {
+            await holds(
                 fc.property(fc.array(row, { maxLength: 12 }), typed, fc.constantFrom('startsWith', 'contains', 'notContains', 'endsWith', 'equals', 'notEquals'), (rows, filter, rule) => {
                     const kept = service.filter(rows, ['name', 'code'], filter, rule);
                     const expected = rows.filter((r) => match(rule, r.name, filter) || match(rule, r.code, filter));
