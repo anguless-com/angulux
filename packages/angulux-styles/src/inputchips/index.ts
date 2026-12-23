@@ -68,7 +68,7 @@ export const style = /*css*/ `
 
     .p-inputchips-chip-item.p-focus .p-inputchips-chip {
         background: dt('inputchips.chip.focus.background');
-        color: dt('inputchips.chip.focus.color');
+        color: dt('inputchips.chip.focus.color', dt('inputchips.chip.color'));
     }
 
     .p-inputchips-input:has(.p-inputchips-chip) {

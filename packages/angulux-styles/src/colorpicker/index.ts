@@ -26,7 +26,6 @@ export const style = /*css*/ `
     }
 
     .p-colorpicker-preview:enabled:focus-visible {
-        border-color: dt('colorpicker.preview.focus.border.color');
         box-shadow: dt('colorpicker.preview.focus.ring.shadow');
         outline: dt('colorpicker.preview.focus.ring.width') dt('colorpicker.preview.focus.ring.style') dt('colorpicker.preview.focus.ring.color');
         outline-offset: dt('colorpicker.preview.focus.ring.offset');

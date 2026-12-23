@@ -130,7 +130,7 @@ export const style = /*css*/ `
         border: 1px solid dt('menubar.submenu.border.color');
         border-radius: dt('menubar.submenu.border.radius');
         box-shadow: dt('menubar.submenu.shadow');
-        color: dt('menubar.submenu.color');
+        color: dt('menubar.submenu.color', 'inherit');
         flex-direction: column;
         padding: dt('menubar.submenu.padding');
         gap: dt('menubar.submenu.gap');

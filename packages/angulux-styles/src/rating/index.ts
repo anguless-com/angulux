@@ -49,7 +49,7 @@ export const style = /*css*/ `
 
     .p-rating-icon.p-invalid {
         /* @todo */
-        stroke: dt('rating.invalid.icon.color');
+        stroke: dt('rating.invalid.icon.color', 'inherit');
     }
 
     .p-rating.p-readonly .p-rating-option {
