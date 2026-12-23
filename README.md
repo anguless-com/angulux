@@ -77,7 +77,7 @@ The interesting part is not the fork. It is that the boundary is enforced by mac
 
 ### 1. Every release is machine-proven MIT
 
-22 gates run on every commit and every pull request. They do not check style — each one
+23 gates run on every commit and every pull request. They do not check style — each one
 closes a class of failure that has already happened in this repository.
 
 | Gate | What it refuses to let through |
@@ -99,6 +99,7 @@ closes a class of failure that has already happened in this repository.
 | `check:lint` | code drifting off the Angular 22 conventions this repository documents — a decorator input, constructor injection, `*ngIf`, `any`, `@ts-ignore`, a `CommonModule` import, a root `@Injectable` where `@Service` is meant, a skipped test — and markup on the public site that a keyboard or a screen reader cannot use. The showcase, the verification app and the browser tests are held at zero. The forked library code is held to a frozen baseline (`tools/lint-baseline.json`) that only shrinks: no file may gain a finding, and a fix has to give its allowance back. A focused test (`fit`, `.only`) fails everywhere; an `eslint-disable` comment has no effect |
 | `check:spec-waits` | a test that sleeps for a fixed time and then asserts (`await new Promise((r) => setTimeout(r, 100))`). It passes on an idle machine and fails on a loaded one, in code that is fine. A spec file may not gain one; the ones inherited are frozen per file in `tools/spec-waits-baseline.json`, which can only shrink |
 | `check:unused-imports` | a component importing what its template never uses — an NgModule, directive or pipe that still lands in every app using the component. Message imported `MotionModule` for nothing, so an app that showed only a Message shipped the motion entry point too; 59 such imports sat in 45 files, and Angular's own diagnostic does not look at NgModules. Each template is read with Angular's parser and matched the way the compiler matches it; an NgModule imported only for what it re-exports is named with the module to import instead |
+| `check:style-tokens` | a style rule reading a design token that only our own preset defines. The styles reach every application, whatever preset it runs, and there the declaration has no value: nine rules took the text size of a field from a token Lux had just gained, so under another preset a field would have shrunk to the text around it. Each token has to be one the stock presets define or carry a fallback; the twelve reads that came with the fork are frozen in `tools/style-tokens-baseline.json`, which can only shrink |
 | `check:demo-code` | the documentation site claiming something the library does not do — a demo whose shown code stopped matching the demo that ran, a page entry pointing at a different file than it names, or a module documented on the public web that no release contains |
 | `check:peer-licence` | angulux's own manifest telling a **consumer's** package manager to install a commercially-licensed PrimeTek package — `check:license` proves the tree installed *here* is clean, which is a different question from what the published version ranges admit |
 | `check:install-scripts` | a dependency running arbitrary code during `pnpm install` without anyone deciding it should — the release job installs while holding `id-token: write`, so one compromised transitive package could mint an npm credential and publish as this project with a valid attestation |
@@ -106,7 +107,7 @@ closes a class of failure that has already happened in this repository.
 | `check:gate-count` | this list going stale — the count and the gate names are re-derived from `package.json` and checked against every place they are written down |
 
 ```bash
-npm run check     # all 22, no build needed
+npm run check     # all 23, no build needed
 ```
 
 Four further checks run after the build rather than inside that suite, because none has
@@ -161,7 +162,7 @@ Evidence measured at `22.2.3`, reproducible from a clean checkout:
      `17/17` IS gated, by check:gate-count. -->
 
 ```
-22/22 gates          exit 0
+23/23 gates          exit 0
 library build        exit 0 · 211 entrypoints
 inherited spec suite 3809 SUCCESS
 browser gate         70 tests · 14 behaviour + 56 visibility
@@ -245,7 +246,7 @@ so locking them to Angular's major would be a lie about their compatibility.
 
 ```bash
 corepack pnpm install
-npm run check                                   # the 22 gates
+npm run check                                   # the 23 gates
 
 # the forked packages build BEFORE the library — dependency order matters
 # (the library imports the first four; the apps also need themes)

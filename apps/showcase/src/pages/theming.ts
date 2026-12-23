@@ -60,6 +60,11 @@ import { CONTRAST_ROWS } from './contrast-rows';
                     leaves it zoomed. An override that makes them larger than 16px is kept.
                 </p>
                 <p class="mt-3 text-[15px] text-muted">
+                    A size your application sets on a field itself is not raised. A <code class="code-chip">text-sm</code> class that wins over the theme leaves the field small and the page
+                    zooms, so add the size for touch beside it: <code class="code-chip">pointer-coarse:text-base</code> in Tailwind 4.1. A native input and the editing area of a rich-text
+                    editor need the same.
+                </p>
+                <p class="mt-3 text-[15px] text-muted">
                     A practical consequence worth knowing early: a component that looks wrong on this site looks wrong in your application too, because this site styles its
                     components exactly the way yours will. The chrome around them is the only thing written by hand here.
                 </p>
