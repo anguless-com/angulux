@@ -72,13 +72,18 @@ if (path.startsWith('/upstream-zone')) {
     /* The shape of a preset, measured, in the preset `?preset=` names: the upstream one Lux was
        derived from, Lux, or Lux Compact. /lux-shape is a page of ordinary UI (lux-shape.ts,
        e2e/lux-shape.spec.ts); /lux-layers is one floating layer at a time (lux-layers.ts,
-       e2e/lux-layers.spec.ts). */
+       e2e/lux-layers.spec.ts). `lux-large` is a preset an application built on Lux, with fields of
+       18px (e2e/invariants-touch-field-size.spec.ts). */
     const loadPreset = (): Promise<unknown> => {
         switch (new URLSearchParams(location.search).get('preset')) {
             case 'aura':
                 return Promise.resolve(Aura);
             case 'compact':
                 return import('@anguless/angulux-themes/lux-compact').then((m) => m.default);
+            case 'lux-large':
+                return Promise.all([import('@anguless/angulux-themes'), import('@anguless/angulux-themes/lux')]).then(([{ definePreset }, lux]) =>
+                    definePreset(lux.default, { semantic: { formField: { fontSize: '1.125rem' } } })
+                );
             default:
                 return import('@anguless/angulux-themes/lux').then((m) => m.default);
         }

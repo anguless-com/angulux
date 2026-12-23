@@ -11,6 +11,7 @@ export const style = /*css*/ `
     .p-colorpicker-preview {
         width: dt('colorpicker.preview.width');
         height: dt('colorpicker.preview.height');
+        font-size: 16px;
         padding: 0;
         border: 0 none;
         border-radius: dt('colorpicker.preview.border.radius');

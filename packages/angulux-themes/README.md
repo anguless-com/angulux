@@ -59,6 +59,11 @@ menu 2px taller. Text outside a control (a table cell, a menu
 item, a tab) takes the size of the text around it: Lux is drawn for an application whose
 body text is 14px. A tree table takes the header and the cells of a table.
 
+**On a touch screen** the text of a field, a button and a select is 16px, in every size and in
+Lux Compact too. Safari on iOS zooms the page into a focused field whose text is smaller, and
+leaves it zoomed. Lux raises `form.field.font.size` and its `sm` and `lg` where the pointer is
+coarse; a preset of yours that sets them larger than 16px keeps its own.
+
 The contrast of each severity and every number in the table above are measured in a browser
 on every build of this repository (`e2e/contrast.spec.ts`, `e2e/lux-shape.spec.ts`,
 `e2e/lux-layers.spec.ts`). A tooltip and the panel of a date picker take the 6px corners of
