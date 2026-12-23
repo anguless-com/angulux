@@ -2,9 +2,8 @@ import * as fc from 'fast-check';
 import { ɵcompare, ɵequals, ɵreorderArray, ɵresolveFieldData, ɵsort } from './objectutils';
 
 /** Runs a property and fails the spec with fast-check's report: the seed and the shrunk counterexample. */
-function holds<T>(property: fc.IProperty<T>): void {
-    const details = fc.check(property, { numRuns: 200 });
-    expect(details.failed).withContext(fc.defaultReportMessage(details) ?? '').toBeFalse();
+async function holds<T>(property: fc.Property<T>): Promise<void> {
+    await expectAsync(fc.assert(property, { numRuns: 200 })).toBeResolved();
 }
 
 const sign = (n: number) => (n > 0 ? 1 : n < 0 ? -1 : 0);
@@ -34,12 +33,12 @@ describe('ObjectUtils properties', () => {
         describe(`over a column of ${column.name}`, () => {
             const order = fc.constantFrom(1, -1);
 
-            it('gives opposite answers when the two values swap places', () => {
-                holds(fc.property(column.value, column.value, order, (a, b, o) => sign(multiSort(a, b, o)) === -sign(multiSort(b, a, o))));
+            it('gives opposite answers when the two values swap places', async () => {
+                await holds(fc.property(column.value, column.value, order, (a, b, o) => sign(multiSort(a, b, o)) === -sign(multiSort(b, a, o))));
             });
 
-            it('is transitive, so the sorted order exists', () => {
-                holds(
+            it('is transitive, so the sorted order exists', async () => {
+                await holds(
                     fc.property(column.value, column.value, column.value, order, (a, b, c, o) => {
                         const le = (x: unknown, y: unknown) => multiSort(x, y, o) <= 0;
                         return !(le(a, b) && le(b, c)) || le(a, c);
@@ -47,8 +46,8 @@ describe('ObjectUtils properties', () => {
                 );
             });
 
-            it('puts empty cells last in both directions, and reverses the rest', () => {
-                holds(
+            it('puts empty cells last in both directions, and reverses the rest', async () => {
+                await holds(
                     fc.property(fc.array(column.value, { maxLength: 12 }), (values) => {
                         const isEmpty = (v: unknown) => v === null || v === undefined || v === '';
                         const up = [...values].sort((a, b) => multiSort(a, b, 1));
@@ -72,20 +71,20 @@ describe('ObjectUtils properties', () => {
     describe('ɵequals', () => {
         const json = fc.jsonValue({ maxDepth: 3 });
 
-        it('is reflexive and symmetric, and a deep copy equals its original', () => {
-            holds(fc.property(json, json, (a, b) => ɵequals(a, a) && ɵequals(a, structuredClone(a)) && ɵequals(a, b) === ɵequals(b, a)));
+        it('is reflexive and symmetric, and a deep copy equals its original', async () => {
+            await holds(fc.property(json, json, (a, b) => ɵequals(a, a) && ɵequals(a, structuredClone(a)) && ɵequals(a, b) === ɵequals(b, a)));
         });
 
-        it('compares dates by instant', () => {
+        it('compares dates by instant', async () => {
             const date = fc.date({ noInvalidDate: true });
-            holds(fc.property(date, date, (a, b) => ɵequals(a, new Date(a.getTime())) && ɵequals(a, b) === (a.getTime() === b.getTime())));
+            await holds(fc.property(date, date, (a, b) => ɵequals(a, new Date(a.getTime())) && ɵequals(a, b) === (a.getTime() === b.getTime())));
         });
     });
 
     describe('ɵresolveFieldData', () => {
-        it('reads a dotted path the way property access does', () => {
+        it('reads a dotted path the way property access does', async () => {
             const key = fc.constantFrom('a', 'b', 'c', 'name', 'id');
-            holds(
+            await holds(
                 fc.property(fc.array(key, { minLength: 1, maxLength: 4 }), fc.jsonValue({ maxDepth: 1 }), (path, leaf) => {
                     const data = path.reduceRight<unknown>((inner, k) => ({ [k]: inner }), leaf);
                     return ɵequals(ɵresolveFieldData(data, path.join('.')), leaf);
@@ -95,8 +94,8 @@ describe('ObjectUtils properties', () => {
     });
 
     describe('ɵreorderArray', () => {
-        it('moves the dragged item to the drop index and keeps every other item, in order', () => {
-            holds(
+        it('moves the dragged item to the drop index and keeps every other item, in order', async () => {
+            await holds(
                 fc.property(
                     fc.array(fc.integer(), { minLength: 1, maxLength: 10 }).chain((items) => fc.tuple(fc.constant(items), fc.nat(items.length - 1), fc.nat(items.length - 1))),
                     ([items, from, to]) => {

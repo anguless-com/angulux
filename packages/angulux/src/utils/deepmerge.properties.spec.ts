@@ -2,9 +2,8 @@ import * as fc from 'fast-check';
 import { deepMerge } from '@anguless/angulux-utils';
 
 /** Runs a property and fails the spec with fast-check's report: the seed and the shrunk counterexample. */
-function holds<T>(property: fc.IProperty<T>): void {
-    const details = fc.check(property, { numRuns: 200 });
-    expect(details.failed).withContext(fc.defaultReportMessage(details) ?? '').toBeFalse();
+async function holds<T>(property: fc.Property<T>): Promise<void> {
+    await expectAsync(fc.assert(property, { numRuns: 200 })).toBeResolved();
 }
 
 type Tree = Record<string, unknown>;
@@ -32,14 +31,14 @@ describe('deepMerge properties', () => {
         value: fc.oneof({ depthSize: 'small', depthIdentifier: 'preset' }, leaf, tie('tree'))
     })).tree;
 
-    it('takes every value the override sets', () => {
+    it('takes every value the override sets', async () => {
         // An empty object in the override says nothing, so it is not one of the values it sets.
         const sets = (override: Tree) => leaves(override).filter(([, value]) => !(isPlain(value) && Object.keys(value).length === 0));
-        holds(fc.property(preset, preset, (base, override) => sets(override).every(([path, value]) => Object.is(at(deepMerge(base, override), path), value))));
+        await holds(fc.property(preset, preset, (base, override) => sets(override).every(([path, value]) => Object.is(at(deepMerge(base, override), path), value))));
     });
 
-    it('keeps every value of the base the override says nothing about', () => {
-        holds(
+    it('keeps every value of the base the override says nothing about', async () => {
+        await holds(
             fc.property(preset, preset, (base, override) => {
                 const merged = deepMerge(base, override);
                 // The override speaks about a path when it holds a value on the way there, or anything at the path itself.
@@ -53,8 +52,8 @@ describe('deepMerge properties', () => {
         );
     });
 
-    it('changes neither the base nor the override', () => {
-        holds(
+    it('changes neither the base nor the override', async () => {
+        await holds(
             fc.property(preset, preset, (base, override) => {
                 const [b, o] = [structuredClone(base), structuredClone(override)];
                 deepMerge(base, override);
@@ -68,8 +67,8 @@ describe('deepMerge properties', () => {
     // Not associative, and not meant to be: when b sets a leaf where a and c hold objects,
     // merging b then c drops a's object, merging c into b first keeps it. Presets are merged
     // left to right, `definePreset(base, a, b)`, so that is the order this checks.
-    it('merges several presets one after another, left to right', () => {
-        holds(
+    it('merges several presets one after another, left to right', async () => {
+        await holds(
             fc.property(preset, preset, preset, (a, b, c) => {
                 expect(deepMerge(a, b, c)).toEqual(deepMerge(deepMerge(a, b), c));
                 return true;
@@ -77,8 +76,8 @@ describe('deepMerge properties', () => {
         );
     });
 
-    it('gives back the base when merged with itself or with nothing', () => {
-        holds(
+    it('gives back the base when merged with itself or with nothing', async () => {
+        await holds(
             fc.property(preset, (base) => {
                 expect(deepMerge(base, base)).toEqual(base);
                 expect(deepMerge(base, {})).toEqual(base);

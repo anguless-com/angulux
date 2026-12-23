@@ -4,9 +4,8 @@ import * as fc from 'fast-check';
 import { InputNumber } from './inputnumber';
 
 /** Runs a property and fails the spec with fast-check's report: the seed and the shrunk counterexample. */
-function holds<T>(property: fc.IProperty<T>, params?: fc.Parameters<T>): void {
-    const details = fc.check(property, params);
-    expect(details.failed).withContext(fc.defaultReportMessage(details) ?? '').toBeFalse();
+async function holds<T>(property: fc.Property<T>, params?: fc.Parameters<T>): Promise<void> {
+    await expectAsync(fc.assert(property, params)).toBeResolved();
 }
 
 /**
@@ -63,8 +62,8 @@ describe('InputNumber properties', () => {
     /** A number with at most `digits` decimals and at most 15 significant digits, so it formats exactly. */
     const exactFor = (digits: number) => fc.integer({ min: -999_999_999, max: 999_999_999 }).map((k) => k / 10 ** digits);
 
-    it('reads back every number it displays, in every locale, mode and digit setting', () => {
-        holds(
+    it('reads back every number it displays, in every locale, mode and digit setting', async () => {
+        await holds(
             fc.property(
                 config.chain((c) => fc.tuple(fc.constant(c), exactFor(c.maxFractionDigits))),
                 ([c, n]) => {
@@ -78,8 +77,8 @@ describe('InputNumber properties', () => {
         );
     });
 
-    it('shows the same text again for the number it read back', () => {
-        holds(
+    it('shows the same text again for the number it read back', async () => {
+        await holds(
             fc.property(
                 config.chain((c) => fc.tuple(fc.constant(c), exactFor(c.maxFractionDigits))),
                 ([c, n]) => {
