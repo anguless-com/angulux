@@ -239,7 +239,7 @@ export const style = /*css*/ `
     }
 
     .p-autocomplete.p-invalid .p-autocomplete-input-chip input::placeholder {
-        color: dt('autocomplete.invalid.placeholder.color');
+        color: dt('autocomplete.invalid.placeholder.color', dt('autocomplete.placeholder.color'));
     }
 
     .p-autocomplete-empty-message {

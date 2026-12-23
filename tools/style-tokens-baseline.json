@@ -1,16 +1,14 @@
 {
-    "$comment": "Tokens a style file read without a fallback, though not every stock preset defines them, when the fork was imported. Some are set at run time, some are upstream typos. Shrink-only: node tools/check-style-tokens.mjs --prune. Never add one: give the read a fallback.",
+    "$comment": "Tokens a style file read without a fallback, though not every stock preset defines them, when the fork was imported. The component sets each one at run time. Shrink-only: node tools/check-style-tokens.mjs --prune. Never add one: give the read a fallback.",
     "files": {
-        "packages/angulux-styles/src/autocomplete/index.ts": ["autocomplete.invalid.placeholder.color"],
-        "packages/angulux-styles/src/colorpicker/index.ts": ["colorpicker.preview.focus.border.color"],
-        "packages/angulux-styles/src/confirmpopup/index.ts": ["confirmpopup.arrow.left"],
-        "packages/angulux-styles/src/fileupload/index.ts": ["fileupload.filelist.gap"],
-        "packages/angulux-styles/src/imagecompare/index.ts": ["imagecompare.handle.border.style"],
-        "packages/angulux-styles/src/inputchips/index.ts": ["inputchips.chip.focus.color"],
-        "packages/angulux-styles/src/menubar/index.ts": ["menubar.submenu.color"],
-        "packages/angulux-styles/src/popover/index.ts": ["popover.arrow.left"],
-        "packages/angulux-styles/src/rating/index.ts": ["rating.invalid.icon.color"],
-        "packages/angulux-styles/src/scrollpanel/index.ts": ["scrollpanel.barfocus.ring.width", "scrollpanel.barfocus.ring.offset"],
-        "packages/angulux/src/base/style/basestyle.ts": ["scrollbar.width"]
+        "packages/angulux-styles/src/confirmpopup/index.ts": [
+            "confirmpopup.arrow.left"
+        ],
+        "packages/angulux-styles/src/popover/index.ts": [
+            "popover.arrow.left"
+        ],
+        "packages/angulux/src/base/style/basestyle.ts": [
+            "scrollbar.width"
+        ]
     }
 }

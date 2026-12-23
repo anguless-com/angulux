@@ -40,7 +40,7 @@ export const style = /*css*/ `
     .p-fileupload-file-list {
         display: flex;
         flex-direction: column;
-        gap: dt('fileupload.filelist.gap');
+        gap: dt('fileupload.file.list.gap');
     }
 
     .p-fileupload-file {

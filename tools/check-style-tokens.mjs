@@ -17,8 +17,8 @@
  *   2. Requires each token to be one the stock presets define (tools/stock-preset-tokens.json),
  *      or to carry a fallback: `dt('form.field.font.size', '1rem')`.
  *   3. Holds the reads that were like this in the fork's first import to
- *      `tools/style-tokens-baseline.json`. Some are set at run time, some are upstream typos. It
- *      only shrinks: one that is gone fails until `--prune` takes it off the list.
+ *      `tools/style-tokens-baseline.json`. The ones left are set at run time. It only shrinks: one
+ *      that is gone fails until `--prune` takes it off the list.
  *
  * WHAT TO WRITE: the value the rule had before the token existed, as the second argument.
  *

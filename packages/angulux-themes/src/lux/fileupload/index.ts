@@ -33,8 +33,10 @@ export const file: FileUploadTokenSections.File = {
     }
 };
 
+/* Between rows an application draws with its own `#file` template. The rows of the component are in
+   one element, touch, and are divided by a border; these start out the same way. */
 export const fileList: FileUploadTokenSections.FileList = {
-    gap: '0.5rem'
+    gap: '0px'
 };
 
 export const progressbar: FileUploadTokenSections.Progressbar = {

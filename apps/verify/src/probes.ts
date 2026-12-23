@@ -362,6 +362,15 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <agl-datepicker [inline]="true" ariaLabel="Harvest day" [(ngModel)]="harvest" />
                 </section>
             }
+            @case ('upload-template') {
+                <section id="sec-upload-template">
+                    <agl-fileupload name="docs" [multiple]="true" [customUpload]="true">
+                        <ng-template #file let-file>
+                            <div class="upload-row">{{ file.name }}</div>
+                        </ng-template>
+                    </agl-fileupload>
+                </section>
+            }
             @case ('upload-tabs-keys') {
                 <section id="sec-upload-tabs-keys">
                     <button id="utk-before" type="button">Before the uploader</button>

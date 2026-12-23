@@ -47,7 +47,7 @@ export const style = /*css*/ `
         height: dt('imagecompare.handle.size');
         width: dt('imagecompare.handle.size');
         background: dt('imagecompare.handle.background');
-        border: dt('imagecompare.handle.border.width') dt('imagecompare.handle.border.style') dt('imagecompare.handle.border.color');
+        border: dt('imagecompare.handle.border.width') solid dt('imagecompare.handle.border.color');
         border-radius: dt('imagecompare.handle.border.radius');
         background-size: contain;
         cursor: ew-resize;
