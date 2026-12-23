@@ -109,10 +109,12 @@ async function measure(page: Page, preset: 'aura' | 'lux' | 'compact'): Promise<
             checkbox: height('.p-checkbox-box'),
             pageButton: { width: el('.p-paginator-page').getBoundingClientRect().width, height: height('.p-paginator-page'), radius: style('.p-paginator-page').borderRadius },
             switchWidth: el('.p-toggleswitch').getBoundingClientRect().width,
+            // The dot grows into place when the button is chosen: its width is read from its style, as
+            // its box on the screen is smaller until that transition ends.
             avatarFill: style('.p-avatar-group .p-avatar').backgroundColor,
             toggleRadius: style('.p-togglebutton').borderRadius,
             toggleContentRadius: style('.p-togglebutton-content').borderRadius,
-            radio: { box: height('.p-radiobutton-checked .p-radiobutton-box'), dot: height('.p-radiobutton-checked .p-radiobutton-icon') },
+            radio: { box: height('.p-radiobutton-checked .p-radiobutton-box'), dot: parseFloat(style('.p-radiobutton-checked .p-radiobutton-icon').width) },
             treeRow: height('.p-treetable tbody tr'),
             treeCellPadding: style('.p-treetable tbody td').paddingTop,
             treeThColor: style('.p-treetable thead th').color,
