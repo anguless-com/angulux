@@ -56,6 +56,10 @@ import { CONTRAST_ROWS } from './contrast-rows';
                 </p>
                 <!-- prime-names:end -->
                 <p class="mt-3 text-[15px] text-muted">
+                    On a touch screen a field, a button and a select are set in 16px instead, in every size and in Lux Compact too. Safari on iOS zooms the page into a focused field whose text is smaller, and
+                    leaves it zoomed. An override that makes them larger than 16px is kept.
+                </p>
+                <p class="mt-3 text-[15px] text-muted">
                     A practical consequence worth knowing early: a component that looks wrong on this site looks wrong in your application too, because this site styles its
                     components exactly the way yours will. The chrome around them is the only thing written by hand here.
                 </p>

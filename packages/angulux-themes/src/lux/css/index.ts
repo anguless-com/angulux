@@ -1,5 +1,16 @@
-import type { StyleOptions } from '@anguless/angulux-styled';
+import { $dt, type StyleOptions } from '@anguless/angulux-styled';
 import { ExtendedCSS } from '@anguless/angulux-themes/types';
+
+/**
+ * A size token, declared again as itself but never under 16px. The value is the one of the preset in
+ * use, so a preset built on Lux with larger fields keeps them. It is 16px and not 1rem: a page whose
+ * root is set in 14px has a 1rem that is too small.
+ */
+const atLeast16px = (token: string): string => {
+    const { name, value } = $dt(token);
+
+    return `${name}: ${typeof value === 'string' ? `max(16px, ${value})` : '16px'};`;
+};
 
 const css = ({ dt }: StyleOptions) => /*css*/ `
     li.p-autocomplete-option,
@@ -84,6 +95,18 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
        is not moved by the motion package, so this one goes by the element. */
     div.p-overlay-mask-leave-active {
         animation-duration: ${dt('motion.mask.leave.duration')};
+    }
+
+    /* Safari on iOS zooms the page into a focused field whose text is under 16px, and leaves it
+       zoomed. Under a finger every size of field is set in 16px at least. The tokens are raised and not
+       the fields alone, so the button and the select beside a field stay as tall as it is. */
+    @media (pointer: coarse) {
+        :root,
+        :host {
+            ${atLeast16px('form.field.font.size')}
+            ${atLeast16px('form.field.sm.font.size')}
+            ${atLeast16px('form.field.lg.font.size')}
+        }
     }
 `;
 
