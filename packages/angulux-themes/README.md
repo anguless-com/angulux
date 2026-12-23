@@ -64,6 +64,11 @@ Lux Compact too. Safari on iOS zooms the page into a focused field whose text is
 leaves it zoomed. Lux raises `form.field.font.size` and its `sm` and `lg` where the pointer is
 coarse; a preset of yours that sets them larger than 16px keeps its own.
 
+Lux cannot raise a size that your application sets on a field itself. A `text-sm` or `text-xs`
+class that wins over the theme leaves the field small, and the page zooms: add the size for touch
+beside it (`pointer-coarse:text-base` in Tailwind 4.1). The same goes for a field that is not a
+component of this library, such as a native `<input>` or the editing area of a rich-text editor.
+
 The contrast of each severity and every number in the table above are measured in a browser
 on every build of this repository (`e2e/contrast.spec.ts`, `e2e/lux-shape.spec.ts`,
 `e2e/lux-layers.spec.ts`). A tooltip and the panel of a date picker take the 6px corners of

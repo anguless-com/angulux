@@ -34,7 +34,7 @@ env:
 
 jobs:
     gates:
-        name: Gates (22)
+        name: Gates (23)
         runs-on: ubuntu-latest
         timeout-minutes: 10
         steps:
@@ -54,7 +54,7 @@ jobs:
             - name: Install
               run: corepack pnpm install --frozen-lockfile
 
-            # Runs all 22. Deliberately not split into 22 jobs — it takes
+            # Runs all 23. Deliberately not split into 23 jobs — it takes
             # ~3 seconds total, and one failing gate should not hide the others behind a
             # red cross.
             - name: npm run check
@@ -141,7 +141,7 @@ jobs:
               run: npm run test:tools
 
             # Needs a completed build, which is why it is here rather than in `npm run check`
-            # — that suite is 22 gates and needs no build, which is what keeps it fast.
+            # — that suite is 23 gates and needs no build, which is what keeps it fast.
             # It packs each package and reads package.json back out of the TARBALL, because
             # three of the forked packages once passed a guard that inspected the wrong path
             # while carrying `workspace:^` into a published dependency.
