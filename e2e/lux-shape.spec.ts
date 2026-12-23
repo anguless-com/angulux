@@ -53,6 +53,11 @@ interface Shape {
     checkbox: number;
     pageButton: { width: number; height: number; radius: string };
     switchWidth: number;
+    /** The fill of an avatar, the corners of a toggle button and of the label inside it, the dot of a chosen radio button. */
+    avatarFill: string;
+    toggleRadius: string;
+    toggleContentRadius: string;
+    radio: { box: number; dot: number };
     /** A tree table: the height of a row, the padding of a cell, and its header cell. */
     treeRow: number;
     treeCellPadding: string;
@@ -104,6 +109,10 @@ async function measure(page: Page, preset: 'aura' | 'lux' | 'compact'): Promise<
             checkbox: height('.p-checkbox-box'),
             pageButton: { width: el('.p-paginator-page').getBoundingClientRect().width, height: height('.p-paginator-page'), radius: style('.p-paginator-page').borderRadius },
             switchWidth: el('.p-toggleswitch').getBoundingClientRect().width,
+            avatarFill: style('.p-avatar-group .p-avatar').backgroundColor,
+            toggleRadius: style('.p-togglebutton').borderRadius,
+            toggleContentRadius: style('.p-togglebutton-content').borderRadius,
+            radio: { box: height('.p-radiobutton-checked .p-radiobutton-box'), dot: height('.p-radiobutton-checked .p-radiobutton-icon') },
             treeRow: height('.p-treetable tbody tr'),
             treeCellPadding: style('.p-treetable tbody td').paddingTop,
             treeThColor: style('.p-treetable thead th').color,
@@ -130,6 +139,8 @@ test('premise: the upstream preset has 6px fields, a 1px focus ring and a card t
     expect(aura.checkbox).toBe(20);
     expect(aura.pageButton).toEqual({ width: 40, height: 40, radius: '50%' });
     expect(aura.switchWidth).toBe(40);
+    expect(aura.radio).toEqual({ box: 20, dot: 12 });
+    expect(aura.toggleRadius).toBe('6px');
     // A header cell is set apart by weight, in the colour of the data.
     expect(aura.thWeight).toBe('600');
     expect(aura.thColor).toBe(aura.tdColor);
@@ -200,6 +211,21 @@ test('Lux makes a tag a pill with a hairline, a checkbox 18px, a page button a 3
     expect(lux.checkbox).toBe(18);
     expect(lux.pageButton).toEqual({ width: 36, height: 36, radius: '6px' });
     expect(lux.switchWidth).toBe(44);
+});
+
+test('Lux fills an avatar with an opaque colour, gives a toggle button the corners of a button and marks a chosen radio button with an 8px dot', async ({ page }) => {
+    const lux = await measure(page, 'lux');
+
+    // The avatars of a group overlap. Lux's line colour is translucent, and an avatar filled with it
+    // showed the avatar under it: the fill is that colour mixed into the surface, with no alpha.
+    // Chrome reports a colour with alpha as "... / 0.09)" or as rgba().
+    expect(lux.avatarFill).not.toMatch(/\/|rgba/);
+    expect(lux.avatarFill).not.toBe('rgb(255, 255, 255)');
+    // A toggle button stands beside buttons: their 6px, and 4px for the label set 4px inside it.
+    expect(lux.toggleRadius).toBe(lux.buttonRadius);
+    expect(lux.toggleContentRadius).toBe('4px');
+    // A dot, not a ring: under half of the 18px circle it sits in.
+    expect(lux.radio).toEqual({ box: 18, dot: 8 });
 });
 
 test('Lux Compact makes a control 4px shorter and a row of a table or a tree table 8px shorter than Lux, and nothing else differs', async ({ page }) => {

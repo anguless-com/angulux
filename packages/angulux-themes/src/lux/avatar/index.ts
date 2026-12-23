@@ -4,7 +4,8 @@ export const root: AvatarTokenSections.Root = {
     width: '2rem',
     height: '2rem',
     fontSize: '1rem',
-    background: '{content.border.color}',
+    // Opaque: the avatars of a group overlap, and a translucent one shows the one under it.
+    background: 'color-mix(in srgb, {text.color} 9%, {content.background})',
     color: '{content.color}',
     borderRadius: '{content.border.radius}'
 };

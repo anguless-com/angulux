@@ -36,15 +36,15 @@ export const root: RadioButtonTokenSections.Root = {
 };
 
 export const icon: RadioButtonTokenSections.Icon = {
-    size: '0.75rem',
+    size: '0.5rem',
     checkedColor: '{primary.contrast.color}',
     checkedHoverColor: '{primary.contrast.color}',
     disabledColor: '{form.field.disabled.color}',
     sm: {
-        size: '0.5rem'
+        size: '0.375rem'
     },
     lg: {
-        size: '1rem'
+        size: '0.625rem'
     }
 };
 
