@@ -57,7 +57,7 @@
         "overrides": {
             "postcss": "8.5.23",
             "@hono/node-server": "2.1.8",
-            "hono": "4.13.18",
+            "hono": "4.13.26",
             "fast-uri": "3.1.9",
             "vite": "8.3.7",
             "follow-redirects": "1.16.2",
