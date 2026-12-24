@@ -111,6 +111,15 @@ if (path.startsWith('/upstream-zone')) {
             })
         )
         .catch((err) => console.error(err));
+} else if (path.startsWith('/no-model')) {
+    /* One of each form control with no model (no-model.ts, e2e/invariants-no-model.spec.ts). */
+    import('./no-model')
+        .then(({ NoModel }) =>
+            bootstrapApplication(NoModel, {
+                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Aura } })]
+            })
+        )
+        .catch((err) => console.error(err));
 } else if (path.startsWith('/menu-links')) {
     /* Menu items that are plain links (menu-links.ts, e2e/menu-links.spec.ts). */
     import('./menu-links')
