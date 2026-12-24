@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { AvatarModule } from '@anguless/angulux/avatar';
+import { AvatarGroupModule } from '@anguless/angulux/avatargroup';
 import { ButtonModule } from '@anguless/angulux/button';
 import { CardModule } from '@anguless/angulux/card';
 import { CheckboxModule } from '@anguless/angulux/checkbox';
@@ -8,6 +10,7 @@ import { MessageModule } from '@anguless/angulux/message';
 import { MultiSelectModule } from '@anguless/angulux/multiselect';
 import { PaginatorModule } from '@anguless/angulux/paginator';
 import { RadioButtonModule } from '@anguless/angulux/radiobutton';
+import { ToggleButtonModule } from '@anguless/angulux/togglebutton';
 import { SelectModule } from '@anguless/angulux/select';
 import { TableModule } from '@anguless/angulux/table';
 import { TabsModule } from '@anguless/angulux/tabs';
@@ -26,7 +29,7 @@ import { TreeTableModule } from '@anguless/angulux/treetable';
  */
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, ButtonModule, CardModule, CheckboxModule, InputTextModule, MessageModule, MultiSelectModule, PaginatorModule, RadioButtonModule, SelectModule, TableModule, TabsModule, TagModule, ToggleSwitchModule, TreeTableModule],
+    imports: [FormsModule, AvatarModule, AvatarGroupModule, ButtonModule, CardModule, CheckboxModule, InputTextModule, MessageModule, MultiSelectModule, PaginatorModule, RadioButtonModule, SelectModule, TableModule, TabsModule, TagModule, ToggleButtonModule, ToggleSwitchModule, TreeTableModule],
     styles: `
         main {
             box-sizing: border-box;
@@ -116,6 +119,14 @@ import { TreeTableModule } from '@anguless/angulux/treetable';
                             <span style="flex: 1"></span>
                             <agl-toggleSwitch [(ngModel)]="notifications" ariaLabel="Notifications" />
                         </div>
+                        <div class="row">
+                            <agl-avatarGroup>
+                                <agl-avatar label="A" shape="circle" />
+                                <agl-avatar label="B" shape="circle" />
+                            </agl-avatarGroup>
+                            <span style="flex: 1"></span>
+                            <agl-toggleButton [(ngModel)]="pinned" onLabel="Pinned" offLabel="Pin" />
+                        </div>
                     </div>
                     <ng-template #footer>
                         <div class="row" style="justify-content: flex-end">
@@ -191,6 +202,7 @@ export class LuxShape {
     newsletter = true;
     plans = ['Monthly', 'Yearly'];
     selectedPlan = 'Yearly';
+    pinned = false;
     notifications = true;
     orders = [
         { code: 'A-1042', customer: 'Bamboo Co.', status: 'Paid', severity: 'success', total: '1,240.00' },

@@ -42,6 +42,7 @@ applies to Lux unchanged. It differs in two things.
 | Tag | 6px corners | fully round, with a hairline of its own colour |
 | Card | two drop shadows, 12px corners | a 1px line, no shadow, 8px |
 | Checkbox | 20px square | 18px square |
+| Radio button | 20px circle, a 12px dot when chosen | 18px circle, an 8px dot |
 | Switch | 40px wide | 44px |
 | Page button of a paginator | a 40px circle | a 36px square, 6px corners |
 | Title of a dialog, a drawer | 20px, 24px | 18px |
