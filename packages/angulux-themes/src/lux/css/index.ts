@@ -97,6 +97,15 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
         animation-duration: ${dt('motion.mask.leave.duration')};
     }
 
+    /* A switch that is on and disabled keeps a wash of its colour, so it still reads as on. */
+    .p-toggleswitch.p-toggleswitch-checked.p-disabled .p-toggleswitch-slider {
+        background: color-mix(in srgb, ${dt('toggleswitch.checked.background')}, transparent 55%);
+    }
+
+    .p-toggleswitch.p-toggleswitch-checked.p-disabled .p-toggleswitch-handle {
+        background: ${dt('toggleswitch.handle.checked.background')};
+    }
+
     /* Safari on iOS zooms the page into a focused field whose text is under 16px, and leaves it
        zoomed. Under a finger every size of field is set in 16px at least. The tokens are raised and not
        the fields alone, so the button and the select beside a field stay as tall as it is. */
