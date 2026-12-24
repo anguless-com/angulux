@@ -40,7 +40,8 @@ export const style = /*css*/ `
         background: dt('treeselect.filled.focus.background');
     }
 
-    .p-treeselect.p-invalid {
+    /* An invalid field stays marked under the pointer: this rule has to outweigh the hover one, and give way to focus. */
+    .p-treeselect.p-invalid:not(.p-focus) {
         border-color: dt('treeselect.invalid.border.color');
     }
 

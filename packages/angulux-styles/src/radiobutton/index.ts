@@ -90,7 +90,9 @@ export const style = /*css*/ `
         border-color: dt('radiobutton.checked.focus.border.color');
     }
 
-    .p-radiobutton.p-invalid > .p-radiobutton-box {
+    /* The second selector keeps an invalid control marked under the pointer: it outweighs the hover rules. */
+    .p-radiobutton.p-invalid > .p-radiobutton-box,
+    .p-radiobutton.p-invalid:not(.p-disabled):has(.p-radiobutton-input:hover) > .p-radiobutton-box {
         border-color: dt('radiobutton.invalid.border.color');
     }
 

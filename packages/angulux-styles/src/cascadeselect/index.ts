@@ -40,7 +40,8 @@ export const style = /*css*/ `
         background: dt('cascadeselect.filled.focus.background');
     }
 
-    .p-cascadeselect.p-invalid {
+    /* An invalid field stays marked under the pointer: this rule has to outweigh the hover one, and give way to focus. */
+    .p-cascadeselect.p-invalid:not(.p-focus) {
         border-color: dt('cascadeselect.invalid.border.color');
     }
 

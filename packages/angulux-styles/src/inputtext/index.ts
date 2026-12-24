@@ -31,7 +31,8 @@ export const style = /*css*/ `
         outline-offset: dt('inputtext.focus.ring.offset');
     }
 
-    .p-inputtext.p-invalid {
+    /* An invalid field stays marked under the pointer: this rule has to outweigh the hover one, and give way to focus. */
+    .p-inputtext.p-invalid:not(:focus) {
         border-color: dt('inputtext.invalid.border.color');
     }
 

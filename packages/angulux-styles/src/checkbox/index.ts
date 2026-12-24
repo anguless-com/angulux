@@ -85,7 +85,9 @@ export const style = /*css*/ `
         border-color: dt('checkbox.checked.focus.border.color');
     }
 
-    .p-checkbox.p-invalid > .p-checkbox-box {
+    /* The second selector keeps an invalid control marked under the pointer: it outweighs the hover rules. */
+    .p-checkbox.p-invalid > .p-checkbox-box,
+    .p-checkbox.p-invalid:not(.p-disabled):has(.p-checkbox-input:hover) > .p-checkbox-box {
         border-color: dt('checkbox.invalid.border.color');
     }
 
