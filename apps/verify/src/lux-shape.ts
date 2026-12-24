@@ -15,7 +15,6 @@ import { SelectModule } from '@anguless/angulux/select';
 import { TableModule } from '@anguless/angulux/table';
 import { TabsModule } from '@anguless/angulux/tabs';
 import { TagModule } from '@anguless/angulux/tag';
-import { TextareaModule } from '@anguless/angulux/textarea';
 import { ToggleSwitchModule } from '@anguless/angulux/toggleswitch';
 import { TreeNode } from '@anguless/angulux/api';
 import { TreeTableModule } from '@anguless/angulux/treetable';
@@ -30,7 +29,7 @@ import { TreeTableModule } from '@anguless/angulux/treetable';
  */
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, AvatarModule, AvatarGroupModule, ButtonModule, CardModule, CheckboxModule, InputTextModule, MessageModule, MultiSelectModule, PaginatorModule, RadioButtonModule, SelectModule, TableModule, TabsModule, TagModule, TextareaModule, ToggleButtonModule, ToggleSwitchModule, TreeTableModule],
+    imports: [FormsModule, AvatarModule, AvatarGroupModule, ButtonModule, CardModule, CheckboxModule, InputTextModule, MessageModule, MultiSelectModule, PaginatorModule, RadioButtonModule, SelectModule, TableModule, TabsModule, TagModule, ToggleButtonModule, ToggleSwitchModule, TreeTableModule],
     styles: `
         main {
             box-sizing: border-box;
@@ -190,18 +189,6 @@ import { TreeTableModule } from '@anguless/angulux/treetable';
                         </tr>
                     </ng-template>
                 </agl-treeTable>
-            </div>
-
-            <!-- One of each control that is marked invalid by the colour of its border, each bound to
-                 [invalid]: e2e/invariants-invalid-mark.spec.ts holds the pointer over them. -->
-            <div class="row" id="invalid-marks">
-                <input id="inv-text" aglInputText [invalid]="true" placeholder="Text" style="width: 90px" />
-                <textarea id="inv-area" aglTextarea [invalid]="true" rows="1" placeholder="Area" style="width: 90px"></textarea>
-                <agl-select id="inv-select" [invalid]="true" [options]="cities" optionLabel="name" placeholder="City" />
-                <agl-multiselect id="inv-multi" [invalid]="true" [options]="cities" optionLabel="name" placeholder="Cities" />
-                <agl-checkbox id="inv-check" [invalid]="true" [binary]="true" ariaLabel="Invalid checkbox" />
-                <agl-radioButton id="inv-radio" [invalid]="true" value="x" name="inv" ariaLabel="Invalid radio button" />
-                <agl-toggleSwitch id="inv-switch" [invalid]="true" ariaLabel="Invalid switch" />
             </div>
         </main>
     `

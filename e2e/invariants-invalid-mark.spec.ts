@@ -8,7 +8,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
  * so the mark went the moment a person moved the pointer to the field to correct it. It applies to
  * every preset, as the rules are in the base styles.
  *
- * The page is apps/verify/src/lux-shape.ts, whose last row binds one of each to `[invalid]`.
+ * The page is apps/verify/src/lux-invalid.ts, which binds one of each to `[invalid]`.
  */
 
 /** The element that carries the border, for each control of the row. */
@@ -28,16 +28,15 @@ const border = (box: Locator): Promise<string> => box.evaluate((el) => getComput
 const settled = (box: Locator): Promise<void> => box.evaluate(async (el) => void (await Promise.all(el.getAnimations().map((a) => a.finished.catch(() => undefined)))));
 
 async function open(page: Page, preset: string): Promise<void> {
-    await page.goto(`/lux-shape?preset=${preset}`);
-    await expect(page.locator('.p-datatable tbody tr')).toHaveCount(5);
-    await page.locator('#invalid-marks').scrollIntoViewIfNeeded();
+    await page.goto(`/lux-invalid?preset=${preset}`);
+    await expect(page.locator('#inv-switch .p-toggleswitch-slider')).toBeVisible();
 }
 
 for (const preset of ['aura', 'lux']) {
     test(`invalid mark (${preset}) — the border of an invalid control keeps its colour under the pointer`, async ({ page }) => {
         await open(page, preset);
         // What an ordinary field of this preset shows under the pointer, to tell the two apart.
-        const plain = page.locator('#name');
+        const plain = page.locator('#plain');
         await plain.hover();
         await settled(plain);
         const hovered = await border(plain);

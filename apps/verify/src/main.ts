@@ -68,11 +68,12 @@ if (path.startsWith('/upstream-zone')) {
             })
         )
         .catch((err) => console.error(err));
-} else if (path.startsWith('/lux-shape') || path.startsWith('/lux-layers')) {
+} else if (path.startsWith('/lux-shape') || path.startsWith('/lux-layers') || path.startsWith('/lux-invalid')) {
     /* The shape of a preset, measured, in the preset `?preset=` names: the upstream one Lux was
        derived from, Lux, or Lux Compact. /lux-shape is a page of ordinary UI (lux-shape.ts,
        e2e/lux-shape.spec.ts); /lux-layers is one floating layer at a time (lux-layers.ts,
-       e2e/lux-layers.spec.ts). `lux-large` is a preset an application built on Lux, with fields of
+       e2e/lux-layers.spec.ts); /lux-invalid is one of each control marked invalid (lux-invalid.ts,
+       e2e/invariants-invalid-mark.spec.ts). `lux-large` is a preset an application built on Lux, with fields of
        18px (e2e/invariants-touch-field-size.spec.ts). */
     const loadPreset = (): Promise<unknown> => {
         switch (new URLSearchParams(location.search).get('preset')) {
@@ -88,7 +89,12 @@ if (path.startsWith('/upstream-zone')) {
                 return import('@anguless/angulux-themes/lux').then((m) => m.default);
         }
     };
-    const loadScene = (): Promise<Type<unknown>> => (path.startsWith('/lux-layers') ? import('./lux-layers').then((m) => m.LuxLayers) : import('./lux-shape').then((m) => m.LuxShape));
+    const loadScene = (): Promise<Type<unknown>> => {
+        if (path.startsWith('/lux-layers')) return import('./lux-layers').then((m) => m.LuxLayers);
+        if (path.startsWith('/lux-invalid')) return import('./lux-invalid').then((m) => m.LuxInvalid);
+
+        return import('./lux-shape').then((m) => m.LuxShape);
+    };
     Promise.all([loadPreset(), loadScene()])
         .then(([preset, scene]) =>
             bootstrapApplication(scene, {
