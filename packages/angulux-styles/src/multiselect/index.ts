@@ -40,7 +40,8 @@ export const style = /*css*/ `
         background: dt('multiselect.filled.focus.background');
     }
 
-    .p-multiselect.p-invalid {
+    /* An invalid field stays marked under the pointer: this rule has to outweigh the hover one, and give way to focus. */
+    .p-multiselect.p-invalid:not(.p-focus) {
         border-color: dt('multiselect.invalid.border.color');
     }
 

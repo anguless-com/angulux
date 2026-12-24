@@ -97,7 +97,9 @@ export const style = /*css*/ `
         outline-offset: dt('toggleswitch.focus.ring.offset');
     }
 
-    .p-toggleswitch.p-invalid > .p-toggleswitch-slider {
+    /* The second selector keeps an invalid control marked under the pointer: it outweighs the hover rules. */
+    .p-toggleswitch.p-invalid > .p-toggleswitch-slider,
+    .p-toggleswitch.p-invalid:not(.p-disabled):has(.p-toggleswitch-input:hover) > .p-toggleswitch-slider {
         border-color: dt('toggleswitch.invalid.border.color');
     }
 
