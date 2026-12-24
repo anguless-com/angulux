@@ -46,7 +46,7 @@ export const RADIO_VALUE_ACCESSOR: any = {
 export class RadioControlRegistry {
     private accessors: any[] = [];
 
-    add(control: NgControl, accessor: RadioButton) {
+    add(control: Nullable<NgControl>, accessor: RadioButton) {
         this.accessors.push([control, accessor]);
     }
 
@@ -64,12 +64,21 @@ export class RadioControlRegistry {
         });
     }
 
-    private isSameGroup(controlPair: [NgControl, RadioButton], accessor: RadioButton): boolean {
-        if (!controlPair[0].control) {
+    private isSameGroup(controlPair: [Nullable<NgControl>, RadioButton], accessor: RadioButton): boolean {
+        const name = accessor.name();
+
+        if (controlPair[1].name() !== name) {
             return false;
         }
 
-        return controlPair[0].control.root === (accessor as any).control.control.root && controlPair[1].name() === accessor.name();
+        // Buttons with no model form a group as native radios do: by a name they share, in the same form.
+        if (!controlPair[0] && !accessor.control) {
+            return !!name && controlPair[1].inputViewChild?.nativeElement.form === accessor.inputViewChild?.nativeElement.form;
+        }
+
+        const control = controlPair[0]?.control;
+
+        return !!control && control.root === accessor.control?.control?.root;
     }
 }
 /**
@@ -224,7 +233,8 @@ export class RadioButton extends BaseEditableHolder<RadioButtonPassThrough> {
     registry = inject(RadioControlRegistry);
 
     onInit() {
-        this.control = this.injector.get(NgControl);
+        // A button may stand without ngModel or a form control: it is then chosen by a click alone.
+        this.control = this.injector.get(NgControl, null);
         this.registry.add(this.control, this);
     }
 

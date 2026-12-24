@@ -864,7 +864,7 @@
         },
         "packages/angulux/src/radiobutton/radiobutton.ts": {
             "@angular-eslint/prefer-service-decorator": 1,
-            "@typescript-eslint/no-explicit-any": 6,
+            "@typescript-eslint/no-explicit-any": 5,
             "no-restricted-imports": 1,
             "no-restricted-syntax/redundant-onpush": 1,
             "no-restricted-syntax/redundant-standalone": 1
