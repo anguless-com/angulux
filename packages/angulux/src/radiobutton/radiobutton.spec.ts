@@ -124,7 +124,76 @@ class TestBinaryRadioComponent {
     binaryValue: any = false;
 }
 
+// Radio buttons with no ngModel and no form control
+@Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [RadioButton],
+    template: `
+        <agl-radiobutton name="plan" value="free" inputId="free" (onClick)="clicks.push($event.value)" />
+        <agl-radiobutton name="plan" value="team" inputId="team" (onClick)="clicks.push($event.value)" />
+        <agl-radiobutton name="other" value="x" inputId="x" />
+        <form><agl-radiobutton name="plan" value="inform" inputId="inform" /></form>
+    `
+})
+class TestNoModelRadioComponent {
+    clicks: unknown[] = [];
+}
+
 describe('RadioButton', () => {
+    describe('Without a model', () => {
+        let fixture: ComponentFixture<TestNoModelRadioComponent>;
+
+        const radio = (id: string): RadioButton => fixture.debugElement.queryAll(By.directive(RadioButton)).find((d) => d.componentInstance.inputId === id)!.componentInstance;
+        const choose = async (id: string) => {
+            (fixture.nativeElement.querySelector('#' + id) as HTMLInputElement).click();
+            fixture.detectChanges();
+            await fixture.whenStable();
+        };
+
+        beforeEach(async () => {
+            await TestBed.configureTestingModule({
+                imports: [TestNoModelRadioComponent],
+                providers: [provideZonelessChangeDetection()]
+            }).compileComponents();
+
+            fixture = TestBed.createComponent(TestNoModelRadioComponent);
+            fixture.detectChanges();
+            await fixture.whenStable();
+        });
+
+        it('should render with no ngModel and no form control', () => {
+            expect(fixture.nativeElement.querySelectorAll('input[type="radio"]').length).toBe(4);
+            expect(radio('free').control).toBeNull();
+        });
+
+        it('should be chosen by a click and report it', async () => {
+            await choose('free');
+
+            expect(radio('free').checked).toBe(true);
+            expect(fixture.componentInstance.clicks).toEqual(['free']);
+            expect(fixture.nativeElement.querySelector('#free').closest('agl-radiobutton').classList).toContain('p-radiobutton-checked');
+        });
+
+        it('should clear the other button of the same name', async () => {
+            await choose('free');
+            await choose('team');
+
+            expect(radio('team').checked).toBe(true);
+            expect(radio('free').checked).toBe(false);
+            expect(fixture.nativeElement.querySelector('#free').closest('agl-radiobutton').classList).not.toContain('p-radiobutton-checked');
+        });
+
+        it('should leave a button of another name, or of another form, as it was', async () => {
+            await choose('x');
+            await choose('inform');
+            await choose('free');
+
+            expect(radio('x').checked).toBe(true);
+            expect(radio('inform').checked).toBe(true);
+            expect(radio('free').checked).toBe(true);
+        });
+    });
+
     describe('Component Initialization', () => {
         let component: TestBasicRadioComponent;
         let fixture: ComponentFixture<TestBasicRadioComponent>;
