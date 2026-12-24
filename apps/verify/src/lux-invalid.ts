@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { CheckboxModule } from '@anguless/angulux/checkbox';
 import { InputTextModule } from '@anguless/angulux/inputtext';
 import { MultiSelectModule } from '@anguless/angulux/multiselect';
@@ -15,7 +16,7 @@ import { ToggleSwitchModule } from '@anguless/angulux/toggleswitch';
  */
 @Component({
     selector: 'agl-verify-root',
-    imports: [CheckboxModule, InputTextModule, MultiSelectModule, RadioButtonModule, SelectModule, TextareaModule, ToggleSwitchModule],
+    imports: [FormsModule, CheckboxModule, InputTextModule, MultiSelectModule, RadioButtonModule, SelectModule, TextareaModule, ToggleSwitchModule],
     styles: `
         main {
             display: flex;
@@ -32,14 +33,19 @@ import { ToggleSwitchModule } from '@anguless/angulux/toggleswitch';
             <input id="plain" aglInputText placeholder="Plain" />
             <input id="inv-text" aglInputText [invalid]="true" placeholder="Text" />
             <textarea id="inv-area" aglTextarea [invalid]="true" rows="1" placeholder="Area"></textarea>
-            <agl-select id="inv-select" [invalid]="true" [options]="cities" optionLabel="name" placeholder="City" ariaLabel="City" />
-            <agl-multiselect id="inv-multi" [invalid]="true" [options]="cities" optionLabel="name" placeholder="Cities" ariaLabel="Cities" />
-            <agl-checkbox id="inv-check" [invalid]="true" [binary]="true" ariaLabel="Invalid checkbox" />
-            <agl-radioButton id="inv-radio" [invalid]="true" value="x" name="inv" ariaLabel="Invalid radio button" />
-            <agl-toggleSwitch id="inv-switch" [invalid]="true" ariaLabel="Invalid switch" />
+            <agl-select id="inv-select" [(ngModel)]="city" [invalid]="true" [options]="cities" optionLabel="name" placeholder="City" ariaLabel="City" />
+            <agl-multiselect id="inv-multi" [(ngModel)]="chosen" [invalid]="true" [options]="cities" optionLabel="name" placeholder="Cities" ariaLabel="Cities" />
+            <agl-checkbox id="inv-check" [(ngModel)]="agreed" [invalid]="true" [binary]="true" ariaLabel="Invalid checkbox" />
+            <agl-radioButton id="inv-radio" [(ngModel)]="plan" [invalid]="true" value="x" name="inv" ariaLabel="Invalid radio button" />
+            <agl-toggleSwitch id="inv-switch" [(ngModel)]="on" [invalid]="true" ariaLabel="Invalid switch" />
         </main>
     `
 })
 export class LuxInvalid {
     cities = [{ name: 'Hanoi' }, { name: 'Da Nang' }];
+    city: { name: string } | undefined;
+    chosen: { name: string }[] = [];
+    agreed = false;
+    plan: string | undefined;
+    on = false;
 }
