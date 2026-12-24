@@ -52,14 +52,14 @@ export const colorScheme: ToggleSwitchTokenSections.ColorScheme = {
     dark: {
         root: {
             background: '{surface.700}',
-            disabledBackground: '{surface.600}',
+            disabledBackground: '{surface.800}',
             hoverBackground: '{surface.600}',
             checkedBackground: '{primary.color}',
             checkedHoverBackground: '{primary.hover.color}'
         },
         handle: {
             background: '{surface.400}',
-            disabledBackground: '{surface.900}',
+            disabledBackground: '{surface.600}',
             hoverBackground: '{surface.300}',
             checkedBackground: '{surface.900}',
             checkedHoverBackground: '{surface.900}',

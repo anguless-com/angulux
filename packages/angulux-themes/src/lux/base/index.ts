@@ -201,7 +201,7 @@ export const semantic: LuxBaseTokenSections.Semantic = {
                 borderColor: 'color-mix(in srgb, {surface.950}, transparent 86%)',
                 hoverBorderColor: 'color-mix(in srgb, {surface.950}, transparent 72%)',
                 focusBorderColor: '{primary.color}',
-                invalidBorderColor: '{red.400}',
+                invalidBorderColor: '{red.500}',
                 color: '{surface.900}',
                 disabledColor: '{surface.500}',
                 placeholderColor: '{surface.500}',
@@ -319,7 +319,7 @@ export const semantic: LuxBaseTokenSections.Semantic = {
             },
             formField: {
                 background: '{surface.950}',
-                disabledBackground: '{surface.700}',
+                disabledBackground: 'color-mix(in srgb, {surface.0}, transparent 94%)',
                 filledBackground: '{surface.800}',
                 filledHoverBackground: '{surface.800}',
                 filledFocusBackground: '{surface.800}',
