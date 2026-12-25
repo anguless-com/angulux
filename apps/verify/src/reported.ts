@@ -137,6 +137,11 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                         <button id="gl-flat-toast" type="button" aglTooltip="Stays on screen" (click)="toast()">show a toast that stays</button>
                         <agl-select inputId="gl-flat-select" [options]="words" appendTo="body" placeholder="a list over the dialog" [(ngModel)]="plainValue" />
                     </agl-dialog>
+
+                    <button id="gl-open-slow" type="button" (click)="slow.set(true)">open the dialog with long transition options</button>
+                    <agl-dialog id="gl-slow" header="Slow" [modal]="true" transitionOptions="4s linear" [visible]="slow()" (visibleChange)="slow.set($event)">
+                        <button id="gl-slow-ok" type="button">OK</button>
+                    </agl-dialog>
                 </section>
             }
         }
@@ -167,6 +172,7 @@ export class Reported {
 
     readonly layered = signal(false);
     readonly lightbox = signal(false);
+    readonly slow = signal(false);
     private readonly messages = inject(MessageService);
 
     toast(): void {

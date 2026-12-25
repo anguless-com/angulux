@@ -228,6 +228,25 @@ export function ɵfocusedOrPressed(doc: Document): HTMLElement | null {
     return (active && active != doc.body ? active : last?.isConnected ? last : null) as HTMLElement | null;
 }
 
+/**
+ * Keeps Enter and Space from the page behind a modal layer while the layer enters, as its mask keeps
+ * the mouse. Focus stays on the opener until the layer has entered, so a second Enter, or one held
+ * down, pressed the opener again behind the mask (#272). Every other key goes where it went. Returns
+ * what ends it; a layer that is closed while it enters lets the keys through by itself.
+ */
+export function ɵholdPressesBehind(layer: HTMLElement): () => void {
+    const doc = layer.ownerDocument;
+    const hold = (event: KeyboardEvent) => {
+        if ((event.key == 'Enter' || event.key == ' ') && layer.dataset['phase'] == 'enter' && !layer.contains(event.target as Node)) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+    };
+    doc.addEventListener('keydown', hold, true);
+
+    return () => doc.removeEventListener('keydown', hold, true);
+}
+
 export function ɵgetFocusableSelectorString(selector = ''): string {
     return `button:not([tabindex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector},
     :is(a, area)[href]:not([tabindex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector},

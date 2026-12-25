@@ -30,7 +30,7 @@ import { OverlayService, SharedModule, TranslationKeys } from '@anguless/angulux
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { Button, ButtonProps } from '@anguless/angulux/button';
-import { blockBodyScroll, unblockBodyScroll, ɵfocusedOrPressed, ɵgetFocusableElements } from '@anguless/angulux/dom';
+import { blockBodyScroll, unblockBodyScroll, ɵfocusedOrPressed, ɵgetFocusableElements, ɵholdPressesBehind } from '@anguless/angulux/dom';
 import { FocusTrap } from '@anguless/angulux/focustrap';
 import { TimesIcon, WindowMaximizeIcon, WindowMinimizeIcon } from '@anguless/angulux/icons';
 import { MotionModule } from '@anguless/angulux/motion';
@@ -678,6 +678,10 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
         return this.header !== null ? uuid('pn_id_') + '_header' : null;
     }
 
+    /**
+     * @deprecated Not called: the opening focus no longer waits for `transitionOptions` once the dialog
+     * has entered. Kept for a subclass that calls it.
+     */
     parseDurationToMilliseconds(durationString: string): number | undefined {
         const transitionTimeRegex = /([\d\.]+)(ms|s)\b/g;
         let totalMilliseconds = 0;
@@ -699,11 +703,12 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
 
     _focus(focusParentElement?: HTMLElement): boolean {
         if (focusParentElement) {
-            const timeoutDuration = this.parseDurationToMilliseconds(this.transitionOptions);
             let _focusableElements = ɵgetFocusableElements(focusParentElement);
             if (_focusableElements && _focusableElements.length > 0) {
                 this.zone.runOutsideAngular(() => {
-                    setTimeout(() => !this.focusIsInside() && _focusableElements[0].focus(), timeoutDuration || 5);
+                    // The dialog has entered: waiting `transitionOptions` out as well left focus
+                    // on the page behind it for that long again (#272).
+                    setTimeout(() => !this.focusIsInside() && _focusableElements[0].focus(), 5);
                 });
                 return true;
             }
@@ -736,7 +741,6 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
         }
         const target = named;
         const doc = root.ownerDocument;
-        const delay = this.parseDurationToMilliseconds(this.transitionOptions) || 5;
         this.zone.runOutsideAngular(() => {
             let tries = 0;
             const attempt = () => {
@@ -748,7 +752,7 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
                     requestAnimationFrame(attempt);
                 }
             };
-            setTimeout(attempt, delay);
+            setTimeout(attempt, 5);
         });
         return true;
     }
@@ -1031,6 +1035,7 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
     }
 
     unbindGlobalListeners() {
+        this.releasePresses?.();
         this.unbindDocumentDragListener();
         this.unbindDocumentDragEndListener();
         this.unbindDocumentResizeListeners();
@@ -1162,6 +1167,9 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
         }
     }
 
+    /** Ends the hold on Enter and Space behind a modal dialog while it enters. */
+    private releasePresses: (() => void) | undefined;
+
     onBeforeEnter(event: MotionEvent) {
         this.rememberOpener();
         this.container.set(event.element as HTMLDivElement);
@@ -1174,10 +1182,13 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
 
         if (this.modal) {
             this.enableModality();
+            this.releasePresses?.();
+            this.releasePresses = ɵholdPressesBehind(event.element as HTMLElement);
         }
     }
 
     onAfterEnter() {
+        this.releasePresses?.();
         if (this.focusOnShow) {
             this.focus();
         }
