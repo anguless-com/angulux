@@ -1240,6 +1240,7 @@
         "data-p-disabled": "data-agl-disabled",
         "data-p-dragging": "data-agl-dragging",
         "data-p-editable-column": "data-agl-editable-column",
+        "data-p-focus-visible": "data-agl-focus-visible",
         "data-p-focused": "data-agl-focused",
         "data-p-hidden-accessible": "data-agl-hidden-accessible",
         "data-p-hidden-focusable": "data-agl-hidden-focusable",

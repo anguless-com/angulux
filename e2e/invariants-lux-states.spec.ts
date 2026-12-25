@@ -19,8 +19,8 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
  * - On a light page the focus ring of a success, an info and a warn button, and of the close button of
  *   a warn message, was under 3:1 against what it is drawn on (WCAG 1.4.11). Lux had moved the fills
  *   and the words of the severities to darker steps and left the rings behind.
- * - The item of a menu that the arrow keys are on had a faint fill and nothing else, under 1.3:1 against
- *   the menu. It has the focus ring too, and an item under the pointer does not.
+ * - The item of a menu, or the option of a list, that the arrow keys are on had a faint fill and nothing
+ *   else, under 1.3:1 against the layer. It has the focus ring too, and one under the pointer does not.
  *
  * The pages are apps/verify/src/lux-disabled.ts, lux-invalid.ts, lux-hover.ts, lux-layers.ts and
  * contrast.ts.
@@ -322,6 +322,51 @@ for (const colorScheme of ['light', 'dark'] as const) {
                 await point(item);
                 expect(await fill(item)).not.toBe(rest);
                 expect(await page.locator(items).evaluateAll((all) => all.filter((el) => getComputedStyle(el).outlineStyle !== 'none').length)).toBe(0);
+            });
+        }
+
+        const LISTS = [
+            { name: 'a select', field: '#one', option: '.p-select-option' },
+            { name: 'a select with a filter, in the body', field: '#filtered', option: '.p-select-option' },
+            { name: 'a multi-select, in the body', field: '#many', option: '.p-multiselect-option' }
+        ];
+
+        for (const { name, field, option } of LISTS) {
+            test(`Lux states — the option of ${name} has a ring of 3:1 while the arrow keys are on it, and none under the pointer, ${colorScheme}`, async ({ page }) => {
+                await page.goto('/lux-layers?preset=lux&view=lists');
+                const options = page.locator(option);
+                const ringed = (): Promise<string[]> => options.evaluateAll((all) => all.filter((el) => getComputedStyle(el).outlineStyle !== 'none').map((el) => el.textContent!.trim()));
+                const marked = page.locator(`${option}.p-focus`);
+
+                // Opened with the pointer: the chosen option is marked by its fill, as it was.
+                await page.locator(field).click();
+                await expect(options).toHaveCount(5);
+                await options.nth(2).hover();
+                await expect(marked).toHaveText('Ho Chi Minh City');
+                expect(await ringed()).toEqual([]);
+
+                await page.keyboard.press('ArrowDown');
+                await expect(marked).toHaveText('Hai Phong');
+                await expect.poll(ringed).toEqual(['Hai Phong']);
+                await expect.poll(() => marked.evaluate((el) => el.getAnimations().every((a) => a.playState === 'finished'))).toBe(true);
+                const { shape, colour, under } = await ring(marked);
+                expect(shape).toBe('solid 2px -2px');
+                expect(contrast(colour, under)).toBeGreaterThanOrEqual(3);
+
+                // Back to the pointer.
+                await options.nth(0).hover();
+                await expect(marked).toHaveText('Hanoi');
+                await expect.poll(ringed).toEqual([]);
+
+                // Closed by a key, opened again with the pointer: no ring is left over.
+                await page.keyboard.press('ArrowDown');
+                await expect.poll(ringed).toEqual(['Da Nang']);
+                await page.keyboard.press('Escape');
+                await expect(options).toHaveCount(0);
+                await page.mouse.move(0, 0);
+                await page.locator(field).click();
+                await expect(options).toHaveCount(5);
+                expect(await ringed()).toEqual([]);
             });
         }
     });
