@@ -119,6 +119,14 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
         color: ${dt('highlight.focus.color')};
     }
 
+    /* The item of a menu that the arrow keys are on was told by a faint fill alone, the one an item under
+       the pointer gets. While the keyboard is in the menu it has the focus ring too, inside its edge. */
+    .p-menu-list:focus-visible .p-menu-item.p-focus > .p-menu-item-content,
+    .p-tieredmenu-root-list:focus-visible .p-tieredmenu-item.p-focus > .p-tieredmenu-item-content {
+        outline: ${dt('focus.ring.width')} ${dt('focus.ring.style')} ${dt('focus.ring.color')};
+        outline-offset: calc(-1 * ${dt('focus.ring.width')});
+    }
+
     /* The remove icon of a chip is a button: it answers the pointer with a wash of its own colour. */
     .p-chip-remove-icon:hover {
         background: color-mix(in srgb, currentColor 16%, transparent);
