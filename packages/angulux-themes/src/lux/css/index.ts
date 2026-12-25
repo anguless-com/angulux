@@ -106,6 +106,24 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
         background: ${dt('toggleswitch.handle.checked.background')};
     }
 
+    /* A day that carries a mark keeps it under the pointer, a step stronger. The hover of a plain day
+       took its place: today and the days inside a chosen range looked like any other, and on a dark
+       page today grew darker while every other day grew lighter. */
+    .p-datepicker-today > .p-datepicker-day:not(.p-datepicker-day-selected):not(.p-datepicker-day-selected-range):not(.p-disabled):hover {
+        background: color-mix(in srgb, ${dt('datepicker.today.background')}, ${dt('datepicker.today.color')} 10%);
+        color: ${dt('datepicker.today.color')};
+    }
+
+    .p-datepicker-day-cell > .p-datepicker-day.p-datepicker-day-selected-range:not(.p-disabled):hover {
+        background: ${dt('highlight.focus.background')};
+        color: ${dt('highlight.focus.color')};
+    }
+
+    /* The remove icon of a chip is a button: it answers the pointer with a wash of its own colour. */
+    .p-chip-remove-icon:hover {
+        background: color-mix(in srgb, currentColor 16%, transparent);
+    }
+
     /* Safari on iOS zooms the page into a focused field whose text is under 16px, and leaves it
        zoomed. Under a finger every size of field is set in 16px at least. The tokens are raised and not
        the fields alone, so the button and the select beside a field stay as tall as it is. */
