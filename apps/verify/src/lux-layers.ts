@@ -18,6 +18,10 @@ import { TooltipModule } from '@anguless/angulux/tooltip';
  * toast, a drawer and the panel of a date picker. e2e/lux-layers.spec.ts opens each one and reads
  * its corners and its shadow.
  *
+ * `on-card` and `in-dialog` put the layers where they are hardest to tell from what is under them:
+ * over a card full of rows, and over a dialog. In Lux all of these have the same fill, so a shadow
+ * and a hairline are what tells them apart (e2e/invariants-lux-states.spec.ts).
+ *
  * One layer per page load, because most of them close when another opens. `?preset=` names the
  * preset, as on lux-shape.ts (main.ts).
  */
@@ -53,6 +57,27 @@ import { TooltipModule } from '@anguless/angulux/tooltip';
         .field input,
         agl-select {
             width: 100%;
+        }
+        .sheet {
+            padding: 16px;
+            border: 1px solid var(--p-content-border-color);
+            border-radius: 8px;
+            background: var(--p-content-background);
+        }
+        .tools {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .tools agl-select {
+            width: 12rem;
+        }
+        .row {
+            display: grid;
+            grid-template-columns: 6rem 1fr auto;
+            padding: 10px 0;
+            border-top: 1px solid var(--p-content-border-color);
+            font-size: 0.875rem;
         }
     `,
     template: `
@@ -112,6 +137,41 @@ import { TooltipModule } from '@anguless/angulux/tooltip';
                         <agl-datePicker inputId="due" [(ngModel)]="due" />
                     </div>
                 }
+                @case ('on-card') {
+                    <section class="sheet">
+                        <div class="tools">
+                            <agl-select ariaLabel="City" [(ngModel)]="city" [options]="cities" optionLabel="name" />
+                            <agl-button id="menu-open" label="Actions" severity="secondary" (onClick)="cardMenu.toggle($event)" />
+                            <agl-button id="popover-open" label="Share" severity="secondary" (onClick)="cardPopover.toggle($event)" />
+                        </div>
+                        @for (order of orders; track order.id) {
+                            <div class="row">
+                                <span>{{ order.id }}</span><span>{{ order.customer }}</span
+                                ><span>{{ order.total }}</span>
+                            </div>
+                        }
+                    </section>
+                    <agl-menu #cardMenu [model]="items" [popup]="true" />
+                    <agl-popover #cardPopover><p style="width: 12rem; margin: 0">Anyone with the link can view this list.</p></agl-popover>
+                }
+                @case ('in-dialog') {
+                    <agl-dialog header="Edit order" [(visible)]="dialogShown" [modal]="true" [style]="{ width: '26rem' }">
+                        <div class="field">
+                            <label for="ship">Ship to</label>
+                            <agl-select inputId="ship" appendTo="body" [(ngModel)]="city" [options]="cities" optionLabel="name" />
+                        </div>
+                        <div class="field">
+                            <label for="by">Deliver by</label>
+                            <agl-datePicker inputId="by" appendTo="body" [(ngModel)]="due" />
+                        </div>
+                        <p style="margin: 0 0 16px">The customer is told by email when the date changes.</p>
+                        <p style="margin: 0 0 16px">Invoices already sent keep the old address, and a new one is made for what is left of the order.</p>
+                        <ng-template #footer>
+                            <agl-button label="Cancel" severity="secondary" [outlined]="true" />
+                            <agl-button label="Save" />
+                        </ng-template>
+                    </agl-dialog>
+                }
             }
         </main>
     `
@@ -126,6 +186,7 @@ export class LuxLayers {
     cities = [{ name: 'Hanoi' }, { name: 'Da Nang' }, { name: 'Ho Chi Minh City' }, { name: 'Hai Phong' }, { name: 'Can Tho' }];
     city: { name: string } | undefined = this.cities[1];
     due = new Date(2026, 10, 24);
+    orders = ['Ada Quinn', 'Ben Ortiz', 'Cara Moss', 'Dev Patel', 'Elsa Lind', 'Finn Reyes', 'Gia Romano', 'Hugo Blanc'].map((customer, i) => ({ id: `A-${1042 + i}`, customer, total: `$${(i + 3) * 118}.00` }));
     items: MenuItem[] = [
         {
             label: 'Order',

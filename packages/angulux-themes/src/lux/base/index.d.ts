@@ -221,6 +221,16 @@ export declare namespace LuxBaseTokenSections {
                     hoverColor?: string;
                 };
                 overlay?: {
+                    /**
+                     * The colours of the shadows of `semantic.overlay`: the thin one at the edge, the wide one
+                     * under a panel, and the wide one under a dialog or a drawer. A dark page needs them far
+                     * stronger: a panel has the fill of the card or the dialog it opens over.
+                     */
+                    shade?: {
+                        near?: string;
+                        far?: string;
+                        modal?: string;
+                    };
                     select?: {
                         background?: string;
                         borderColor?: string;
@@ -333,6 +343,16 @@ export declare namespace LuxBaseTokenSections {
                     hoverColor?: string;
                 };
                 overlay?: {
+                    /**
+                     * The colours of the shadows of `semantic.overlay`: the thin one at the edge, the wide one
+                     * under a panel, and the wide one under a dialog or a drawer. A dark page needs them far
+                     * stronger: a panel has the fill of the card or the dialog it opens over.
+                     */
+                    shade?: {
+                        near?: string;
+                        far?: string;
+                        modal?: string;
+                    };
                     select?: {
                         background?: string;
                         borderColor?: string;

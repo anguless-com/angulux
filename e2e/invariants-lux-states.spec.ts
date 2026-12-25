@@ -13,8 +13,11 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
  * - Under the pointer, today and the days inside a chosen range took the fill of any other day: the
  *   mark went, and on a dark page today grew darker. They keep it, a step stronger.
  * - The remove icon of a chip did not answer the pointer.
+ * - On a dark page the shadow of a floating layer could not be seen. A list, a menu or a popover has
+ *   the fill of the card or the dialog it opens over, so nothing but a hairline set it apart, and the
+ *   words it cut off read as its own. Its shadow darkens what lies beside it.
  *
- * The pages are apps/verify/src/lux-disabled.ts, lux-invalid.ts and lux-hover.ts.
+ * The pages are apps/verify/src/lux-disabled.ts, lux-invalid.ts, lux-hover.ts and lux-layers.ts.
  */
 
 const fill = (box: Locator): Promise<string> => box.evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -35,6 +38,30 @@ const contrast = (a: string, b: string): number => {
 
     return (hi + 0.05) / (lo + 0.05);
 };
+
+/**
+ * The red channel of what is painted 2 to 5px under the bottom edge of a layer. The value a fifth of
+ * the middle of that strip is darker than: on a dark page a word or a line that runs through it is
+ * lighter than the ground, and does not count.
+ */
+async function beside(page: Page, layer: Locator): Promise<number> {
+    const { x, y, width, height } = (await layer.boundingBox())!;
+    const strip = await page.screenshot({ clip: { x: Math.round(x + width / 4), y: Math.ceil(y + height) + 2, width: Math.round(width / 2), height: 3 } });
+
+    return page.evaluate(async (png) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${png}`;
+        await image.decode();
+        const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height }).getContext('2d')!;
+        canvas.drawImage(image, 0, 0);
+        const reds = canvas
+            .getImageData(0, 0, image.width, image.height)
+            .data.filter((_, i) => i % 4 === 0)
+            .sort();
+
+        return reds[Math.floor(reds.length / 5)];
+    }, strip.toString('base64'));
+}
 
 async function open(page: Page, scene: string, last: string): Promise<void> {
     await page.goto(`/${scene}?preset=lux`);
@@ -65,6 +92,29 @@ test.describe('dark scheme', () => {
         expect(on).not.toBe(off);
         expect(on).toMatch(/\/ 0\.45\)$/);
     });
+
+    const STACKED = [
+        { name: 'the list of a select over a card', view: 'on-card', open: '.p-select', layer: '.p-select-overlay', under: '.sheet' },
+        { name: 'a menu over a card', view: 'on-card', open: '#menu-open button', layer: '.p-menu-overlay', under: '.sheet' },
+        { name: 'a popover over a card', view: 'on-card', open: '#popover-open button', layer: '.p-popover', under: '.sheet' },
+        { name: 'the list of a select over a dialog', view: 'in-dialog', open: '.p-dialog .p-select', layer: '.p-select-overlay', under: '.p-dialog' }
+    ];
+
+    for (const { name, view, open: opener, layer, under } of STACKED) {
+        test(`Lux states — ${name} casts a shadow that can be seen, on a dark page`, async ({ page }) => {
+            await page.goto(`/lux-layers?preset=lux&view=${view}`);
+            await page.locator(opener).click();
+            const box = page.locator(layer);
+            await expect(box).toBeVisible();
+            await expect.poll(() => page.evaluate(() => document.getAnimations().every((a) => a.playState === 'finished' || a.effect?.getComputedTiming().endTime === Infinity))).toBe(true);
+
+            // The two have one fill: without a shadow only the hairline is left.
+            const [r] = (await fill(page.locator(under))).match(/\d+/g)!.map(Number);
+            expect(await fill(box)).toBe(await fill(page.locator(under)));
+
+            expect(await beside(page, box), `the card is ${r}`).toBeLessThanOrEqual(r * 0.8);
+        });
+    }
 });
 
 test('Lux states — a disabled switch that is on is told from one that is off, on a light page', async ({ page }) => {

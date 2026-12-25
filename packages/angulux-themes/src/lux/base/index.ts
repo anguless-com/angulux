@@ -144,20 +144,20 @@ export const semantic: LuxBaseTokenSections.Semantic = {
     overlay: {
         select: {
             borderRadius: '{border.radius.md}',
-            shadow: '0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px rgba(0, 0, 0, 0.08)'
+            shadow: '0 1px 2px {overlay.shade.near}, 0 6px 16px {overlay.shade.far}'
         },
         popover: {
             borderRadius: '{border.radius.md}',
             padding: '0.75rem',
-            shadow: '0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px rgba(0, 0, 0, 0.08)'
+            shadow: '0 1px 2px {overlay.shade.near}, 0 6px 16px {overlay.shade.far}'
         },
         modal: {
             borderRadius: '{border.radius.xl}',
             padding: '1.25rem',
-            shadow: '0 2px 4px rgba(0, 0, 0, 0.06), 0 16px 40px rgba(0, 0, 0, 0.14)'
+            shadow: '0 2px 4px {overlay.shade.near}, 0 16px 40px {overlay.shade.modal}'
         },
         navigation: {
-            shadow: '0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px rgba(0, 0, 0, 0.08)'
+            shadow: '0 1px 2px {overlay.shade.near}, 0 6px 16px {overlay.shade.far}'
         }
     },
     colorScheme: {
@@ -227,6 +227,11 @@ export const semantic: LuxBaseTokenSections.Semantic = {
                 hoverColor: '{text.hover.color}'
             },
             overlay: {
+                shade: {
+                    near: 'rgba(0, 0, 0, 0.06)',
+                    far: 'rgba(0, 0, 0, 0.08)',
+                    modal: 'rgba(0, 0, 0, 0.14)'
+                },
                 select: {
                     background: '{surface.0}',
                     borderColor: '{content.border.color}',
@@ -352,6 +357,11 @@ export const semantic: LuxBaseTokenSections.Semantic = {
                 hoverColor: '{text.hover.color}'
             },
             overlay: {
+                shade: {
+                    near: 'rgba(0, 0, 0, 0.4)',
+                    far: 'rgba(0, 0, 0, 0.5)',
+                    modal: 'rgba(0, 0, 0, 0.6)'
+                },
                 select: {
                     background: '{surface.900}',
                     borderColor: '{content.border.color}',
