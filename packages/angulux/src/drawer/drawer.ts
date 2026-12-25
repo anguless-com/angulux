@@ -24,7 +24,7 @@ import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent'
 import { Bind } from '@anguless/angulux/bind';
 import { Button, ButtonProps } from '@anguless/angulux/button';
 import { blockBodyScroll, unblockBodyScroll, ɵfocusedOrPressed, ɵgetFocusableElements } from '@anguless/angulux/dom';
-import { FocusTrapModule } from '@anguless/angulux/focustrap';
+import { FocusTrapModule, ɵholdPressesBehind } from '@anguless/angulux/focustrap';
 import { TimesIcon } from '@anguless/angulux/icons';
 import { MotionModule } from '@anguless/angulux/motion';
 import { Nullable, VoidListener } from '@anguless/angulux/ts-helpers';
@@ -519,11 +519,16 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
         }
     }
 
+    /** Ends the hold on Enter and Space behind a modal drawer while it enters. */
+    private releasePresses: (() => void) | undefined;
+
     onBeforeEnter(event: MotionEvent) {
         this.rememberOpener(event.element as HTMLElement);
         this.container = event.element as HTMLDivElement;
         this.appendContainer();
         this.show();
+        this.releasePresses?.();
+        if (this.modal) this.releasePresses = ɵholdPressesBehind(this.container);
 
         if (this.closeOnEscape) {
             this.bindDocumentEscapeListener();
@@ -531,6 +536,7 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
     }
 
     onAfterEnter() {
+        this.releasePresses?.();
         if (this.modal) {
             this.focusIn();
         }
@@ -585,6 +591,7 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
     }
 
     unbindGlobalListeners() {
+        this.releasePresses?.();
         this.unbindMaskClickListener();
         this.unbindDocumentEscapeListener();
     }

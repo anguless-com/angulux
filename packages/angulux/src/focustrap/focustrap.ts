@@ -109,6 +109,25 @@ export class FocusTrap extends BaseComponent {
     }
 }
 
+/**
+ * Keeps Enter and Space from the page behind a modal layer while the layer enters, as its mask keeps
+ * the mouse. Focus stays on the opener until the layer has entered, so a second Enter, or one held
+ * down, pressed the opener again behind the mask (#272). Every other key goes where it went. Returns
+ * what ends it; a layer that is closed while it enters lets the keys through by itself.
+ */
+export function ɵholdPressesBehind(layer: HTMLElement): () => void {
+    const doc = layer.ownerDocument;
+    const hold = (event: KeyboardEvent) => {
+        if ((event.key == 'Enter' || event.key == ' ') && layer.dataset['phase'] == 'enter' && !layer.contains(event.target as Node)) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+    };
+    doc.addEventListener('keydown', hold, true);
+
+    return () => doc.removeEventListener('keydown', hold, true);
+}
+
 @NgModule({
     imports: [FocusTrap],
     exports: [FocusTrap]

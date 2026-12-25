@@ -485,6 +485,62 @@ test('dialog — left alone, a dialog still opens with focus on its first contro
     expect(errors).toEqual([]);
 });
 
+/**
+ * A modal layer covers the page, and the mouse cannot reach it. The keyboard still could while the
+ * layer entered: focus was on the opener until the motion had ended, so a second Enter, or one held
+ * down, pressed it again behind the mask (#272). The motion is slowed down here, so that the second
+ * press falls inside it on any machine.
+ */
+for (const { name, scene, opener, layer, first } of [
+    { name: 'dialog', scene: 'dialog-layers', opener: '#gl-open', layer: '#gl-dialog .p-dialog', first: '#gl-toast' },
+    { name: 'drawer', scene: 'drawer-layers', opener: '#dl-open', layer: '.p-drawer', first: '#dl-toast' }
+]) {
+    test(`${name} (#272) — Enter and Space pressed while it opens do not press its opener again`, async ({ page }) => {
+        const errors = watchErrors(page);
+        await open(page, scene);
+        await page.addStyleTag({ content: '.p-dialog, .p-drawer { animation-duration: 1.5s !important; }' });
+        await page.locator(opener).evaluate((el) => el.addEventListener('click', () => (el.dataset['presses'] = String(Number(el.dataset['presses'] ?? 0) + 1))));
+        const panel = page.locator(layer);
+
+        await page.locator(opener).focus();
+        await page.keyboard.press('Enter');
+        await expect(panel).toBeVisible();
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Space');
+        await expect(panel).toHaveAttribute('data-phase', 'enter');
+        await expect(page.locator(opener)).toBeFocused();
+        await expect(page.locator(opener)).toHaveAttribute('data-presses', '1');
+
+        // Focus comes in as before, and the control it lands on answers the same keys.
+        await expect(page.locator(first)).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(page.locator('.p-toast-message')).toHaveCount(1);
+
+        // Closed, the opener has its keys back, and so it does when the layer is closed while it opens.
+        await page.keyboard.press('Escape');
+        await expect(panel).toBeHidden();
+        await expect(page.locator(opener)).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(page.locator(opener)).toHaveAttribute('data-presses', '2');
+        await expect(panel).toHaveAttribute('data-phase', 'enter');
+        await page.keyboard.press('Escape');
+        await expect(panel).toHaveAttribute('data-phase', 'leave');
+        await page.keyboard.press('Enter');
+        await expect(page.locator(opener)).toHaveAttribute('data-presses', '3');
+        await expect(page.locator(first)).toBeFocused();
+        expect(errors).toEqual([]);
+    });
+}
+
+test('dialog (#272) — focus comes in when the dialog has entered, not after its transition options again', async ({ page }) => {
+    const errors = watchErrors(page);
+    await open(page, 'dialog-layers');
+    await page.locator('#gl-open-slow').click();
+    // Far from both ends: the enter takes 0.3 s, and the options say 4 s.
+    await expect(page.locator('#gl-slow-ok')).toBeFocused({ timeout: 2500 });
+    expect(errors).toEqual([]);
+});
+
 // ─── Popover arrow ───────────────────────────────────────────────────────────────────────────
 
 /**
