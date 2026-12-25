@@ -16,8 +16,12 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
  * - On a dark page the shadow of a floating layer could not be seen. A list, a menu or a popover has
  *   the fill of the card or the dialog it opens over, so nothing but a hairline set it apart, and the
  *   words it cut off read as its own. Its shadow darkens what lies beside it.
+ * - On a light page the focus ring of a success, an info and a warn button, and of the close button of
+ *   a warn message, was under 3:1 against what it is drawn on (WCAG 1.4.11). Lux had moved the fills
+ *   and the words of the severities to darker steps and left the rings behind.
  *
- * The pages are apps/verify/src/lux-disabled.ts, lux-invalid.ts, lux-hover.ts and lux-layers.ts.
+ * The pages are apps/verify/src/lux-disabled.ts, lux-invalid.ts, lux-hover.ts, lux-layers.ts and
+ * contrast.ts.
  */
 
 const fill = (box: Locator): Promise<string> => box.evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -219,5 +223,66 @@ for (const colorScheme of ['light', 'dark'] as const) {
             await expect.poll(() => fill(icon)).toBe('rgba(0, 0, 0, 0)');
             expect(await fill(off)).toBe('rgba(0, 0, 0, 0)');
         });
+    });
+}
+
+/** The focus ring of a box: its shape, and its contrast against what is painted under it, the box itself left out. */
+const ring = (box: Locator): Promise<{ shape: string; colour: string; under: string }> =>
+    box.evaluate((el) => {
+        const canvas = document.createElement('canvas').getContext('2d')!;
+        const chain: Element[] = [];
+
+        for (let up = el.parentElement; up; up = up.parentElement) chain.unshift(up);
+
+        const paint = (colours: string[]): string => {
+            for (const colour of ['#ffffff', ...colours]) {
+                canvas.fillStyle = colour;
+                canvas.fillRect(0, 0, 1, 1);
+            }
+
+            return `rgb(${[...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3).join(', ')})`;
+        };
+        const under = chain.map((up) => getComputedStyle(up).backgroundColor);
+        const { outlineColor, outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(el);
+
+        return { shape: `${outlineStyle} ${outlineWidth} ${outlineOffset}`, colour: paint([...under, outlineColor]), under: paint(under) };
+    });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+    test.describe(`the keyboard, ${colorScheme} scheme`, () => {
+        test.use({ colorScheme });
+
+        const SCENES = [
+            { name: 'a button of any severity', boxes: ':is(#buttons, #buttons-outlined, #buttons-text, #splitbuttons) .p-button', count: 34 },
+            { name: 'the close button of a message or a toast', boxes: ':is(.p-message-close-button, .p-toast-close-button)', count: 12 }
+        ];
+
+        for (const { name, boxes, count } of SCENES) {
+            for (const under of ['content', 'ground']) {
+                test(`Lux states — the focus ring of ${name} is 3:1 against what it is drawn on, ${colorScheme}, over the ${under}`, async ({ page }) => {
+                    await page.goto(`/contrast?preset=lux&under=${under}`);
+                    await page.locator('#show-toasts').click();
+                    await expect(page.locator('.p-toast-message')).toHaveCount(6);
+                    await expect(page.locator(boxes)).toHaveCount(count);
+                    // Focus moved by a script shows a ring only after a key.
+                    await page.keyboard.press('Tab');
+
+                    const faint: string[] = [];
+
+                    for (const box of await page.locator(boxes).all()) {
+                        await box.focus();
+                        await expect.poll(() => box.evaluate((el) => el.matches(':focus-visible') && el.getAnimations().every((a) => a.playState === 'finished'))).toBe(true);
+                        const { shape, colour, under: ground } = await ring(box);
+
+                        expect(shape).toBe('solid 2px 2px');
+                        if (contrast(colour, ground) < 3) {
+                            faint.push(`${contrast(colour, ground).toFixed(2)} ${colour} on ${ground}: ${await box.evaluate((el) => `${el.className} in ${el.closest('.p-message, .p-toast-message, .row')!.className}`)}`);
+                        }
+                    }
+
+                    expect(faint).toEqual([]);
+                });
+            }
+        }
     });
 }

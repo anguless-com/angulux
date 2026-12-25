@@ -76,7 +76,7 @@ export const colorScheme: ButtonTokenSections.ColorScheme = {
                 hoverColor: '#ffffff',
                 activeColor: '#ffffff',
                 focusRing: {
-                    color: '{sky.500}',
+                    color: '{sky.700}',
                     shadow: 'none'
                 }
             },
@@ -91,7 +91,7 @@ export const colorScheme: ButtonTokenSections.ColorScheme = {
                 hoverColor: '#ffffff',
                 activeColor: '#ffffff',
                 focusRing: {
-                    color: '{green.500}',
+                    color: '{green.700}',
                     shadow: 'none'
                 }
             },
@@ -106,7 +106,7 @@ export const colorScheme: ButtonTokenSections.ColorScheme = {
                 hoverColor: '#ffffff',
                 activeColor: '#ffffff',
                 focusRing: {
-                    color: '{orange.500}',
+                    color: '{orange.700}',
                     shadow: 'none'
                 }
             },
@@ -121,7 +121,7 @@ export const colorScheme: ButtonTokenSections.ColorScheme = {
                 hoverColor: '#ffffff',
                 activeColor: '#ffffff',
                 focusRing: {
-                    color: '{purple.500}',
+                    color: '{purple.600}',
                     shadow: 'none'
                 }
             },
@@ -136,7 +136,7 @@ export const colorScheme: ButtonTokenSections.ColorScheme = {
                 hoverColor: '#ffffff',
                 activeColor: '#ffffff',
                 focusRing: {
-                    color: '{red.500}',
+                    color: '{red.600}',
                     shadow: 'none'
                 }
             },
