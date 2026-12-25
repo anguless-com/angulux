@@ -369,5 +369,31 @@ for (const colorScheme of ['light', 'dark'] as const) {
                 expect(await ringed()).toEqual([]);
             });
         }
+
+        test(`Lux states — the match mode of a column filter has a ring of 3:1 while the arrow keys are on it, and none under the pointer, ${colorScheme}`, async ({ page }) => {
+            await page.goto('/lux-layers?preset=lux&view=filter');
+            const modes = page.locator('.p-datatable-filter-constraint');
+            const ringed = (): Promise<string[]> => modes.evaluateAll((all) => all.filter((el) => getComputedStyle(el).outlineStyle !== 'none').map((el) => el.textContent!.trim()));
+
+            // Opened with the pointer: the mode in force has the focus and its own fill, as it had.
+            await page.locator('.p-datatable-column-filter-button').click();
+            await expect(modes.first()).toBeFocused();
+            await modes.nth(2).hover();
+            expect(await ringed()).toEqual([]);
+
+            // Down to the last one, which clears the filter. The first is the mode in force, with a fill of its own.
+            for (const [key, index] of [['ArrowDown', 1], ['ArrowUp', 0], ['ArrowDown', 1], ['ArrowDown', 2], ['ArrowDown', 3], ['ArrowDown', 4], ['ArrowDown', 5], ['ArrowDown', 6]] as const) {
+                const mode = modes.nth(index);
+
+                await page.keyboard.press(key);
+                await expect(mode).toBeFocused();
+                expect(await ringed()).toEqual([(await mode.innerText()).trim()]);
+                await expect.poll(() => mode.evaluate((el) => el.getAnimations().every((a) => a.playState === 'finished'))).toBe(true);
+                const { shape, colour, under } = await ring(mode);
+                expect(shape).toBe('solid 2px -2px');
+                expect(contrast(colour, under)).toBeGreaterThanOrEqual(3);
+            }
+            await expect(modes).toHaveCount(7);
+        });
     });
 }
