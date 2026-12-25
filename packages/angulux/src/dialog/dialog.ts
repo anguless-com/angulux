@@ -30,8 +30,8 @@ import { OverlayService, SharedModule, TranslationKeys } from '@anguless/angulux
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { Button, ButtonProps } from '@anguless/angulux/button';
-import { blockBodyScroll, unblockBodyScroll, ɵfocusedOrPressed, ɵgetFocusableElements, ɵholdPressesBehind } from '@anguless/angulux/dom';
-import { FocusTrap } from '@anguless/angulux/focustrap';
+import { blockBodyScroll, unblockBodyScroll, ɵfocusedOrPressed, ɵgetFocusableElements } from '@anguless/angulux/dom';
+import { FocusTrap, ɵholdPressesBehind } from '@anguless/angulux/focustrap';
 import { TimesIcon, WindowMaximizeIcon, WindowMinimizeIcon } from '@anguless/angulux/icons';
 import { MotionModule } from '@anguless/angulux/motion';
 import { Nullable, VoidListener } from '@anguless/angulux/ts-helpers';
