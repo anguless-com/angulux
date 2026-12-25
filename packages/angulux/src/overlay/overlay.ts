@@ -577,7 +577,10 @@ export class Overlay extends BaseComponent {
     }
 
     onOverlayAfterLeave(event: MotionEvent) {
-        this.hide(this.overlayEl, true);
+        // Opened again as its leave ended: the motion waits two frames before it enters, and a leave
+        // that ended in them closed the panel its owner had just opened. The enter is about to run on
+        // this same element.
+        if (this.visible) return;
         this.container.set(null);
         this.unbindListeners();
         this.appendOverlay();

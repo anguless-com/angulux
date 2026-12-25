@@ -197,6 +197,116 @@ for (const { name, trigger, panel } of AT_LEAVE_END) {
     });
 }
 
+/**
+ * The same for the panels <agl-motion> moves: DatePicker's, and those of the four components that
+ * open theirs through Overlay. The motion waits two frames before an enter, so the end of the leave
+ * has more than one moment to fall in, and each of them left a different thing behind (#498):
+ *
+ * - `before`: opened again, change detection has run, and the leave ends while the enter still waits.
+ *   Overlay closed the panel, and its owner with it.
+ * - `inside`: opened again from inside the end of the leave, as in the test above.
+ * - `between`: the same, with the leave ended by the motion's own timer, between two frames. The
+ *   motion took the content away in the frame it entered, and hid the element for good, with
+ *   `aria-expanded` still true.
+ */
+type MotionRace = Race & { field?: string };
+
+const MOVED_BY_MOTION: MotionRace[] = [
+    { name: 'Select', trigger: '#race-select .p-select-dropdown', panel: '.p-select-overlay' },
+    { name: 'MultiSelect', panel: '.p-multiselect-overlay' },
+    { name: 'ColorPicker', trigger: '#race-colorpicker input', panel: '.p-colorpicker-panel' },
+    { name: 'Password', field: '#race-password input', panel: '.p-password-overlay' },
+    { name: 'DatePicker', trigger: '#race-datepicker .p-datepicker-dropdown', panel: '.p-datepicker-panel' }
+];
+
+for (const race of MOVED_BY_MOTION) {
+    test(`${race.name}: opened again around the end of its leave, the panel is open, and still closes and opens`, async ({ page }) => {
+        const errors: string[] = [];
+        page.on('pageerror', (e) => errors.push(e.message));
+        await page.goto('/overlay-race');
+        await expect(page.locator('#race-datepicker .p-datepicker-dropdown')).toBeVisible();
+
+        const drive = (what: 'open' | 'close') =>
+            page.evaluate(
+                ({ race, what }) => {
+                    const api = (window as unknown as W).__aglMultiSelect;
+                    if (race.field) document.querySelector<HTMLElement>(race.field)![what === 'open' ? 'focus' : 'blur']();
+                    else if (race.trigger) document.querySelector<HTMLElement>(race.trigger)!.click();
+                    else api[what === 'open' ? 'show' : 'hide']();
+                },
+                { race, what }
+            );
+        const panel = page.locator(race.panel);
+
+        const ended: string[] = [];
+        for (const moment of ['before', 'inside', 'between'] as const) {
+            await drive('open');
+            await expect(panel).toBeVisible();
+            // Longer than the enter motion, so the close below starts a full leave.
+            await page.waitForTimeout(500);
+
+            const hit = await page.evaluate(
+                ({ race, moment }) =>
+                    new Promise<boolean>((resolve) => {
+                        const api = (window as unknown as W).__aglMultiSelect;
+                        const field = race.field ? document.querySelector<HTMLElement>(race.field)! : null;
+                        const trigger = race.trigger ? document.querySelector<HTMLElement>(race.trigger)! : null;
+                        const open = () => (field ? field.focus() : trigger ? trigger.click() : api.show());
+                        const close = () => (field ? field.blur() : trigger ? trigger.click() : api.hide());
+                        const leaving = document.querySelector(race.panel)!.closest<HTMLElement>('agl-motion')!;
+                        // The motion listens on the element itself, so this keeps the event from it.
+                        const silence = (e: Event) => e.target === leaving && e.stopImmediatePropagation();
+                        if (moment === 'between') window.addEventListener('animationend', silence, true);
+
+                        leaving.removeAttribute = (attribute: string) => {
+                            Element.prototype.removeAttribute.call(leaving, attribute);
+                            if (attribute !== 'data-phase') return;
+                            Reflect.deleteProperty(leaving, 'removeAttribute');
+                            window.removeEventListener('animationend', silence, true);
+                            if (moment !== 'before') open();
+                            // An enter that cancels the leave names its own phase at once. Then the leave
+                            // did not end, and the moment was missed.
+                            queueMicrotask(() => resolve(!leaving.hasAttribute('data-phase')));
+                        };
+                        setTimeout(() => resolve(false), 2000);
+                        close();
+                        if (moment !== 'before') return;
+
+                        const started = new MutationObserver(() => {
+                            if (leaving.getAttribute('data-leave') !== 'to') return;
+                            started.disconnect();
+                            open();
+                            // Asked for after the click, so change detection comes first. The end of the
+                            // animation is then told at the start of the next frame, one before the enter.
+                            requestAnimationFrame(() => leaving.getAnimations().forEach((a) => a.finish()));
+                        });
+                        started.observe(leaving, { attributes: true, attributeFilter: ['data-leave'] });
+                    }),
+                { race, moment }
+            );
+            expect(hit, `${moment}: the leave ended, with the panel asked to open around it`).toBe(true);
+
+            // Longer than any enter or leave motion, so what is measured is where the panel came to rest.
+            await page.waitForTimeout(700);
+            if (!(await panel.isVisible())) ended.push(`${moment}: the panel is not on the page`);
+
+            await drive('close');
+            await page.waitForTimeout(500);
+            if (await panel.isVisible()) {
+                ended.push(`${moment}: closing it left it open`);
+                await drive('close');
+            }
+            await expect(panel).toBeHidden();
+            await page.waitForTimeout(300);
+        }
+        expect(ended).toEqual([]);
+
+        await drive('open');
+        await expect(panel).toBeVisible();
+        expect(errors).toEqual([]);
+    });
+}
+
 test('the MultiSelect panel says where it is appended, as the Select panel does', async ({ page }) => {
     // It read `overlay-[Input Signal: undefined]`: the input was joined into the string, not read.
     await page.goto('/overlay-race');
