@@ -329,7 +329,9 @@ export class Motion extends BaseComponent<MotionPassThrough> {
 
                         if (this.unmountOnLeave()) {
                             await nextFrame();
-                            if (!this.cancelled) {
+                            // Shown again during the frame this waited: taking the content away then hid
+                            // the element after the enter had shown it, with its owner still open.
+                            if (!this.cancelled && !this.visible()) {
                                 this.rendered.set(false);
                             }
                         }
