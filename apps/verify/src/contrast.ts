@@ -14,7 +14,8 @@ import { ToggleButtonModule } from '@anguless/angulux/togglebutton';
 
 /**
  * Every component that carries a severity colour, in every severity, for a contrast sweep (WCAG
- * 1.4.3). e2e/contrast.spec.ts reads each text node here against the background painted behind it.
+ * 1.4.3). e2e/contrast.spec.ts reads each text node here against the background painted behind it,
+ * and e2e/invariants-lux-states.spec.ts the focus ring of each button against what it is drawn on.
  *
  * `?preset=` names the preset (main.ts). `?under=` names what the components sit on: `content` is
  * the surface a card, dialog or panel paints, `ground` is a page canvas behind them. It matters
@@ -103,6 +104,11 @@ import { ToggleButtonModule } from '@anguless/angulux/togglebutton';
                     }
                 </div>
             }
+            <div class="row" id="messages-closable">
+                @for (s of messageSeverities; track s) {
+                    <agl-message [severity]="s" closable>{{ s }} message</agl-message>
+                }
+            </div>
             <div class="row" id="toggles">
                 <agl-toggleButton [(ngModel)]="checked" onLabel="Yes" offLabel="No" />
                 <agl-selectButton [(ngModel)]="choice" [options]="options" optionLabel="label" optionValue="value" />

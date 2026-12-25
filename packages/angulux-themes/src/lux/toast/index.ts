@@ -73,7 +73,7 @@ export const colorScheme: ToastTokenSections.ColorScheme = {
             closeButton: {
                 hoverBackground: '{green.100}',
                 focusRing: {
-                    color: '{green.600}',
+                    color: '{green.700}',
                     shadow: 'none'
                 }
             }
@@ -87,7 +87,7 @@ export const colorScheme: ToastTokenSections.ColorScheme = {
             closeButton: {
                 hoverBackground: '{yellow.100}',
                 focusRing: {
-                    color: '{yellow.600}',
+                    color: '{yellow.700}',
                     shadow: 'none'
                 }
             }
@@ -101,7 +101,7 @@ export const colorScheme: ToastTokenSections.ColorScheme = {
             closeButton: {
                 hoverBackground: '{red.100}',
                 focusRing: {
-                    color: '{red.600}',
+                    color: '{red.700}',
                     shadow: 'none'
                 }
             }
