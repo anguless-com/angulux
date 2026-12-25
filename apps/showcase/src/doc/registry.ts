@@ -116,6 +116,12 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             label: 'Sizes',
             description: 'Checkbox provides small and large sizes as alternatives to the standard.',
             load: () => import('./checkbox/sizes-doc').then((m) => m.SizesDoc)
+        },
+        {
+            id: 'checkbox-disabled',
+            label: 'Disabled',
+            description: 'A disabled checkbox keeps its state on show and cannot be changed.',
+            load: () => import('./checkbox/disabled-doc').then((m) => m.DisabledDoc)
         }
     ],
     radiobutton: [
@@ -130,6 +136,12 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             label: 'Sizes',
             description: 'RadioButton provides small and large sizes as alternatives to the standard.',
             load: () => import('./radiobutton/sizes-doc').then((m) => m.SizesDoc)
+        },
+        {
+            id: 'radiobutton-disabled',
+            label: 'Disabled',
+            description: 'A disabled radio button keeps its place in the group and shows which one is chosen, but cannot be changed.',
+            load: () => import('./radiobutton/disabled-doc').then((m) => m.DisabledDoc)
         }
     ],
     select: [
@@ -594,6 +606,12 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             label: 'Sizes',
             description: 'Small and large are available as alternatives to the standard.',
             load: () => import('./toggleswitch/sizes-doc').then((m) => m.SizesDoc)
+        },
+        {
+            id: 'toggleswitch-disabled',
+            label: 'Disabled',
+            description: 'A disabled switch still shows whether it is on or off.',
+            load: () => import('./toggleswitch/disabled-doc').then((m) => m.DisabledDoc)
         }
     ],
     togglebutton: [
