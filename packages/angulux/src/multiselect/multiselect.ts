@@ -436,7 +436,7 @@ export class MultiSelectItem extends BaseComponent {
                         </ng-container>
 
                         <ng-template #buildInItems let-items let-scrollerOptions="options">
-                            <ul #items [aglBind]="ptm('list')" [class]="cn(cx('list'), scrollerOptions.contentStyleClass)" [style]="scrollerOptions.contentStyle" role="listbox" aria-multiselectable="true" [attr.aria-label]="listLabel">
+                            <ul #items [aglBind]="ptm('list')" [class]="cn(cx('list'), scrollerOptions.contentStyleClass)" [style]="scrollerOptions.contentStyle" role="listbox" [attr.data-p-focus-visible]="focusByKey() || null" aria-multiselectable="true" [attr.aria-label]="listLabel">
                                 <ng-template ngFor let-option [ngForOf]="items" let-i="index">
                                     <ng-container *ngIf="isOptionGroup(option)">
                                         <li [aglBind]="ptm('optionGroup')" [attr.id]="id + '_' + getOptionIndex(i, scrollerOptions)" [class]="cx('optionGroup')" [ngStyle]="{ height: scrollerOptions.itemSize + 'px' }" role="option">
@@ -1151,6 +1151,9 @@ export class MultiSelect extends BaseEditableHolder<MultiSelectPassThrough> {
 
     focusedOptionIndex = signal<number>(-1);
 
+    /** Whether the focused option was reached with the keyboard: a pointer over an option focuses it too. */
+    protected focusByKey = signal<boolean>(false);
+
     selectedOptions: any;
 
     clickInProgress: boolean = false;
@@ -1604,6 +1607,8 @@ export class MultiSelect extends BaseEditableHolder<MultiSelectPassThrough> {
             return;
         }
 
+        this.focusByKey.set(true);
+
         const metaKey = event.metaKey || event.ctrlKey;
 
         switch (event.code) {
@@ -1672,6 +1677,8 @@ export class MultiSelect extends BaseEditableHolder<MultiSelectPassThrough> {
     }
 
     onFilterKeyDown(event: KeyboardEvent) {
+        this.focusByKey.set(true);
+
         switch (event.code) {
             case 'ArrowDown':
                 this.onArrowDownKey(event);
@@ -1875,6 +1882,7 @@ export class MultiSelect extends BaseEditableHolder<MultiSelectPassThrough> {
                 this.clickInProgress = false;
             }, 150);
 
+            this.focusByKey.set(false);
             this.overlayVisible ? this.hide(true) : this.show(true);
         }
         this.focusInputViewChild?.nativeElement.focus({ preventScroll: true });
@@ -1931,6 +1939,7 @@ export class MultiSelect extends BaseEditableHolder<MultiSelectPassThrough> {
 
     onOptionMouseEnter(event, index) {
         if (this.focusOnHover) {
+            this.focusByKey.set(false);
             this.changeFocusedOptionIndex(event, index);
         }
     }

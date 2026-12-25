@@ -384,7 +384,7 @@ export class SelectItem extends BaseComponent {
                         </ng-container>
 
                         <ng-template #buildInItems let-items let-scrollerOptions="options">
-                            <ul #items [attr.id]="id + '_list'" [attr.aria-label]="listLabel" [class]="cn(cx('list'), scrollerOptions.contentStyleClass)" [style]="scrollerOptions.contentStyle" role="listbox" [aglBind]="ptm('list')">
+                            <ul #items [attr.id]="id + '_list'" [attr.aria-label]="listLabel" [class]="cn(cx('list'), scrollerOptions.contentStyleClass)" [style]="scrollerOptions.contentStyle" role="listbox" [attr.data-p-focus-visible]="focusByKey() || null" [aglBind]="ptm('list')">
                                 <ng-template ngFor let-option [ngForOf]="items" let-i="index">
                                     <ng-container *ngIf="isOptionGroup(option)">
                                         <li [class]="cx('optionGroup')" [attr.id]="id + '_' + getOptionIndex(i, scrollerOptions)" [ngStyle]="{ height: scrollerOptions.itemSize + 'px' }" role="option" [aglBind]="ptm('optionGroup')">
@@ -966,6 +966,9 @@ export class Select extends BaseInput<SelectPassThrough> implements AfterViewIni
 
     focusedOptionIndex = signal<number>(-1);
 
+    /** Whether the focused option was reached with the keyboard: a pointer over an option focuses it too. */
+    protected focusByKey = signal<boolean>(false);
+
     labelId: Nullable<string>;
 
     listId: Nullable<string>;
@@ -1184,6 +1187,7 @@ export class Select extends BaseInput<SelectPassThrough> implements AfterViewIni
 
     onOptionMouseEnter(event, index) {
         if (this.focusOnHover) {
+            this.focusByKey.set(false);
             this.changeFocusedOptionIndex(event, index);
         }
     }
@@ -1407,6 +1411,7 @@ export class Select extends BaseInput<SelectPassThrough> implements AfterViewIni
         if (event.target.tagName === 'INPUT' || event.target.getAttribute('data-pc-section') === 'clearicon' || event.target.closest('[data-pc-section="clearicon"]')) {
             return;
         } else if (!this.overlayViewChild || !this.overlayViewChild.el.nativeElement.contains(event.target)) {
+            this.focusByKey.set(false);
             this.overlayVisible ? this.hide(true) : this.show(true);
         }
 
@@ -1558,6 +1563,8 @@ export class Select extends BaseInput<SelectPassThrough> implements AfterViewIni
             return;
         }
 
+        this.focusByKey.set(true);
+
         switch (event.code) {
             //down
             case 'ArrowDown':
@@ -1674,6 +1681,8 @@ export class Select extends BaseInput<SelectPassThrough> implements AfterViewIni
         if (event.isComposing) {
             return;
         }
+
+        this.focusByKey.set(true);
 
         switch (event.code) {
             case 'ArrowDown':

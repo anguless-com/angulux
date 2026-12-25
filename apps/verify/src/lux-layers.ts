@@ -7,6 +7,7 @@ import { DialogModule } from '@anguless/angulux/dialog';
 import { DrawerModule } from '@anguless/angulux/drawer';
 import { InputTextModule } from '@anguless/angulux/inputtext';
 import { MenuModule } from '@anguless/angulux/menu';
+import { MultiSelectModule } from '@anguless/angulux/multiselect';
 import { PopoverModule } from '@anguless/angulux/popover';
 import { SelectModule } from '@anguless/angulux/select';
 import { ToastModule } from '@anguless/angulux/toast';
@@ -27,7 +28,7 @@ import { TooltipModule } from '@anguless/angulux/tooltip';
  */
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, ButtonModule, DatePickerModule, DialogModule, DrawerModule, InputTextModule, MenuModule, PopoverModule, SelectModule, ToastModule, TooltipModule],
+    imports: [FormsModule, ButtonModule, DatePickerModule, DialogModule, DrawerModule, InputTextModule, MenuModule, MultiSelectModule, PopoverModule, SelectModule, ToastModule, TooltipModule],
     providers: [MessageService],
     styles: `
         main {
@@ -55,7 +56,8 @@ import { TooltipModule } from '@anguless/angulux/tooltip';
             font-weight: 500;
         }
         .field input,
-        agl-select {
+        agl-select,
+        agl-multiselect {
             width: 100%;
         }
         .sheet {
@@ -100,6 +102,17 @@ import { TooltipModule } from '@anguless/angulux/tooltip';
                     <div class="field">
                         <label for="city">City</label>
                         <agl-select inputId="city" [(ngModel)]="city" [options]="cities" optionLabel="name" placeholder="Select a city" />
+                    </div>
+                }
+                @case ('lists') {
+                    <div class="field">
+                        <agl-select id="one" ariaLabel="City" [(ngModel)]="city" [options]="cities" optionLabel="name" />
+                    </div>
+                    <div class="field">
+                        <agl-select id="filtered" ariaLabel="City, with a filter" appendTo="body" [filter]="true" filterBy="name" [(ngModel)]="city" [options]="cities" optionLabel="name" />
+                    </div>
+                    <div class="field">
+                        <agl-multiselect id="many" ariaLabel="Cities" appendTo="body" [(ngModel)]="chosen" [options]="cities" optionLabel="name" />
                     </div>
                 }
                 @case ('menu') {
@@ -185,6 +198,7 @@ export class LuxLayers {
     link = 'https://example.com/orders/A-1042';
     cities = [{ name: 'Hanoi' }, { name: 'Da Nang' }, { name: 'Ho Chi Minh City' }, { name: 'Hai Phong' }, { name: 'Can Tho' }];
     city: { name: string } | undefined = this.cities[1];
+    chosen = [this.cities[1]];
     due = new Date(2026, 10, 24);
     orders = ['Ada Quinn', 'Ben Ortiz', 'Cara Moss', 'Dev Patel', 'Elsa Lind', 'Finn Reyes', 'Gia Romano', 'Hugo Blanc'].map((customer, i) => ({ id: `A-${1042 + i}`, customer, total: `$${(i + 3) * 118}.00` }));
     items: MenuItem[] = [

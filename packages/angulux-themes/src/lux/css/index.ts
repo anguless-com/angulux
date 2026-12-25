@@ -119,10 +119,13 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
         color: ${dt('highlight.focus.color')};
     }
 
-    /* The item of a menu that the arrow keys are on was told by a faint fill alone, the one an item under
-       the pointer gets. While the keyboard is in the menu it has the focus ring too, inside its edge. */
+    /* The item of a menu or the option of a list that the arrow keys are on was told by a faint fill alone,
+       the one an item under the pointer gets. While the keyboard is in use it has the focus ring too, inside
+       its edge. Focus stays on the field of a list, so the list says which of the two marked the option. */
     .p-menu-list:focus-visible .p-menu-item.p-focus > .p-menu-item-content,
-    .p-tieredmenu-root-list:focus-visible .p-tieredmenu-item.p-focus > .p-tieredmenu-item-content {
+    .p-tieredmenu-root-list:focus-visible .p-tieredmenu-item.p-focus > .p-tieredmenu-item-content,
+    .p-select-list[data-p-focus-visible] .p-select-option.p-focus,
+    .p-multiselect-list[data-p-focus-visible] .p-multiselect-option.p-focus {
         outline: ${dt('focus.ring.width')} ${dt('focus.ring.style')} ${dt('focus.ring.color')};
         outline-offset: calc(-1 * ${dt('focus.ring.width')});
     }
