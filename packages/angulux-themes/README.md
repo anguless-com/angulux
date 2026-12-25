@@ -27,7 +27,7 @@ applies to Lux unchanged. It differs in two things.
   enough for 4.5:1 against the colour they sit on. In Aura, white text on the six solid
   fills measures between 2.28:1 and 3.96:1.
 - **Dark scheme.** The info and error text of a message and a toast move one step lighter.
-  Nothing else in the dark scheme changes.
+  No other text colour in the dark scheme changes.
 
 **The shape.**
 
@@ -48,7 +48,7 @@ applies to Lux unchanged. It differs in two things.
 | Title of a dialog, a drawer | 20px, 24px | 18px |
 | Summary of a toast | 16px | 14px |
 | Text of a tooltip | the size of the page's text | 13px |
-| Shadow under a floating layer | close and dark | wide and faint |
+| Shadow under a floating layer | close and dark | wide; faint on a light page, strong on a dark one |
 
 A field, a button, a list option and a floating layer keep Aura's corners (6px, 4px and
 6px; a dialog 12px).

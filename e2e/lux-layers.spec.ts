@@ -19,9 +19,9 @@ import { expect, test, type Page } from '@playwright/test';
  * as the platform's font makes it. Heights are compared between two presets on the same page.
  * Corners and shadows are tokens with no font in them, and those are stated.
  *
- * NOT COVERED: the dark scheme, whose shape tokens are the same ones; a layer placed where it does
- * not fit and has to flip; and whether a shadow can be SEEN. In the dark scheme it mostly cannot,
- * and a layer is told apart from the page by its border. That was looked at, not measured.
+ * NOT COVERED: the dark scheme, whose corners are the same ones; and a layer placed where it does
+ * not fit and has to flip. The shadows of the dark scheme are the same shapes in a stronger colour:
+ * e2e/invariants-lux-states.spec.ts measures that they can be seen over a card and a dialog.
  *
  * The page is apps/verify/src/lux-layers.ts.
  */
