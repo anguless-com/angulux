@@ -37,6 +37,7 @@ applies to Lux unchanged. It differs in two things.
 | Border of a field, a divider | an opaque grey | the text colour at 14% and 9% |
 | A focused field | a coloured border | a coloured border and a 3px halo |
 | Focus ring | 1px | 2px, in the colour of the button; on a message or a toast, of its words |
+| Item of a menu the arrow keys are on | a grey fill | a grey fill and the focus ring |
 | Table header | the text colour, weight 600 | the muted colour, weight 500 |
 | Message, toast | 6px corners | 8px |
 | Tag | 6px corners | fully round, with a hairline of its own colour |

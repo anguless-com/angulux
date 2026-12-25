@@ -19,6 +19,8 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
  * - On a light page the focus ring of a success, an info and a warn button, and of the close button of
  *   a warn message, was under 3:1 against what it is drawn on (WCAG 1.4.11). Lux had moved the fills
  *   and the words of the severities to darker steps and left the rings behind.
+ * - The item of a menu that the arrow keys are on had a faint fill and nothing else, under 1.3:1 against
+ *   the menu. It has the focus ring too, and an item under the pointer does not.
  *
  * The pages are apps/verify/src/lux-disabled.ts, lux-invalid.ts, lux-hover.ts, lux-layers.ts and
  * contrast.ts.
@@ -226,13 +228,14 @@ for (const colorScheme of ['light', 'dark'] as const) {
     });
 }
 
-/** The focus ring of a box: its shape, and its contrast against what is painted under it, the box itself left out. */
+/** The focus ring of a box: its shape, and the colours of the ring and of what it is drawn on, which is the box itself when the ring is inside its edge. */
 const ring = (box: Locator): Promise<{ shape: string; colour: string; under: string }> =>
     box.evaluate((el) => {
+        const { outlineColor, outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(el);
         const canvas = document.createElement('canvas').getContext('2d')!;
         const chain: Element[] = [];
 
-        for (let up = el.parentElement; up; up = up.parentElement) chain.unshift(up);
+        for (let up = parseFloat(outlineOffset) < 0 ? el : el.parentElement; up; up = up.parentElement) chain.unshift(up);
 
         const paint = (colours: string[]): string => {
             for (const colour of ['#ffffff', ...colours]) {
@@ -243,7 +246,6 @@ const ring = (box: Locator): Promise<{ shape: string; colour: string; under: str
             return `rgb(${[...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3).join(', ')})`;
         };
         const under = chain.map((up) => getComputedStyle(up).backgroundColor);
-        const { outlineColor, outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(el);
 
         return { shape: `${outlineStyle} ${outlineWidth} ${outlineOffset}`, colour: paint([...under, outlineColor]), under: paint(under) };
     });
@@ -283,6 +285,44 @@ for (const colorScheme of ['light', 'dark'] as const) {
                     expect(faint).toEqual([]);
                 });
             }
+        }
+
+        const MENUS = [
+            { name: 'a menu', path: '/lux-layers?preset=lux&view=menu', open: '#open button', items: '.p-menu-item > .p-menu-item-content', first: 'Duplicate' },
+            { name: 'the menu of a split button', path: '/contrast?preset=lux', open: '#splitbuttons .p-splitbutton-dropdown', items: '.p-tieredmenu-item > .p-tieredmenu-item-content', first: 'Update' }
+        ];
+
+        for (const { name, path, open: opener, items, first } of MENUS) {
+            test(`Lux states — the item of ${name} that the arrow keys are on has a ring of 3:1, ${colorScheme}`, async ({ page }) => {
+                await page.goto(path);
+                await page.locator(opener).first().focus();
+                await page.keyboard.press('Enter');
+                await expect(page.locator(items).first()).toBeVisible();
+                await expect(page.getByRole('menu').first()).toBeFocused();
+                await page.keyboard.press('ArrowDown');
+
+                const item = page.locator(items, { hasText: first });
+                await expect(item.locator('xpath=..')).toHaveClass(/p-focus/);
+                await expect.poll(() => item.evaluate((el) => el.getAnimations({ subtree: true }).every((a) => a.playState === 'finished'))).toBe(true);
+                const { shape, colour, under } = await ring(item);
+
+                expect(shape).toBe('solid 2px -2px');
+                expect(contrast(colour, under)).toBeGreaterThanOrEqual(3);
+                // The one item, and no other.
+                expect(await page.locator(items).evaluateAll((all) => all.filter((el) => getComputedStyle(el).outlineStyle !== 'none').length)).toBe(1);
+            });
+
+            test(`Lux states — an item of ${name} under the pointer has a fill and no ring, ${colorScheme}`, async ({ page }) => {
+                await page.goto(path);
+                await page.locator(opener).first().click();
+                const item = page.locator(items, { hasText: first });
+                await expect(item).toBeVisible();
+                const rest = await fill(item);
+
+                await point(item);
+                expect(await fill(item)).not.toBe(rest);
+                expect(await page.locator(items).evaluateAll((all) => all.filter((el) => getComputedStyle(el).outlineStyle !== 'none').length)).toBe(0);
+            });
         }
     });
 }
