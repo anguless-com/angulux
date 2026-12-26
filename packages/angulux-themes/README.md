@@ -61,6 +61,11 @@ menu 2px taller. Text outside a control (a table cell, a menu
 item, a tab) takes the size of the text around it: Lux is drawn for an application whose
 body text is 14px. A tree table takes the header and the cells of a table.
 
+In a table, a row with a button or a field in it is as tall as a row of words, and does not
+grow when a cell opens its editor (in Lux Compact a button makes it a few pixels taller).
+A cell that stacks content, or spans columns, keeps its padding, and so does a small or a
+large table.
+
 **On a touch screen** the text of a field, a button and a select is 16px, in every size and in
 Lux Compact too. Safari on iOS zooms the page into a focused field whose text is smaller, and
 leaves it zoomed. Lux raises `form.field.font.size` and its `sm` and `lg` where the pointer is
