@@ -12,6 +12,12 @@ const atLeast16px = (token: string): string => {
     return `${name}: ${typeof value === 'string' ? `max(16px, ${value})` : '16px'};`;
 };
 
+/** What is taller than a line of words when it stands in the cell of a table. */
+const control = ':is(agl-button, .p-button, .p-inputtext, .p-inputwrapper, .p-splitbutton, .p-togglebutton, .p-selectbutton)';
+
+/** What puts content of a cell on a line of its own. */
+const block = ':is(p, div, ul, ol, br)';
+
 const css = ({ dt }: StyleOptions) => /*css*/ `
     li.p-autocomplete-option,
     div.p-cascadeselect-option-content,
@@ -130,6 +136,56 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
     .p-datatable-filter-constraint-list > .p-datatable-filter-constraint:focus-visible {
         outline: ${dt('focus.ring.width')} ${dt('focus.ring.style')} ${dt('focus.ring.color')};
         outline-offset: calc(-1 * ${dt('focus.ring.width')});
+    }
+
+    /* A row with a button or a field in it is as tall as a row of words: the control stands in the padding
+       of the cell instead of adding to it, so rows keep one rhythm and do not jump when a cell opens its
+       editor. The control is in the cell or in one wrapper around it. A cell that stacks content, or spans
+       columns, keeps its padding. The selector outweighs the padding of a cell, and not that of a small or a
+       large table. */
+    :is(.p-datatable, .p-treetable) table > :is(.p-datatable-tbody, .p-treetable-tbody) > tr > td:where(:not([colspan]):has(> ${control}, > :only-child > ${control}):not(:has(> ${block}:not(:only-child), > :only-child:not(${control}) > ${block}))) {
+        padding-block: 0.25rem;
+    }
+
+    .p-treetable-tbody > tr > td > * > .p-treetable-toggler {
+        margin-block: -0.3125rem;
+    }
+
+    .p-treetable-tbody > tr > td > :is(agl-treetablecheckbox, agl-treetable-checkbox, agl-tree-table-checkbox) {
+        margin-inline-end: 0.25rem;
+    }
+
+    /* The icon of a sortable header stands level with the words, a step away from them. In a wrapper of the
+       application's own, the wrapper places it. */
+    th > :is(agl-sorticon, agl-treetablesorticon, agl-treetable-sort-icon, agl-tree-table-sort-icon) {
+        display: inline-flex;
+        align-items: center;
+        margin-inline-start: 0.25rem;
+        vertical-align: -0.125em;
+    }
+
+    /* The filter button of a header is no taller than the header. Under a finger it keeps its size. */
+    .p-datatable-thead .p-datatable-popover-filter {
+        vertical-align: middle;
+    }
+
+    .p-datatable-thead .p-datatable-popover-filter agl-button {
+        display: flex;
+        margin-block: -0.3125rem;
+    }
+
+    @media (pointer: fine) {
+        .p-datatable-thead .p-button.p-datatable-column-filter-button {
+            width: 1.75rem;
+            height: 1.75rem;
+            padding: 0;
+        }
+    }
+
+    /* A table has square corners, and so has the paginator that is part of it: on a dark page its round ones
+       left a notch at each end of the line between them. */
+    :is(.p-datatable, .p-treetable) > .p-paginator {
+        border-radius: 0;
     }
 
     /* The remove icon of a chip is a button: it answers the pointer with a wash of its own colour. */
