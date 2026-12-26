@@ -1,0 +1,36 @@
+name: npm consumer trial
+
+# Throwaway: installs the published packages in a new application and checks what the release fixed.
+
+on:
+    push:
+        branches: [ci/npm-consumer-trial]
+
+permissions:
+    contents: read
+
+jobs:
+    install:
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - { phase: before, lib: 22.8.6, forks: 1.6.9 }
+        defaults:
+            run:
+                working-directory: ci-consumer
+        env:
+            NG_CLI_ANALYTICS: 'false'
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version: '22'
+            - name: Install from npm
+              run: npm install --no-audit --no-fund @anguless/angulux@${{ matrix.lib }} @anguless/angulux-themes@${{ matrix.forks }} @anguless/angulux-styles@${{ matrix.forks }}
+            - run: npm ls @anguless/angulux @anguless/angulux-themes @anguless/angulux-styles @anguless/angulux-styled @anguless/angulux-utils @anguless/angulux-motion
+            - run: npx ng build
+            - run: npx playwright install --with-deps chromium
+            - run: node probe.cjs
