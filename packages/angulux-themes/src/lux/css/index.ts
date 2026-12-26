@@ -15,6 +15,19 @@ const atLeast16px = (token: string): string => {
 /** What is taller than a line of words when it stands in the cell of a table. */
 const control = ':is(agl-button, .p-button, .p-inputtext, .p-inputwrapper, .p-splitbutton, .p-togglebutton, .p-selectbutton)';
 
+/** What stands around the field of a cell that is being edited, beside a toggler or alone. */
+const editor = ':is(agl-celleditor, agl-treetablecelleditor, agl-treetable-cell-editor)';
+
+/**
+ * The height of a row of words: a line and the padding of its cell. The padding is the one of the preset
+ * in use, read as in `atLeast16px`; the token holds two sides, and only the first counts here.
+ */
+const rowOfWords = (token: string): string => {
+    const { value } = $dt(token);
+
+    return typeof value === 'string' ? `height: calc(1lh + 2 * ${value.trim().split(/\s+/)[0]} + 1px);` : '';
+};
+
 /** What puts content of a cell on a line of its own. */
 const block = ':is(p, div, ul, ol, br)';
 
@@ -140,11 +153,20 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
 
     /* A row with a button or a field in it is as tall as a row of words: the control stands in the padding
        of the cell instead of adding to it, so rows keep one rhythm and do not jump when a cell opens its
-       editor. The control is in the cell or in one wrapper around it. A cell that stacks content, or spans
-       columns, keeps its padding. The selector outweighs the padding of a cell, and not that of a small or a
-       large table. */
-    :is(.p-datatable, .p-treetable) table > :is(.p-datatable-tbody, .p-treetable-tbody) > tr > td:where(:not([colspan]):has(> ${control}, > :only-child > ${control}):not(:has(> ${block}:not(:only-child), > :only-child:not(${control}) > ${block}))) {
+       editor. The control is in the cell, in one wrapper around it or in an editor. A cell that stacks
+       content, or spans columns, keeps its padding. The selector outweighs the padding of a cell, and not
+       that of a small or a large table. */
+    :is(.p-datatable, .p-treetable) table > :is(.p-datatable-tbody, .p-treetable-tbody) > tr > td:where(:not([colspan]):has(> ${control}, > :only-child > ${control}, > ${editor} > ${control}):not(:has(> ${block}:not(:only-child), > :only-child:not(${control}) > ${block}))) {
         padding-block: 0.25rem;
+    }
+
+    /* A row of controls alone, with no cell of words to hold it open, is as tall as the other rows too. */
+    .p-datatable:not(.p-datatable-sm, .p-datatable-lg) table > .p-datatable-tbody > tr:has(> td > ${control}, > td > * > ${control}) {
+        ${rowOfWords('datatable.body.cell.padding')}
+    }
+
+    .p-treetable table > .p-treetable-tbody > tr:has(> td > ${control}, > td > * > ${control}) {
+        ${rowOfWords('treetable.body.cell.padding')}
     }
 
     .p-treetable-tbody > tr > td > * > .p-treetable-toggler {

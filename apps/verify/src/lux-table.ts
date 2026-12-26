@@ -315,6 +315,40 @@ interface Order {
                 </ng-template>
                 <ng-template #summary>Total: 250</ng-template>
             </agl-table>
+
+            <agl-treeTable id="tree-edit" [value]="files" dataKey="key">
+                <ng-template #header>
+                    <tr>
+                        <th>Name</th>
+                    </tr>
+                </ng-template>
+                <ng-template #body let-rowNode let-rowData="rowData">
+                    <tr [ttRow]="rowNode">
+                        <td [ttEditableColumn]="rowData" ttEditableColumnField="name">
+                            <agl-treeTableToggler [rowNode]="rowNode" />
+                            <agl-treeTableCellEditor>
+                                <ng-template #input><input aglInputText [(ngModel)]="rowData.name" aria-label="Name" /></ng-template>
+                                <ng-template #output>{{ rowData.name }}</ng-template>
+                            </agl-treeTableCellEditor>
+                        </td>
+                    </tr>
+                </ng-template>
+            </agl-treeTable>
+
+            <agl-table id="controls" [value]="orders">
+                <ng-template #header>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Total</th>
+                    </tr>
+                </ng-template>
+                <ng-template #body let-order>
+                    <tr>
+                        <td><input aglInputText [(ngModel)]="order.customer" aria-label="Customer" /></td>
+                        <td><agl-button label="Pay" size="small" /></td>
+                    </tr>
+                </ng-template>
+            </agl-table>
         </main>
     `
 })

@@ -8,6 +8,8 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
  * - A row with a button or a field in it was 68 or 69px tall beside rows of 50, a header with a filter
  *   button 61 beside 42, and every row of a TreeTable 57. A row of a TreeTable grew by 11px when one of
  *   its cells opened an editor.
+ * - With that put right, two cases were left: the editor of a tree stood beside the toggler of the row, and
+ *   still made it 13px taller, and a row with a control in every cell was 43px tall beside rows of 50.
  * - The icon of a sortable header stood 4px from its word and above the middle of it.
  * - The words of the first column of a TreeTable stood 2px above the words of the others, and 4px from
  *   the checkbox before them.
@@ -51,8 +53,8 @@ async function open(page: Page, preset = 'lux'): Promise<void> {
     await expect(page.locator('#empty')).toBeVisible();
 }
 
-for (const id of ['buttons', 'fields', 'tree']) {
-    test(`the rows of a table with ${id === 'tree' ? 'a tree' : id} are as tall as rows of words`, async ({ page }) => {
+for (const id of ['buttons', 'fields', 'controls', 'tree']) {
+    test(`the rows of a table with ${id === 'tree' ? 'a tree' : id === 'controls' ? 'nothing but controls' : id} are as tall as rows of words`, async ({ page }) => {
         await open(page);
         const row = await height(page.locator('#words tbody tr').first());
         const rows = await heights(page.locator(`#${id} tbody > tr`));
@@ -77,7 +79,7 @@ test('a header with a filter button is as tall as a header of words, whether the
 test('a row keeps its height when a cell of it opens its editor', async ({ page }) => {
     await open(page);
 
-    for (const id of ['edit', 'tree']) {
+    for (const id of ['edit', 'tree', 'tree-edit']) {
         const row = page.locator(`#${id} tbody > tr`).first();
         const before = await height(row);
         await row.locator('.p-editable-column').click();
