@@ -349,6 +349,32 @@ interface Order {
                     </tr>
                 </ng-template>
             </agl-table>
+
+            <agl-treeTable id="tree-small" class="p-treetable-sm" [value]="files" dataKey="key">
+                <ng-template #body let-rowNode let-rowData="rowData">
+                    <tr [ttRow]="rowNode">
+                        <td><agl-treeTableToggler [rowNode]="rowNode" />{{ rowData.name }}</td>
+                        <td><agl-button label="Open" size="small" /></td>
+                    </tr>
+                </ng-template>
+            </agl-treeTable>
+
+            <agl-table id="nested" [value]="orders.slice(0, 1)">
+                <ng-template #body>
+                    <tr>
+                        <td>
+                            <agl-table [value]="orders" size="small">
+                                <ng-template #body let-order>
+                                    <tr>
+                                        <td>{{ order.customer }}</td>
+                                        <td><agl-button label="Call" size="small" /></td>
+                                    </tr>
+                                </ng-template>
+                            </agl-table>
+                        </td>
+                    </tr>
+                </ng-template>
+            </agl-table>
         </main>
     `
 })
