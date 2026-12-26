@@ -10,6 +10,7 @@ import { MenuModule } from '@anguless/angulux/menu';
 import { MultiSelectModule } from '@anguless/angulux/multiselect';
 import { PopoverModule } from '@anguless/angulux/popover';
 import { SelectModule } from '@anguless/angulux/select';
+import { TableModule } from '@anguless/angulux/table';
 import { ToastModule } from '@anguless/angulux/toast';
 import { TooltipModule } from '@anguless/angulux/tooltip';
 
@@ -28,7 +29,7 @@ import { TooltipModule } from '@anguless/angulux/tooltip';
  */
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, ButtonModule, DatePickerModule, DialogModule, DrawerModule, InputTextModule, MenuModule, MultiSelectModule, PopoverModule, SelectModule, ToastModule, TooltipModule],
+    imports: [FormsModule, ButtonModule, DatePickerModule, DialogModule, DrawerModule, InputTextModule, MenuModule, MultiSelectModule, PopoverModule, SelectModule, TableModule, ToastModule, TooltipModule],
     providers: [MessageService],
     styles: `
         main {
@@ -114,6 +115,23 @@ import { TooltipModule } from '@anguless/angulux/tooltip';
                     <div class="field">
                         <agl-multiselect id="many" ariaLabel="Cities" appendTo="body" [(ngModel)]="chosen" [options]="cities" optionLabel="name" />
                     </div>
+                }
+                @case ('filter') {
+                    <agl-table [value]="cities">
+                        <ng-template #header>
+                            <tr>
+                                <th>City</th>
+                            </tr>
+                            <tr>
+                                <th><agl-columnFilter field="name" type="text" display="row" ariaLabel="Filter by city" /></th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #body let-city>
+                            <tr>
+                                <td>{{ city.name }}</td>
+                            </tr>
+                        </ng-template>
+                    </agl-table>
                 }
                 @case ('menu') {
                     <agl-button id="open" label="Actions" severity="secondary" (onClick)="menu.toggle($event)" />

@@ -121,11 +121,13 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
 
     /* The item of a menu or the option of a list that the arrow keys are on was told by a faint fill alone,
        the one an item under the pointer gets. While the keyboard is in use it has the focus ring too, inside
-       its edge. Focus stays on the field of a list, so the list says which of the two marked the option. */
+       its edge. Focus stays on the field of a list, so the list says which of the two marked the option. A match
+       mode in the menu of a column filter has the focus itself. */
     .p-menu-list:focus-visible .p-menu-item.p-focus > .p-menu-item-content,
     .p-tieredmenu-root-list:focus-visible .p-tieredmenu-item.p-focus > .p-tieredmenu-item-content,
     .p-select-list[data-p-focus-visible] .p-select-option.p-focus,
-    .p-multiselect-list[data-p-focus-visible] .p-multiselect-option.p-focus {
+    .p-multiselect-list[data-p-focus-visible] .p-multiselect-option.p-focus,
+    .p-datatable-filter-constraint-list > .p-datatable-filter-constraint:focus-visible {
         outline: ${dt('focus.ring.width')} ${dt('focus.ring.style')} ${dt('focus.ring.color')};
         outline-offset: calc(-1 * ${dt('focus.ring.width')});
     }
