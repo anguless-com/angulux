@@ -7,6 +7,10 @@ import { expect, test, type Page } from '@playwright/test';
  * The editor closed and the row kept what had been typed, so a cancelled edit was a saved one.
  * Table had a loop for it that never found the row, in either way of binding a cell: to its row,
  * or to its value. TreeTable had none. The page is apps/verify/src/cell-edit.ts.
+ *
+ * And the other ways out of a cell of TreeTable: a click in a calendar or a list attached to the
+ * body closed it after the first pick, and after a click elsewhere the editor stayed on the screen
+ * unless the page listened to onEditComplete.
  */
 
 const rows = (page: Page, table: string): Promise<Record<string, unknown>[]> => page.evaluate((id) => JSON.parse((window as unknown as { __aglRows: (id: string) => string }).__aglRows(id)), table);
@@ -135,13 +139,55 @@ test('a value set from the page does not open the editor of its cell', async ({ 
     expect(await events(page)).toEqual([]);
 });
 
+/** The cells marked as being edited: `id col`, one at most. */
+const marked = (page: Page) => page.locator('td[data-p-cell-editing="true"]').evaluateAll((cells) => cells.map((td) => `${td.closest('tr')!.getAttribute('data-id')} ${td.getAttribute('data-col')}`));
+
+for (const table of [...TABLES, 'tree-quiet']) {
+    test(`${table}: the mark of the cell being edited goes to the next cell, and goes when the edit ends`, async ({ page }) => {
+        await type(page, table, 'a', 'name', 'One');
+        expect(await marked(page)).toEqual(['a name']);
+        await cellOf(page, table, 'b', 'name').click();
+        await expect(cellOf(page, table, 'b', 'name').locator('input')).toBeFocused();
+        expect(await marked(page)).toEqual(['b name']);
+
+        // Where nothing listens, nothing but the component asks for a refresh.
+        await page.locator('h1').click();
+        await expect(page.locator(`#${table} td input`)).toHaveCount(0);
+        expect(await marked(page)).toEqual([]);
+        expect((await rows(page, table)).map((r) => r['name'])).toEqual(['One', 'Chair', 'Desk']);
+    });
+}
+
+for (const table of ['by-row', 'tree-by-row']) {
+    test(`${table}: a cell stays open while several days, or several options, are picked in a panel on the body`, async ({ page }) => {
+        for (const { col, open, options } of [
+            { col: 'due', open: 'input', options: '.p-datepicker-panel .p-datepicker-day:not(.p-disabled)' },
+            { col: 'tags', open: '.p-multiselect-dropdown', options: '.p-multiselect-overlay .p-multiselect-option' }
+        ]) {
+            const cell = cellOf(page, table, 'b', col);
+            await cell.click();
+            await cell.locator(open).first().click();
+            await page.locator(options).nth(1).click();
+            await page.locator(options).nth(2).click();
+            await expect.poll(async () => ((await rows(page, table))[1][col] as unknown[] | null)?.length).toBe(2);
+            expect(await marked(page)).toEqual([`b ${col}`]);
+
+            // A click outside both closes the cell, once, and keeps the two.
+            await page.locator('h1').click();
+            await expect(cell.locator('input')).toHaveCount(0);
+            expect((await rows(page, table))[1][col]).toHaveLength(2);
+        }
+        expect((await events(page)).map((e) => e.split(':')[0])).toEqual(['init due', 'complete due', 'init tags', 'complete tags']);
+    });
+}
+
 /** An editor with a panel: the first Escape closes the panel and nothing else, the second cancels. */
 const PANELS = [
     { table: 'by-row', col: 'category', open: '.p-select-dropdown', panel: '.p-select-overlay', pick: null },
     { table: 'by-row', col: 'tags', open: '.p-multiselect-dropdown', panel: '.p-multiselect-overlay', pick: '.p-multiselect-option >> nth=1' },
     { table: 'by-row', col: 'due', open: 'input', panel: '.p-datepicker-panel', pick: '.p-datepicker-day:not(.p-disabled) >> nth=9' },
-    // No pick: TreeTable takes a click in a panel on the body for a click outside the cell, and closes it.
-    { table: 'tree-by-row', col: 'due', open: 'input', panel: '.p-datepicker-panel', pick: null },
+    { table: 'tree-by-row', col: 'due', open: 'input', panel: '.p-datepicker-panel', pick: '.p-datepicker-day:not(.p-disabled) >> nth=9' },
+    { table: 'tree-by-row', col: 'tags', open: '.p-multiselect-dropdown', panel: '.p-multiselect-overlay', pick: '.p-multiselect-option >> nth=1' },
     { table: 'by-row', col: 'colour', open: 'input', panel: '.p-colorpicker-panel', pick: '.p-colorpicker-color-background' }
 ];
 

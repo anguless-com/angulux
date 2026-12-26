@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 
-import { TreeNode } from '@anguless/angulux/api';
+import { OverlayService, TreeNode } from '@anguless/angulux/api';
 import { AnguluxConfig, provideAngulux } from '@anguless/angulux/config';
 import { of } from 'rxjs';
 import { waitUntil } from '../spec-helpers';
@@ -4878,6 +4878,44 @@ describe('TreeTable: Escape in a cell editor cancels the edit', () => {
         expect(data('size')).toEqual(['1', '1']);
         expect(input()).toBeNull();
         expect(fixture.componentInstance.cancelled).toEqual(['name', 'size']);
+    });
+
+    // The host does not listen to onEditComplete, so only TreeTable can ask for the refresh.
+    it('takes the editor off the screen after a click elsewhere, and keeps what was typed', async () => {
+        await type('by-row', 'Typed', 0);
+        document.body.click();
+        await fixture.whenStable();
+        expect(input()).toBeNull();
+        expect(cell('by-row', 0).textContent!.trim()).toBe('Typed');
+        expect(cell('by-row', 0).getAttribute('data-p-cell-editing')).toBe('false');
+    });
+
+    it('stays open for a click in a panel of its editor that is attached to the body, and only for that one', async () => {
+        const panel = document.body.appendChild(document.createElement('div'));
+        try {
+            const overlays = TestBed.inject(OverlayService);
+            await type('by-row', 'Typed', 0);
+            const inPanel = (event: Event) => overlays.add({ originalEvent: event, target: input() });
+            panel.addEventListener('click', inPanel);
+            panel.click();
+            await fixture.whenStable();
+            expect(input()).withContext('a click in the panel').not.toBeNull();
+
+            panel.removeEventListener('click', inPanel);
+            panel.addEventListener('click', (event) => overlays.add({ originalEvent: event, target: document.body }));
+            panel.click();
+            await fixture.whenStable();
+            expect(input()).withContext('a click in the panel of something else').toBeNull();
+        } finally {
+            panel.remove();
+        }
+    });
+
+    it('moves the mark of the cell being edited to the next cell', async () => {
+        await type('by-row', 'Typed', 0);
+        cell('by-value', 1).click();
+        await fixture.whenStable();
+        expect((Array.from(fixture.nativeElement.querySelectorAll('td[data-p-cell-editing="true"]')) as HTMLElement[]).map((td) => td.className)).toEqual([jasmine.stringContaining('by-value')]);
     });
 
     it('leaves an editor with a value that is not valid, once the old one is back', async () => {

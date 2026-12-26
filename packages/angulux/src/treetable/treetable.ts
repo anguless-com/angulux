@@ -48,7 +48,7 @@ import {
     resolveFieldData,
     uuid
 } from '@anguless/angulux-utils';
-import { BlockableUI, FilterMetadata, FilterService, ScrollerOptions, SharedModule, SortMeta, TranslationKeys, TreeNode, TreeTableNode } from '@anguless/angulux/api';
+import { BlockableUI, FilterMetadata, FilterService, OverlayService, ScrollerOptions, SharedModule, SortMeta, TranslationKeys, TreeNode, TreeTableNode } from '@anguless/angulux/api';
 import { BadgeModule } from '@anguless/angulux/badge';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
@@ -929,6 +929,10 @@ export class TreeTable extends BaseComponent<TreeTablePassThrough> implements Bl
     tableService = inject(TreeTableService);
 
     zone = inject(NgZone);
+
+    private overlayService = inject(OverlayService);
+
+    private overlayClicks?: Subscription;
 
     onChanges(simpleChange: SimpleChanges) {
         if (simpleChange.value) {
@@ -2220,6 +2224,7 @@ export class TreeTable extends BaseComponent<TreeTablePassThrough> implements Bl
     }
 
     updateEditingCell(cell: any, data: any, field: string) {
+        this.editingCell?.setAttribute('data-p-cell-editing', 'false');
         this.editingCell = cell;
         this.editingCellData = data;
         this.editingCellField = field;
@@ -2232,14 +2237,21 @@ export class TreeTable extends BaseComponent<TreeTablePassThrough> implements Bl
 
     bindDocumentEditListener() {
         if (!this.documentEditListener) {
+            // A click in a panel of the editor is a click in the cell, wherever the panel is attached, as in Table.
+            this.overlayClicks = this.overlayService.clickObservable.subscribe(({ target }) => {
+                if (this.editingCell?.contains(target)) this.editingCellClick = true;
+            });
             this.documentEditListener = this.renderer.listen(this.document, 'click', (event) => {
                 if (this.editingCell && !this.editingCellClick && this.isEditingCellValid()) {
                     !this.$unstyled() && removeClass(this.editingCell, 'p-cell-editing');
+                    this.editingCell.setAttribute('data-p-cell-editing', 'false');
                     this.editingCell = null;
                     this.onEditComplete.emit({ field: this.editingCellField, data: this.editingCellData });
                     this.editingCellField = null;
                     this.editingCellData = null;
                     this.unbindDocumentEditListener();
+                    // Nothing else says so when the page does not listen to onEditComplete, and the editor stayed on the screen.
+                    this.cd.markForCheck();
                 }
 
                 this.editingCellClick = false;
@@ -2251,6 +2263,7 @@ export class TreeTable extends BaseComponent<TreeTablePassThrough> implements Bl
         if (this.documentEditListener) {
             this.documentEditListener();
             this.documentEditListener = null;
+            this.overlayClicks?.unsubscribe();
         }
     }
 
