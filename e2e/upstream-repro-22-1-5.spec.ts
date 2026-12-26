@@ -495,7 +495,8 @@ test('22.1.5 · forms · internal ngModel — components inside a form log no fo
  * sample far faster than the rest (216 ms, the others 262 to 443) took the fastest over the
  * fastest of a whole run to 2.34, while its rounds gave 1.93, 2.37 and 2.09.
  */
-test('22.1.5 · core · template root block — an item template rooted in a control-flow block renders a long list in under 2.5x the time of a plain one', async ({ page }) => {
+test('22.1.5 · core · template root block — an item template rooted in a control-flow block renders a long list in under 2.5x the time of a plain one', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'The bound was measured in Chromium, and what is timed is the work of Angular. In WebKit it takes the whole 30 seconds of a test.');
     const samples = async (variant: string): Promise<number[]> => {
         await open(page, 'core-template', variant);
         const ms: number[] = [];

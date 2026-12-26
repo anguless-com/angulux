@@ -1,0 +1,69 @@
+import { Component, inject, signal } from '@angular/core';
+import { ConfirmationService, MenuItem } from '@anguless/angulux/api';
+import { ButtonModule } from '@anguless/angulux/button';
+import { ConfirmDialogModule } from '@anguless/angulux/confirmdialog';
+import { DialogModule } from '@anguless/angulux/dialog';
+import { DrawerModule } from '@anguless/angulux/drawer';
+import { MenuModule } from '@anguless/angulux/menu';
+import { PopoverModule } from '@anguless/angulux/popover';
+import { SplitButtonModule } from '@anguless/angulux/splitbutton';
+import { TableModule } from '@anguless/angulux/table';
+import { TieredMenuModule } from '@anguless/angulux/tieredmenu';
+
+/**
+ * One of each overlay that a button opens, for e2e/probe-opener-focus.spec.ts: closed again, each
+ * gives focus back to its button. `#dialog-plain` is opened by a button that is not the library's.
+ */
+@Component({
+    selector: 'agl-verify-root',
+    imports: [ButtonModule, ConfirmDialogModule, DialogModule, DrawerModule, MenuModule, PopoverModule, SplitButtonModule, TableModule, TieredMenuModule],
+    providers: [ConfirmationService],
+    template: `
+        <h1>Openers</h1>
+        <p><input id="before" aria-label="Before" /></p>
+        <p>
+            <button type="button" id="dialog-plain" (click)="dialog.set(true)">Plain button, dialog</button>
+            <agl-button id="dialog" label="Dialog" (onClick)="dialog.set(true)" />
+            <agl-button id="modeless" label="Dialog without a mask" (onClick)="modeless.set(true)" />
+            <agl-button id="drawer" label="Drawer" (onClick)="drawer.set(true)" />
+            <agl-button id="confirm" label="Confirm" (onClick)="ask()" />
+            <agl-button id="popover" label="Popover" (onClick)="pop.toggle($event)" />
+            <agl-button id="menu" label="Menu" (onClick)="list.toggle($event)" />
+            <agl-button id="tiered" label="Tiered menu" (onClick)="tree.toggle($event)" />
+            <agl-splitButton id="split" label="Save" [model]="items" />
+        </p>
+        <agl-table id="filter" [value]="people">
+            <ng-template #header>
+                <tr>
+                    <th>Name <agl-columnFilter type="text" field="name" display="menu" /></th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-person>
+                <tr>
+                    <td>{{ person.name }}</td>
+                </tr>
+            </ng-template>
+        </agl-table>
+
+        <agl-dialog header="A dialog" [modal]="true" [(visible)]="dialog"><input aria-label="In the dialog" /></agl-dialog>
+        <agl-dialog header="No mask" [modal]="false" position="bottomright" [(visible)]="modeless"><input aria-label="In the dialog without a mask" /></agl-dialog>
+        <agl-drawer header="A drawer" [(visible)]="drawer"><input aria-label="In the drawer" /></agl-drawer>
+        <agl-confirmDialog />
+        <agl-popover #pop><input aria-label="In the popover" /></agl-popover>
+        <agl-menu #list [model]="items" [popup]="true" appendTo="body" />
+        <agl-tieredMenu #tree [model]="items" [popup]="true" appendTo="body" />
+    `
+})
+export class OpenerFocus {
+    private readonly confirmation = inject(ConfirmationService);
+
+    protected readonly dialog = signal(false);
+    protected readonly modeless = signal(false);
+    protected readonly drawer = signal(false);
+    protected readonly items: MenuItem[] = [{ label: 'Copy' }, { label: 'Move' }];
+    protected readonly people = [{ name: 'Ada' }, { name: 'Grace' }];
+
+    protected ask(): void {
+        this.confirmation.confirm({ header: 'Delete it?', message: 'This cannot be undone.' });
+    }
+}

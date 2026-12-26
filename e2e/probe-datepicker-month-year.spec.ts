@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { calendarsDrawn } from './calendars-drawn';
 
 /**
  * DatePicker's month and year views, from the keyboard. A browser probe of a consumer app found, on
@@ -25,6 +26,7 @@ async function open(page: Page) {
     const errors = watchErrors(page);
     await page.goto('/probes?case=datepicker-month-year');
     await expect(page.locator('#sec-datepicker-month-year')).toBeVisible();
+    await calendarsDrawn(page);
     return errors;
 }
 

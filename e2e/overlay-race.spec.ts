@@ -103,7 +103,8 @@ for (const { name, trigger, panel } of CASES) {
                     const el = trigger ? document.querySelector<HTMLElement>(trigger)! : null;
                     const api = (window as unknown as W).__aglMultiSelect;
                     el ? el.click() : api.hide();
-                    for (let i = 0; i < frames; i++) await new Promise((r) => requestAnimationFrame(r));
+                    // Ten frames are 167 ms of a leave of 300. A machine that draws fewer in a second stops at the same moment.
+                    for (let i = 0, start = performance.now(); i < frames && performance.now() - start < 167; i++) await new Promise((r) => requestAnimationFrame(r));
                     // Still in the page, so the leave has not finished.
                     const present = !!document.querySelector(panel);
                     el ? el.click() : api.show();

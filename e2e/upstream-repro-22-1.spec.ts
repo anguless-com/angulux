@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { calendarsDrawn } from './calendars-drawn';
 
 /**
  * Upstream reproduction probes, second batch (#168): the PrimeNG 22.1.1 to 22.1.4 changelog
@@ -137,6 +138,7 @@ test('upstream 22.1.4 · DatePicker — focus must stay in an inline picker afte
     // no tabindex=0 cell either, so Tab never reaches a day; that is noted in seen.json.)
     // FIXED 2026-11-17 under Constitution P3.c (v1.5.0); held with test.fail() until then.
     await open(page, 'dp-nav');
+    await calendarsDrawn(page);
     const inline = page.locator('#dp-nav-inline');
     await inline.locator('button.p-datepicker-next-button').focus();
     await page.keyboard.press('Enter');
@@ -371,7 +373,8 @@ test('upstream 22.1.1 · Dialog — appendTo an element puts the dialog inside t
 });
 
 /** 22.1.3 · Toast · ddf710dbc96a. Does NOT reproduce: angulux has no swipe-to-dismiss. */
-test('upstream 22.1.3 · Toast — a swipe dismisses nothing, and closing a message removes that message', async ({ page }) => {
+test('upstream 22.1.3 · Toast — a swipe dismisses nothing, and closing a message removes that message', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'The swipe is sent through the DevTools protocol, which only Chromium has.');
     const errors = watchErrors(page);
     await open(page, 'toast');
     await page.locator('#toast-add').click();

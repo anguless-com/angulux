@@ -258,6 +258,7 @@ corepack pnpm --filter angulux run build        # → 210 entrypoints
 corepack pnpm --filter angulux run test:unit    # the inherited spec suite
 corepack pnpm --filter @angulux/verify run build
 npx playwright test --config e2e/playwright.config.ts   # browser gate
+npx playwright test --config e2e/webkit.config.ts       # the same tests in Safari's engine
 ```
 
 `pnpm` runs through corepack and is not on `PATH`; use `corepack pnpm`. Karma needs

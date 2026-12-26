@@ -20,8 +20,8 @@ concurrency:
     cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # Every job has a time limit well above its longest successful run of the last twelve on
-# main: under 1 minute for the gates, 3 for build and unit tests, 17 for the browser gate
-# (limit 45). Without one, GitHub waits six hours, and because main never cancels a run in
+# main: under 1 minute for the gates, 3 for build and unit tests, 17 for the browser gate, in
+# either engine (limit 45). Without one, GitHub waits six hours, and because main never cancels a run in
 # progress, one hung step holds back the run of every later commit: on 2026-12-02 a
 # `pnpm install` that never returned kept main's CI queued for almost two hours, until the
 # run was cancelled by hand.
@@ -265,6 +265,57 @@ jobs:
                   retention-days: 14
                   if-no-files-found: ignore
 
+    # The browser gate's tests again in WebKit, the engine of Safari, next to the job above rather
+    # than in it, so a pull request waits no longer. On Linux on purpose: e2e/webkit.config.ts says
+    # what a macOS runner cost, and how the one default of a Mac that matters here is reproduced.
+    # One job for each app: 13 to 17 and 9 to 12 minutes, against 19 for the job above.
+    webkit-gate:
+        name: Browser gate in WebKit (${{ matrix.app }})
+        runs-on: ubuntu-latest
+        timeout-minutes: 45
+        needs: build
+        strategy:
+            fail-fast: false
+            matrix:
+                app: [verify, showcase]
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version: ${{ env.NODE_VERSION }}
+
+            - name: Enable corepack
+              run: corepack enable
+
+            - name: Install
+              run: corepack pnpm install --frozen-lockfile
+
+            - name: Build the forked packages
+              run: |
+                  set -euo pipefail
+                  for p in utils styled motion styles themes; do
+                      (cd "packages/angulux-$p" && corepack pnpm run build)
+                  done
+
+            - name: Build the library
+              run: corepack pnpm --filter @anguless/angulux run build
+
+            - name: Install WebKit
+              run: corepack pnpm exec playwright install --with-deps webkit
+
+            - name: Run the browser gate in WebKit
+              run: corepack pnpm exec playwright test --config e2e/webkit.config.ts --project=${{ matrix.app }}-webkit
+
+            - name: Upload evidence
+              if: always()
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: browser-gate-evidence-webkit-${{ matrix.app }}
+                  path: test-results/
+                  retention-days: 14
+                  if-no-files-found: ignore
+
     # A single required status check to protect the branch on, so that adding or renaming
     # a job later does not silently leave main unprotected.
     ci-ok:
@@ -273,7 +324,7 @@ jobs:
         timeout-minutes: 5
         # dco is skipped on push (it only has meaning for a pull request); a skipped
         # dependency is not a failure, so this stays correct on both event types.
-        needs: [gates, dco, build, browser-gate]
+        needs: [gates, dco, build, browser-gate, webkit-gate]
         if: always()
         steps:
             - name: Fail if anything upstream failed or was cancelled

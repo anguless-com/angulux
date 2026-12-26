@@ -228,6 +228,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
     });
 }
 
+/** Two frames: by then the change of colour that focus starts is among the element's animations. WebKit lists it a frame late. */
+const frames = (page: Page) => page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+
 /** The focus ring of a box: its shape, and the colours of the ring and of what it is drawn on, which is the box itself when the ring is inside its edge. */
 const ring = (box: Locator): Promise<{ shape: string; colour: string; under: string }> =>
     box.evaluate((el) => {
@@ -273,6 +276,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
                     for (const box of await page.locator(boxes).all()) {
                         await box.focus();
+                        await frames(page);
                         await expect.poll(() => box.evaluate((el) => el.matches(':focus-visible') && el.getAnimations().every((a) => a.playState === 'finished'))).toBe(true);
                         const { shape, colour, under: ground } = await ring(box);
 
