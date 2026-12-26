@@ -227,7 +227,7 @@ function markRowsBeforeSelected(host: HTMLElement): void {
             [showJumpToPageDropdown]="showJumpToPageDropdown"
             [showJumpToPageInput]="showJumpToPageInput"
             [showPageLinks]="showPageLinks"
-            [styleClass]="cx('pcPaginator') + ' ' + paginatorStyleClass && paginatorStyleClass"
+            [styleClass]="cn(cx('pcPaginator', { position: 'top' }), paginatorStyleClass)"
             [locale]="paginatorLocale"
             [pt]="ptm('pcPaginator')"
             [unstyled]="unstyled()"
@@ -345,7 +345,7 @@ function markRowsBeforeSelected(host: HTMLElement): void {
                         [class]="cx('virtualScrollerSpacer')"
                         [aglBind]="ptm('virtualScrollerSpacer')"
                     ></tbody>
-                    <tfoot role="rowgroup" *ngIf="_footerGroupedTemplate() || _footerTemplate()" #tfoot [ngClass]="cx('footer')" [ngStyle]="sx('tfoot')" [aglBind]="ptm('tfoot')">
+                    <tfoot role="rowgroup" *ngIf="_footerGroupedTemplate() || _footerTemplate()" #tfoot [ngClass]="cx('tfoot')" [ngStyle]="sx('tfoot')" [aglBind]="ptm('tfoot')">
                         <ng-container
                             *ngTemplateOutlet="
                                 _footerGroupedTemplate() || _footerTemplate();
@@ -379,7 +379,7 @@ function markRowsBeforeSelected(host: HTMLElement): void {
             [showJumpToPageDropdown]="showJumpToPageDropdown"
             [showJumpToPageInput]="showJumpToPageInput"
             [showPageLinks]="showPageLinks"
-            [styleClass]="cx('pcPaginator') + ' ' + paginatorStyleClass && paginatorStyleClass"
+            [styleClass]="cn(cx('pcPaginator', { position: 'bottom' }), paginatorStyleClass)"
             [locale]="paginatorLocale"
             [pt]="ptm('pcPaginator')"
             [unstyled]="unstyled()"

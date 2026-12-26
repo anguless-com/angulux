@@ -224,13 +224,13 @@ const style = /*css*/ `
     left: 0;
 }
 
-.p-treetable .p-paginator-top {
+.p-treetable .p-treetable-paginator-top {
     border-color: dt('treetable.paginator.top.border.color');
     border-style: solid;
     border-width: dt('treetable.paginator.top.border.width');
 }
 
-.p-treetable .p-paginator-bottom {
+.p-treetable .p-treetable-paginator-bottom {
     border-color: dt('treetable.paginator.bottom.border.color');
     border-style: solid;
     border-width: dt('treetable.paginator.bottom.border.width');
@@ -553,7 +553,7 @@ const classes = {
     mask: 'p-treetable-mask p-overlay-mask',
     loadingIcon: 'p-treetable-loading-icon',
     header: 'p-treetable-header',
-    pcPaginator: ({ instance }) => ['p-treetable-paginator-' + instance.paginatorPosition, instance.paginatorStyleClass],
+    pcPaginator: ({ instance, position }) => ['p-treetable-paginator-' + position, instance.paginatorStyleClass],
     tableContainer: 'p-treetable-table-container',
     table: ({ instance }) => ({
         'p-treetable-table': true,

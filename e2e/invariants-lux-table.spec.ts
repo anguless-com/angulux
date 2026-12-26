@@ -13,6 +13,8 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
  *   the checkbox before them.
  * - The paginator of a table had round corners under the square ones of the table: a notch at each end of
  *   the line between them, on a dark page.
+ * - The paginator had no line between it and what comes after it, and the summary of a Table stood on the
+ *   page itself, with no padding: neither had the class that its rules are written for.
  *
  * Rows are compared with the rows of a table of words on the same page, never stated. The page is
  * apps/verify/src/lux-table.ts. It sets text of 14px on lines of 1.5, as an application that uses Lux
@@ -129,4 +131,45 @@ test('the paginator of a table has the square corners of the table', async ({ pa
     const corners = await page.locator('#paged .p-paginator').evaluateAll((all) => all.map((el) => getComputedStyle(el).borderRadius));
 
     expect(corners).toEqual(['0px', '0px']);
+});
+
+/** The width of the four borders of an element, as CSS writes them, and their colour below. */
+const line = (el: Locator): Promise<{ width: string; colour: string }> =>
+    el.evaluate((e) => {
+        const { borderTopWidth, borderRightWidth, borderBottomWidth, borderLeftWidth, borderBottomColor } = getComputedStyle(e);
+        return { width: [borderTopWidth, borderRightWidth, borderBottomWidth, borderLeftWidth].join(' '), colour: borderBottomColor };
+    });
+
+for (const id of ['paged', 'tree-paged']) {
+    test(`a line closes each paginator of a ${id === 'paged' ? 'table' : 'tree table'}, as it closes a row`, async ({ page }) => {
+        await open(page);
+        const row = await line(page.locator(`#${id} tbody td`).first());
+        const paginators = page.locator(`#${id} .p-paginator`);
+
+        await expect(paginators).toHaveCount(2);
+        expect(await line(paginators.first())).toEqual({ width: '0px 0px 1px 0px', colour: row.colour });
+        expect(await line(paginators.last())).toEqual({ width: '0px 0px 1px 0px', colour: row.colour });
+    });
+
+    test(`the summary of a ${id === 'paged' ? 'table' : 'tree table'} looks like its caption`, async ({ page }) => {
+        await open(page);
+        const look = (text: string) =>
+            page
+                .locator(`#${id}`)
+                .getByText(text, { exact: true })
+                .evaluate((el) => {
+                    const { padding, backgroundColor, borderBottom } = getComputedStyle(el);
+                    return { padding, backgroundColor, borderBottom };
+                });
+
+        expect(await look(id === 'paged' ? '3 orders' : '2 folders')).toEqual(await look(id === 'paged' ? 'Orders of this week' : 'Folders'));
+    });
+}
+
+test('a table with grid lines is closed on every side, down to its summary', async ({ page }) => {
+    await open(page);
+
+    expect((await line(page.locator('#grid tbody > tr').last().locator('td').first())).width).toBe('0px 0px 1px 1px');
+    expect((await line(page.locator('#grid .p-paginator'))).width).toBe('0px 1px 1px 1px');
+    expect((await line(page.locator('#grid').getByText('Total: 250', { exact: true }))).width).toBe('0px 1px 1px 1px');
 });
