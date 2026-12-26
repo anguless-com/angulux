@@ -7,7 +7,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MenuItem, OverlayService, SharedModule } from '@anguless/angulux/api';
 import { provideAngulux } from '@anguless/angulux/config';
 import { Menu } from './menu';
-import { waitUntil } from '../spec-helpers';
+import { focusComesFrom, waitUntil } from '../spec-helpers';
 
 // A popup menu kept beside its trigger (appendTo 'self'), with a stop after it.
 @Component({
@@ -2204,6 +2204,77 @@ describe('Menu', () => {
 
             expect(document.activeElement).toBe(after);
         });
+    });
+});
+
+// A popup opened with a key marked no item until an arrow key, and its list draws no ring, so nothing
+// showed where focus was. The first item is marked, as in an inline menu.
+describe('Menu: the item marked when a popup opens', () => {
+    let host: ComponentFixture<MenuBesideTriggerHost>;
+    const list = () => host.nativeElement.querySelector('[role="menu"]') as HTMLElement | null;
+    const marked = () => Array.from(host.nativeElement.querySelectorAll('[role="menuitem"][data-p-focused="true"]'), (item) => (item as HTMLElement).getAttribute('aria-label'));
+    const press = async (init: KeyboardEventInit) => {
+        list()!.dispatchEvent(new KeyboardEvent('keydown', { ...init, key: init.code, bubbles: true, cancelable: true }));
+        await host.whenStable();
+    };
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [MenuBesideTriggerHost], providers: [provideZonelessChangeDetection(), provideRouter([])] });
+        host = TestBed.createComponent(MenuBesideTriggerHost);
+        await host.whenStable();
+    });
+
+    async function open(): Promise<void> {
+        const trigger = host.nativeElement.querySelector('#menu-trigger') as HTMLButtonElement;
+        trigger.focus();
+        trigger.click();
+        await waitUntil(() => !!list() && document.activeElement === list(), host);
+        await host.whenStable();
+    }
+
+    it('is the first one when a key opened it, and the list names it', async () => {
+        focusComesFrom('keyboard');
+        await open();
+
+        expect(marked()).toEqual(['Edit']);
+        expect(list()!.getAttribute('aria-activedescendant')).toBe(list()!.querySelector('[role="menuitem"]')!.id);
+        await press({ code: 'ArrowDown' });
+        expect(marked()).withContext('after ArrowDown').toEqual(['Delete']);
+    });
+
+    it('is the first one again when it is opened after an item was chosen', async () => {
+        focusComesFrom('keyboard');
+        await open();
+        await press({ code: 'ArrowDown' });
+        await press({ code: 'Enter' });
+        await waitUntil(() => !list(), host);
+        expect(host.componentInstance.ran).toEqual(['delete']);
+
+        await open();
+        expect(marked()).toEqual(['Edit']);
+    });
+
+    it('is none when the pointer opened it, until an arrow key', async () => {
+        focusComesFrom('pointer');
+        await open();
+
+        expect(marked()).toEqual([]);
+        expect(list()!.hasAttribute('aria-activedescendant')).toBe(false);
+        await press({ code: 'ArrowDown' });
+        expect(marked()).withContext('after ArrowDown').toEqual(['Edit']);
+    });
+
+    // The key that opened the popup, still held down, repeats in the list.
+    it('is not chosen by the repeats of a held Enter, and is by a new press', async () => {
+        focusComesFrom('keyboard');
+        await open();
+        await press({ code: 'Enter', repeat: true });
+        await press({ code: 'Space', repeat: true });
+
+        expect(host.componentInstance.ran).toEqual([]);
+        expect(document.activeElement).withContext('focus stays in the list').toBe(list());
+        await press({ code: 'Enter' });
+        expect(host.componentInstance.ran).toEqual(['edit']);
     });
 });
 

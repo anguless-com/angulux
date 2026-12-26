@@ -9,7 +9,7 @@ import { provideAngulux } from '@anguless/angulux/config';
 import { Tooltip } from '@anguless/angulux/tooltip';
 import { TieredMenu } from './tieredmenu';
 import { nestedPosition } from './tieredmenu.utils';
-import { waitUntil } from '../spec-helpers';
+import { focusComesFrom, waitUntil } from '../spec-helpers';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -1690,6 +1690,54 @@ describe('TieredMenu: focus when it is shown', () => {
         byId('tm-open').click();
         await waitUntil(() => document.activeElement?.getAttribute('role') === 'menu', fixture);
         expect(document.activeElement?.getAttribute('aria-label')).toBe('More');
+    });
+
+    describe('the item marked in a popup', () => {
+        const list = () => document.querySelector('ul[aria-label="More"]') as HTMLElement;
+        const marked = () => Array.from(list().querySelectorAll('[role="menuitem"][data-p-focused="true"]'), (item) => item.getAttribute('aria-label'));
+        const press = async (init: KeyboardEventInit) => {
+            list().dispatchEvent(new KeyboardEvent('keydown', { ...init, key: init.code, bubbles: true, cancelable: true }));
+            await fixture.whenStable();
+        };
+        const open = async () => {
+            byId('tm-open').focus();
+            byId('tm-open').click();
+            await waitUntil(() => !!list() && document.activeElement === list(), fixture);
+            await fixture.whenStable();
+        };
+
+        // It marked no item until an arrow key, and the list draws no ring: nothing showed focus.
+        it('is the first one when a key opened it, and the list names it', async () => {
+            focusComesFrom('keyboard');
+            await open();
+
+            expect(marked()).toEqual(['New']);
+            expect(list().getAttribute('aria-activedescendant')).toBe(list().querySelector('[role="menuitem"]')!.id);
+            await press({ code: 'ArrowDown' });
+            expect(marked()).withContext('after ArrowDown').toEqual(['Open']);
+        });
+
+        it('is none when the pointer opened it, until an arrow key', async () => {
+            focusComesFrom('pointer');
+            await open();
+
+            expect(marked()).toEqual([]);
+            await press({ code: 'ArrowDown' });
+            expect(marked()).withContext('after ArrowDown').toEqual(['New']);
+        });
+
+        // The key that opened the popup, still held down, repeats in the list.
+        it('is not chosen by the repeats of a held Enter, and is by a new press', async () => {
+            focusComesFrom('keyboard');
+            await open();
+            const group = list().querySelector('[role="menuitem"]')!;
+            await press({ code: 'Enter', repeat: true });
+            await press({ code: 'Space', repeat: true });
+
+            expect(group.getAttribute('aria-expanded')).withContext('its submenu').toBe('false');
+            await press({ code: 'Enter' });
+            expect(group.getAttribute('aria-expanded')).withContext('its submenu').toBe('true');
+        });
     });
 });
 

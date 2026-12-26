@@ -408,10 +408,10 @@ test('Menu popup: focus moves into it, and Escape or an item chosen with Enter p
     await expect(menu).toBeHidden();
     await expect(show).toBeFocused();
 
-    // An item chosen with Enter.
+    // Opened with a key, it marks its first item, and an item is chosen with Enter.
     await page.keyboard.press('Enter');
     await expect(menu).toBeFocused();
-    await page.keyboard.press('ArrowDown');
+    await expect(menu.getByRole('menuitem').first()).toHaveAttribute('data-p-focused', 'true');
     await page.keyboard.press('Enter');
     await expect(menu).toBeHidden();
     await expect(show).toBeFocused();
@@ -469,10 +469,10 @@ test('TieredMenu popup: closing it from the keyboard puts focus back on the butt
     await expect(menu).toBeHidden();
     await expect(show).toBeFocused();
 
-    // File > Open, chosen with Enter.
+    // File > Open, chosen with Enter. File, the first item, is marked as the menu opens.
     await page.keyboard.press('Enter');
     await expect(menu).toBeFocused();
-    await page.keyboard.press('ArrowDown');
+    await expect(menu.getByRole('menuitem', { name: 'File' })).toHaveAttribute('data-p-focused', 'true');
     await page.keyboard.press('ArrowRight');
     await expect(page.getByRole('menuitem', { name: 'Open' })).toBeVisible();
     await page.keyboard.press('ArrowDown');

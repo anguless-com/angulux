@@ -4,7 +4,7 @@ import { appendChild, createElement, findSingle, getOuterHeight, getOuterWidth, 
 import { TooltipOptions } from '@anguless/angulux/api';
 import { BaseComponent } from '@anguless/angulux/basecomponent';
 import { BindModule } from '@anguless/angulux/bind';
-import { ConnectedOverlayScrollHandler, ɵgetFocusableElements } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler, ɵgetFocusableElements, ɵisKeyboardFocus } from '@anguless/angulux/dom';
 import { Nullable } from '@anguless/angulux/ts-helpers';
 import { TooltipPassThroughOptions } from '@anguless/angulux/types/tooltip';
 import { ZIndexUtils } from '@anguless/angulux/utils';
@@ -459,20 +459,10 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
         // focuses a control as it opens after a mouse click put that control's tooltip in front of a
         // mouse user who never asked for it. The browser's own test for keyboard focus is
         // :focus-visible. 'focus', an app's explicit choice, still shows it on any focus.
-        if (this.getOption('tooltipEvent') === 'both' && !this.isKeyboardFocus(e.target)) {
+        if (this.getOption('tooltipEvent') === 'both' && !ɵisKeyboardFocus(e.target)) {
             return;
         }
         this.activate();
-    }
-
-    /** Whether the element took focus from the keyboard; true where :focus-visible is unknown. */
-    private isKeyboardFocus(target: EventTarget | null): boolean {
-        if (!(target instanceof Element)) return true;
-        try {
-            return target.matches(':focus-visible');
-        } catch {
-            return true;
-        }
     }
 
     onBlur(e: Event) {

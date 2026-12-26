@@ -32,7 +32,7 @@ import { MenuItem, OverlayService, SharedModule } from '@anguless/angulux/api';
 import { BadgeModule } from '@anguless/angulux/badge';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
-import { ConnectedOverlayScrollHandler } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler, ɵisKeyboardFocus } from '@anguless/angulux/dom';
 import { MotionModule } from '@anguless/angulux/motion';
 import { Ripple } from '@anguless/angulux/ripple';
 import { TooltipModule } from '@anguless/angulux/tooltip';
@@ -604,9 +604,14 @@ export class Menu extends BaseComponent<MenuPassThrough> {
     }
 
     onListFocus(event: Event) {
+        // The list draws no ring of its own, so the first item is marked. A popup marked none until an
+        // arrow key, and one opened with a key showed no focus at all; one opened with the pointer still
+        // marks none. `focused` does not decide it: it stays true after an item of a popup is chosen.
+        if (this.focusedOptionIndex() === -1 && (!this.popup || ɵisKeyboardFocus(event.target))) {
+            this.changeFocusedOptionIndex(0);
+        }
         if (!this.focused) {
             this.focused = true;
-            !this.popup && this.changeFocusedOptionIndex(0);
             this.onFocus.emit(event);
         }
     }
@@ -699,6 +704,13 @@ export class Menu extends BaseComponent<MenuPassThrough> {
     }
 
     onEnterKey(event) {
+        // Enter held down on the button that opened the popup goes on repeating in the list. That is
+        // not a choice of the item marked there.
+        if (this.popup && event.repeat) {
+            event.preventDefault();
+            return;
+        }
+
         const element = <any>findSingle(this.containerViewChild()?.nativeElement, `li[id="${`${this.focusedOptionIndex()}`}"]`);
         // The item's click handler sits on its content element, inside the <li>; a click on the <li>
         // never reaches it, so an item drawn by a template without a link or button ignored Enter

@@ -160,3 +160,14 @@ export async function withoutGlobal<T>(name: 'ResizeObserver' | 'CSS', body: () 
         holder[name] = saved;
     }
 }
+
+/**
+ * Makes every element answer :focus-visible as given until the test ends, so a test decides whether focus came
+ * from the keyboard. For a list that is only in the page once its popup opens.
+ */
+export function focusComesFrom(source: 'keyboard' | 'pointer'): void {
+    const matches = Element.prototype.matches;
+    (spyOn(Element.prototype, 'matches') as jasmine.Spy<(this: Element, selector: string) => boolean>).and.callFake(function (this: Element, selector: string) {
+        return selector === ':focus-visible' ? source === 'keyboard' : matches.call(this, selector);
+    });
+}

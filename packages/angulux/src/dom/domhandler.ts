@@ -260,6 +260,18 @@ export function ɵgetFirstFocusableElement(element, selector = '') {
 }
 
 /**
+ * Whether the element took focus from the keyboard, by the browser's own test for it; true where that
+ * cannot be asked: :focus-visible is unknown, or the target is not an element.
+ */
+export function ɵisKeyboardFocus(target: EventTarget | null): boolean {
+    try {
+        return (target as Element).matches(':focus-visible');
+    } catch {
+        return true;
+    }
+}
+
+/**
  * Keeps a box that scrolls within reach of the keyboard: while, and only while, it is larger inside than out, the
  * box is a tab stop, and a region named by the element `labelId()` names when there is one. Measured again whenever
  * the box or what it holds changes size. A tab stop that never scrolls would be one more stop for nothing.
