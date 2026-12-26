@@ -210,7 +210,8 @@ export class Tab extends BaseComponent<TabPassThrough> {
     }
 
     changeFocusedTab(event, element) {
-        focus(element);
+        // One scroll, the one below: Safari adds a second smooth scroll to the first and stops with the tab under a navigator button.
+        focus(element, { preventScroll: true });
         this.scrollInView(element);
     }
 

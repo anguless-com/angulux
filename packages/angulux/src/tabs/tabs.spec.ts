@@ -450,6 +450,18 @@ describe('Tabs', () => {
             expect(rightArrowEvent.preventDefault).toHaveBeenCalled();
         });
 
+        // Safari adds a second smooth scroll to the first, and the tab came to rest under the Next button.
+        it('scrolls once to a tab reached with an arrow key, not a first time for focus', () => {
+            const focus = spyOn(tabs[1].nativeElement as HTMLElement, 'focus').and.callThrough();
+            const scroll = spyOn(tabs[1].nativeElement as HTMLElement, 'scrollIntoView');
+
+            tabs[0].nativeElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight' }));
+
+            expect(document.activeElement).toBe(tabs[1].nativeElement);
+            expect(focus).toHaveBeenCalledOnceWith({ preventScroll: true });
+            expect(scroll).toHaveBeenCalledTimes(1);
+        });
+
         it('should handle left arrow key navigation', () => {
             const leftArrowEvent = new KeyboardEvent('keydown', { code: 'ArrowLeft' });
             spyOn(leftArrowEvent, 'preventDefault');
