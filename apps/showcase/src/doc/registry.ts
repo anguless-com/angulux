@@ -982,7 +982,7 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
         {
             id: 'table-celledit',
             label: 'Cell editing',
-            description: 'aglEditableColumn opens a cell editor on a click, or on Enter or F2 once Tab has reached the cell. Enter closes it with onEditComplete and Escape with onEditCancel, and both put focus back on the cell.',
+            description: 'aglEditableColumn opens a cell editor on a click, or on Enter or F2 once Tab has reached the cell. Enter closes it and keeps what was typed (onEditComplete); Escape closes it and puts back the value the row had (onEditCancel). Both put focus back on the cell.',
             load: () => import('./table/celledit-doc').then((m) => m.CellEditDoc)
         },
         {
@@ -1014,7 +1014,7 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
         {
             id: 'treetable-celledit',
             label: 'Cell editing',
-            description: 'ttEditableColumn works the same way: a click, or Enter or F2 on the focused cell, opens the editor, and Enter or Escape closes it and puts focus back on the cell.',
+            description: 'ttEditableColumn works the same way: a click, or Enter or F2 on the focused cell, opens the editor; Enter keeps what was typed, Escape puts back the value the row had, and both put focus back on the cell.',
             load: () => import('./treetable/celledit-doc').then((m) => m.CellEditDoc)
         },
         {

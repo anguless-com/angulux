@@ -2317,6 +2317,16 @@ describe('DatePicker, inline, from the keyboard and a screen reader', () => {
         expect(panel('empty').getAttribute('aria-labelledby')).toBe('empty-label');
         expect(panel('empty').hasAttribute('aria-label')).toBe(false);
     });
+
+    // A popup calendar keeps the Escape that closes it (e2e/probe-cell-edit-escape.spec.ts); here there is nothing to close.
+    it('leaves Escape to the page, so a dialog around it still closes', async () => {
+        await waitUntil(() => stops('chosen').length > 0, fixture);
+        let heard = 0;
+        fixture.nativeElement.addEventListener('keydown', () => heard++);
+        const day = picker('chosen').querySelector('[data-date][tabindex="0"]') as HTMLElement;
+        day.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, which: 27, bubbles: true, cancelable: true } as KeyboardEventInit));
+        expect(heard).toBe(1);
+    });
 });
 
 @Component({

@@ -4811,3 +4811,79 @@ describe('TreeTable: a table wider than its box', () => {
         fixture.destroy();
     });
 });
+
+@Component({
+    imports: [FormsModule, TreeTableModule],
+    template: `
+        <agl-treetable [value]="nodes" dataKey="key" (onEditCancel)="cancelled.push($event.field)">
+            <ng-template #body let-rowNode let-rowData="rowData">
+                <tr [ttRow]="rowNode">
+                    <td [ttEditableColumn]="rowData" ttEditableColumnField="name" class="by-row">
+                        <agl-treeTableCellEditor>
+                            <ng-template #input><input aria-label="Name" required [(ngModel)]="rowData.name" /></ng-template>
+                            <ng-template #output>{{ rowData.name }}</ng-template>
+                        </agl-treeTableCellEditor>
+                    </td>
+                    <td [ttEditableColumn]="rowData.size" ttEditableColumnField="size" class="by-value">
+                        <agl-treeTableCellEditor>
+                            <ng-template #input><input aria-label="Size" [(ngModel)]="rowData.size" /></ng-template>
+                            <ng-template #output>{{ rowData.size }}</ng-template>
+                        </agl-treeTableCellEditor>
+                    </td>
+                </tr>
+            </ng-template>
+        </agl-treetable>
+    `
+})
+class EscapeCellEditTreeTableHost {
+    nodes: TreeNode[] = [{ key: 'a', expanded: true, data: { name: 'Documents', size: '1' }, children: [{ key: 'a1', data: { name: 'Work', size: '1' } }] }];
+    cancelled: string[] = [];
+}
+
+describe('TreeTable: Escape in a cell editor cancels the edit', () => {
+    let fixture: ComponentFixture<EscapeCellEditTreeTableHost>;
+    const cell = (name: string, row: number) => fixture.nativeElement.querySelectorAll(`td.${name}`)[row] as HTMLElement;
+    const input = () => fixture.nativeElement.querySelector('td input') as HTMLInputElement | null;
+    const data = (field: string) => [fixture.componentInstance.nodes[0], fixture.componentInstance.nodes[0].children![0]].map((node) => node.data[field]);
+
+    const type = async (name: string, text: string, row: number) => {
+        cell(name, row).click();
+        await waitUntil(() => !!input() && document.activeElement === input(), fixture);
+        input()!.value = text;
+        input()!.dispatchEvent(new Event('input', { bubbles: true }));
+        await fixture.whenStable();
+    };
+    const escape = async () => {
+        input()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true, cancelable: true }));
+        await fixture.whenStable();
+    };
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(EscapeCellEditTreeTableHost);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('puts back what the row held, in a child row and in a cell bound to its value', async () => {
+        await type('by-row', 'Typed', 1);
+        expect(data('name')).toEqual(['Documents', 'Typed']);
+        await escape();
+        expect(data('name')).toEqual(['Documents', 'Work']);
+        expect(document.activeElement).toBe(cell('by-row', 1));
+
+        await type('by-value', '7', 1);
+        await escape();
+        expect(data('size')).toEqual(['1', '1']);
+        expect(input()).toBeNull();
+        expect(fixture.componentInstance.cancelled).toEqual(['name', 'size']);
+    });
+
+    it('leaves an editor with a value that is not valid, once the old one is back', async () => {
+        await type('by-row', '', 0);
+        await escape();
+        expect(data('name')).toEqual(['Documents', 'Work']);
+        expect(input()).toBeNull();
+    });
+});

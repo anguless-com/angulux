@@ -2433,6 +2433,8 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
         this.inputfieldViewChild?.nativeElement.focus();
         this.overlayVisible = false;
         event.preventDefault();
+        // The panel has had its Escape, as in Select: a table cell around it would cancel the edit as well.
+        !this.inline && event.stopPropagation();
     }
 
     navigateToMonth(prev: boolean, groupIndex: number, focusKey?: string) {

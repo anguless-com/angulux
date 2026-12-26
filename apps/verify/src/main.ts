@@ -115,6 +115,15 @@ if (path.startsWith('/upstream-zone')) {
             })
         )
         .catch((err) => console.error(err));
+} else if (path.startsWith('/cell-edit')) {
+    /* Cell editing in Table and TreeTable (cell-edit.ts, e2e/probe-cell-edit-escape.spec.ts). */
+    import('./cell-edit')
+        .then(({ CellEdit }) =>
+            bootstrapApplication(CellEdit, {
+                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Aura } })]
+            })
+        )
+        .catch((err) => console.error(err));
 } else if (path.startsWith('/no-model')) {
     /* One of each form control with no model (no-model.ts, e2e/invariants-no-model.spec.ts). */
     import('./no-model')

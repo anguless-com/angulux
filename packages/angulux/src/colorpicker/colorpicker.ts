@@ -538,7 +538,12 @@ export class ColorPicker extends BaseEditableHolder<ColorPickerPassThrough> impl
                 break;
 
             case 'Escape':
-                this.hide();
+                // The panel's own Escape, as on its handles; with the panel closed the key is the page's.
+                if (this.overlayVisible) {
+                    this.hide();
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
                 break;
 
             default:

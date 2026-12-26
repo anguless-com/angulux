@@ -78,7 +78,7 @@ import {
     TableRowUnSelectEvent,
     TableSelectAllChangeEvent
 } from '@anguless/angulux/types/table';
-import { UniqueComponentId, ZIndexUtils, ɵcompare, ɵequals, ɵfindIndexInList, ɵisNotEmpty, ɵreorderArray, ɵresolveFieldData, ɵsort } from '@anguless/angulux/utils';
+import { UniqueComponentId, ZIndexUtils, ɵcompare, ɵequals, ɵfindIndexInList, ɵisNotEmpty, ɵkeepCell, ɵreorderArray, ɵresolveFieldData, ɵsort } from '@anguless/angulux/utils';
 import { Subject, Subscription } from 'rxjs';
 import { TableStyle } from './style/tablestyle';
 
@@ -1020,7 +1020,8 @@ export class Table<RowData = any> extends BaseComponent<TablePassThrough> implem
      */
     @Output() onEditComplete: EventEmitter<TableEditCompleteEvent> = new EventEmitter<TableEditCompleteEvent>();
     /**
-     * Callback to invoke when cell edit is cancelled with escape key.
+     * Callback to invoke when cell edit is cancelled with escape key. The field of the row has the
+     * value it had when the editor opened; an editor bound to anything else is for this callback to reset.
      * @param {TableEditCancelEvent} event - custom edit cancel event.
      * @group Emits
      */
@@ -4625,6 +4626,8 @@ export class EditableColumn extends BaseComponent {
 
     overlayEventListener: any;
 
+    private kept?: ReturnType<typeof ɵkeepCell>;
+
     constructor(
         public dataTable: Table,
         public zone: NgZone
@@ -4632,10 +4635,15 @@ export class EditableColumn extends BaseComponent {
         super();
     }
 
-    public onChanges(changes: SimpleChanges): void {
-        if (this.el.nativeElement && !changes.data?.firstChange) {
+    public onChanges(_changes: SimpleChanges): void {
+        // Only the cell being edited: for any other, this opened its editor whenever its value changed.
+        if (this.dataTable.editingCell === this.el.nativeElement) {
             this.dataTable.updateEditingCell(this.el.nativeElement, this.data, this.field, <number>this.rowIndex);
         }
+    }
+
+    onDoCheck() {
+        this.dataTable.editingCell === this.el.nativeElement && this.kept?.follow(this.data);
     }
 
     onAfterViewInit() {
@@ -4666,6 +4674,7 @@ export class EditableColumn extends BaseComponent {
 
     openCell() {
         this.dataTable.updateEditingCell(this.el.nativeElement, this.data, this.field, <number>this.rowIndex);
+        this.kept = ɵkeepCell(this.data, this.field, [...(this.dataTable.value ?? []), ...(this.dataTable.frozenValue ?? [])]);
         !this.$unstyled() && ɵaddClass(this.el.nativeElement, 'p-cell-editing');
         setAttribute(this.el.nativeElement, 'data-p-cell-editing', 'true');
 
@@ -4705,13 +4714,10 @@ export class EditableColumn extends BaseComponent {
         if (completed) {
             this.dataTable.onEditComplete.emit(eventData);
         } else {
+            // Focus leaves the editor first: InputNumber, for one, writes its value only then.
+            this.el.nativeElement.focus();
+            this.kept?.restore();
             this.dataTable.onEditCancel.emit(eventData);
-
-            this.dataTable.value.forEach((element) => {
-                if (element[this.dataTable.editingCellField] === this.data) {
-                    element[this.dataTable.editingCellField] = this.dataTable.editingCellData;
-                }
-            });
         }
 
         !this.$unstyled() && ɵremoveClass(this.dataTable.editingCell, 'p-cell-editing');
@@ -4778,9 +4784,9 @@ export class EditableColumn extends BaseComponent {
     onEscapeKeyDown(event: KeyboardEvent) {
         if (this.keyOnCell(event)) return;
         if (this.isEnabled()) {
-            if (this.dataTable.isEditingCellValid()) {
+            // A value that is not valid is no reason to stay when the old one can be put back.
+            if (this.dataTable.isEditingCellValid() || this.kept?.edited().length) {
                 this.closeEditingCell(false, event);
-                this.el.nativeElement.focus();
             }
 
             event.preventDefault();
