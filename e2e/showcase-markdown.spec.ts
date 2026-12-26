@@ -11,7 +11,8 @@ import { hydrated } from './hydrated';
  * the clipboard.
  */
 
-test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+// WebKit has no permission to write the clipboard: a click is enough.
+test.use({ permissions: async ({ browserName }, use) => use(browserName === 'webkit' ? ['clipboard-read'] : ['clipboard-read', 'clipboard-write']) });
 
 const STAND_IN = '# datepicker\n\nThe Markdown page of the module, served by the test.\n';
 

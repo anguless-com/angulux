@@ -8,7 +8,8 @@ import { hydrated } from './hydrated';
  * server always renders pnpm, so the first test also reads the prerendered HTML.
  */
 
-test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+// WebKit has no permission to write the clipboard: a click is enough.
+test.use({ permissions: async ({ browserName }, use) => use(browserName === 'webkit' ? ['clipboard-read'] : ['clipboard-read', 'clipboard-write']) });
 
 const PACKAGES = '@anguless/angulux @anguless/angulux-themes primeicons';
 

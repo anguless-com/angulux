@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { calendarsDrawn } from './calendars-drawn';
 
 /**
  * DatePicker's time picker, for a screen reader. A browser probe of a consumer app found, on the
@@ -21,6 +22,7 @@ async function open(page: Page) {
     const errors = watchErrors(page);
     await page.goto('/probes?case=datepicker-time');
     await expect(page.locator('#sec-datepicker-time')).toBeVisible();
+    await calendarsDrawn(page);
     return errors;
 }
 

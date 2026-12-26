@@ -115,6 +115,15 @@ if (path.startsWith('/upstream-zone')) {
             })
         )
         .catch((err) => console.error(err));
+} else if (path.startsWith('/opener-focus')) {
+    /* One of each overlay that a button opens (opener-focus.ts, e2e/probe-opener-focus.spec.ts). */
+    import('./opener-focus')
+        .then(({ OpenerFocus }) =>
+            bootstrapApplication(OpenerFocus, {
+                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Aura } })]
+            })
+        )
+        .catch((err) => console.error(err));
 } else if (path.startsWith('/cell-edit')) {
     /* Cell editing in Table and TreeTable (cell-edit.ts, e2e/probe-cell-edit-escape.spec.ts). */
     import('./cell-edit')

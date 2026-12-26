@@ -60,7 +60,8 @@ for (const { motion, moves } of SWITCH) {
             else expect((await movedNames(page)).filter((n) => !n.startsWith('p-progressspinner'))).toEqual([]);
         });
 
-        test(`a drawer ${moves ? 'moves' : 'is still'}, and closing it clears the page`, async ({ page }) => {
+        test(`a drawer ${moves ? 'moves' : 'is still'}, and closing it clears the page`, async ({ page, browserName }) => {
+            test.skip(moves && browserName === 'webkit', 'Without a GPU the first frame of a leave can come after the leave is over, and a motion that was never drawn is not recorded.');
             await open(page, `/reduced-motion?motion=${motion}`);
             await page.locator('#filters').click();
             await expect(page.locator('.p-drawer')).toBeVisible();
@@ -85,7 +86,8 @@ for (const { motion, moves } of SWITCH) {
         });
 
         // Under Lux, whose own stylesheet times the layers too.
-        test(`a dialog and the list of a select ${moves ? 'move' : 'are still'} under Lux`, async ({ page }) => {
+        test(`a dialog and the list of a select ${moves ? 'move' : 'are still'} under Lux`, async ({ page, browserName }) => {
+            test.skip(moves && browserName === 'webkit', 'Without a GPU the first frame of a leave can come after the leave is over, and a motion that was never drawn is not recorded.');
             await open(page, `/lux-layers?preset=lux&view=dialog&motion=${motion}`);
             await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('.p-dialog'))).toBe(true);
             await page.keyboard.press('Escape');

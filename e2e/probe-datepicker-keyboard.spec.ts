@@ -28,6 +28,8 @@ const focusedDay = (page: Page) => page.evaluate(() => (document.activeElement?.
  * as long before it checks that focus and the calendar are still there.
  */
 async function enterCalendar(page: Page, panel: Locator): Promise<void> {
+    // The day the arrow goes to is marked a frame after the panel shows, which a slow machine draws late.
+    await expect(panel.locator('.p-datepicker-day[tabindex="0"]')).toHaveCount(1);
     await page.keyboard.press('ArrowDown');
     await expect.poll(() => focusedDay(page)).toBe('10');
     await page.waitForTimeout(300);

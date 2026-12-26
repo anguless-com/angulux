@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { calendarsDrawn } from './calendars-drawn';
 
 /**
  * DatePicker across months, from the keyboard, and `responsiveOptions`. A browser probe of a consumer
@@ -28,6 +29,7 @@ async function open(page: Page) {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/probes?case=datepicker-months');
     await expect(page.locator('#sec-datepicker-months')).toBeVisible();
+    await calendarsDrawn(page);
     return errors;
 }
 
