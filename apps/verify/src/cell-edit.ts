@@ -136,6 +136,26 @@ const nodes = (): TreeNode[] => rows().map((data) => ({ key: data.id, data }));
                             <ng-template #output>{{ row.due?.length }}</ng-template>
                         </agl-treeTableCellEditor>
                     </td>
+                    <td [ttEditableColumn]="row" ttEditableColumnField="tags" data-col="tags">
+                        <agl-treeTableCellEditor>
+                            <ng-template #input><agl-multiselect ariaLabel="Tags" appendTo="body" [options]="tags" [(ngModel)]="row.tags" /></ng-template>
+                            <ng-template #output>{{ row.tags.join(' ') }}</ng-template>
+                        </agl-treeTableCellEditor>
+                    </td>
+                </tr>
+            </ng-template>
+        </agl-treetable>
+
+        <!-- No listener on it, as in the showcase: nothing but the component asks for a refresh when the edit ends. -->
+        <agl-treetable id="tree-quiet" [value]="treeQuiet" dataKey="key">
+            <ng-template #body let-rowNode let-row="rowData">
+                <tr [ttRow]="rowNode" [attr.data-id]="row.id">
+                    <td [ttEditableColumn]="row" ttEditableColumnField="name" data-col="name">
+                        <agl-treeTableCellEditor>
+                            <ng-template #input><input aria-label="Name" [(ngModel)]="row.name" /></ng-template>
+                            <ng-template #output>{{ row.name }}</ng-template>
+                        </agl-treeTableCellEditor>
+                    </td>
                 </tr>
             </ng-template>
         </agl-treetable>
@@ -169,13 +189,14 @@ export class CellEdit {
     readonly byValue = rows();
     readonly treeByRow = nodes();
     readonly treeByValue = nodes();
+    readonly treeQuiet = nodes();
     private readonly entries = signal<string[]>([]);
     readonly events = computed(() => this.entries());
 
     constructor() {
         // The rows as they are now, for the test to compare with the rows as they were.
         (window as unknown as { __aglRows: (id: string) => string }).__aglRows = (id) =>
-            JSON.stringify({ 'by-row': this.byRow, 'by-value': this.byValue, 'tree-by-row': this.treeByRow.map((n) => n.data), 'tree-by-value': this.treeByValue.map((n) => n.data) }[id]);
+            JSON.stringify({ 'by-row': this.byRow, 'by-value': this.byValue, 'tree-by-row': this.treeByRow.map((n) => n.data), 'tree-by-value': this.treeByValue.map((n) => n.data), 'tree-quiet': this.treeQuiet.map((n) => n.data) }[id]);
     }
 
     setPrice(): void {

@@ -1819,6 +1819,13 @@ describe('Table: Escape in a cell editor cancels the edit', () => {
         expect(input()).toBeNull();
     });
 
+    it('moves the mark of the cell being edited to the next cell', async () => {
+        await type('by-row', 'Typed');
+        cell('by-value', 1).click();
+        await fixture.whenStable();
+        expect((Array.from(fixture.nativeElement.querySelectorAll('td[data-p-cell-editing="true"]')) as HTMLElement[]).map((td) => td.className)).toEqual([jasmine.stringContaining('by-value')]);
+    });
+
     it('stays in an editor bound to something else while its value is not valid, as before', async () => {
         await type('elsewhere', '');
         await escape();

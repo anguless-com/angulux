@@ -4721,7 +4721,7 @@ export class EditableColumn extends BaseComponent {
         }
 
         !this.$unstyled() && ɵremoveClass(this.dataTable.editingCell, 'p-cell-editing');
-        setAttribute(this.el.nativeElement, 'data-p-cell-editing', 'false');
+        setAttribute(this.dataTable.editingCell as HTMLElement, 'data-p-cell-editing', 'false');
         this.dataTable.editingCell = null;
         this.dataTable.editingCellData = null;
         this.dataTable.editingCellField = null;
