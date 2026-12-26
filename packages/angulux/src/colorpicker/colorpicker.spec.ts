@@ -1937,4 +1937,23 @@ describe('ColorPicker — named by its label, and Tab from the input', () => {
 
         expect(handles.map((handle) => handle.tabIndex)).withContext('closing, at once').toEqual([-1, -1]);
     });
+
+    it('keeps Escape on the input to itself while the panel is open, and leaves it to the page once it is closed', async () => {
+        const heard: string[] = [];
+        fixture.nativeElement.addEventListener('keydown', () => heard.push(document.querySelector('[role="slider"]') ? 'open' : 'closed'));
+        const escape = () => {
+            const event = new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true, cancelable: true });
+            input('cp-plain').dispatchEvent(event);
+            return event.defaultPrevented;
+        };
+        input('cp-plain').click();
+        await waitUntil(() => document.querySelectorAll('[role="slider"]').length === 2, fixture);
+
+        expect(escape()).toBe(true);
+        expect(heard).toEqual([]);
+        await waitUntil(() => !document.querySelector('[role="slider"]'), fixture);
+
+        expect(escape()).toBe(false);
+        expect(heard).toEqual(['closed']);
+    });
 });

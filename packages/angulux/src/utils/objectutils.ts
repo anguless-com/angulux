@@ -59,6 +59,34 @@ export function ɵresolveFieldData(data, field): any {
     }
 }
 
+/**
+ * What an editable cell holds as its editor opens, for Escape to put back. `data` is what the cell
+ * is bound to: its row, or its value, and then its row is one of the `rows` that hold that value.
+ * Which one shows as the edit goes on: `follow`, called at each check of the cell with what it is
+ * bound to by then, drops the rows that hold something else. `edited` lists the row if the edit has
+ * written to it, and `restore` puts the old value back. No row that came later is written to.
+ */
+export function ɵkeepCell(data: unknown, field: unknown, rows: unknown[]) {
+    const path = `${field}`.split('.');
+    const last = path.pop()!;
+    const holder = (row: unknown) => path.reduce((value, key) => value?.[key] as Fields, row as Fields);
+    const read = (row: unknown) => holder(row)?.[last];
+    let own = rows.filter((row) => read(row) === data);
+    const byValue = own.length > 0;
+    const old = byValue ? data : read(data);
+    byValue || (own = [data]);
+    const edited = () => own.filter((row) => read(row) !== old);
+
+    return {
+        follow: (now: unknown) => byValue && (own = own.filter((row) => read(row) === now)),
+        edited,
+        // Reflect.set, for a frozen row or a field with no setter: it is left as it is, and nothing throws.
+        restore: () => edited().forEach((row) => holder(row) && Reflect.set(holder(row)!, last, old))
+    };
+}
+
+type Fields = Record<string, unknown> | null | undefined;
+
 export function ɵisDate(input: unknown): boolean {
     return Object.prototype.toString.call(input) === '[object Date]';
 }

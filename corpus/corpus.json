@@ -1,7 +1,7 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "6cd77b1328adfd1b7189cc5d6366aeb57ee5403c786efcaf8edc1f28763c1462",
+        "sourceHash": "8657112a5aef6b37915c92ec59f295d495fd03ab92d0dd0bd5578c3d0893a989",
         "closureCount": 65
     },
     "modules": [
@@ -13638,7 +13638,7 @@
                             "name": "onEditCancel",
                             "field": "onEditCancel",
                             "type": "EventEmitter<TableEditCancelEvent>",
-                            "description": "Callback to invoke when cell edit is cancelled with escape key.",
+                            "description": "Callback to invoke when cell edit is cancelled with escape key. The field of the row has the\nvalue it had when the editor opened; an editor bound to anything else is for this callback to reset.",
                             "group": "Emits",
                             "deprecated": null,
                             "signal": false
@@ -18098,7 +18098,7 @@
                             "name": "onEditCancel",
                             "field": "onEditCancel",
                             "type": "EventEmitter<TreeTableEditEvent>",
-                            "description": "Callback to invoke when cell edit is cancelled with escape key.",
+                            "description": "Callback to invoke when cell edit is cancelled with escape key. The field of the row has the\nvalue it had when the editor opened; an editor bound to anything else is for this callback to reset.",
                             "group": "Emits",
                             "deprecated": null,
                             "signal": false

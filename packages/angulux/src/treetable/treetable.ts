@@ -59,6 +59,7 @@ import { PaginatorModule } from '@anguless/angulux/paginator';
 import { Ripple } from '@anguless/angulux/ripple';
 import { Scroller } from '@anguless/angulux/scroller';
 import { Nullable, VoidListener } from '@anguless/angulux/ts-helpers';
+import { ɵkeepCell } from '@anguless/angulux/utils';
 import {
     TreeTableBodyTemplateContext,
     TreeTableCheckboxIconTemplateContext,
@@ -768,7 +769,8 @@ export class TreeTable extends BaseComponent<TreeTablePassThrough> implements Bl
      */
     @Output() onEditComplete: EventEmitter<TreeTableEditEvent> = new EventEmitter<TreeTableEditEvent>();
     /**
-     * Callback to invoke when cell edit is cancelled with escape key.
+     * Callback to invoke when cell edit is cancelled with escape key. The field of the row has the
+     * value it had when the editor opened; an editor bound to anything else is for this callback to reset.
      * @param {TreeTableEditEvent} event - Custom edit event.
      * @group Emits
      */
@@ -3541,11 +3543,17 @@ export class TTEditableColumn extends BaseComponent {
 
     @Input({ transform: booleanAttribute }) ttEditableColumnDisabled: boolean | undefined;
 
+    private kept?: ReturnType<typeof ɵkeepCell>;
+
     constructor(
         public tt: TreeTable,
         public zone: NgZone
     ) {
         super();
+    }
+
+    onDoCheck() {
+        this.tt.editingCell === this.el.nativeElement && this.kept?.follow(this.data);
     }
 
     onAfterViewInit() {
@@ -3577,6 +3585,11 @@ export class TTEditableColumn extends BaseComponent {
 
     openCell() {
         this.tt.updateEditingCell(this.el.nativeElement, this.data, this.field);
+        this.kept = ɵkeepCell(
+            this.data,
+            this.field,
+            (this.tt.serializedValue ?? []).map(({ node }) => node.data)
+        );
         !this.$unstyled() && addClass(this.el.nativeElement, 'p-cell-editing');
         this.el?.nativeElement.setAttribute('data-p-cell-editing', 'true');
         this.tt.onEditInit.emit({ field: this.field, data: this.data });
@@ -3633,14 +3646,17 @@ export class TTEditableColumn extends BaseComponent {
 
             //escape
             else if (event.keyCode == 27) {
-                if (this.tt.isEditingCellValid()) {
+                // A value that is not valid is no reason to stay when the old one can be put back.
+                if (this.tt.isEditingCellValid() || this.kept?.edited().length) {
                     if (this.tt.editingCell) {
                         !this.$unstyled() && removeClass(this.tt.editingCell, 'p-cell-editing');
                         this.el?.nativeElement.setAttribute('data-p-cell-editing', 'false');
                     }
+                    // Focus leaves the editor first: InputNumber, for one, writes its value only then.
+                    this.el.nativeElement.focus();
+                    this.kept?.restore();
                     this.closeEditingCell();
                     this.tt.onEditCancel.emit({ field: this.field, data: this.data });
-                    this.el.nativeElement.focus();
                 }
 
                 event.preventDefault();

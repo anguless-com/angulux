@@ -1711,6 +1711,131 @@ describe('Table, keyboard: an editable cell', () => {
 });
 
 @Component({
+    imports: [FormsModule, TableModule],
+    template: `
+        <button type="button" (click)="products[1].price = '99'">Set a price</button>
+        <agl-table [value]="products" [frozenValue]="frozen" (onEditCancel)="cancelled.push($event.field + ' ' + $event.data?.name)">
+            <ng-template #body let-product>
+                <tr>
+                    <td [aglEditableColumn]="product" aglEditableColumnField="name" class="by-row">
+                        <agl-cellEditor>
+                            <ng-template #input><input aria-label="Name" required [(ngModel)]="product.name" /></ng-template>
+                            <ng-template #output>{{ product.name }}</ng-template>
+                        </agl-cellEditor>
+                    </td>
+                    <td [aglEditableColumn]="product.price" aglEditableColumnField="price" class="by-value">
+                        <agl-cellEditor>
+                            <ng-template #input><input aria-label="Price" [(ngModel)]="product.price" /></ng-template>
+                            <ng-template #output>{{ product.price }}</ng-template>
+                        </agl-cellEditor>
+                    </td>
+                    <td [aglEditableColumn]="product" aglEditableColumnField="name" class="elsewhere">
+                        <agl-cellEditor>
+                            <ng-template #input><input aria-label="Draft" required [(ngModel)]="draft" /></ng-template>
+                            <ng-template #output>{{ draft }}</ng-template>
+                        </agl-cellEditor>
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template #frozenbody let-product>
+                <tr>
+                    <td [aglEditableColumn]="product.price" aglEditableColumnField="price" class="frozen">
+                        <agl-cellEditor>
+                            <ng-template #input><input aria-label="Price" [(ngModel)]="product.price" /></ng-template>
+                            <ng-template #output>{{ product.price }}</ng-template>
+                        </agl-cellEditor>
+                    </td>
+                </tr>
+            </ng-template>
+        </agl-table>
+    `
+})
+class EscapeCellEditTableHost {
+    products = [
+        { name: 'Laptop', price: '10' },
+        { name: 'Mouse', price: '10' }
+    ];
+    frozen = [{ name: 'Total', price: '20' }];
+    draft = 'draft';
+    cancelled: string[] = [];
+}
+
+describe('Table: Escape in a cell editor cancels the edit', () => {
+    let fixture: ComponentFixture<EscapeCellEditTableHost>;
+    const cell = (name: string, row = 0) => fixture.nativeElement.querySelectorAll(`td.${name}`)[row] as HTMLElement;
+    const input = () => fixture.nativeElement.querySelector('td input') as HTMLInputElement | null;
+
+    const type = async (name: string, text: string, row = 0) => {
+        cell(name, row).click();
+        await waitUntil(() => !!input() && document.activeElement === input(), fixture);
+        input()!.value = text;
+        input()!.dispatchEvent(new Event('input', { bubbles: true }));
+        await fixture.whenStable();
+    };
+    const escape = async () => {
+        input()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }));
+        await fixture.whenStable();
+    };
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(EscapeCellEditTableHost);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('puts back what the row held, in a cell bound to its row, before the page is told', async () => {
+        await type('by-row', 'Typed');
+        expect(fixture.componentInstance.products[0].name).toBe('Typed');
+        await escape();
+        expect(fixture.componentInstance.products.map((p) => p.name)).toEqual(['Laptop', 'Mouse']);
+        expect(fixture.componentInstance.cancelled).toEqual(['name Laptop']);
+        expect(input()).toBeNull();
+        expect(document.activeElement).toBe(cell('by-row'));
+    });
+
+    it('puts back what the row held, in a cell bound to its value, and leaves the cell closed', async () => {
+        await type('by-value', '25', 1);
+        await escape();
+        await fixture.whenStable();
+        expect(fixture.componentInstance.products.map((p) => p.price)).toEqual(['10', '10']);
+        expect(input()).toBeNull();
+        expect(cell('by-value', 1).textContent!.trim()).toBe('10');
+    });
+
+    it('does the same in a frozen row', async () => {
+        await type('frozen', '99');
+        await escape();
+        expect(fixture.componentInstance.frozen[0].price).toBe('20');
+        expect(input()).toBeNull();
+    });
+
+    it('leaves an editor with a value that is not valid, once the old one is back', async () => {
+        await type('by-row', '');
+        expect(input()!.classList).toContain('ng-invalid');
+        await escape();
+        expect(fixture.componentInstance.products[0].name).toBe('Laptop');
+        expect(input()).toBeNull();
+    });
+
+    it('stays in an editor bound to something else while its value is not valid, as before', async () => {
+        await type('elsewhere', '');
+        await escape();
+        expect(input()).not.toBeNull();
+        expect(document.activeElement).toBe(input());
+        expect(fixture.componentInstance.cancelled).toEqual([]);
+    });
+
+    it('does not open the editor of a cell bound to a value that the page changes', async () => {
+        fixture.nativeElement.querySelector('button').click();
+        await fixture.whenStable();
+        expect(cell('by-value', 1).textContent!.trim()).toBe('99');
+        expect(input()).toBeNull();
+    });
+});
+
+@Component({
     imports: [TableModule],
     template: `
         <agl-table [value]="products" dataKey="id" selectionMode="single" [(selection)]="selected">
