@@ -29,7 +29,7 @@ import { absolutePosition, addStyle, appendChild, findLastIndex, findSingle, foc
 import { MenuItem, OverlayService, SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
-import { ConnectedOverlayScrollHandler } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler, ɵisKeyboardFocus } from '@anguless/angulux/dom';
 import { AngleRightIcon } from '@anguless/angulux/icons';
 import { MotionModule } from '@anguless/angulux/motion';
 import { Ripple } from '@anguless/angulux/ripple';
@@ -1027,7 +1027,9 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
     }
 
     onEnterKey(event: KeyboardEvent) {
-        if (this.focusedItemInfo().index !== -1) {
+        // Enter held down on the button that opened the popup goes on repeating in the list. That is
+        // not a choice of the item marked there.
+        if (this.focusedItemInfo().index !== -1 && !(this.popup && event.repeat)) {
             const element = <any>findSingle(this.rootmenu?.el?.nativeElement, `li[id="${`${this.focusedItemId}`}"]`);
             const anchorElement = element && (<any>findSingle(element, '[data-pc-section="itemlink"]') || findSingle(element, 'a,button'));
 
@@ -1079,8 +1081,9 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
     onMenuFocus(event: any) {
         this.focused = true;
         // Tab into an inline menu showed no focus: the list draws no ring of its own and no item
-        // was marked until an arrow key. The first item takes the focus ring, as in Menu.
-        if (this.focusedItemInfo().index === -1 && !this.popup) {
+        // was marked until an arrow key. The first item takes the focus ring, as in Menu. So it does in
+        // a popup opened with a key; one opened with the pointer marks none.
+        if (this.focusedItemInfo().index === -1 && (!this.popup || ɵisKeyboardFocus(event.target))) {
             const index = this.findFirstFocusedItemIndex();
             index !== -1 && this.changeFocusedItemIndex(event, index);
         }

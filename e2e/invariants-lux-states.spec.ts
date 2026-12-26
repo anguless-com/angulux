@@ -288,28 +288,30 @@ for (const colorScheme of ['light', 'dark'] as const) {
         }
 
         const MENUS = [
-            { name: 'a menu', path: '/lux-layers?preset=lux&view=menu', open: '#open button', items: '.p-menu-item > .p-menu-item-content', first: 'Duplicate' },
-            { name: 'the menu of a split button', path: '/contrast?preset=lux', open: '#splitbuttons .p-splitbutton-dropdown', items: '.p-tieredmenu-item > .p-tieredmenu-item-content', first: 'Update' }
+            { name: 'a menu', path: '/lux-layers?preset=lux&view=menu', open: '#open button', items: '.p-menu-item > .p-menu-item-content', first: 'Duplicate', second: 'Export as PDF' },
+            { name: 'the menu of a split button', path: '/contrast?preset=lux', open: '#splitbuttons .p-splitbutton-dropdown', items: '.p-tieredmenu-item > .p-tieredmenu-item-content', first: 'Update', second: 'Delete' }
         ];
 
-        for (const { name, path, open: opener, items, first } of MENUS) {
-            test(`Lux states — the item of ${name} that the arrow keys are on has a ring of 3:1, ${colorScheme}`, async ({ page }) => {
+        for (const { name, path, open: opener, items, first, second } of MENUS) {
+            test(`Lux states — the item of ${name} that the keyboard is on has a ring of 3:1, from the moment a key opens it, ${colorScheme}`, async ({ page }) => {
                 await page.goto(path);
                 await page.locator(opener).first().focus();
                 await page.keyboard.press('Enter');
                 await expect(page.locator(items).first()).toBeVisible();
                 await expect(page.getByRole('menu').first()).toBeFocused();
-                await page.keyboard.press('ArrowDown');
 
-                const item = page.locator(items, { hasText: first });
-                await expect(item.locator('xpath=..')).toHaveClass(/p-focus/);
-                await expect.poll(() => item.evaluate((el) => el.getAnimations({ subtree: true }).every((a) => a.playState === 'finished'))).toBe(true);
-                const { shape, colour, under } = await ring(item);
+                for (const [key, label] of [[null, first], ['ArrowDown', second]] as const) {
+                    if (key) await page.keyboard.press(key);
+                    const item = page.locator(items, { hasText: label });
+                    await expect(item.locator('xpath=..')).toHaveClass(/p-focus/);
+                    await expect.poll(() => item.evaluate((el) => el.getAnimations({ subtree: true }).every((a) => a.playState === 'finished'))).toBe(true);
+                    const { shape, colour, under } = await ring(item);
 
-                expect(shape).toBe('solid 2px -2px');
-                expect(contrast(colour, under)).toBeGreaterThanOrEqual(3);
-                // The one item, and no other.
-                expect(await page.locator(items).evaluateAll((all) => all.filter((el) => getComputedStyle(el).outlineStyle !== 'none').length)).toBe(1);
+                    expect(shape, label).toBe('solid 2px -2px');
+                    expect(contrast(colour, under), label).toBeGreaterThanOrEqual(3);
+                    // The one item, and no other.
+                    expect(await page.locator(items).evaluateAll((all) => all.filter((el) => getComputedStyle(el).outlineStyle !== 'none').length), label).toBe(1);
+                }
             });
 
             test(`Lux states — an item of ${name} under the pointer has a fill and no ring, ${colorScheme}`, async ({ page }) => {
