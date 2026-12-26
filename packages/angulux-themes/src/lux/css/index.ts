@@ -160,12 +160,13 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
         padding-block: 0.25rem;
     }
 
-    /* A row of controls alone, with no cell of words to hold it open, is as tall as the other rows too. */
-    .p-datatable:not(.p-datatable-sm, .p-datatable-lg) table > .p-datatable-tbody > tr:has(> td > ${control}, > td > * > ${control}) {
+    /* A row of controls alone, with no cell of words to hold it open, is as tall as the other rows too. A
+       small or a large table has a padding of its own, and so do the tables inside it. */
+    .p-datatable table > .p-datatable-tbody > tr:not(:is(.p-datatable-sm, .p-datatable-lg) *):has(> td > ${control}, > td > * > ${control}) {
         ${rowOfWords('datatable.body.cell.padding')}
     }
 
-    .p-treetable table > .p-treetable-tbody > tr:has(> td > ${control}, > td > * > ${control}) {
+    .p-treetable table > .p-treetable-tbody > tr:not(:is(.p-treetable-sm, .p-treetable-lg) *):has(> td > ${control}, > td > * > ${control}) {
         ${rowOfWords('treetable.body.cell.padding')}
     }
 

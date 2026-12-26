@@ -10,6 +10,8 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
  *   its cells opened an editor.
  * - With that put right, two cases were left: the editor of a tree stood beside the toggler of the row, and
  *   still made it 13px taller, and a row with a control in every cell was 43px tall beside rows of 50.
+ * - The height that put the second right reached the rows of a small tree, and of a small table inside
+ *   another: 50px where the button and the padding make 46.
  * - The icon of a sortable header stood 4px from its word and above the middle of it.
  * - The words of the first column of a TreeTable stood 2px above the words of the others, and 4px from
  *   the checkbox before them.
@@ -120,6 +122,23 @@ test('a cell that stacks content, or spans the columns, keeps the padding of a c
     await page.locator('#buttons tbody button').first().click();
     expect(await padding(page.locator('#buttons .details'))).toBe(plain);
 });
+
+for (const [name, rows] of [
+    ['a small table', '#small tbody > tr'],
+    ['a small tree', '#tree-small tbody > tr'],
+    ['a small table inside another', '#nested .p-datatable-sm tbody > tr']
+]) {
+    test(`a row of ${name} is as tall as its button makes it, not as a row of the default size`, async ({ page }) => {
+        await open(page);
+        const all = page.locator(rows);
+        await expect(all.first()).toBeVisible();
+        const tall = await heights(all);
+        const free = await all.evaluateAll((list) => list.map((row) => ((row as HTMLElement).style.height = 'auto') && row.getBoundingClientRect().height));
+
+        expect(tall).toEqual(free);
+        expect(Math.max(...tall)).toBeLessThan(await height(page.locator('#words tbody tr').first()));
+    });
+}
 
 test('a small table keeps the padding of a small table', async ({ page }) => {
     await open(page);
