@@ -3276,3 +3276,76 @@ describe('Table, while it loads', () => {
         fixture.destroy();
     });
 });
+
+@Component({
+    imports: [TableModule],
+    template: `
+        <agl-table [value]="items" [paginator]="true" paginatorPosition="both" [rows]="1" [paginatorStyleClass]="own()" [unstyled]="unstyled()">
+            <ng-template #body let-item>
+                <tr>
+                    <td>{{ item }}</td>
+                </tr>
+            </ng-template>
+            <ng-template #footer>
+                <tr>
+                    <td>Total</td>
+                </tr>
+            </ng-template>
+            <ng-template #summary>Two items</ng-template>
+        </agl-table>
+    `
+})
+class PartClassesHost {
+    items = ['Cedar', 'Anchor'];
+    own = signal<string | undefined>(undefined);
+    unstyled = signal(false);
+}
+
+// Without its class a part takes none of the tokens that a preset writes for it.
+describe('Table, the classes of the parts around the rows', () => {
+    let fixture: ComponentFixture<PartClassesHost>;
+    const paginators = () => Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('agl-paginator'));
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [PartClassesHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(PartClassesHost);
+        await fixture.whenStable();
+    });
+
+    it('names each paginator by the side it stands on', () => {
+        const [top, bottom] = paginators();
+
+        expect(top).toHaveClass('p-datatable-paginator-top');
+        expect(top).not.toHaveClass('p-datatable-paginator-bottom');
+        expect(bottom).toHaveClass('p-datatable-paginator-bottom');
+        expect(bottom).not.toHaveClass('p-datatable-paginator-top');
+    });
+
+    it('adds the class of paginatorStyleClass to its own', async () => {
+        fixture.componentInstance.own.set('mine');
+        await fixture.whenStable();
+
+        for (const paginator of paginators()) expect(paginator).toHaveClass('mine');
+        expect(paginators()[1]).toHaveClass('p-datatable-paginator-bottom');
+    });
+
+    it('keeps the class of paginatorStyleClass alone when it is unstyled', async () => {
+        fixture.componentInstance.own.set('mine');
+        fixture.componentInstance.unstyled.set(true);
+        await fixture.whenStable();
+
+        for (const paginator of paginators()) {
+            expect(paginator).toHaveClass('mine');
+            expect(paginator.className).not.toContain('p-datatable');
+        }
+    });
+
+    it('does not name the summary as the footer of the columns', () => {
+        const root = fixture.nativeElement as HTMLElement;
+        const summary = Array.from(root.querySelectorAll('agl-table > div')).find((el) => el.textContent!.trim() === 'Two items')!;
+
+        expect(summary).toHaveClass('p-datatable-footer');
+        expect(summary).not.toHaveClass('p-datatable-tfoot');
+        expect(root.querySelector('tfoot')).toHaveClass('p-datatable-tfoot');
+    });
+});

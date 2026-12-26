@@ -180,7 +180,7 @@ const classes = {
     mask: 'p-datatable-mask p-overlay-mask',
     loadingIcon: 'p-datatable-loading-icon',
     header: 'p-datatable-header',
-    pcPaginator: ({ instance }) => 'p-datatable-paginator-' + instance.paginatorPosition,
+    pcPaginator: ({ position }) => 'p-datatable-paginator-' + position,
     tableContainer: 'p-datatable-table-container',
     table: ({ instance }) => [
         'p-datatable-table',
@@ -249,7 +249,7 @@ const classes = {
         'p-datatable-frozen-column': instance.columnProp('frozen')
     }),
     virtualScrollerSpacer: 'p-datatable-virtualscroller-spacer',
-    footer: 'p-datatable-tfoot',
+    footer: 'p-datatable-footer',
     columnResizeIndicator: 'p-datatable-column-resize-indicator',
     rowReorderIndicatorUp: 'p-datatable-row-reorder-indicator-up',
     rowReorderIndicatorDown: 'p-datatable-row-reorder-indicator-down',

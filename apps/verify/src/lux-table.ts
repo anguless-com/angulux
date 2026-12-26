@@ -16,7 +16,7 @@ interface Order {
 
 /**
  * The parts of a data table that carry something beside words: the icons of a header, a button or a
- * field in a row, the first column of a tree, the paginator under the rows. Table and TreeTable, each
+ * field in a row, the first column of a tree, the paginator and the summary. Table and TreeTable, each
  * part in a table of its own, with a table of words alone (`#words`) to compare with.
  * e2e/invariants-lux-table.spec.ts measures them.
  *
@@ -278,6 +278,42 @@ interface Order {
                         <td colspan="2">No orders.</td>
                     </tr>
                 </ng-template>
+            </agl-table>
+
+            <agl-treeTable id="tree-paged" [value]="files" dataKey="key" [paginator]="true" paginatorPosition="both" [rows]="1">
+                <ng-template #caption>Folders</ng-template>
+                <ng-template #header>
+                    <tr>
+                        <th>Name</th>
+                        <th>Size</th>
+                    </tr>
+                </ng-template>
+                <ng-template #body let-rowNode let-rowData="rowData">
+                    <tr [ttRow]="rowNode">
+                        <td>
+                            <agl-treeTableToggler [rowNode]="rowNode" />
+                            {{ rowData.name }}
+                        </td>
+                        <td>{{ rowData.size }}</td>
+                    </tr>
+                </ng-template>
+                <ng-template #summary>2 folders</ng-template>
+            </agl-treeTable>
+
+            <agl-table id="grid" [value]="orders" [showGridlines]="true" [paginator]="true" [rows]="2" paginatorStyleClass="mine">
+                <ng-template #header>
+                    <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                    </tr>
+                </ng-template>
+                <ng-template #body let-order>
+                    <tr>
+                        <td>{{ order.id }}</td>
+                        <td>{{ order.customer }}</td>
+                    </tr>
+                </ng-template>
+                <ng-template #summary>Total: 250</ng-template>
             </agl-table>
         </main>
     `

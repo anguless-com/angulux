@@ -214,6 +214,17 @@ describe('TreeTable', () => {
             fixture.detectChanges();
         });
 
+        it('names each paginator by the side it stands on', async () => {
+            component.paginatorPosition = 'both';
+            fixture.changeDetectorRef.markForCheck();
+            await fixture.whenStable();
+            fixture.detectChanges();
+            const [top, bottom] = fixture.debugElement.queryAll(By.css('agl-paginator')).map((el) => el.nativeElement as HTMLElement);
+
+            expect(top).toHaveClass('p-treetable-paginator-top');
+            expect(bottom).toHaveClass('p-treetable-paginator-bottom');
+        });
+
         it('should display paginator when enabled', async () => {
             const paginator = fixture.debugElement.query(By.css('agl-paginator'));
             expect(paginator).toBeTruthy();
