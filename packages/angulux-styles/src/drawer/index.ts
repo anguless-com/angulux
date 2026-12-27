@@ -8,6 +8,7 @@ export const style = /*css*/ `
         background: dt('drawer.background');
         color: dt('drawer.color');
         border-style: solid;
+        border-width: 0;
         border-color: dt('drawer.border.color');
         box-shadow: dt('drawer.shadow');
     }
@@ -43,7 +44,10 @@ export const style = /*css*/ `
         max-height: 100%;
         top: 0px !important;
         left: 0px !important;
-        border-width: 1px;
+    }
+
+    .p-drawer.p-drawer-full {
+        border-width: 0;
     }
 
     .p-drawer-left .p-drawer-enter-active {
