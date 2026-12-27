@@ -1,7 +1,7 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "a8ba1adbe7920165e21f23bae724d443b608241ed14a8dac6dfb920c85d1228c",
+        "sourceHash": "fa6a7d50f3adae5ae8f991c37e1755d94b41b1c5e572b45ef2325cad28ed6be3",
         "closureCount": 65
     },
     "modules": [
@@ -271,7 +271,7 @@
                             "name": "badgeSize",
                             "field": "badgeSize",
                             "type": "'large' | 'xlarge' | 'small' | null | undefined",
-                            "description": "Size of the badge, valid options are \"large\" and \"xlarge\".",
+                            "description": "Size of the badge, valid options are \"small\", \"large\" and \"xlarge\".",
                             "group": "Props",
                             "default": null,
                             "defaultDeclared": false,
@@ -282,7 +282,7 @@
                             "name": "size",
                             "field": "size",
                             "type": "",
-                            "description": "Size of the badge, valid options are \"large\" and \"xlarge\".",
+                            "description": "Size of the badge, valid options are \"small\", \"large\" and \"xlarge\".",
                             "group": "Props",
                             "default": null,
                             "defaultDeclared": false,
@@ -359,7 +359,7 @@
                             "name": "badgeSize",
                             "field": "badgeSize",
                             "type": "'small' | 'large' | 'xlarge' | null",
-                            "description": "Size of the badge, valid options are \"large\" and \"xlarge\".",
+                            "description": "Size of the badge, valid options are \"small\", \"large\" and \"xlarge\".",
                             "group": "Props",
                             "default": null,
                             "defaultDeclared": false,
@@ -370,7 +370,7 @@
                             "name": "size",
                             "field": "size",
                             "type": "'small' | 'large' | 'xlarge' | null",
-                            "description": "Size of the badge, valid options are \"large\" and \"xlarge\".",
+                            "description": "Size of the badge, valid options are \"small\", \"large\" and \"xlarge\".",
                             "group": "Props",
                             "default": null,
                             "defaultDeclared": false,

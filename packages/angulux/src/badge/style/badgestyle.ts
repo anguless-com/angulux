@@ -61,6 +61,10 @@ const style = /*css*/ `
         transform-origin: 100% 0;
         margin: 0;
     }
+
+    .p-overlay-badge > .p-badge:where(:dir(rtl)) {
+        transform: translate(-50%, -50%);
+    }
 `;
 
 const classes = {

@@ -86,6 +86,34 @@ class TestDirectiveSizeBadgeComponent {
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [BadgeModule],
+    selector: 'test-directive-badge-size-badge',
+    template: `<button type="button" aglBadge [value]="value" [badgeSize]="badgeSize">Button</button>`
+})
+class TestDirectiveBadgeSizeBadgeComponent {
+    value: string | number = '1';
+    badgeSize: 'large' | 'xlarge' | 'small' | null | undefined;
+}
+
+@Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [BadgeModule],
+    selector: 'test-directive-icon-badge',
+    template: `
+        <p style="font-family: monospace">
+            <i id="empty" class="glyphs" aglBadge value="2"></i>
+            <i id="ligature" class="glyphs" aglBadge value="2">mail</i>
+            <span id="span" class="glyphs" aglBadge value="2"></span>
+            <span id="words" class="glyphs" aglBadge value="2">Inbox</span>
+            <i id="own" class="glyphs" aglBadge value="2" [badgeStyle]="{ 'font-family': 'serif' }"></i>
+        </p>
+    `,
+    styles: '.glyphs { font-family: glyphs; }'
+})
+class TestDirectiveIconBadgeComponent {}
+
+@Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false,
     selector: 'test-directive-severity-badge',
     template: `<button aglBadge [value]="value" [severity]="severity">Button</button>`
@@ -583,6 +611,55 @@ describe('Badge', () => {
                 badgeElement = buttonElement.querySelector('.p-badge');
                 expect(badgeElement?.classList.contains('p-badge-lg')).toBe(false);
                 expect(badgeElement?.classList.contains('p-badge-xl')).toBe(true);
+            });
+        });
+
+        describe('Directive badgeSize, changed after the badge is drawn', () => {
+            it('should wear the class of the size it has now, and no other', async () => {
+                const fixture = TestBed.createComponent(TestDirectiveBadgeSizeBadgeComponent);
+                await fixture.whenStable();
+
+                const badge: HTMLElement = fixture.nativeElement.querySelector('button > span');
+                const worn = () => ['p-badge-sm', 'p-badge-lg', 'p-badge-xl'].filter((name) => badge.classList.contains(name));
+                expect(worn()).toEqual([]);
+
+                for (const [size, name] of [
+                    ['small', 'p-badge-sm'],
+                    ['large', 'p-badge-lg'],
+                    ['xlarge', 'p-badge-xl'],
+                    ['small', 'p-badge-sm']
+                ] as const) {
+                    fixture.componentInstance.badgeSize = size;
+                    fixture.changeDetectorRef.markForCheck();
+                    await fixture.whenStable();
+                    expect(worn()).withContext(size).toEqual([name]);
+                }
+
+                fixture.componentInstance.badgeSize = null;
+                fixture.changeDetectorRef.markForCheck();
+                await fixture.whenStable();
+                expect(worn()).toEqual([]);
+            });
+        });
+
+        describe('Directive on an icon, which draws its glyph in a font of its own', () => {
+            let fontOn: (id: string) => string;
+
+            beforeEach(async () => {
+                const fixture = TestBed.createComponent(TestDirectiveIconBadgeComponent);
+                await fixture.whenStable();
+                fontOn = (id) => getComputedStyle(fixture.nativeElement.querySelector(`#${id} > .p-badge`)).fontFamily;
+            });
+
+            it('should set the number in the font around the icon', () => {
+                expect(fontOn('empty')).toBe('monospace');
+                expect(fontOn('ligature')).toBe('monospace');
+                expect(fontOn('span')).toBe('monospace');
+            });
+
+            it('should leave the font of a host with words, and a font given to the badge', () => {
+                expect(fontOn('words')).toBe('glyphs');
+                expect(fontOn('own')).toBe('serif');
             });
         });
 
