@@ -45,7 +45,7 @@ applies to Lux unchanged. It differs in two things.
 | Checkbox | 20px square | 18px square |
 | Radio button | 20px circle, a 12px dot when chosen | 18px circle, an 8px dot |
 | Switch | 40px wide | 44px |
-| Page button of a paginator | a 40px circle | a 36px square, 6px corners |
+| Page button of a paginator | a 40px circle | a 36px square, 6px corners; on a phone as narrow as one line asks, and still 36px tall |
 | Title of a dialog, a drawer | 20px, 24px | 18px |
 | Summary of a toast | 16px | 14px |
 | Text of a tooltip | the size of the page's text | 13px |
