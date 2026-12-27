@@ -291,6 +291,11 @@ test('the badge page really has badges on it, every one whole and on the corner 
         expect(`${p.on} badge "${p.text}" at dx=${p.dx} dy=${p.dy}`).toMatch(/dx=-?[01] dy=-?[01]$/);
     }
 
+    // The icon draws its glyph in the icon font, and the number on it is in the font of the page.
+    const [icon, number, around] = await page.locator('#badge-directive i.p-overlay-badge').evaluate((e) => [e, e.querySelector('.p-badge')!, e.parentElement!].map((el) => getComputedStyle(el).fontFamily));
+    expect(icon).toContain('primeicons');
+    expect(number).toBe(around);
+
     await page.screenshot({ path: `${EVIDENCE}/badge-page.png`, fullPage: true });
     expect(errors).toEqual([]);
 });

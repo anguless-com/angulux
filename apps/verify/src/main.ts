@@ -68,7 +68,7 @@ if (path.startsWith('/upstream-zone')) {
             })
         )
         .catch((err) => console.error(err));
-} else if (path.startsWith('/lux-shape') || path.startsWith('/lux-layers') || path.startsWith('/lux-invalid') || path.startsWith('/lux-disabled') || path.startsWith('/lux-hover') || path.startsWith('/lux-table') || path.startsWith('/lux-level')) {
+} else if (path.startsWith('/lux-shape') || path.startsWith('/lux-layers') || path.startsWith('/lux-invalid') || path.startsWith('/lux-disabled') || path.startsWith('/lux-hover') || path.startsWith('/lux-table') || path.startsWith('/lux-level') || path.startsWith('/lux-badge')) {
     /* The shape of a preset, measured, in the preset `?preset=` names: the upstream one Lux was
        derived from, Lux, or Lux Compact. /lux-shape is a page of ordinary UI (lux-shape.ts,
        e2e/lux-shape.spec.ts); /lux-layers is one floating layer at a time (lux-layers.ts,
@@ -77,7 +77,8 @@ if (path.startsWith('/upstream-zone')) {
        e2e/invariants-lux-states.spec.ts); /lux-hover is the days of a calendar that carry a mark, and a
        chip that can be removed (lux-hover.ts, the same spec); /lux-table is the parts of a data table
        (lux-table.ts, e2e/invariants-lux-table.spec.ts); /lux-level is what stands beside a line of words
-       (lux-level.ts, e2e/invariants-lux-level.spec.ts). `lux-large` is a preset an application built on Lux, with fields of
+       (lux-level.ts, e2e/invariants-lux-level.spec.ts); /lux-badge is a badge pinned to an icon, a button and the
+       rest (lux-badge.ts, e2e/invariants-badge-host.spec.ts). `lux-large` is a preset an application built on Lux, with fields of
        18px (e2e/invariants-touch-field-size.spec.ts). */
     const loadPreset = (): Promise<unknown> => {
         switch (new URLSearchParams(location.search).get('preset')) {
@@ -100,6 +101,7 @@ if (path.startsWith('/upstream-zone')) {
         if (path.startsWith('/lux-hover')) return import('./lux-hover').then((m) => m.LuxHover);
         if (path.startsWith('/lux-table')) return import('./lux-table').then((m) => m.LuxTable);
         if (path.startsWith('/lux-level')) return import('./lux-level').then((m) => m.LuxLevel);
+        if (path.startsWith('/lux-badge')) return import('./lux-badge').then((m) => m.LuxBadge);
 
         return import('./lux-shape').then((m) => m.LuxShape);
     };

@@ -1,3 +1,6 @@
+// The size `button.badge.size` is for the badge a button has inside its label, not for one pinned to its
+// corner with aglBadge. The pinned one is over the next button, which is painted later and would cover the
+// part of it in the gap; in a cell it is not, or it would be over a header that stays while the rows scroll.
 export const style = /*css*/ `
     .p-button {
         display: inline-flex;
@@ -136,10 +139,14 @@ export const style = /*css*/ `
         outline-offset: dt('button.focus.ring.offset');
     }
 
-    .p-button .p-badge {
+    .p-button .p-badge:where(:not(.p-overlay-badge > *)) {
         min-width: dt('button.badge.size');
         height: dt('button.badge.size');
         line-height: dt('button.badge.size');
+    }
+
+    .p-button.p-overlay-badge > .p-badge:where(:not(td *)) {
+        z-index: 1;
     }
 
     .p-button-raised {

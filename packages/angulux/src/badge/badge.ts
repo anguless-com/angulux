@@ -48,12 +48,12 @@ export class BadgeDirective extends BaseComponent {
      */
     @Input('badgeDisabled') public disabled: boolean;
     /**
-     * Size of the badge, valid options are "large" and "xlarge".
+     * Size of the badge, valid options are "small", "large" and "xlarge".
      * @group Props
      */
     @Input() public badgeSize: 'large' | 'xlarge' | 'small' | null | undefined;
     /**
-     * Size of the badge, valid options are "large" and "xlarge".
+     * Size of the badge, valid options are "small", "large" and "xlarge".
      * @group Props
      * @deprecated use badgeSize instead.
      */
@@ -161,7 +161,7 @@ export class BadgeDirective extends BaseComponent {
     }
 
     onChanges(changes: SimpleChanges): void {
-        const { value, size, severity, disabled, badgeStyle, badgeStyleClass } = changes;
+        const { value, size, badgeSize, severity, disabled, badgeStyle, badgeStyleClass } = changes;
 
         if (disabled) {
             this.toggleDisableState();
@@ -175,7 +175,7 @@ export class BadgeDirective extends BaseComponent {
             this.setSeverity(severity.previousValue);
         }
 
-        if (size) {
+        if (size || badgeSize) {
             this.setSizeClasses();
         }
 
@@ -243,30 +243,11 @@ export class BadgeDirective extends BaseComponent {
             return;
         }
 
-        if (this.badgeSize) {
-            if (this.badgeSize === 'large') {
-                addClass(badge, 'p-badge-lg');
-                removeClass(badge, 'p-badge-xl');
-            }
+        const size = this.badgeSize || this.size;
 
-            if (this.badgeSize === 'xlarge') {
-                addClass(badge, 'p-badge-xl');
-                removeClass(badge, 'p-badge-lg');
-            }
-        } else if (this.size && !this.badgeSize) {
-            if (this.size === 'large') {
-                addClass(badge, 'p-badge-lg');
-                removeClass(badge, 'p-badge-xl');
-            }
-
-            if (this.size === 'xlarge') {
-                addClass(badge, 'p-badge-xl');
-                removeClass(badge, 'p-badge-lg');
-            }
-        } else {
-            removeClass(badge, 'p-badge-lg');
-            removeClass(badge, 'p-badge-xl');
-        }
+        badge.classList.toggle('p-badge-sm', size === 'small');
+        badge.classList.toggle('p-badge-lg', size === 'large');
+        badge.classList.toggle('p-badge-xl', size === 'xlarge');
     }
 
     private renderBadgeContent(): void {
@@ -279,10 +260,26 @@ export class BadgeDirective extends BaseComponent {
         this.setSeverity(null, badge);
         this.setSizeClasses(badge);
         this.setValue(badge);
+        // Read before the badge is inside: an icon says nothing, or is an <i> around the name of its glyph.
+        const icon = !hasClass(el, 'p-component') && (el.nodeName === 'I' || !el.textContent?.trim());
         addClass(el, 'p-overlay-badge');
         this.renderer.appendChild(el, badge);
         this.badgeEl = badge;
         this.applyStyles();
+        icon && this.setFont(el, badge);
+    }
+
+    /**
+     * An icon draws its glyph in a font of its own, and what is inside the icon inherits that font. It has
+     * no digits, so the browser drew the number of the badge in its default serif font. The badge takes the
+     * font of what the icon stands in, unless the application gives the badge a font itself.
+     */
+    private setFont(icon: HTMLElement, badge: HTMLElement): void {
+        const [own, inherited, around] = [badge, icon, icon.parentElement].map((el) => el && getComputedStyle(el).fontFamily);
+
+        if (own === inherited && around && around !== inherited) {
+            this.renderer.setStyle(badge, 'font-family', around);
+        }
     }
 
     private applyStyles(): void {
@@ -364,12 +361,12 @@ export class Badge extends BaseComponent<BadgePassThrough> {
      */
     styleClass = input<string>();
     /**
-     * Size of the badge, valid options are "large" and "xlarge".
+     * Size of the badge, valid options are "small", "large" and "xlarge".
      * @group Props
      */
     badgeSize = input<'small' | 'large' | 'xlarge' | null>();
     /**
-     * Size of the badge, valid options are "large" and "xlarge".
+     * Size of the badge, valid options are "small", "large" and "xlarge".
      * @group Props
      */
     size = input<'small' | 'large' | 'xlarge' | null>();
