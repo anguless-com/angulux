@@ -62,6 +62,7 @@ test('chip message close — closing a message from the keyboard keeps the place
 test('chip message close — a message whose life runs out says so, and the page drops it', async ({ page }) => {
     const errors = watchErrors(page);
     await open(page);
+    // A message lives for 3 seconds, long enough for both to be there at once: a click on a busy runner took 0.9.
     await page.locator('#cmc-notify').click();
     await page.locator('#cmc-notify').click();
     await expect(page.locator('#cmc-notes')).toHaveText('2');
