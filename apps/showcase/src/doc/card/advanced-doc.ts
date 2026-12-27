@@ -10,8 +10,10 @@ import { CardModule } from '@anguless/angulux/card';
             <agl-card header="Advanced Card" subheader="With a footer">
                 <p>Header, title, subtitle, content and footer are all template slots, so anything that needs markup rather than a string goes in an ng-template.</p>
                 <ng-template #footer>
-                    <agl-button label="Cancel" severity="secondary" [outlined]="true" />
-                    <agl-button label="Save" />
+                    <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem">
+                        <agl-button label="Cancel" severity="secondary" [outlined]="true" />
+                        <agl-button label="Save" />
+                    </div>
                 </ng-template>
             </agl-card>
         </div>

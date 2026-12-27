@@ -66,6 +66,10 @@ grow when a cell opens its editor (in Lux Compact a button makes it a few pixels
 A cell that stacks content, or spans columns, keeps its padding, and so does a small or a
 large table.
 
+What stands beside a line of words is level with it: the checkbox and the radio button of a
+table, the marker of a timeline, the icon of a toast. A message with a close button is as tall
+as one without.
+
 **On a touch screen** the text of a field, a button and a select is 16px, in every size and in
 Lux Compact too. Safari on iOS zooms the page into a focused field whose text is smaller, and
 leaves it zoomed. Lux raises `form.field.font.size` and its `sm` and `lg` where the pointer is
@@ -92,7 +96,8 @@ provideAngulux({ theme: { preset: LuxCompact } });
 
 Lux with less padding, for screens that are mostly tables and forms. A field, a button and a
 select are 4px shorter than in Lux, an option of a list and an item of a menu 4px shorter, and
-a row of a table or a tree table 8px shorter. The totals depend on the line height of your font; the differences do
+a row of a table or a tree table 8px shorter; the caption and the summary of a table start where
+its columns do. The totals depend on the line height of your font; the differences do
 not. Colours, corners, shadows and the text size are Lux's.
 
 It is not the default, on purpose. A control that short is comfortable with a mouse and small

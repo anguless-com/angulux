@@ -211,6 +211,43 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
         border-radius: 0;
     }
 
+    /* The close button of a message stands in the padding of the message instead of adding to it, so a message
+       that can be closed is as tall as one that cannot, and its cross ends where the padding does. A simple
+       message has no padding to stand in. */
+    .p-message:not(.p-message-simple) .p-message-close-button {
+        margin-block: -0.3125rem;
+        margin-inline-end: -0.375rem;
+    }
+
+    /* The marker of an event is level with the first line of its words, and the line between two markers still
+       reaches the next one. Along a horizontal timeline a marker gave way to the line and was not round. */
+    .p-timeline-event-marker {
+        flex-shrink: 0;
+    }
+
+    .p-timeline-vertical .p-timeline-event-marker {
+        margin-block-start: max(0px, (1lh - ${dt('timeline.event.marker.size')}) / 2);
+    }
+
+    .p-timeline-vertical .p-timeline-event-connector {
+        margin-block-end: min(0px, (${dt('timeline.event.marker.size')} - 1lh) / 2);
+    }
+
+    /* The words of a toast are level with its icon, where the line is taller than the icon. */
+    .p-toast-message-icon + .p-toast-message-text {
+        margin-block-start: min(0px, (${dt('toast.icon.size')} - 1lh) / 2);
+    }
+
+    /* The checkbox and the radio button that select a row stood on the bottom of their line, under the middle
+       of the words of the row. One that the application puts in a cell is placed by the application. */
+    :is(th, td) > :is(agl-tablecheckbox, agl-tableheadercheckbox) .p-checkbox {
+        margin-block-end: max(0px, (1lh - ${dt('checkbox.height')}) / 2);
+    }
+
+    td > agl-tableradiobutton .p-radiobutton {
+        margin-block-end: max(0px, (1lh - ${dt('radiobutton.height')}) / 2);
+    }
+
     /* The remove icon of a chip is a button: it answers the pointer with a wash of its own colour. */
     .p-chip-remove-icon:hover {
         background: color-mix(in srgb, currentColor 16%, transparent);

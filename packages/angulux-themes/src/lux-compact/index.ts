@@ -34,6 +34,9 @@ export const compact: Preset = {
     },
     components: {
         datatable: {
+            header: {
+                padding: '0.75rem'
+            },
             headerCell: {
                 padding: '0.5rem 0.75rem'
             },
@@ -42,9 +45,15 @@ export const compact: Preset = {
             },
             footerCell: {
                 padding: '0.5rem 0.75rem'
+            },
+            footer: {
+                padding: '0.75rem'
             }
         },
         treetable: {
+            header: {
+                padding: '0.75rem'
+            },
             headerCell: {
                 padding: '0.5rem 0.75rem'
             },
@@ -53,6 +62,9 @@ export const compact: Preset = {
             },
             footerCell: {
                 padding: '0.5rem 0.75rem'
+            },
+            footer: {
+                padding: '0.75rem'
             }
         },
         card: {
