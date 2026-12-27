@@ -281,7 +281,7 @@ const CASE = new URLSearchParams(location.search).get('case') ?? '';
                     <output id="cmc-note-closes">{{ noteCloses() }}</output>
                     <button id="cmc-notify" type="button" (click)="addNote()">Notify</button>
                     @for (note of notes(); track note) {
-                        <agl-message class="cmc-timed" severity="success" [life]="600" (onClose)="dropNote(note)">{{ note }}</agl-message>
+                        <agl-message class="cmc-timed" severity="success" [life]="3000" (onClose)="dropNote(note)">{{ note }}</agl-message>
                     }
                     <output id="cmc-notes">{{ notes().length }}</output>
                 </section>
