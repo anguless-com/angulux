@@ -120,6 +120,25 @@ import { TreeTableModule } from '@anguless/angulux/treetable';
                 <ng-template #summary>One file</ng-template>
             </agl-treeTable>
 
+            <agl-treeTable id="marks" [value]="folders" dataKey="key" selectionMode="checkbox" [(selectionKeys)]="ticked">
+                <ng-template #header>
+                    <tr>
+                        <th><agl-treeTableHeaderCheckbox /></th>
+                        <th>Size</th>
+                    </tr>
+                </ng-template>
+                <ng-template #body let-rowNode let-rowData="rowData">
+                    <tr [ttRow]="rowNode">
+                        <td>
+                            <agl-treeTableToggler [rowNode]="rowNode" />
+                            <agl-treeTableCheckbox [value]="rowNode" />
+                            <span>{{ rowData.name }}</span>
+                        </td>
+                        <td><agl-treeTableCheckbox [value]="rowNode" /> {{ rowData.size }}</td>
+                    </tr>
+                </ng-template>
+            </agl-treeTable>
+
             <agl-button id="notify" label="Notify" (onClick)="notify()" />
             <agl-toast />
         </main>
@@ -135,6 +154,11 @@ export class LuxLevel {
         { id: 2, name: 'Ben Long' }
     ];
     protected readonly files: TreeNode[] = [{ key: '0', data: { name: 'Reports' } }];
+    protected readonly folders: TreeNode[] = [
+        { key: '0', data: { name: 'Reports', size: '75kb' }, expanded: true, children: [{ key: '0-0', data: { name: 'Sales', size: '40kb' } }] },
+        { key: '1', data: { name: 'Pictures', size: '150kb' } }
+    ];
+    protected ticked = {};
     protected chosen = [this.people[0]];
     protected one = this.people[0];
     protected paid = true;
