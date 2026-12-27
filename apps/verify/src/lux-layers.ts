@@ -154,7 +154,7 @@ import { TooltipModule } from '@anguless/angulux/tooltip';
                     <agl-button id="open" label="Save" (onClick)="showToasts()" />
                 }
                 @case ('drawer') {
-                    <agl-drawer header="Filters" [visible]="true">
+                    <agl-drawer header="Filters" [visible]="true" [position]="side" [fullScreen]="full">
                         <div class="field">
                             <label for="customer">Customer</label>
                             <input id="customer" aglInputText [(ngModel)]="confirm" />
@@ -211,6 +211,10 @@ export class LuxLayers {
     private readonly messages = inject(MessageService);
 
     readonly view = new URLSearchParams(location.search).get('view') ?? 'dialog';
+    /** Where the drawer comes from: `?side=`, or the whole screen (e2e/invariants-drawer-edges.spec.ts). */
+    private readonly asked = new URLSearchParams(location.search).get('side') ?? 'left';
+    readonly full = this.asked === 'full';
+    readonly side = this.full ? 'left' : (this.asked as 'left' | 'right' | 'top' | 'bottom');
     dialogShown = true;
     confirm = '';
     link = 'https://example.com/orders/A-1042';
