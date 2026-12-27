@@ -112,16 +112,20 @@ test('the markers of a horizontal timeline are round', async ({ page }) => {
     }
 });
 
-test('the first line of a toast is level with its icon', async ({ page }) => {
-    await open(page);
-    await page.locator('#notify button').click();
-    const toast = page.locator('.p-toast-message');
-    await expect(toast).toBeVisible();
-    // It slides in. The two are read together, once it has stopped.
-    await expect.poll(() => toast.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+for (const type of ['14px', '16px']) {
+    test(`the first line of a toast is level with its icon, on a page of ${type}`, async ({ page }) => {
+        await open(page);
+        await page.locator('main').evaluate((main, size) => (main.style.fontSize = size), type);
+        await page.locator('#notify button').click();
+        const toast = page.locator('.p-toast-message');
+        await expect(toast).toBeVisible();
+        expect(await toast.evaluate((el) => getComputedStyle(el).fontSize)).toBe(type);
+        // It slides in. The two are read together, once it has stopped.
+        await expect.poll(() => toast.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
 
-    expect(Math.abs(middle(await box(toast.locator('.p-toast-message-icon'))) - middle(await words(toast.locator('.p-toast-summary'))))).toBeLessThanOrEqual(0.75);
-});
+        expect(Math.abs(middle(await box(toast.locator('.p-toast-message-icon'))) - middle(await words(toast.locator('.p-toast-summary'))))).toBeLessThanOrEqual(0.75);
+    });
+}
 
 test('the checkbox and the radio button of a table are level with the words of the row', async ({ page }) => {
     await open(page);

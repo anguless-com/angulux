@@ -233,8 +233,9 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
         margin-block-end: min(0px, (${dt('timeline.event.marker.size')} - 1lh) / 2);
     }
 
-    /* The words of a toast are level with its icon, where the line is taller than the icon. */
-    .p-toast-message-icon + .p-toast-message-text {
+    /* The first line of a toast is level with its icon, where the line is taller than the icon. The offset is
+       on that line, which has a type size of its own: the text around it is the size of the page. */
+    .p-toast-message-icon + .p-toast-message-text > .p-toast-summary {
         margin-block-start: min(0px, (${dt('toast.icon.size')} - 1lh) / 2);
     }
 
