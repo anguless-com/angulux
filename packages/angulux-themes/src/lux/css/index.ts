@@ -230,6 +230,15 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
         border-radius: 0;
     }
 
+    /* The buttons of a paginator are narrower on a phone, to stand on one line. They are circles in other
+       presets and lose as much of their height; here they have corners, and keep it for the finger. */
+    @media (max-width: 30rem) {
+        .p-paginator :is(.p-paginator-page, .p-paginator-first, .p-paginator-prev, .p-paginator-next, .p-paginator-last) {
+            height: ${dt('paginator.nav.button.height')};
+            aspect-ratio: auto;
+        }
+    }
+
     /* The close button of a message stands in the padding of the message instead of adding to it, so a message
        that can be closed is as tall as one that cannot, and its cross ends where the padding does. A simple
        message has no padding to stand in. */

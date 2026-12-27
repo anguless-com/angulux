@@ -1,3 +1,7 @@
+// On a phone the buttons share one line: a line is broken where buttons of 22px no longer fit, and those on it grow
+// back towards their own width. The page links are laid out with the other buttons for that, not as a group of their
+// own. 22px and the gap put the middles of two buttons 24px apart or more, the target spacing of WCAG 2.5.8. Their
+// height follows their width: where a preset draws a circle, a narrower button is still one.
 export const style = /*css*/ `
     .p-paginator {
         display: flex;
@@ -98,5 +102,30 @@ export const style = /*css*/ `
     .p-paginator-next:dir(rtl),
     .p-paginator-last:dir(rtl) {
         transform: rotate(180deg);
+    }
+
+    @media (max-width: 30rem) {
+        .p-paginator-pages {
+            display: contents;
+        }
+
+        .p-paginator-page,
+        .p-paginator-next,
+        .p-paginator-last,
+        .p-paginator-first,
+        .p-paginator-prev {
+            flex: 1 0 1.375rem;
+            min-width: min-content;
+            max-width: dt('paginator.nav.button.width');
+            height: auto;
+            max-height: dt('paginator.nav.button.height');
+            aspect-ratio: 1;
+            padding-inline: 0.125rem;
+        }
+
+        .p-paginator:has(.p-paginator-pages) > .p-paginator-current {
+            flex-basis: 100%;
+            text-align: center;
+        }
     }
 `;
