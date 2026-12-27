@@ -61,14 +61,23 @@ menu 2px taller. Text outside a control (a table cell, a menu
 item, a tab) takes the size of the text around it: Lux is drawn for an application whose
 body text is 14px. A tree table takes the header and the cells of a table.
 
+Controls of one size are one height, in all three sizes: a toggle button and a select button take
+their padding from the tokens of a field, and a button with an icon alone is as wide as a button
+is tall. A preset of yours that changes `form.field.padding` changes them all together. This is
+so where a field and a button take the line height of the page, as they do under Tailwind's reset
+and most others. A browser gives them one of its own: without a reset, on a page that sets
+`line-height`, add `input, button, textarea { font: inherit; }` to your own styles.
+
 In a table, a row with a button or a field in it is as tall as a row of words, and does not
-grow when a cell opens its editor (in Lux Compact a button makes it a few pixels taller).
-A cell that stacks content, or spans columns, keeps its padding, and so does a small or a
-large table.
+grow when a cell opens its editor. A cell that stacks content, or spans columns, keeps its
+padding, and so does a small or a large table.
 
 What stands beside a line of words is level with it: the checkbox and the radio button of a
-table, the marker of a timeline, the icon of a toast. A message with a close button is as tall
-as one without.
+table, the toggler of a tree table, the filter button of a header, the marker of a timeline, the
+icon of a toast. A message with a close button is as tall as one without.
+
+A dialog wider than the screen stops 16px short of both edges. For one that covers a phone from
+edge to edge, set `max-width: none` on it beside its width.
 
 **On a touch screen** the text of a field, a button and a select is 16px, in every size and in
 Lux Compact too. Safari on iOS zooms the page into a focused field whose text is smaller, and
@@ -94,8 +103,8 @@ import LuxCompact from '@anguless/angulux-themes/lux-compact';
 provideAngulux({ theme: { preset: LuxCompact } });
 ```
 
-Lux with less padding, for screens that are mostly tables and forms. A field, a button and a
-select are 4px shorter than in Lux, an option of a list and an item of a menu 4px shorter, and
+Lux with less padding, for screens that are mostly tables and forms. A field, a button, a select
+and a toggle button are 4px shorter than in Lux, an option of a list and an item of a menu 4px shorter, and
 a row of a table or a tree table 8px shorter; the caption and the summary of a table start where
 its columns do. The totals depend on the line height of your font; the differences do
 not. Colours, corners, shadows and the text size are Lux's.

@@ -1,23 +1,26 @@
 import type { ButtonDesignTokens, ButtonTokenSections } from '@anguless/angulux-themes/types/button';
 
+/** A button with an icon alone is as wide as a button is tall: a line, its padding and its two borders. */
+const square = (paddingY: string): string => `calc(1lh + 2 * {${paddingY}} + 2px)`;
+
 export const root: ButtonTokenSections.Root = {
     borderRadius: '{form.field.border.radius}',
     roundedBorderRadius: '2rem',
     gap: '0.5rem',
     paddingX: '{form.field.padding.x}',
     paddingY: '{form.field.padding.y}',
-    iconOnlyWidth: '2.5rem',
+    iconOnlyWidth: square('button.padding.y'),
     sm: {
         fontSize: '{form.field.sm.font.size}',
         paddingX: '{form.field.sm.padding.x}',
         paddingY: '{form.field.sm.padding.y}',
-        iconOnlyWidth: '2rem'
+        iconOnlyWidth: square('button.sm.padding.y')
     },
     lg: {
         fontSize: '{form.field.lg.font.size}',
         paddingX: '{form.field.lg.padding.x}',
         paddingY: '{form.field.lg.padding.y}',
-        iconOnlyWidth: '3rem'
+        iconOnlyWidth: square('button.lg.padding.y')
     },
     label: {
         fontWeight: '500'

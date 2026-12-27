@@ -11,6 +11,8 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
  *   wide and 18px tall: it gave way to the line beside it.
  * - The icon of a toast stood 1.5px above the middle of its first line.
  * - The checkbox and the radio button of a table stood 1.5px under the middle of the words of the row.
+ * - The toggler and the checkbox of a row of a tree stood 1.8px under the middle of the words, and the filter
+ *   button of a header 1.7px.
  * - The caption and the summary of a table in Lux Compact started 4px after the words of the first column.
  *
  * Nothing is compared with a number of pixels but the tolerance. The page is apps/verify/src/lux-level.ts.
@@ -137,6 +139,26 @@ test('the checkbox and the radio button of a table are level with the words of t
         expect(Math.abs(middle(mark) - middle(await words(row)))).toBeLessThanOrEqual(0.75);
     }
 });
+
+for (const type of ['14px', '16px']) {
+    test(`the toggler and the checkbox of a tree are level with the words of the row, on a page of ${type}`, async ({ page }) => {
+        await open(page);
+        await page.locator('main').evaluate((main, size) => (main.style.fontSize = size), type);
+        const rows = await page.locator('#marks tbody > tr').all();
+        expect(rows).toHaveLength(3);
+
+        for (const row of rows) {
+            const [name, size] = await row.locator('td').all();
+            // Words in a span, as the first column has them, stand on the same line as the others.
+            const line = middle(await words(size));
+            expect(Math.abs(middle(await words(name)) - line)).toBeLessThanOrEqual(0.5);
+            for (const mark of await row.locator('.p-treetable-toggler, .p-checkbox').all()) {
+                expect(Math.abs(middle(await box(mark)) - line)).toBeLessThanOrEqual(0.75);
+            }
+        }
+        expect(Math.abs(middle(await box(page.locator('#marks thead .p-checkbox'))) - middle(await words(page.locator('#marks thead th').last())))).toBeLessThanOrEqual(0.75);
+    });
+}
 
 test('a checkbox the application lays out in a cell stays where the application puts it', async ({ page }) => {
     await open(page);

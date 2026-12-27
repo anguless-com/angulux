@@ -157,7 +157,7 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
        content, or spans columns, keeps its padding. The selector outweighs the padding of a cell, and not
        that of a small or a large table. */
     :is(.p-datatable, .p-treetable) table > :is(.p-datatable-tbody, .p-treetable-tbody) > tr > td:where(:not([colspan]):has(> ${control}, > :only-child > ${control}, > ${editor} > ${control}):not(:has(> ${block}:not(:only-child), > :only-child:not(${control}) > ${block}))) {
-        padding-block: 0.25rem;
+        padding-block: 0.1875rem;
     }
 
     /* A row of controls alone, with no cell of words to hold it open, is as tall as the other rows too. A
@@ -171,7 +171,24 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
     }
 
     .p-treetable-tbody > tr > td > * > .p-treetable-toggler {
-        margin-block: -0.3125rem;
+        margin-block: -0.375rem;
+    }
+
+    .p-treetable-tbody > tr > td > * > .p-treetable-node-checkbox {
+        margin-block: -0.0625rem;
+        vertical-align: middle;
+    }
+
+    /* The middle that vertical-align goes by is the middle of a small letter. The toggler and the checkbox of
+       a row stand level with the middle of a capital, as the other marks beside a line of words do. */
+    .p-treetable-tbody > tr > td > :is(agl-treetabletoggler, agl-treetable-toggler, agl-treetablecheckbox, agl-treetable-checkbox, agl-tree-table-checkbox) {
+        position: relative;
+        top: calc((1ex - 1cap) / 2);
+    }
+
+    /* Words in a span after them were set lower, to meet them. They stand on the line of the row. */
+    .p-treetable-tbody > tr > td > :is(agl-treetablecheckbox, agl-treetable-checkbox, agl-tree-table-checkbox) + span {
+        vertical-align: baseline;
     }
 
     .p-treetable-tbody > tr > td > :is(agl-treetablecheckbox, agl-treetable-checkbox, agl-tree-table-checkbox) {
@@ -187,14 +204,16 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
         vertical-align: -0.125em;
     }
 
-    /* The filter button of a header is no taller than the header. Under a finger it keeps its size. */
+    /* The filter button of a header is level with the words and adds nothing to the height of the header: its
+       box is one line tall, and the button stands out of it. Under a finger the button keeps its size. */
     .p-datatable-thead .p-datatable-popover-filter {
-        vertical-align: middle;
+        align-items: center;
+        height: 1lh;
+        vertical-align: bottom;
     }
 
     .p-datatable-thead .p-datatable-popover-filter agl-button {
         display: flex;
-        margin-block: -0.3125rem;
     }
 
     @media (pointer: fine) {
@@ -241,12 +260,23 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
 
     /* The checkbox and the radio button that select a row stood on the bottom of their line, under the middle
        of the words of the row. One that the application puts in a cell is placed by the application. */
-    :is(th, td) > :is(agl-tablecheckbox, agl-tableheadercheckbox) .p-checkbox {
+    :is(th, td) > :is(agl-tablecheckbox, agl-tableheadercheckbox, agl-treetableheadercheckbox) .p-checkbox {
         margin-block-end: max(0px, (1lh - ${dt('checkbox.height')}) / 2);
     }
 
     td > agl-tableradiobutton .p-radiobutton {
         margin-block-end: max(0px, (1lh - ${dt('radiobutton.height')}) / 2);
+    }
+
+    /* The box that chooses every option stands in the column of the boxes of the options. */
+    .p-multiselect-header > agl-checkbox {
+        margin-inline-start: 0.25rem;
+    }
+
+    /* A dialog wider than the screen stops short of its edges, where its corners and its border are seen. Any
+       width an application asks for in its own rules outweighs this one. */
+    :where(.p-dialog:not(.p-dialog-maximized)) {
+        max-width: calc(100% - 2rem);
     }
 
     /* The remove icon of a chip is a button: it answers the pointer with a wash of its own colour. */

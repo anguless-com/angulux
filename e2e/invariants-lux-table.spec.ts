@@ -12,6 +12,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
  *   still made it 13px taller, and a row with a control in every cell was 43px tall beside rows of 50.
  * - The height that put the second right reached the rows of a small tree, and of a small table inside
  *   another: 50px where the button and the padding make 46.
+ * - In Lux Compact a row with a field was 44px tall and one with a round button 49, beside rows of 42.
  * - The icon of a sortable header stood 4px from its word and above the middle of it.
  * - The words of the first column of a TreeTable stood 2px above the words of the others, and 4px from
  *   the checkbox before them.
@@ -55,15 +56,17 @@ async function open(page: Page, preset = 'lux'): Promise<void> {
     await expect(page.locator('#empty')).toBeVisible();
 }
 
-for (const id of ['buttons', 'fields', 'controls', 'tree']) {
-    test(`the rows of a table with ${id === 'tree' ? 'a tree' : id === 'controls' ? 'nothing but controls' : id} are as tall as rows of words`, async ({ page }) => {
-        await open(page);
-        const row = await height(page.locator('#words tbody tr').first());
-        const rows = await heights(page.locator(`#${id} tbody > tr`));
+for (const preset of ['lux', 'compact']) {
+    for (const id of ['buttons', 'fields', 'controls', 'tree']) {
+        test(`the rows of a table with ${id === 'tree' ? 'a tree' : id === 'controls' ? 'nothing but controls' : id} are as tall as rows of words, in ${preset}`, async ({ page }) => {
+            await open(page, preset);
+            const row = await height(page.locator('#words tbody tr').first());
+            const rows = await heights(page.locator(`#${id} tbody > tr`));
 
-        expect(rows).toHaveLength(3);
-        for (const tall of rows) expect(Math.abs(tall - row)).toBeLessThanOrEqual(1);
-    });
+            expect(rows).toHaveLength(3);
+            for (const tall of rows) expect(Math.abs(tall - row)).toBeLessThanOrEqual(1);
+        });
+    }
 }
 
 test('a header with a filter button is as tall as a header of words, whether the application wraps it or not', async ({ page }) => {
@@ -72,7 +75,7 @@ test('a header with a filter button is as tall as a header of words, whether the
     expect(Math.abs((await height(page.locator('#filter thead tr'))) - (await height(page.locator('#words thead tr'))))).toBeLessThanOrEqual(1);
     for (const cell of [1, 2]) {
         const header = page.locator('#filter thead th').nth(cell);
-        expect(Math.abs((await box(header.locator('button svg'))).middle - (await words(header)).middle)).toBeLessThanOrEqual(2);
+        expect(Math.abs((await box(header.locator('button svg'))).middle - (await words(header)).middle)).toBeLessThanOrEqual(0.75);
     }
     // A target a pointer can hit (WCAG 2.5.8 asks for 24px).
     expect(await height(page.locator('#filter thead button').first())).toBeGreaterThanOrEqual(24);

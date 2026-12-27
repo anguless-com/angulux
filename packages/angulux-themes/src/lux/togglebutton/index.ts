@@ -31,15 +31,21 @@ export const icon: ToggleButtonTokenSections.Icon = {
     disabledColor: '{form.field.disabled.color}'
 };
 
+/*
+ * The label is set in a track, so the padding of a field is shared between the two: a toggle button is as
+ * tall as the field beside it in every size, and in a preset that changes the padding of a field. The
+ * 0.25rem of the track comes first in the sum: with a reference on the left of a minus, the resolver takes
+ * the two paddings for one expression and puts a calc() around both.
+ */
 export const content: ToggleButtonTokenSections.Content = {
-    padding: '0.25rem 0.75rem',
+    padding: 'calc(-0.25rem + {form.field.padding.y}) {form.field.padding.x}',
     borderRadius: '{border.radius.sm}',
     checkedShadow: '0px 1px 2px 0px rgba(0, 0, 0, 0.02), 0px 1px 2px 0px rgba(0, 0, 0, 0.04)',
     sm: {
-        padding: '0.25rem 0.75rem'
+        padding: 'calc(-0.25rem + {form.field.sm.padding.y}) {form.field.sm.padding.x}'
     },
     lg: {
-        padding: '0.25rem 0.75rem'
+        padding: 'calc(-0.25rem + {form.field.lg.padding.y}) {form.field.lg.padding.x}'
     }
 };
 
