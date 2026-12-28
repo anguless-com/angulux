@@ -3,8 +3,8 @@ import { PaginatorModule } from '@anguless/angulux/paginator';
 import { TableModule } from '@anguless/angulux/table';
 
 /**
- * A paginator with each of its parts, 16px from the edges of the screen, as in an application on a phone.
- * e2e/invariants-paginator-phone.spec.ts and, on a wider screen, e2e/invariants-lux-paginator.spec.ts
+ * A paginator with each of its parts, 16px from the edges of the screen, as in an application on a phone,
+ * and in places too narrow for five page links (`.narrow`). e2e/invariants-paginator-phone.spec.ts and, on a wider screen, e2e/invariants-lux-paginator.spec.ts
  * measure them.
  *
  * `?preset=` names the preset, as on lux-shape.ts (main.ts).
@@ -60,6 +60,12 @@ import { TableModule } from '@anguless/angulux/table';
                     </tr>
                 </ng-template>
             </agl-table>
+            <div class="narrow" style="width: 222px"><agl-paginator id="card" [first]="20" [rows]="10" [totalRecords]="120" /></div>
+            <div class="narrow" style="width: 160px"><agl-paginator id="tight" [first]="20" [rows]="10" [totalRecords]="120" [alwaysShow]="false" /></div>
+            <div class="narrow" style="width: 100px"><agl-paginator id="hopeless" [first]="20" [rows]="10" [totalRecords]="120" /></div>
+            <div class="narrow" style="width: 250px"><agl-paginator id="column" [first]="20" [rows]="10" [totalRecords]="120" /></div>
+            <agl-paginator id="beside" [first]="20" [rows]="10" [totalRecords]="120" [templateLeft]="saved" />
+            <ng-template #saved><span style="display: block; width: 96px">Saved at 10:42</span></ng-template>
         </main>
     `
 })

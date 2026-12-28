@@ -1,7 +1,7 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "fa6a7d50f3adae5ae8f991c37e1755d94b41b1c5e572b45ef2325cad28ed6be3",
+        "sourceHash": "4a7515f8283e8142b98d2bf22fc4b8ab75bd695b0bfe1904a89cb913c89bab18",
         "closureCount": 65
     },
     "modules": [
@@ -9170,7 +9170,7 @@
                             "name": "pageLinkSize",
                             "field": "pageLinkSize",
                             "type": "number",
-                            "description": "Number of page links to display.",
+                            "description": "Number of page links to display. Where they do not fit on one line with the other buttons, as many as do.",
                             "group": "Props",
                             "default": null,
                             "defaultDeclared": false,
