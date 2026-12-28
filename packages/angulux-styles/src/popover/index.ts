@@ -1,3 +1,5 @@
+// On a phone the words of a popover take another line before they take the last 8px on both sides (the placement in
+// angulux-utils keeps those free). `min-content` lets content with a width of its own keep it.
 export const style = /*css*/ `
     .p-popover {
         margin-block-start: dt('popover.gutter');
@@ -6,6 +8,8 @@ export const style = /*css*/ `
         border: 1px solid dt('popover.border.color');
         border-radius: dt('popover.border.radius');
         box-shadow: dt('popover.shadow');
+        max-width: calc(100vw - 1rem);
+        min-width: min-content;
         will-change: transform;
     }
 
