@@ -37,8 +37,26 @@ async function enterCalendar(page: Page, panel: Locator): Promise<void> {
     await expect(panel).toBeVisible();
 }
 
+/**
+ * A plain click of the mouse. `locator.click()` scrolls the box around the field first, sideways too in
+ * WebKit, and the calendar that the dialog's own focus opened closes on a scroll, as it should.
+ */
+async function press(page: Page, field: Locator): Promise<void> {
+    let before = '';
+    await expect
+        .poll(async () => {
+            const now = JSON.stringify(await field.boundingBox());
+            const still = now === before;
+            before = now;
+            return still;
+        })
+        .toBe(true);
+    const { x, y, width, height } = (await field.boundingBox())!;
+    await page.mouse.click(x + width / 2, y + height / 2);
+}
+
 async function pickWithKeys(page: Page, input: Locator, panel: Locator): Promise<void> {
-    await input.click();
+    await press(page, input);
     await expect(panel).toBeVisible();
     await enterCalendar(page, panel);
     await page.keyboard.press('ArrowRight');
@@ -68,7 +86,7 @@ test('datepicker — in a dialog, Escape from the calendar closes the calendar a
     const panel = dialog.locator('.p-datepicker-panel');
     await expect(dialog).toBeVisible();
 
-    await page.locator('#dk-dialog').click();
+    await press(page, page.locator('#dk-dialog'));
     await expect(panel).toBeVisible();
     await enterCalendar(page, panel);
     await page.keyboard.press('Escape');

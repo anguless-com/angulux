@@ -1,0 +1,54 @@
+import getCSSVariableByRegex from './getCSSVariableByRegex';
+import getHiddenElementDimensions from './getHiddenElementDimensions';
+import getViewport from './getViewport';
+import getWindowScrollLeft from './getWindowScrollLeft';
+import getWindowScrollTop from './getWindowScrollTop';
+import isTouchDevice from './isTouchDevice';
+
+/**
+ * The size of a floating panel, where what it opens beside is, and the size of the screen.
+ *
+ * On a phone Chrome counts what sticks out: with a panel 35px over the edge a screen of 320 by 800 reads
+ * 355 by 888, so the panel reads as one that fits, and right to left the page itself moves. The panel is out
+ * of the page (`fixed`) while that is read. Only then: a box around the field that is scrolled into the room
+ * the panel gives it moves back when the panel is out, and a panel closes on a scroll.
+ */
+export function measurePanel(element: HTMLElement, target: HTMLElement) {
+    const { width, height } = element.offsetParent ? { width: element.offsetWidth, height: element.offsetHeight } : getHiddenElementDimensions(element);
+    const { position } = element.style;
+    const screen = document.documentElement.clientWidth;
+
+    if (isTouchDevice() && window.innerWidth > screen) element.style.position = 'fixed';
+
+    const box = target.getBoundingClientRect();
+    const measured = { width, height, box, under: box.top + target.offsetHeight, screen, viewport: getViewport().height, scrollTop: getWindowScrollTop(), scrollLeft: getWindowScrollLeft() };
+
+    element.style.position = position;
+
+    return measured;
+}
+
+/**
+ * Where the left edge of a panel goes on the screen: where it was asked to be, moved only as far as it takes
+ * for the panel to be whole and 8px from both edges. A field that is nearer an edge takes its panel along, so
+ * the two stay in line. A panel with no room for that stands in the middle.
+ */
+export function keepOnScreen(left: number, { width, box, screen }: ReturnType<typeof measurePanel>): number {
+    const margin = (room: number) => Math.max(0, Math.min(8, room));
+    const start = margin(box.left);
+    const end = screen - margin(screen - box.right);
+
+    return width > end - start ? Math.max(0, (screen - width) / 2) : Math.min(Math.max(left, start), end - width);
+}
+
+/** Puts a panel under what it opens beside, or over it where `origin` is `bottom`. */
+export function putPanel(element: HTMLElement, top: number, origin: string, gutter: boolean): void {
+    element.style.top = top + 'px';
+    element.style.transformOrigin = origin;
+
+    if (gutter) {
+        const value = getCSSVariableByRegex(/-anchor-gutter$/)?.value;
+
+        element.style.marginTop = origin === 'bottom' ? `calc(${value ?? '2px'} * -1)` : (value ?? '');
+    }
+}
