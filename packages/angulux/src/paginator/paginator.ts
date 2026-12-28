@@ -152,11 +152,28 @@ export class Paginator extends BaseComponent<PaginatorPassThrough> {
 
     $pcPaginator: Paginator | undefined = inject(PAGINATOR_INSTANCE, { optional: true, skipSelf: true }) ?? undefined;
 
+    /** How many page links there is room for on one line with the other buttons. */
+    private room = Infinity;
+
+    /** How wide the paginator was when its links were fitted; 0 when they have to be. */
+    private width = 0;
+
+    private observer: ResizeObserver | undefined;
+
     onAfterViewChecked(): void {
         this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
+
+        if (!this.width) {
+            this.width = 1;
+            afterNextRender(() => this.fitPageLinks(), { injector: this.injector });
+        }
+    }
+
+    onDestroy() {
+        this.observer?.disconnect();
     }
     /**
-     * Number of page links to display.
+     * Number of page links to display. Where they do not fit on one line with the other buttons, as many as do.
      * @group Props
      */
     @Input({ transform: numberAttribute }) pageLinkSize: number = 5;
@@ -336,7 +353,7 @@ export class Paginator extends BaseComponent<PaginatorPassThrough> {
     $appendTo = computed(() => this.appendTo() || this.config.overlayAppendTo());
 
     @HostBinding('style.display') get display(): string | null {
-        return this.alwaysShow || (this.pageLinks && this.pageLinks.length > 1) ? null : 'none';
+        return this.alwaysShow || this.room < Infinity || (this.pageLinks && this.pageLinks.length > 1) ? null : 'none';
     }
 
     constructor() {
@@ -348,22 +365,17 @@ export class Paginator extends BaseComponent<PaginatorPassThrough> {
     }
 
     getAriaLabel(labelType: keyof Aria): string | undefined {
-        return this.config.translation.aria ? this.config.translation.aria[labelType] : undefined;
+        return this.config.translation.aria?.[labelType];
     }
 
     getPageAriaLabel(value: number): string | undefined {
-        return this.config.translation.aria ? this.config.translation.aria.pageLabel?.replace(/{page}/g, `${value}`) : undefined;
+        return this.config.translation.aria?.pageLabel?.replace(/{page}/g, `${value}`);
     }
 
     getLocalization(digit: number): string {
         const numerals = [...new Intl.NumberFormat(this.locale, { useGrouping: false }).format(9876543210)].reverse();
-        const index = new Map(numerals.map((d, i) => [i, d]));
-        if (digit > 9) {
-            const numbers = String(digit).split('');
-            return numbers.map((number) => index.get(Number(number))).join('');
-        } else {
-            return index.get(digit) as string;
-        }
+
+        return String(digit).replace(/\d/g, (d) => numerals[+d]);
     }
 
     onChanges(simpleChange: SimpleChanges): void {
@@ -426,25 +438,47 @@ export class Paginator extends BaseComponent<PaginatorPassThrough> {
     }
 
     calculatePageLinkBoundaries(): [number, number] {
-        let numberOfPages = this.getPageCount(),
-            visiblePages = Math.min(this.pageLinkSize, numberOfPages);
+        const pages = this.getPageCount();
+        const shown = Math.min(this.pageLinkSize, this.room, pages);
+        // The current page in the middle, except near the first and the last one.
+        const start = Math.max(0, Math.min(Math.ceil(this.getPage() - shown / 2), pages - shown));
 
-        //calculate range, keep current in middle if necessary
-        let start = Math.max(0, Math.ceil(this.getPage() - visiblePages / 2)),
-            end = Math.min(numberOfPages - 1, start + visiblePages - 1);
-
-        //check when approaching to last page
-        var delta = this.pageLinkSize - (end - start + 1);
-        start = Math.max(0, start - delta);
-
-        return [start, end];
+        return [start, start + shown - 1];
     }
 
-    updatePageLinks(): void {
+    /**
+     * Where the buttons break into lines, page links are left out until they stand on one: in a narrow card, with
+     * page numbers of four digits on a phone, beside wide content of the application. Where that takes all of them,
+     * they are all drawn, on the lines they need. It runs before the browser paints.
+     */
+    private fitPageLinks(): void {
+        const host: HTMLElement = this.el.nativeElement;
+        const buttons = host.querySelectorAll<HTMLElement>(':scope > button');
+
+        for (let room = this.pageLinks?.length; room && buttons[buttons.length - 1].offsetTop > buttons[0].offsetTop + 9; ) {
+            this.updatePageLinks(--room || Infinity);
+            this.cd.detectChanges();
+        }
+
+        this.width = host.offsetWidth || 1;
+
+        // jsdom, the default environment of Angular's Vitest runner, has no ResizeObserver.
+        if (!this.observer && typeof ResizeObserver !== 'undefined') {
+            this.observer = new ResizeObserver(() => {
+                if (host.offsetWidth && host.offsetWidth !== this.width) {
+                    this.updatePageLinks();
+                    this.cd.markForCheck();
+                }
+            });
+            this.observer.observe(host);
+        }
+    }
+
+    updatePageLinks(room = Infinity): void {
+        this.room = room;
+        this.width = 0;
         this.pageLinks = [];
-        let boundaries = this.calculatePageLinkBoundaries(),
-            start = boundaries[0],
-            end = boundaries[1];
+        const [start, end] = this.calculatePageLinkBoundaries();
 
         for (let i = start; i <= end; i++) {
             this.pageLinks.push(i + 1);

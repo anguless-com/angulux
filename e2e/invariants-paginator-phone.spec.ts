@@ -4,6 +4,8 @@ import { expect, test, type Page } from '@playwright/test';
  * On a phone the buttons of a paginator stand on one line. They were three: the page links could not be
  * parted, so what did not fit beside them went to a line above and a line below. On a wider screen every
  * button keeps the size its preset gives it.
+ * Where five page links do not fit even so, as many are drawn as do: in a card inside a card, with page
+ * numbers of four digits, beside content of the application, in a column of a wide screen.
  * The page is apps/verify/src/lux-paginator.ts.
  */
 
@@ -93,3 +95,69 @@ for (const preset of PRESETS) {
             for (const b of await boxes(page, id)) expect({ width: b.width, height: b.height }, id).toEqual(token);
     });
 }
+
+/** The page numbers a paginator shows. */
+const numbers = (page: Page, id: string): Promise<string[]> => page.locator(`#${id} .p-paginator-page`).allInnerTexts();
+
+for (const preset of PRESETS) {
+    test(`a paginator with too little room for five page links draws those that fit on one line, in ${preset}`, async ({ page }) => {
+        const errors: string[] = [];
+        page.on('pageerror', (e) => errors.push(e.message));
+        for (const width of [320, 390]) {
+            await open(page, preset, width);
+            for (const id of ['card', 'tight', 'numbers', 'beside']) {
+                const found = await boxes(page, id);
+                expect(lines(found), `${id} at ${width}px`).toBe(1);
+                expect(found.filter((b) => b.cut), `${id} at ${width}px`).toEqual([]);
+                await expect(page.locator(`#${id} [aria-current="page"]`), `${id} at ${width}px`).toHaveText(id === 'numbers' ? '1235' : '3');
+                for (let i = 1; i < found.length; i++) expect((found[i].left + found[i].right - found[i - 1].left - found[i - 1].right) / 2, id).toBeGreaterThanOrEqual(24);
+            }
+            // As many as fit, and no fewer: 222px have room for three links, 160px for one.
+            expect(await numbers(page, 'card')).toEqual(['2', '3', '4']);
+            expect(await numbers(page, 'tight')).toEqual(['3']);
+            expect(await numbers(page, 'pages')).toHaveLength(5);
+        }
+        expect(await numbers(page, 'numbers'), 'at 390px').toHaveLength(5);
+        // Where not even one link leaves the buttons on a line, none is left out.
+        expect(await numbers(page, 'hopeless')).toHaveLength(5);
+        expect(errors).toEqual([]);
+    });
+
+    test(`in a narrow column of a wide screen the buttons of a paginator stand on one line, in ${preset}`, async ({ page }) => {
+        await open(page, preset, 1000);
+        const found = await boxes(page, 'column');
+        expect(lines(found)).toBe(1);
+        expect(Math.max(...found.map((b) => b.right)) - Math.min(...found.map((b) => b.left))).toBeLessThanOrEqual(250);
+        expect((await numbers(page, 'column')).length).toBeLessThan(5);
+        expect(await numbers(page, 'column')).toContain('3');
+    });
+}
+
+test('page links come back when a paginator gets the room, and go when it loses it', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await open(page, 'lux', 1000);
+    expect(await numbers(page, 'numbers')).toHaveLength(5);
+    await page.setViewportSize({ width: 320, height: 900 });
+    await expect.poll(async () => (await numbers(page, 'numbers')).length).toBeLessThan(5);
+    await expect.poll(async () => lines(await boxes(page, 'numbers'))).toBe(1);
+    await page.setViewportSize({ width: 1000, height: 900 });
+    await expect.poll(async () => (await numbers(page, 'numbers')).length).toBe(5);
+    expect(errors).toEqual([]);
+});
+
+test('the keyboard goes through every page of a paginator that shows one link', async ({ page }) => {
+    await open(page, 'lux', 390);
+    const next = page.locator('#tight .p-paginator-next');
+    await next.focus();
+    for (let i = 4; i <= 11; i++) {
+        await page.keyboard.press('Enter');
+        await expect(page.locator('#tight .p-paginator-page')).toHaveText([`${i}`]);
+        await expect(next).toBeFocused();
+    }
+    await page.keyboard.press('Enter');
+    // The button is disabled on the last page: focus goes to the link of that page.
+    await expect(page.locator('#tight .p-paginator-page')).toHaveText(['12']);
+    await expect(page.locator('#tight .p-paginator-page')).toBeFocused();
+    await expect(page.locator('#tight')).toBeVisible();
+});
