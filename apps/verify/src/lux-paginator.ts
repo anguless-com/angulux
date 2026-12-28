@@ -4,7 +4,8 @@ import { TableModule } from '@anguless/angulux/table';
 
 /**
  * A paginator with each of its parts, 16px from the edges of the screen, as in an application on a phone.
- * e2e/invariants-paginator-phone.spec.ts measures them.
+ * e2e/invariants-paginator-phone.spec.ts and, on a wider screen, e2e/invariants-lux-paginator.spec.ts
+ * measure them.
  *
  * `?preset=` names the preset, as on lux-shape.ts (main.ts).
  */
@@ -44,6 +45,7 @@ import { TableModule } from '@anguless/angulux/table';
             <agl-paginator id="few" [first]="10" [rows]="10" [totalRecords]="30" [rowsPerPageOptions]="[10, 20, 30]" />
             <agl-paginator id="numbers" [first]="12340" [rows]="10" [totalRecords]="99990" />
             <agl-paginator id="words" [first]="20" [rows]="10" [totalRecords]="120" [showPageLinks]="false" [showCurrentPageReport]="true" />
+            <agl-paginator id="jump" [first]="20" [rows]="10" [totalRecords]="120" [showJumpToPageDropdown]="true" [showJumpToPageInput]="true" [rowsPerPageOptions]="[10, 20, 30]" />
             <agl-table id="table" [value]="orders" [rows]="2" [paginator]="true">
                 <ng-template #header>
                     <tr>

@@ -133,6 +133,20 @@ import { TooltipModule } from '@anguless/angulux/tooltip';
                         </ng-template>
                     </agl-table>
                 }
+                @case ('rules') {
+                    <agl-table [value]="cities">
+                        <ng-template #header>
+                            <tr>
+                                <th>City <agl-columnFilter field="name" type="text" display="menu" ariaLabel="Filter by city" /></th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #body let-city>
+                            <tr>
+                                <td>{{ city.name }}</td>
+                            </tr>
+                        </ng-template>
+                    </agl-table>
+                }
                 @case ('menu') {
                     <agl-button id="open" label="Actions" severity="secondary" (onClick)="menu.toggle($event)" />
                     <agl-menu #menu [model]="items" [popup]="true" />

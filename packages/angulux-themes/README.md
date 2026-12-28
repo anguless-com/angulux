@@ -76,6 +76,13 @@ What stands beside a line of words is level with it: the checkbox and the radio 
 table, the toggler of a tree table, the filter button of a header, the marker of a timeline, the
 icon of a toast. A message with a close button is as tall as one without.
 
+A paginator is one height, with a select of rows per page in it or without: its selects and its
+field are as tall as its buttons (`paginator.nav.button.height`), under a finger too.
+
+The button that adds a rule to the filter of a column is in the accent colour. The table asks for
+`severity: 'info'` on it, and Lux paints that one button as a primary one; any other severity you
+give it in `filterButtonProps` keeps its own colour.
+
 A dialog wider than the screen stops 16px short of both edges. For one that covers a phone from
 edge to edge, set `max-width: none` on it beside its width.
 

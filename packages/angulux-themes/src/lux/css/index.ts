@@ -12,6 +12,9 @@ const atLeast16px = (token: string): string => {
     return `${name}: ${typeof value === 'string' ? `max(16px, ${value})` : '16px'};`;
 };
 
+/** What the first token paints, the second one paints, on the element this is written for and in it. */
+const paintedAs = (token: string, other: string): string => `${$dt(token).name}: ${$dt(other).variable};`;
+
 /** What is taller than a line of words when it stands in the cell of a table. */
 const control = ':is(agl-button, .p-button, .p-inputtext, .p-inputwrapper, .p-splitbutton, .p-togglebutton, .p-selectbutton)';
 
@@ -237,6 +240,22 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
             height: ${dt('paginator.nav.button.height')};
             aspect-ratio: auto;
         }
+    }
+
+    /* The selects and the field of a paginator are as tall as its buttons: with a choice of rows per page it is
+       as tall as without one. */
+    :is(.p-paginator-rpp-dropdown, .p-paginator-jtp-dropdown) > .p-select-label,
+    .p-paginator-jtp-input > .p-inputtext {
+        padding-block: max(0px, (${dt('paginator.nav.button.height')} - 2px - 1lh) / 2);
+    }
+
+    /* The table asks for the blue of a note on the button that adds a rule to the filter of a column. Here it
+       is a command, in the colour of the two buttons under it. */
+    .p-datatable-filter-add-rule-button.p-button-info {
+        ${paintedAs('button.text.info.color', 'button.text.primary.color')}
+        ${paintedAs('button.text.info.hover.background', 'button.text.primary.hover.background')}
+        ${paintedAs('button.text.info.active.background', 'button.text.primary.active.background')}
+        ${paintedAs('button.info.focus.ring.color', 'button.primary.focus.ring.color')}
     }
 
     /* The close button of a message stands in the padding of the message instead of adding to it, so a message
