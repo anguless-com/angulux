@@ -103,6 +103,8 @@ export const style = /*css*/ `
 
     input.p-select-label {
         cursor: default;
+        font-family: inherit;
+        font-feature-settings: inherit;
     }
 
     .p-select-overlay {

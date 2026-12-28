@@ -40,6 +40,9 @@ export const style = /*css*/ `
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        font-family: inherit;
+        font-size: inherit;
+        font-feature-settings: inherit;
         line-height: 1;
         user-select: none;
         overflow: hidden;
