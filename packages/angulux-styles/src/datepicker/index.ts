@@ -134,6 +134,9 @@ export const style = /*css*/ `
         background: transparent;
         margin: 0;
         cursor: pointer;
+        font-family: inherit;
+        font-size: inherit;
+        font-feature-settings: inherit;
         font-weight: inherit;
         transition:
             background dt('datepicker.transition.duration'),

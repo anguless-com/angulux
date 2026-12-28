@@ -68,7 +68,7 @@ if (path.startsWith('/upstream-zone')) {
             })
         )
         .catch((err) => console.error(err));
-} else if (path.startsWith('/lux-shape') || path.startsWith('/lux-layers') || path.startsWith('/lux-invalid') || path.startsWith('/lux-disabled') || path.startsWith('/lux-hover') || path.startsWith('/lux-table') || path.startsWith('/lux-level') || path.startsWith('/lux-size') || path.startsWith('/lux-badge') || path.startsWith('/lux-paginator')) {
+} else if (path.startsWith('/lux-shape') || path.startsWith('/lux-layers') || path.startsWith('/lux-invalid') || path.startsWith('/lux-disabled') || path.startsWith('/lux-hover') || path.startsWith('/lux-table') || path.startsWith('/lux-level') || path.startsWith('/lux-size') || path.startsWith('/lux-badge') || path.startsWith('/lux-paginator') || path.startsWith('/lux-font')) {
     /* The shape of a preset, measured, in the preset `?preset=` names: the upstream one Lux was
        derived from, Lux, or Lux Compact. /lux-shape is a page of ordinary UI (lux-shape.ts,
        e2e/lux-shape.spec.ts); /lux-layers is one floating layer at a time (lux-layers.ts,
@@ -80,7 +80,8 @@ if (path.startsWith('/upstream-zone')) {
        (lux-level.ts, e2e/invariants-lux-level.spec.ts); /lux-size is every control in its three sizes, and a
        dialog wider than a phone (lux-size.ts, e2e/invariants-lux-size.spec.ts); /lux-badge is a badge pinned to an icon, a button and the
        rest (lux-badge.ts, e2e/invariants-badge-host.spec.ts); /lux-paginator is a paginator with each of its parts, for the
-       screen of a phone (lux-paginator.ts, e2e/invariants-paginator-phone.spec.ts). `lux-large` is a preset an application built on Lux, with fields of
+       screen of a phone (lux-paginator.ts, e2e/invariants-paginator-phone.spec.ts); /lux-font is every component that writes
+       words in a native button or field, on a page without a reset (lux-font.ts, e2e/invariants-native-font.spec.ts). `lux-large` is a preset an application built on Lux, with fields of
        18px (e2e/invariants-touch-field-size.spec.ts). */
     const loadPreset = (): Promise<unknown> => {
         switch (new URLSearchParams(location.search).get('preset')) {
@@ -105,6 +106,7 @@ if (path.startsWith('/upstream-zone')) {
         if (path.startsWith('/lux-level')) return import('./lux-level').then((m) => m.LuxLevel);
         if (path.startsWith('/lux-size')) return import('./lux-size').then((m) => m.LuxSize);
         if (path.startsWith('/lux-paginator')) return import('./lux-paginator').then((m) => m.LuxPaginator);
+        if (path.startsWith('/lux-font')) return import('./lux-font').then((m) => m.LuxFont);
         if (path.startsWith('/lux-badge')) return import('./lux-badge').then((m) => m.LuxBadge);
 
         return import('./lux-shape').then((m) => m.LuxShape);
