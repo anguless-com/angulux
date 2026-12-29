@@ -5,6 +5,10 @@ import { expect, test, type Page } from '@playwright/test';
  * screen, wherever on its line the opener stands. They stood on the very edge, and in Chrome a calendar
  * stuck out by 35px at 320px, with a page that scrolled sideways: what sticks out counts in `innerWidth`,
  * so the calendar read as one that fits. Right to left it moved the page under the field it was placed by.
+ *
+ * It is whole from top to bottom too, where neither side of its opener has the room: on a page that was
+ * scrolled its first lines were above the screen. And a list with labels that no phone has the width for is
+ * no wider than the screen: it was as wide as its longest label.
  * The page is apps/verify/src/lux-phone.ts.
  */
 
@@ -26,9 +30,25 @@ const PANELS: Record<string, { open: (page: Page) => Promise<void>; panel: strin
     'filter of the last column': { open: press('#table th:last-child .p-datatable-column-filter-button'), panel: '.p-datatable-filter-overlay' }
 };
 
-async function open(page: Page, at: string, width: number, height = 800): Promise<void> {
+/** What each panel is placed by. */
+const PLACED_BY: Record<string, string> = {
+    'popover of words': '#words button',
+    'popover with a width of its own': '#form button',
+    menu: '#menu button',
+    'tiered menu': '#tiered button',
+    'list of a select': '#select',
+    'list of a select, in place': '#select-self',
+    'list of a multiselect': '#multiselect',
+    calendar: '#date input',
+    'calendar, in place': '#date-self input',
+    'meter of a password': '#password input',
+    'filter of the first column': '#table th:first-child .p-datatable-column-filter-button',
+    'filter of the last column': '#table th:last-child .p-datatable-column-filter-button'
+};
+
+async function open(page: Page, at: string, width: number, height = 800, labels = ''): Promise<void> {
     await page.setViewportSize({ width, height });
-    await page.goto(`/lux-phone?at=${at}`);
+    await page.goto(`/lux-phone?at=${at}&labels=${labels}`);
     await expect(page.locator('#table tbody tr')).toHaveCount(3);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'the page itself').toBe(0);
 }
@@ -119,4 +139,86 @@ test('with room to spare a panel is in line with what opened it', async ({ page 
         await PANELS[name].open(page);
         expect(Math.abs((await measure(page, PANELS[name].panel)).left - box.x), name).toBeLessThanOrEqual(1);
     }
+});
+
+for (const [name, { open: openPanel, panel }] of Object.entries(PANELS)) {
+    test(`${name}: whole on a phone with no room for it over or under what opens it`, async ({ page }) => {
+        await open(page, 'center', 390);
+        await openPanel(page);
+        const { top, bottom } = await measure(page, panel);
+        const opener = PLACED_BY[name];
+
+        // 30px more than the panel, which is less than its opener takes; then 40px less than the panel.
+        for (const spare of [30, -40]) {
+            const height = Math.round(bottom - top) + spare;
+            for (const from of [0.2, 0.7]) {
+                await open(page, 'center', 390, height);
+                await page.locator('main').evaluate(
+                    (e, [selector, y]) => {
+                        e.style.paddingBlock = '900px';
+                        window.scrollTo(0, window.scrollY + document.querySelector(selector as string)!.getBoundingClientRect().top - (y as number));
+                    },
+                    [opener, (height - 35) * from]
+                );
+                expect(await page.evaluate(() => window.scrollY), 'the page is scrolled').toBeGreaterThan(200);
+                await openPanel(page);
+                const now = await measure(page, panel);
+                const where = `${height}px high, from ${from}`;
+                if (spare > 0) {
+                    expect(now.top, where).toBeGreaterThan(6.5);
+                    expect(height - now.bottom, where).toBeGreaterThan(6.5);
+                } else expect(Math.abs(now.top), `${where}: from the top of the screen`).toBeLessThanOrEqual(1);
+            }
+        }
+    });
+}
+
+test.describe('labels that no phone has the width for', () => {
+    const LISTS = ['list of a select', 'list of a select, in place', 'list of a multiselect', 'menu', 'tiered menu'];
+
+    for (const name of LISTS) {
+        test(`${name}: on the screen, every label whole`, async ({ page }) => {
+            for (const at of ['start', 'end']) {
+                await open(page, at, 320, 800, 'long');
+                await PANELS[name].open(page);
+                expectClear(name, await measure(page, PANELS[name].panel), at);
+
+                const cut = await page.locator(`${PANELS[name].panel} li:visible`).evaluateAll((rows) => rows.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
+                expect(cut, at).toEqual([]);
+            }
+        });
+    }
+
+    test('a row of a list that scrolls virtually keeps its one line', async ({ page }) => {
+        await open(page, 'start', 320, 800, 'long');
+        await page.locator('#virtual').click();
+        expectClear('virtual', await measure(page, '.p-select-overlay'), 'start');
+        const rows = page.locator('.p-select-option:visible');
+        expect(await rows.nth(1).evaluate((e) => [e.offsetHeight, getComputedStyle(e).whiteSpace])).toEqual([40, 'nowrap']);
+    });
+
+    test('a list in a dialog keeps to the dialog', async ({ page }) => {
+        await open(page, 'start', 320, 800, 'long');
+        await page.locator('#modal').click();
+        const { left, right } = await measure(page, '.p-select-overlay');
+        expect(left + right).toBeCloseTo(32, 0);
+        expect(await page.locator('.p-select-option').evaluateAll((rows) => rows.filter((e) => e.scrollWidth > e.clientWidth).length)).toBe(0);
+    });
+
+    test('a width the application gives a list wins', async ({ page }) => {
+        await open(page, 'start', 320, 800, 'long');
+        await page.locator('#own').click();
+        await measure(page, '.p-select-overlay');
+        expect(await page.locator('.p-select-overlay').evaluate((e) => (e as HTMLElement).offsetWidth)).toBe(192);
+    });
+
+    test('on a wide screen every label is on one line, as it was', async ({ page }) => {
+        for (const name of ['list of a select', 'list of a select, in place', 'list of a multiselect']) {
+            await open(page, 'start', 1000, 800, 'long');
+            await PANELS[name].open(page);
+            await measure(page, PANELS[name].panel);
+            const heights = await page.locator(`${PANELS[name].panel} li:visible`).evaluateAll((rows) => rows.map((e) => (e as HTMLElement).offsetHeight));
+            expect(new Set(heights).size, name).toBe(1);
+        }
+    });
 });

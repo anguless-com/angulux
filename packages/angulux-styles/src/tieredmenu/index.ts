@@ -122,6 +122,7 @@ export const style = /*css*/ `
 
     .p-tieredmenu-overlay {
         box-shadow: dt('tieredmenu.shadow');
+        max-width: calc(100vw - 1rem);
         will-change: transform;
     }
 

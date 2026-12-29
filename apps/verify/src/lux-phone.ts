@@ -13,7 +13,9 @@ import { TieredMenuModule } from '@anguless/angulux/tieredmenu';
 /**
  * Everything that opens a panel beside itself, 16px from the edges of the screen, as in an application on
  * a phone. `?at=start|middle|end` is where on its line each opener stands: a panel wider than its opener
- * has the least room at an end. e2e/invariants-phone-panels.spec.ts opens them one by one.
+ * has the least room at an end. `?labels=long` gives the lists and menus labels that no phone has the width
+ * for, and adds a list that scrolls virtually, one that opens as a dialog and one with a width of its own.
+ * e2e/invariants-phone-panels.spec.ts opens them one by one.
  *
  * `?preset=` names the preset, as on lux-shape.ts (main.ts).
  */
@@ -57,6 +59,9 @@ import { TieredMenuModule } from '@anguless/angulux/tieredmenu';
             width: 100vw;
             justify-self: center;
         }
+        .own {
+            width: 12rem;
+        }
         .wide {
             width: 18rem;
         }
@@ -91,16 +96,25 @@ import { TieredMenuModule } from '@anguless/angulux/tieredmenu';
                 </ng-template>
             </agl-table>
             <agl-select id="flush" ariaLabel="Plan, as wide as the screen" appendTo="body" [(ngModel)]="plan" [options]="plans" />
+            @if (long) {
+                <agl-select id="virtual" ariaLabel="Plan, of many" appendTo="body" [(ngModel)]="plan" [options]="many" [virtualScroll]="true" [virtualScrollItemSize]="40" />
+                <agl-select id="modal" ariaLabel="Plan, in a dialog" appendTo="body" [(ngModel)]="plan" [options]="plans" [overlayOptions]="{ mode: 'modal' }" />
+                <agl-select id="own" ariaLabel="Plan, in 12rem" appendTo="body" panelStyleClass="own" [(ngModel)]="plan" [options]="plans" />
+            }
             <agl-popover #words><p>Anyone with this link can read the list of orders, and the names of the customers who placed them, until you turn it off.</p></agl-popover>
             <agl-popover #form><p class="wide">Anyone with this link can read the list of orders.</p></agl-popover>
-            <agl-menu #menu appendTo="body" [model]="[{ label: 'Duplicate' }, { label: 'Export as PDF' }]" [popup]="true" />
-            <agl-tieredMenu #tiered appendTo="body" [model]="[{ label: 'Export', items: [{ label: 'As a spreadsheet' }, { label: 'As a PDF' }] }, { label: 'Close' }]" [popup]="true" />
+            <agl-menu #menu appendTo="body" [model]="[{ label: 'Duplicate' }, { label: long ? plans[1] : 'Export as PDF' }]" [popup]="true" />
+            <agl-tieredMenu #tiered appendTo="body" [model]="[{ label: 'Export', items: [{ label: 'As a spreadsheet' }, { label: 'As a PDF' }] }, { label: long ? plans[1] : 'Close' }]" [popup]="true" />
         </main>
     `
 })
 export class LuxPhone {
     readonly at = new URLSearchParams(location.search).get('at') ?? 'start';
-    readonly plans = ['Free', 'Business, billed every year', 'Enterprise, by contract'];
+    readonly long = new URLSearchParams(location.search).get('labels') === 'long';
+    readonly plans = this.long
+        ? ['Free', 'Business, billed every year, with a review of the contract each spring', 'orders.and.invoices.of.the.northern.region@customers.example.com']
+        : ['Free', 'Business, billed every year', 'Enterprise, by contract'];
+    readonly many = Array.from({ length: 200 }, (_, i) => `${i + 1}. ${this.plans[i % 3]}`);
     readonly due = new Date(2026, 11, 29);
     plan = 'Free';
     chosen = ['Free'];

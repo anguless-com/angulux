@@ -68,6 +68,7 @@ export const style = /*css*/ `
 
     .p-menu-overlay {
         box-shadow: dt('menu.shadow');
+        max-width: calc(100vw - 1rem);
     }
 
     .p-menu-submenu-label {

@@ -1,3 +1,7 @@
+// On a phone a list is no wider than the screen, less the 8px the placement in angulux-utils keeps free on both sides,
+// and a label that needs more takes another line. Not where the list scrolls virtually: its rows have a fixed height.
+// The width is said because a list that opens in place is offered no more than the width of its field, and in a
+// `:where()` so that a width of the application wins.
 export const style = /*css*/ `
     .p-select {
         display: inline-flex;
@@ -171,6 +175,18 @@ export const style = /*css*/ `
             box-shadow dt('select.transition.duration'),
             outline-color dt('select.transition.duration');
         border-radius: dt('select.option.border.radius');
+    }
+
+    @media (max-width: 40rem) {
+        :where(.p-overlay:not(.p-overlay-modal) .p-select-overlay) {
+            width: max-content;
+            max-width: calc(100vw - 1rem);
+        }
+
+        :where(.p-select-list-container > .p-select-list) .p-select-option {
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
     }
 
     .p-select-option:not(.p-select-option-selected):not(.p-disabled).p-focus {
