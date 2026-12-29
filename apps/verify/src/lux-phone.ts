@@ -127,7 +127,7 @@ export class LuxPhone {
     readonly rules = this.tall ? Array.from({ length: 40 }, (_, i) => `Rule ${i + 1} of 40`) : [];
     readonly more = this.tall ? Array.from({ length: 30 }, (_, i) => this.item(`Item ${i + 1}`)) : [];
     readonly actions: MenuItem[] = [this.item('Duplicate'), this.item(this.long ? this.plans[1] : 'Export as PDF'), ...this.more];
-    readonly file: MenuItem[] = [{ label: 'Export', items: ['As a spreadsheet', 'As a PDF', 'As words', 'As a picture'].map((label) => this.item(label)) }, this.item(this.long ? this.plans[1] : 'Close'), ...this.more];
+    readonly file: MenuItem[] = [{ label: 'Export', items: ['As a spreadsheet', 'As a PDF', 'As words', 'As a picture'].map((label) => this.item(label)) }, { label: 'Share', items: [this.item('By mail'), this.item('By link')] }, this.item(this.long ? this.plans[1] : 'Close'), ...this.more];
     readonly did = signal('');
     plan = 'Free';
     chosen = ['Free'];

@@ -457,6 +457,7 @@ export class TieredMenuSub extends BaseComponent<TieredMenuPassThrough> {
                 [ngStyle]="style"
                 [aglBind]="ptm('root')"
                 (click)="onOverlayClick($event)"
+                (pointerover)="pointer = $event.pointerType"
                 [aglMotion]="visible || !popup"
                 [aglMotionName]="'p-anchored-overlay'"
                 [aglMotionAppear]="true"
@@ -677,6 +678,9 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
 
     public queryMatches = signal<boolean>(false);
 
+    /** What was last over the menu: a mouse, a pen or a finger. */
+    protected pointer = '';
+
 
     get visibleItems() {
         const processedItem = this.activeItemPath().find((p) => p.key === this.focusedItemInfo().parentKey);
@@ -854,12 +858,10 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
     }
 
     onItemMouseEnter(event: any) {
-        if (!isTouchDevice()) {
-            if (this.dirty) {
-                this.onItemChange(event, 'hover');
-            }
-        } else {
-            this.onItemChange({ event, processedItem: event.processedItem, focus: this.autoDisplay }, 'hover');
+        // A finger has no hover: the browser says it entered the item right before the click. That opened the
+        // submenu and the click closed it, on every touch screen wider than the breakpoint (upstream).
+        if (this.dirty && this.pointer !== 'touch') {
+            this.onItemChange(event, 'hover');
         }
     }
 

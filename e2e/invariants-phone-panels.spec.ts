@@ -416,3 +416,24 @@ test.describe('with a mouse', () => {
         expect(await page.evaluate(([left, top]) => document.elementFromPoint(left, top)?.textContent?.trim(), [x + width / 2, y + height / 2])).toBe('As a PDF');
     });
 });
+
+test('on a wide touch screen one tap opens a submenu, and a tap on another item moves on to that', async ({ page }) => {
+    // The browser says a finger entered the item, then that it clicked it: the first opened the submenu and the second closed it.
+    await open(page, 'start', 1100);
+    await PANELS['tiered menu'].open(page);
+    await measure(page, '.p-tieredmenu-overlay');
+    const tap = async (label: string) => {
+        const { x, y, width, height } = (await page.locator('.p-tieredmenu-item-content:visible', { hasText: label }).first().boundingBox())!;
+        await page.touchscreen.tap(x + width / 2, y + height / 2);
+    };
+    for (const [label, inside, other] of [
+        ['Export', 'As a PDF', 'By mail'],
+        ['Share', 'By mail', 'As a PDF']
+    ]) {
+        await tap(label);
+        await expect(page.getByText(inside)).toBeVisible();
+        await expect(page.getByText(other)).toBeHidden();
+    }
+    await tap('Share');
+    await expect(page.getByText('By mail')).toBeHidden();
+});
