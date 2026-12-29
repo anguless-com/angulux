@@ -510,13 +510,34 @@ describe('Popover', () => {
             popoverInstance.container = container;
             popoverInstance.initialFocus = '.mark-all';
 
-            spyOn(marked, 'focus');
-            spyOn(named, 'focus');
+            spyOn(marked, 'focus').and.callThrough();
+            spyOn(named, 'focus').and.callThrough();
             popoverInstance.focus();
             await waitUntil(() => (named.focus as jasmine.Spy).calls.any(), fixture);
 
             expect(named.focus).toHaveBeenCalled();
             expect(marked.focus).not.toHaveBeenCalled();
+            popoverInstance.initialFocus = undefined;
+            container.remove();
+        });
+
+        it('passes over an initialFocus or autofocus element that cannot take focus', async () => {
+            const container = document.createElement('div');
+            const named = document.createElement('div');
+            named.className = 'choices';
+            const marked = document.createElement('input');
+            marked.setAttribute('autofocus', '');
+            marked.disabled = true;
+            const button = document.createElement('button');
+            container.append(named, marked, button);
+            document.body.appendChild(container);
+            popoverInstance.container = container;
+            popoverInstance.initialFocus = '.choices';
+
+            popoverInstance.focus();
+            await waitUntil(() => container.contains(document.activeElement), fixture);
+
+            expect(document.activeElement).toBe(button);
             popoverInstance.initialFocus = undefined;
             container.remove();
         });
@@ -530,8 +551,8 @@ describe('Popover', () => {
             document.body.appendChild(container);
             popoverInstance.container = container;
 
-            spyOn(button, 'focus');
-            spyOn(marked, 'focus');
+            spyOn(button, 'focus').and.callThrough();
+            spyOn(marked, 'focus').and.callThrough();
             popoverInstance.focus();
             await waitUntil(() => (marked.focus as jasmine.Spy).calls.any(), fixture);
 

@@ -95,17 +95,23 @@ export class FocusTrap extends BaseComponent {
     }
 
     onFirstHiddenElementFocus(event) {
-        const { currentTarget, relatedTarget } = event;
-        const focusableElement = relatedTarget === this.lastHiddenFocusableElement || !this.el.nativeElement?.contains(relatedTarget) ? this.controls(currentTarget.parentElement)[0] : this.lastHiddenFocusableElement;
-
-        focus(focusableElement as any);
+        this.passOn(event, this.lastHiddenFocusableElement, 0);
     }
 
     onLastHiddenElementFocus(event) {
-        const { currentTarget, relatedTarget } = event;
-        const focusableElement = relatedTarget === this.firstHiddenFocusableElement || !this.el.nativeElement?.contains(relatedTarget) ? this.controls(currentTarget.parentElement).at(-1) : this.firstHiddenFocusableElement;
+        this.passOn(event, this.firstHiddenFocusableElement, -1);
+    }
 
-        focus(focusableElement as any);
+    /**
+     * An edge that gets focus from outside the trap, or from the other edge, gives it to its nearest
+     * control; from inside, to the other edge. In a trap without a control, focus rests on its text
+     * and goes back there: an edge kept it, and the next Tab left the trap.
+     */
+    private passOn({ currentTarget, relatedTarget }: FocusEvent, otherEdge: HTMLElement, index: number): void {
+        const controls = this.controls((currentTarget as HTMLElement).parentElement as HTMLElement);
+        const entered = relatedTarget === otherEdge || !this.el.nativeElement?.contains(relatedTarget);
+
+        focus((entered ? controls.at(index) : controls.length ? otherEdge : relatedTarget) as HTMLElement);
     }
 }
 

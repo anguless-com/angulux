@@ -703,7 +703,7 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
 
     _focus(focusParentElement?: HTMLElement): boolean {
         if (focusParentElement) {
-            let _focusableElements = ɵgetFocusableElements(focusParentElement);
+            let _focusableElements = ɵgetFocusableElements(focusParentElement, ':not(.p-hidden-focusable)');
             if (_focusableElements && _focusableElements.length > 0) {
                 this.zone.runOutsideAngular(() => {
                     // The dialog has entered: waiting `transitionOptions` out as well left focus
@@ -719,8 +719,9 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
 
     /**
      * The element the app named (`initialFocus`), else one marked `autofocus` in the content (#187).
-     * The dialog still renders hidden when the enter timer fires on a slow machine, so focus is
-     * retried each frame until it lands, for at most about a second.
+     * The dialog still renders hidden when the enter timer fires on a slow machine, and a control can
+     * be disabled while its data loads, so focus is retried each frame until it lands, for at most
+     * about a second. An element that cannot take focus leaves it to the usual order.
      */
     private _focusNamed(): boolean {
         const root = this.container();
@@ -735,12 +736,12 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
                 named = null;
             }
         }
-        named ??= (this.contentViewChild?.nativeElement as HTMLElement | undefined)?.querySelector<HTMLElement>('[autofocus]') ?? null;
+        named ??= ((this.contentViewChild?.nativeElement as HTMLElement | undefined) ?? root).querySelector<HTMLElement>('[autofocus]');
         if (!named) {
             return false;
         }
         const target = named;
-        const doc = root.ownerDocument;
+        const before = this.focused();
         this.zone.runOutsideAngular(() => {
             let tries = 0;
             const attempt = () => {
@@ -748,13 +749,24 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
                     return;
                 }
                 target.focus();
-                if (doc.activeElement !== target && ++tries < 60 && target.isConnected) {
+                if (this.focusIsInside() || this.container() !== root) {
+                    return;
+                }
+                if (++tries < 60 && target.isConnected && (target.matches(':disabled') || !target.offsetParent)) {
                     requestAnimationFrame(attempt);
+                } else if (this.modal || this.focused() === before) {
+                    // Beside a dialog without a mask the user may have gone on in the page meanwhile.
+                    this._focusFirst();
                 }
             };
             setTimeout(attempt, 5);
         });
         return true;
+    }
+
+    /** What has focus. In a shadow root the document only sees the host of the root. */
+    private focused(): Element | null | undefined {
+        return (this.container()?.getRootNode() as Document | ShadowRoot | undefined)?.activeElement;
     }
 
     /**
@@ -763,23 +775,35 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
      * took focus away from the control the user had just chosen.
      */
     private focusIsInside(): boolean {
-        return !!this.container()?.contains(this.document.activeElement);
+        return !!this.container()?.contains(this.focused() ?? null);
     }
 
     focus(focusParentElement: HTMLElement = this.contentViewChild?.nativeElement) {
-        if (this._focusNamed()) {
+        if (!this._focusNamed()) {
+            this._focusFirst(focusParentElement);
+        }
+    }
+
+    /** The first control of the content, else of the footer, else of the header. */
+    private _focusFirst(parent: HTMLElement | undefined = this.contentViewChild?.nativeElement): void {
+        const content = this.contentViewChild?.nativeElement as HTMLElement | undefined;
+        if ([parent, this.footerViewChild?.nativeElement, this.headerViewChild?.nativeElement, content].some((el) => this._focus(el)) || !this.modal) {
             return;
         }
-        let focused = this._focus(focusParentElement);
-
-        if (!focused) {
-            focused = this._focus(this.footerViewChild?.nativeElement);
-            if (!focused) {
-                focused = this._focus(this.headerViewChild?.nativeElement);
-                if (!focused) {
-                    this._focus(this.contentViewChild?.nativeElement);
-                }
-            }
+        // Behind a mask focus does not stay on the opener, where Enter presses it again. A headless
+        // dialog has none of the three; a dialog of text alone, "Saving, please wait", takes it itself.
+        const root = this.container();
+        if (root && !this._focus(root)) {
+            const text = content ?? root;
+            this.zone.runOutsideAngular(() => {
+                setTimeout(() => {
+                    if (!this.focusIsInside()) {
+                        text.tabIndex = -1;
+                        text.style.outline = 'none';
+                        text.focus();
+                    }
+                }, 5);
+            });
         }
     }
 

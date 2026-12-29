@@ -915,3 +915,42 @@ describe('FocusTrap: controls inside a hidden wrapper', () => {
         expect(document.activeElement).toBe(byId('hw-last'));
     });
 });
+
+@Component({
+    imports: [FocusTrapModule],
+    template: `
+        <button type="button" id="nc-before">Before</button>
+        <div aglFocusTrap><p id="nc-text" tabindex="-1">Saving, please wait.</p></div>
+    `
+})
+class NoControlTrapHost {}
+
+// Focus rests on the text of such a layer. An edge kept it on Tab, and the next Tab left the trap.
+describe('FocusTrap: without a control', () => {
+    let fixture: ComponentFixture<NoControlTrapHost>;
+    let trap: FocusTrap;
+    const byId = (id: string) => document.getElementById(id) as HTMLElement;
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [NoControlTrapHost], providers: [{ provide: PLATFORM_ID, useValue: 'browser' }, provideZonelessChangeDetection()] });
+        fixture = TestBed.createComponent(NoControlTrapHost);
+        await fixture.whenStable();
+        trap = fixture.debugElement.query(By.directive(FocusTrap)).injector.get(FocusTrap);
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('gives focus back to the text on Tab and on Shift+Tab', () => {
+        for (const edge of [trap.lastHiddenFocusableElement, trap.firstHiddenFocusableElement]) {
+            byId('nc-text').focus();
+            edge.focus();
+            expect(document.activeElement).toBe(byId('nc-text'));
+        }
+    });
+
+    it('does not send focus that comes from outside back there', () => {
+        byId('nc-before').focus();
+        trap.firstHiddenFocusableElement.focus();
+        expect(document.activeElement).toBe(trap.firstHiddenFocusableElement);
+    });
+});
