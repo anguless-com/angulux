@@ -131,4 +131,14 @@ export const style = /*css*/ `
         background: dt('tabview.tab.active.border.color');
         transition: 250ms cubic-bezier(0.35, 0, 0.25, 1);
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-tabview-tablist-scroll-container {
+            scroll-behavior: auto;
+        }
+
+        .p-tabview-ink-bar {
+            transition: none;
+        }
+    }
 `;

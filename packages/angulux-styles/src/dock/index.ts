@@ -110,4 +110,10 @@ export const style = /*css*/ `
         transform: none;
         margin: 0;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-dock-item {
+            transition: none;
+        }
+    }
 `;

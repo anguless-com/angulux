@@ -178,11 +178,12 @@ import { CONTRAST_ROWS } from './contrast-rows';
                 </p>
                 <agl-code-block [lines]="snippet('motionOff')" [palette]="palette()" label="app.config.ts" />
                 <p class="mt-4 text-sm text-muted">
-                    When the reader's system asks for reduced motion, a panel, a dialog and a drawer appear and go in place, and there is nothing to configure for it. What
-                    angulux does not move is your page: the order its content enters in, the pace of a list, how one page hands over to the next. That is part of your design,
-                    so it belongs in your application. The router can run a navigation inside a view transition with
-                    <code class="code-chip">withViewTransitions()</code>, the Web Animations API covers the rest without a dependency, and <code class="code-chip">onShow</code>
-                    tells you when to start the content of a layer: a dialog emits it once it has arrived, a drawer as it begins to.
+                    When the reader's system asks for reduced motion, there is nothing to configure: a panel, a dialog, a drawer and a message appear and go in place, a
+                    switch, a meter, a tab list and a chart change at once, and an icon does not turn. Colours still fade, and a spinner still turns. What angulux does not
+                    move is your page: the order its content enters in, the pace of a list, how one page hands over to the next. That is part of your design, so it belongs
+                    in your application. The router can run a navigation inside a view transition with <code class="code-chip">withViewTransitions()</code>, the Web
+                    Animations API covers the rest without a dependency, and <code class="code-chip">onShow</code> tells you when to start the content of a layer: a dialog
+                    emits it once it has arrived, a drawer as it begins to.
                 </p>
 
                 <h2 class="mt-12 scroll-mt-20 text-xl font-semibold tracking-tight" id="unstyled">Running without a preset</h2>

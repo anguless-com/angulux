@@ -66,4 +66,12 @@ export const style = /*css*/ `
     .p-speeddial-open .p-speeddial-rotate {
         transform: rotate(45deg);
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-speeddial-button.p-speeddial-rotate,
+        .p-speeddial-list,
+        .p-speeddial-item {
+            transition: none;
+        }
+    }
 `;

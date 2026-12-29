@@ -260,4 +260,10 @@ export const style = /*css*/ `
     .p-cascadeselect-fluid .p-cascadeselect-overlay .p-cascadeselect-overlay {
          min-width: 12.5rem;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-cascadeselect-mobile-active .p-cascadeselect-group-icon {
+            transition: none;
+        }
+    }
 `;

@@ -186,4 +186,10 @@ export const style = /*css*/ `
             transform: scale(0.93);
         }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-drawer {
+            transition: none;
+        }
+    }
 `;

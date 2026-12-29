@@ -339,4 +339,10 @@ export const style = /*css*/ `
     .p-megamenu-mobile .p-megamenu-root-list > .p-megamenu-item-active > .p-megamenu-item-content .p-megamenu-submenu-icon {
         transform: rotate(-180deg);
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-megamenu-mobile .p-megamenu-root-list > .p-megamenu-item > .p-megamenu-item-content .p-megamenu-submenu-icon {
+            transition: none;
+        }
+    }
 `;

@@ -102,4 +102,10 @@ export const style = /*css*/ `
     .p-floatlabel:has(.p-invalid) label {
         color: dt('floatlabel.invalid.color');
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-floatlabel label {
+            transition-property: color;
+        }
+    }
 `;

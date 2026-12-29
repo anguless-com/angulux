@@ -144,4 +144,10 @@ export const style = /*css*/ `
         width: dt('radiobutton.icon.lg.size');
         height: dt('radiobutton.icon.lg.size');
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-radiobutton-icon {
+            transition-property: background;
+        }
+    }
 `;

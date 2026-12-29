@@ -114,4 +114,10 @@ export const style = /*css*/ `
     .p-toggleswitch.p-disabled .p-toggleswitch-handle {
         background: dt('toggleswitch.handle.disabled.background');
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-toggleswitch-handle {
+            transition-property: background, color, box-shadow;
+        }
+    }
 `;

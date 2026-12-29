@@ -5,7 +5,7 @@ import type { AnguluxConfigType } from './anguluxconfig.types';
 // What `motion: false` adds to the page. A duration of 0s and not `none`: the mask of a drawer and of a touch DatePicker
 // is removed on its animationend, which still fires. What says that work is going on keeps moving: the spinners and the
 // indeterminate progress bar are not named here.
-const still = `[data-phase],.p-overlay-mask,.p-message,.p-ink,.p-skeleton::after{animation-duration:0s!important}[data-phase],[data-pc-name],[data-pc-section],[data-pc-section]::before{transition-duration:0s!important}`;
+const still = `[data-phase],.p-overlay-mask,.p-message,.p-ink,.p-skeleton::after{animation-duration:0s!important}[data-phase],[data-pc-name],[data-pc-section],[data-pc-section]::before{transition-duration:0s!important}.p-tablist-viewport{scroll-behavior:auto!important}`;
 
 /**
  * Stops what moves by CSS while `motion` is off. It is here and not in AnguluxConfig, which every component carries: only

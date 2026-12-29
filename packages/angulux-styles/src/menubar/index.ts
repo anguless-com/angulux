@@ -268,4 +268,11 @@ export const style = /*css*/ `
         padding-inline-start: dt('menubar.submenu.mobile.indent');
         padding-inline-end: 0;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-menubar-mobile .p-menubar-root-list > .p-menubar-item > .p-menubar-item-content .p-menubar-submenu-icon,
+        .p-menubar-mobile .p-menubar-submenu .p-menubar-submenu-icon {
+            transition: none;
+        }
+    }
 `;

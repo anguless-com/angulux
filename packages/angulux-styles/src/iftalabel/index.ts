@@ -46,4 +46,10 @@ export const style = /*css*/ `
         transform: translateY(25%);
         margin-top: 0;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-iftalabel label {
+            transition-property: color;
+        }
+    }
 `;

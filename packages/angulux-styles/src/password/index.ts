@@ -96,4 +96,9 @@ export const style = /*css*/ `
         padding-inline-end: calc((dt('form.field.padding.x') * 3) + calc(dt('icon.size') * 2));
     }
 
+    @media (prefers-reduced-motion: reduce) {
+        .p-password-meter-label {
+            transition: none;
+        }
+    }
 `;

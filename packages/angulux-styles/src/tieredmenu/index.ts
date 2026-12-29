@@ -150,4 +150,10 @@ export const style = /*css*/ `
     .p-tieredmenu-mobile .p-tieredmenu-item-active > .p-tieredmenu-item-content .p-tieredmenu-submenu-icon {
         transform: rotate(-90deg);
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-tieredmenu-mobile .p-tieredmenu-submenu-icon {
+            transition: none;
+        }
+    }
 `;
