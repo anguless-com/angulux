@@ -1,3 +1,7 @@
+// Two months side by side are wider than a phone, so there they stand one under the other, with both arrows in the head
+// of the first: Next would be in the head of the last, which can be under the end of the screen. (`!important`: which
+// arrow shows is in the style attribute of its button.) An application that wants fewer months on a narrow screen says
+// so with `responsiveOptions`, as it does for three of them on a tablet.
 export const style = /*css*/ `
     .p-datepicker {
         display: inline-flex;
@@ -193,6 +197,31 @@ export const style = /*css*/ `
 
     .p-datepicker-calendar-container .p-datepicker-calendar:last-child {
         padding-inline-end: 0;
+    }
+
+    @media (max-width: 40rem) {
+        .p-datepicker-calendar-container {
+            flex-direction: column;
+        }
+
+        .p-datepicker-calendar-container .p-datepicker-calendar {
+            padding-inline: 0;
+        }
+
+        .p-datepicker-calendar-container .p-datepicker-calendar + .p-datepicker-calendar {
+            border-inline-start: 0 none;
+            border-block-start: 1px solid dt('datepicker.group.border.color');
+            margin-block-start: dt('datepicker.group.gap');
+            padding-block-start: dt('datepicker.group.gap');
+        }
+
+        .p-datepicker-calendar-container .p-datepicker-calendar:first-child .p-datepicker-next-button {
+            visibility: visible !important;
+        }
+
+        .p-datepicker-calendar-container .p-datepicker-calendar + .p-datepicker-calendar .p-datepicker-next-button {
+            visibility: hidden !important;
+        }
     }
 
     .p-datepicker-day-view {
