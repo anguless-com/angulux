@@ -118,3 +118,13 @@ test('responsiveOptions — one month is shown below the breakpoint, its Next Mo
     await expect(grids(page, 'dpm-narrow')).toHaveCount(1);
     expect(errors).toEqual([]);
 });
+
+test('a range that began last month opens on the month of its first day', async ({ page }) => {
+    // The range of lux-hover.ts runs from three days before today to three days after.
+    await page.clock.setFixedTime(new Date(2027, 0, 2, 10, 0, 0));
+    await page.goto('/lux-hover');
+    const range = page.locator('#range');
+
+    await expect(range.locator('table[role="grid"]')).toHaveAttribute('aria-label', 'December 2026');
+    await expect(range.locator('span[data-date="2026-11-30"].p-datepicker-day-selected')).toBeVisible();
+});

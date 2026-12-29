@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -2949,5 +2949,127 @@ describe('DatePicker: the epoch format "@" outside 1970 to 5138', () => {
     it('still refuses text that is not a number', () => {
         expect(() => component.parseValueFromString('-')).toThrow();
         expect(() => component.parseValueFromString('12a')).toThrow();
+    });
+});
+
+@Component({
+    imports: [DatePicker, FormsModule],
+    template: `
+        <agl-datepicker class="popup" [selectionMode]="mode()" [showTime]="time()" [numberOfMonths]="months()" [ngModel]="dates()" (ngModelChange)="dates.set($event)" />
+        <agl-datepicker class="page" [inline]="true" [selectionMode]="mode()" [showTime]="time()" [ngModel]="dates()" (ngModelChange)="dates.set(copied($event))" />
+    `
+})
+class SeveralDaysHost {
+    readonly mode = signal<'range' | 'multiple'>('range');
+    readonly time = signal(false);
+    readonly months = signal(1);
+    readonly dates = signal<(Date | null)[] | null>(null);
+    /** What an app does that keeps the days in another form: new dates, equal to the ones chosen. */
+    copied = (dates: (Date | null)[]) => dates.map((date) => date && new Date(date.getTime()));
+}
+
+describe('DatePicker: the month it opens on when it holds several days', () => {
+    let fixture: ComponentFixture<SeveralDaysHost>;
+    const picker = (name: string) => fixture.debugElement.query(By.css(`agl-datepicker.${name}`)).componentInstance as DatePicker;
+    const shown = (name: string) => picker(name).months.map(({ month, year }) => `${year}-${month! + 1}`);
+    const write = async (dates: (Date | null)[] | null) => {
+        fixture.componentInstance.dates.set(dates);
+        await fixture.whenStable();
+    };
+    const open = async () => {
+        picker('popup').showOverlay();
+        await fixture.whenStable();
+    };
+    const clock = (name: string) => [picker(name).currentHour, picker(name).currentMinute];
+    const choose = async (key: string) => {
+        (fixture.nativeElement.querySelector(`.page span[data-date="${key}"]:not([aria-disabled])`) as HTMLElement).click();
+        await fixture.whenStable();
+    };
+    const next = async (times: number) => {
+        for (let i = 0; i < times; i++) {
+            (fixture.nativeElement.querySelector('.page button.p-datepicker-next-button') as HTMLElement).click();
+            await fixture.whenStable();
+        }
+    };
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [SeveralDaysHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(SeveralDaysHost);
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => fixture.destroy());
+
+    it('a range opens on the month of its first day', async () => {
+        await write([new Date(2024, 11, 14), new Date(2025, 0, 6)]);
+        await open();
+
+        expect(shown('popup')).toEqual(['2024-12']);
+        expect(shown('page')).toEqual(['2024-12']);
+    });
+
+    it('with two months, a range over the end of a year is all on screen', async () => {
+        fixture.componentInstance.months.set(2);
+        await write([new Date(2024, 11, 14), new Date(2025, 0, 6)]);
+        await open();
+
+        expect(shown('popup')).toEqual(['2024-12', '2025-1']);
+    });
+
+    it('a range with no last day yet opens on its first, not on the current month', async () => {
+        await write([new Date(2024, 11, 14), null]);
+        await open();
+
+        expect(shown('popup')).toEqual(['2024-12']);
+        expect(shown('page')).toEqual(['2024-12']);
+    });
+
+    it('an empty range opens on the current month', async () => {
+        const now = new Date();
+        await write([]);
+        await open();
+
+        expect(shown('popup')).toEqual([`${now.getFullYear()}-${now.getMonth() + 1}`]);
+    });
+
+    it('the time shown is that of the last day, which the time buttons change', async () => {
+        fixture.componentInstance.time.set(true);
+        await write([new Date(2024, 11, 14, 9, 15), new Date(2025, 0, 6, 17, 40)]);
+        await open();
+
+        expect(shown('popup')).toEqual(['2024-12']);
+        expect(clock('popup')).toEqual([17, 40]);
+    });
+
+    it('several days: opens on the first chosen, with the time of the last, which the time buttons change', async () => {
+        fixture.componentInstance.mode.set('multiple');
+        fixture.componentInstance.time.set(true);
+        await write([new Date(2024, 1, 3, 9, 0), new Date(2024, 3, 5, 10, 0), new Date(2024, 5, 7, 14, 30)]);
+        await open();
+
+        expect(shown('popup')).toEqual(['2024-2']);
+        expect(clock('popup')).toEqual([14, 30]);
+    });
+
+    it('the months stay where they are when an app writes back a copy of the days chosen', async () => {
+        await write([new Date(2024, 11, 14), new Date(2025, 0, 6)]);
+        await choose('2024-11-20');
+        expect(shown('page')).toEqual(['2024-12']);
+
+        await next(3);
+        await choose('2025-2-3');
+
+        expect(fixture.componentInstance.dates()!.map((date) => date!.toDateString())).toEqual(['Fri Dec 20 2024', 'Mon Mar 03 2025']);
+        expect(shown('page')).toEqual(['2025-3']);
+    });
+
+    it('the months follow a range of other days', async () => {
+        await write([new Date(2024, 11, 14), new Date(2025, 0, 6)]);
+        await next(3);
+        expect(shown('page')).toEqual(['2025-3']);
+        await write([new Date(2025, 5, 2), new Date(2025, 6, 6)]);
+
+        expect(shown('page')).toEqual(['2025-6']);
     });
 });
