@@ -2997,17 +2997,24 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
         return isDate(date) && isNotEmpty(date);
     }
 
-    updateUI() {
-        let propValue = this.value;
-        if (Array.isArray(propValue)) {
-            propValue = propValue.length === 2 ? propValue[1] : propValue[0];
+    /**
+     * Shows the month and the time of the value.
+     *
+     * The month is that of the first day of a range. It was that of the last (upstream), so a range that
+     * began in another month opened with its first day out of sight, and one with no last day yet opened
+     * on the current month. The time is that of the last day, which is the one the time buttons change.
+     */
+    updateUI(sameDays = false) {
+        const dates = [this.value].flat().filter((date) => this.isValidDate(date));
+        const other = this.defaultDate && this.isValidDate(this.defaultDate) && !this.value ? this.defaultDate : new Date();
+        const first: Date = dates[0] || other;
+        const val: Date = dates[dates.length - 1] || other;
+
+        if (!sameDays) {
+            this.currentMonth = first.getMonth();
+            this.currentYear = first.getFullYear();
+            this.createMonths(this.currentMonth, this.currentYear);
         }
-
-        let val = this.defaultDate && this.isValidDate(this.defaultDate) && !this.value ? this.defaultDate : propValue && this.isValidDate(propValue) ? propValue : new Date();
-
-        this.currentMonth = val.getMonth();
-        this.currentYear = val.getFullYear();
-        this.createMonths(this.currentMonth, this.currentYear);
 
         if (this.showTime || this.timeOnly) {
             this.setCurrentHourPM(val.getHours());
@@ -3702,6 +3709,10 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
      * Writes the value to the control.
      */
     writeControlValue(value: any): void {
+        // An app that keeps a copy of what was chosen writes the same days back. The months stay where
+        // they are then: the last day of a range may have been picked several months after the first.
+        const days = (dates: unknown) => Array.isArray(dates) && dates.map((date) => (isDate(date) ? date.toDateString() : '')).join();
+        const shown = days(this.value);
         this.value = value;
         if (this.value && typeof this.value === 'string') {
             try {
@@ -3715,7 +3726,7 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
         this.timeOnlyDate = isDate(this.value) ? this.value : null;
 
         this.updateInputfield();
-        this.updateUI();
+        this.updateUI(!!shown && shown === days(this.value));
         this.cd.markForCheck();
     }
 

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { calendarsDrawn } from './calendars-drawn';
 
 /**
  * On a phone a panel that opens beside its button or field is whole and 8px or more from the edges of the
@@ -317,6 +318,7 @@ test.describe('a calendar of two months', () => {
 
     test('one on the page needs no scrolling sideways', async ({ page }) => {
         await open(page, 'start', 390, 800, '', 'page', 2);
+        await calendarsDrawn(page);
         const panel = '#date-page .p-datepicker-panel';
         expect(await page.locator(panel).evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
         expect(await months(page, panel)).toEqual({ count: 2, stacked: true, beside: false, previous: [0], next: [0] });
@@ -326,6 +328,7 @@ test.describe('a calendar of two months', () => {
         // The day chosen, the 29th of December, is in the first week of January too, past the edge of the box.
         await page.setViewportSize({ width: 1000, height: 800 });
         await page.goto('/lux-phone?at=end&items=page&months=2');
+        await calendarsDrawn(page);
         await page.addStyleTag({ content: '#date-page { width: 350px !important; }' });
         const panel = page.locator('#date-page .p-datepicker-panel');
         await expect(panel.locator('td .p-hidden-accessible')).toHaveCount(2);
