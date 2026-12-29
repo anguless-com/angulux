@@ -139,4 +139,10 @@ export const style = /*css*/ `
         width: dt('checkbox.icon.lg.size');
         height: dt('checkbox.icon.lg.size');
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-checkbox-icon {
+            transition-property: color;
+        }
+    }
 `;

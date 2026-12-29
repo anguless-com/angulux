@@ -313,4 +313,12 @@ export const style = /*css*/ `
             grid-template-rows: 0fr;
         }
     }
+
+    /* A duration of 0s, not none: a closed message is folded away by the last frame of its leave. */
+    @media (prefers-reduced-motion: reduce) {
+        .p-message-enter-active,
+        .p-message-leave-active {
+            animation-duration: 0s;
+        }
+    }
 `;

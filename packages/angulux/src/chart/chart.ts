@@ -1,6 +1,7 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { booleanAttribute, ChangeDetectionStrategy, Component, ElementRef, EventEmitter, inject, InjectionToken, Input, NgModule, NgZone, Output, ViewEncapsulation } from '@angular/core';
 import Chart from 'chart.js/auto';
+import { isPrefersReducedMotion } from '@anguless/angulux-utils';
 import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent } from '@anguless/angulux/basecomponent';
 import { ChartStyle } from './style/chartstyle';
@@ -160,8 +161,8 @@ export class UIChart extends BaseComponent<ChartPassThrough> {
                 opts.maintainAspectRatio = false;
             }
 
-            // With motion turned off for the application, a chart animates only where its own options ask for it.
-            const still = !this.config.motion();
+            // With motion turned off for the application, or for the reader in the system, a chart animates only where its own options ask for it.
+            const still = !this.config.motion() || isPrefersReducedMotion();
 
             if (still) opts.animation ??= false;
 

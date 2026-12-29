@@ -137,4 +137,10 @@ export const style = /*css*/ `
     .p-contextmenu-mobile .p-contextmenu-item-active > .p-contextmenu-item-content .p-contextmenu-submenu-icon {
         transform: rotate(-90deg);
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-contextmenu-mobile .p-contextmenu-submenu-icon {
+            transition: none;
+        }
+    }
 `;

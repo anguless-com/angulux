@@ -10,6 +10,10 @@ const style = /*css*/ `
         .p-tablist-active-bar {
             transition: none;
         }
+
+        .p-tablist-viewport {
+            scroll-behavior: auto;
+        }
     }
 `;
 

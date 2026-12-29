@@ -268,4 +268,10 @@ export const style = /*css*/ `
             transform: translateY(-100%) scale(0.6);
         }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-toast-message-content {
+            transition: none;
+        }
+    }
 `;

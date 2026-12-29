@@ -95,4 +95,10 @@ export const style = /*css*/ `
     .p-tabmenu::-webkit-scrollbar {
         display: none;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-tabmenu-active-bar {
+            transition: none;
+        }
+    }
 `;

@@ -77,6 +77,12 @@ for (const { motion, moves } of SWITCH) {
             else expect(layer).toEqual([]);
         });
 
+        test(`a tab list ${moves ? 'scrolls smoothly' : 'jumps'} to its next tabs`, async ({ page }) => {
+            await open(page, `/reduced-motion?motion=${motion}`);
+
+            await expect(page.locator('#many .p-tablist-viewport')).toHaveCSS('scroll-behavior', moves ? 'smooth' : 'auto');
+        });
+
         test(`a chart ${moves ? 'keeps its own animation' : 'is told not to animate'}`, async ({ page }) => {
             await open(page, `/reduced-motion?motion=${motion}`);
             await expect(page.locator('agl-chart canvas')).toBeVisible();

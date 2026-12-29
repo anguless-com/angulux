@@ -83,4 +83,14 @@ export const style = /*css*/ `
         height: dt('imagecompare.handle.hover.size');
         width: dt('imagecompare.handle.hover.size');
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-imagecompare-slider {
+            transition: none;
+        }
+
+        .p-imagecompare-slider::-webkit-slider-thumb {
+            transition: none;
+        }
+    }
 `;
