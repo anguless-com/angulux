@@ -178,7 +178,7 @@ export const style = /*css*/ `
     }
 
     @media (max-width: 40rem) {
-        :where(.p-overlay:not(.p-overlay-modal) .p-multiselect-overlay) {
+        :where(.p-multiselect-overlay) {
             width: max-content;
             max-width: calc(100vw - 1rem);
         }

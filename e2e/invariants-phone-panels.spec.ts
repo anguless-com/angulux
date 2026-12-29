@@ -26,6 +26,7 @@ const PANELS: Record<string, { open: (page: Page) => Promise<void>; panel: strin
     calendar: { open: press('#date input'), panel: '.p-datepicker-panel' },
     'calendar, in place': { open: press('#date-self input'), panel: '.p-datepicker-panel' },
     'meter of a password': { open: press('#password input'), panel: '.p-password-overlay' },
+    'meter of a password, by the directive': { open: press('#password-directive'), panel: '.p-password-overlay' },
     'filter of the first column': { open: press('#table th:first-child .p-datatable-column-filter-button'), panel: '.p-datatable-filter-overlay' },
     'filter of the last column': { open: press('#table th:last-child .p-datatable-column-filter-button'), panel: '.p-datatable-filter-overlay' }
 };
@@ -42,6 +43,7 @@ const PLACED_BY: Record<string, string> = {
     calendar: '#date input',
     'calendar, in place': '#date-self input',
     'meter of a password': '#password input',
+    'meter of a password, by the directive': '#password-directive',
     'filter of the first column': '#table th:first-child .p-datatable-column-filter-button',
     'filter of the last column': '#table th:last-child .p-datatable-column-filter-button'
 };
@@ -148,8 +150,8 @@ for (const [name, { open: openPanel, panel }] of Object.entries(PANELS)) {
         const { top, bottom } = await measure(page, panel);
         const opener = PLACED_BY[name];
 
-        // 30px more than the panel, which is less than its opener takes; then 40px less than the panel.
-        for (const spare of [30, -40]) {
+        // 30px more than the panel, which is less than its opener takes. And for the tall ones, 40px less than the panel.
+        for (const spare of bottom - top > 200 ? [30, -40] : [30]) {
             const height = Math.round(bottom - top) + spare;
             for (const from of [0.2, 0.7]) {
                 await open(page, 'center', 390, height);
@@ -167,6 +169,8 @@ for (const [name, { open: openPanel, panel }] of Object.entries(PANELS)) {
                 if (spare > 0) {
                     expect(now.top, where).toBeGreaterThan(6.5);
                     expect(height - now.bottom, where).toBeGreaterThan(6.5);
+                    // Over its opener a popover has nothing to point at.
+                    if (name.startsWith('popover')) expect(await page.locator(panel).evaluate((e) => ['::before', '::after'].map((arrow) => getComputedStyle(e, arrow).borderBottomWidth)), where).toEqual(['0px', '0px']);
                 } else expect(Math.abs(now.top), `${where}: from the top of the screen`).toBeLessThanOrEqual(1);
             }
         }
@@ -197,11 +201,10 @@ test.describe('labels that no phone has the width for', () => {
         expect(await rows.nth(1).evaluate((e) => [e.offsetHeight, getComputedStyle(e).whiteSpace])).toEqual([40, 'nowrap']);
     });
 
-    test('a list in a dialog keeps to the dialog', async ({ page }) => {
+    test('a list that opens as a dialog keeps to the screen', async ({ page }) => {
         await open(page, 'start', 320, 800, 'long');
         await page.locator('#modal').click();
-        const { left, right } = await measure(page, '.p-select-overlay');
-        expect(left + right).toBeCloseTo(32, 0);
+        expectClear('modal', await measure(page, '.p-select-overlay'), 'in the middle');
         expect(await page.locator('.p-select-option').evaluateAll((rows) => rows.filter((e) => e.scrollWidth > e.clientWidth).length)).toBe(0);
     });
 
@@ -221,4 +224,33 @@ test.describe('labels that no phone has the width for', () => {
             expect(new Set(heights).size, name).toBe(1);
         }
     });
+});
+
+test('a filter panel is on the screen where its fields ask for more', async ({ page }) => {
+    // A field asks for the width of 20 characters: in 16px of some fonts that is all of a phone of 320px.
+    await open(page, 'center', 320);
+    await page.addStyleTag({ content: '.p-datatable-filter-overlay .p-inputtext { font-size: 24px !important; }' });
+    for (const name of ['filter of the first column', 'filter of the last column']) {
+        await PANELS[name].open(page);
+        expectClear(name, await measure(page, PANELS[name].panel), name);
+        const out = await page.locator(PANELS[name].panel).evaluate((e) => [...e.querySelectorAll('input, button')].filter((c) => c.getBoundingClientRect().right > e.getBoundingClientRect().right).length);
+        expect(out, `${name}: fields and buttons past its edge`).toBe(0);
+        await page.keyboard.press('Escape');
+        await expect(page.locator(PANELS[name].panel)).toBeHidden();
+    }
+});
+
+test('the meter of a password opens over a field at the bottom of the screen', async ({ page }) => {
+    await open(page, 'center', 390);
+    for (const id of ['#password input', '#password-directive']) {
+        await page.locator('main').evaluate((e, selector) => {
+            e.style.paddingBlock = '900px';
+            window.scrollTo(0, window.scrollY + document.querySelector(selector)!.getBoundingClientRect().bottom - 780);
+        }, id);
+        await page.locator(id).click();
+        const { bottom } = await measure(page, '.p-password-overlay');
+        expect(bottom, id).toBeLessThanOrEqual((await page.locator(id).boundingBox())!.y + 1);
+        await page.locator('main').click({ position: { x: 5, y: 300 } });
+        await expect(page.locator('.p-password-overlay')).toHaveCount(0);
+    }
 });

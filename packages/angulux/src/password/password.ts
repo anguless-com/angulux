@@ -190,6 +190,8 @@ export class PasswordDirective extends BaseEditableHolder {
             this.panel = this.renderer.createElement('div');
             this.renderer.addClass(this.panel, 'p-password-overlay');
             this.renderer.addClass(this.panel, 'p-component');
+            // It is placed beside the field. In the flow of the page it stood below everything on it.
+            this.renderer.setStyle(this.panel, 'position', 'absolute');
 
             this.content = this.renderer.createElement('div');
             this.renderer.addClass(this.content, 'p-password-content');
@@ -492,7 +494,7 @@ export const Password_VALUE_ACCESSOR: any = {
 
         <agl-overlay #overlay [hostAttrSelector]="$attrSelector" [(visible)]="overlayVisible" [options]="overlayOptions" [target]="'@parent'" [appendTo]="$appendTo()" [unstyled]="unstyled()" [pt]="ptm('pcOverlay')" [motionOptions]="motionOptions()">
             <ng-template #content>
-                <div [class]="cx('overlay')" [style]="sx('overlay')" (click)="onOverlayClick($event)" [aglBind]="ptm('overlay')" [attr.data-p]="overlayDataP">
+                <div [class]="cx('overlay')" (click)="onOverlayClick($event)" [aglBind]="ptm('overlay')" [attr.data-p]="overlayDataP">
                     <ng-container *ngTemplateOutlet="headerTemplate()"></ng-container>
                     <ng-container *ngIf="contentTemplate(); else defaultContent">
                         <ng-container *ngTemplateOutlet="contentTemplate()"></ng-container>

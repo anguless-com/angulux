@@ -331,6 +331,9 @@ export class Popover extends BaseComponent<PopoverPassThrough> {
         if (this.target && this.container) {
             absolutePosition(this.container, this.target, false);
 
+            // Moved over its target for want of room (absolutePosition takes the margin away then): its arrow would point at nothing.
+            if (this.container.style.marginTop === '0px') this.container.style.setProperty($dt('popover.gutter').name, '0px');
+
             const containerOffset = <any>getOffset(this.container);
             const targetOffset = <any>getOffset(this.target);
             // The arrow sits `inset` from the panel's left edge, which is the target's left edge

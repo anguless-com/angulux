@@ -1,3 +1,5 @@
+// On a phone a filter panel is no wider than the screen, less the 8px the placement in angulux-utils keeps free on both
+// sides. Its fields give way for that: a field asks for the width of 20 characters, which in 16px is all of a small phone.
 export const style = /*css*/ `
     .p-datatable {
         position: relative;
@@ -215,6 +217,15 @@ export const style = /*css*/ `
         display: flex;
         flex-direction: column;
         gap: dt('datatable.filter.overlay.popover.gap');
+    }
+
+    .p-datatable-filter-overlay {
+        max-width: calc(100vw - 1rem);
+    }
+
+    .p-datatable-filter-overlay :is(.p-inputtext, .p-inputnumber) {
+        min-width: 0;
+        max-width: 100%;
     }
 
     .p-datatable-filter-operator-dropdown {

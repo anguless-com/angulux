@@ -48,7 +48,7 @@ import { TieredMenuModule } from '@anguless/angulux/tieredmenu';
                 background: var(--p-surface-950);
             }
         }
-        main > :is(agl-select, agl-multiselect, agl-password, agl-datepicker) {
+        main > :is(agl-select, agl-multiselect, agl-password, agl-datepicker, input) {
             width: 7rem;
         }
         main > agl-table,
@@ -81,6 +81,7 @@ import { TieredMenuModule } from '@anguless/angulux/tieredmenu';
             <agl-datePicker id="date" ariaLabel="Due" appendTo="body" [(ngModel)]="due" />
             <agl-datePicker id="date-self" ariaLabel="Due, in place" appendTo="self" [(ngModel)]="due" />
             <agl-password id="password" ariaLabel="Password" [(ngModel)]="secret" />
+            <input id="password-directive" type="password" aglPassword aria-label="Password, a field of the page" [(ngModel)]="secret" />
             <agl-table id="table" [value]="plans">
                 <ng-template #header>
                     <tr>
