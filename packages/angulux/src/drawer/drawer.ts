@@ -321,8 +321,6 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
 
     documentEscapeListener: VoidListener;
 
-    animationEndListener: VoidListener;
-
     _componentStyle = inject(DrawerStyle);
 
     /** The id of the title element, which names the drawer. */
@@ -485,6 +483,11 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
         const activeDrawersLength = activeDrawers.length;
         const zIndex = activeDrawersLength == 1 ? String(parseInt((this.container as HTMLDivElement).style.zIndex) - 1) : String(parseInt((activeDrawers[activeDrawersLength - 1] as HTMLElement).style.zIndex) - 1);
 
+        // Opened again while the last mask fades out: that one goes, or the drawer would lose it a moment later.
+        if (this.mask) {
+            this.destroyModal();
+        }
+
         if (!this.mask) {
             this.mask = this.renderer.createElement('div');
 
@@ -519,10 +522,17 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
     }
 
     disableModality() {
-        if (this.mask) {
-            !this.$unstyled() && removeClass(this.mask, 'p-overlay-mask-enter-active');
-            !this.$unstyled() && addClass(this.mask, 'p-overlay-mask-leave-active');
-            this.animationEndListener = this.renderer.listen(this.mask, 'animationend', this.destroyModal.bind(this));
+        const mask = this.mask;
+
+        if (mask) {
+            !this.$unstyled() && removeClass(mask, 'p-overlay-mask-enter-active');
+            !this.$unstyled() && addClass(mask, 'p-overlay-mask-leave-active');
+            // The animations themselves are asked, not `animationend`: a mask with nothing to play never sends one, and a
+            // mask that stays takes every click of the page. Where a browser cannot say, there is nothing to wait for. One
+            // that never ends is not waited for either.
+            const playing = (mask.getAnimations?.() ?? []).filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity);
+
+            Promise.allSettled(playing.map((animation) => animation.finished)).then(() => this.mask === mask && this.destroyModal());
         }
     }
 
@@ -537,7 +547,6 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
             unblockBodyScroll();
         }
 
-        this.unbindAnimationEndListener();
         this.mask = null;
     }
 
@@ -645,19 +654,12 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
         this.unbindDocumentEscapeListener();
     }
 
-    unbindAnimationEndListener() {
-        if (this.animationEndListener && this.mask) {
-            this.animationEndListener();
-            this.animationEndListener = null;
-        }
-    }
-
     onDestroy() {
         this.initialized = false;
 
-        // A mask is still here while the drawer closes, and its animationend listener goes with
-        // the drawer: left behind, it covered the next page, transparent by then, and took every
-        // click (and kept the page from scrolling, with blockScroll).
+        // A mask is still here while the drawer closes: left behind, it covered the next page,
+        // transparent by then, and took every click (and kept the page from scrolling, with
+        // blockScroll).
         if (this.mask || (this.visible && this.modal)) {
             this.destroyModal();
         }
@@ -672,7 +674,6 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
 
         this.container = null;
         this.unbindGlobalListeners();
-        this.unbindAnimationEndListener();
     }
 
     get dataP() {
