@@ -4,7 +4,7 @@
  *
  * Adapted from the upstream postbuild script (MIT).
  *
- * Four jobs, none of them optional if the package is going to be published:
+ * Five jobs, none of them optional if the package is going to be published:
  *
  * 1. Copy `LICENSE`, `NOTICE` and `README.md`. LICENSE keeps PrimeTek's copyright notice,
  *    which MIT requires; NOTICE carries the attribution and the trademark disclaimer;
@@ -32,12 +32,16 @@
  *    is made). Without it every app that imports TableModule carries Button, Checkbox,
  *    RadioButton, Badge and the filter icons, 71 kB for a bare table.
  *
+ * 5. Take the indentation and the comments out of the stylesheets (`squeeze-css.mjs`): to a
+ *    minifier they are text in a string, so every app carried them.
+ *
  * Usage: PKG_DIR=packages/angulux INPUT_DIR=src/ OUTPUT_DIR=dist/ node tools/build/postbuild.mjs
  */
 
 import fs from 'fs-extra';
 import path from 'path';
 import { resolvePath } from './build-helper.mjs';
+import { squeezeStylesheets } from './squeeze-css.mjs';
 import { trimInjectors } from './trim-injector-imports.mjs';
 
 const { __root, __workspace, OUTPUT_PATH } = resolvePath(import.meta.url);
@@ -107,6 +111,26 @@ for (const [file, text] of trimmed.changed) fs.writeFileSync(path.join(fesm, fil
 for (const { module, removed } of trimmed.report) {
     console.log(`✓ postbuild: ${module}'s injector no longer imports ${removed.length} entries only its optional parts use, none of which provides anything or runs code: ${removed.join(', ')}`);
 }
+
+// ── Take the indentation and the comments out of the stylesheets ───────────────
+let sheets = 0;
+let bytes = 0;
+for (const file of fesmFiles.keys()) {
+    const target = path.join(fesm, file);
+    const text = fs.readFileSync(target, 'utf8');
+    const squeezed = squeezeStylesheets(text, file);
+    if (squeezed === text) continue;
+    fs.writeFileSync(target, squeezed);
+    sheets += 1;
+    bytes += text.length - squeezed.length;
+}
+/* The mark a stylesheet is found by is a comment. A compiler that no longer keeps it would make this
+   a step that does nothing, and says nothing. */
+if (sheets === 0) {
+    console.error('✗ postbuild: no stylesheet carries the css mark in the build output, so none was squeezed.');
+    process.exit(1);
+}
+console.log(`✓ postbuild: ${sheets} files carry their stylesheets without indentation and comments, ${bytes} bytes less`);
 
 // ── Resolve catalog:/workspace: in the artifact package.json ─────────────────
 /**
