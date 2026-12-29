@@ -530,7 +530,8 @@ export class Menu extends BaseComponent<MenuPassThrough> {
             this.bindDocumentResizeListener();
             this.bindScrollListener();
             absolutePosition(this.container!, this.target);
-            focus(this.listViewChild()?.nativeElement);
+            // Of a list taller than the screen the browser would show the middle.
+            focus(this.listViewChild()?.nativeElement, { preventScroll: true });
             this.onShow.emit({});
         }
     }
@@ -746,6 +747,8 @@ export class Menu extends BaseComponent<MenuPassThrough> {
         if (links.length > 0) {
             let order = index >= links.length ? links.length - 1 : index < 0 ? 0 : index;
             order > -1 && this.focusedOptionIndex.set(links[order].getAttribute('id'));
+            // Focus stays on the list, so the browser does not follow it to the item. (-1 is the list losing focus.)
+            index > -1 && links[order].scrollIntoView?.({ block: 'nearest' });
         }
     }
 

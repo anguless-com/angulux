@@ -5,6 +5,31 @@ import getWindowScrollLeft from './getWindowScrollLeft';
 import getWindowScrollTop from './getWindowScrollTop';
 import isTouchDevice from './isTouchDevice';
 
+/** The panels that scroll on their own, for want of a screen as tall as they are. */
+const SCROLLING = new WeakSet<HTMLElement>();
+
+/**
+ * A panel taller than the screen takes what the screen has, less 8px on both sides, and scrolls. Its end was
+ * out of reach: a scroll of the page moves the panel along or closes it. For the same reason a scroll that
+ * gets to its end stops there.
+ */
+function fitHeight(element: HTMLElement, viewport: number): void {
+    const { style, offsetHeight, clientHeight, scrollHeight } = element;
+    const scrolls = SCROLLING.has(element);
+    const tall = (scrolls ? scrollHeight + offsetHeight - clientHeight : offsetHeight) > viewport;
+
+    if (tall === scrolls) return;
+
+    SCROLLING[tall ? 'add' : 'delete'](element);
+    style.overflowY = tall ? 'auto' : '';
+    style.overscrollBehavior = tall ? 'contain' : '';
+    style.maxHeight = tall ? 'calc(100dvh - 16px)' : '';
+
+    // Its padding and border come on top of that where the page has no `box-sizing: border-box`.
+    const more = element.offsetHeight - (viewport - 16);
+    if (tall && more > 1) style.maxHeight = `calc(100dvh - ${16 + more}px)`;
+}
+
 /**
  * The size of a floating panel, where what it opens beside is, and the size of the screen.
  *
@@ -14,18 +39,20 @@ import isTouchDevice from './isTouchDevice';
  * the panel gives it moves back when the panel is out, and a panel closes on a scroll.
  */
 export function measurePanel(element: HTMLElement, target: HTMLElement) {
-    const { width, height } = element.offsetParent ? { width: element.offsetWidth, height: element.offsetHeight } : getHiddenElementDimensions(element);
     const { position } = element.style;
     const screen = document.documentElement.clientWidth;
 
     if (isTouchDevice() && window.innerWidth > screen) element.style.position = 'fixed';
 
     const box = target.getBoundingClientRect();
-    const measured = { width, height, box, under: box.top + target.offsetHeight, screen, viewport: getViewport().height, scrollTop: getWindowScrollTop(), scrollLeft: getWindowScrollLeft() };
+    const measured = { box, under: box.top + target.offsetHeight, screen, viewport: getViewport().height, scrollTop: getWindowScrollTop(), scrollLeft: getWindowScrollLeft() };
 
     element.style.position = position;
+    fitHeight(element, measured.viewport);
 
-    return measured;
+    const { width, height } = element.offsetParent ? { width: element.offsetWidth, height: element.offsetHeight } : getHiddenElementDimensions(element);
+
+    return { ...measured, width, height };
 }
 
 /**
@@ -44,7 +71,7 @@ export function keepOnScreen(left: number, { width, box, screen }: ReturnType<ty
 /**
  * Where the top edge of a panel goes on the screen: under what it opens beside, or over it where only that
  * has the room. Where neither has, it opens on the side with more of it and moves over its field as far as it
- * takes to be whole and 8px from the edge. A panel taller than the screen starts at the top of it.
+ * takes to be whole and 8px from the edge.
  *
  * Its margin counts as room it needs: that is where the arrow of a popover is.
  */

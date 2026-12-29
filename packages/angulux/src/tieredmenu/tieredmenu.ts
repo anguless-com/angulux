@@ -1,5 +1,6 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import {
+    afterNextRender,
     booleanAttribute,
     ChangeDetectionStrategy,
     Component,
@@ -1066,6 +1067,9 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
         }
 
         this.activeItemPath.set(activeItemPath);
+
+        // On a phone a submenu opens in the list, which is taller then.
+        if (this.popup && this.queryMatches()) afterNextRender(() => this.visible && this.alignOverlay(), { injector: this.injector });
     }
 
     /**
@@ -1119,7 +1123,7 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
             // Only a popup takes focus as it opens. An inline menu "enters" when it is created, and
             // focusing it then took focus, and the page's scroll, from wherever the reader was: on
             // load, or when a tab or route showed it (upstream).
-            focus(this.rootmenu?.sublistViewChild?.nativeElement);
+            focus(this.rootmenu?.sublistViewChild?.nativeElement, { preventScroll: true });
         }
     }
 
@@ -1137,6 +1141,10 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
         if (this.container && this.target) {
             if (this.relativeAlign) relativePosition(this.container!, this.target);
             else absolutePosition(this.container!, this.target);
+
+            // Submenus beside the list would be cut off by one that scrolls.
+            if (!this.queryMatches()) addStyle(this.container, { maxHeight: '', overflowY: '' });
+
             const targetWidth = getOuterWidth(this.target);
 
             if (targetWidth > getOuterWidth(this.container)) {
