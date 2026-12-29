@@ -31,18 +31,18 @@ function fitHeight(element: HTMLElement, viewport: number): void {
     if (tall === !!scrolls) return;
 
     const box = scrolls ?? drawnBox(element);
-    const fit = (less: number) => (box.style.maxHeight = tall ? `calc(100dvh - ${less}px)` : '');
+    const limit = (less: number) => (box.style.maxHeight = tall ? `calc(100dvh - ${less}px)` : '');
 
     if (tall) SCROLLING.set(element, box);
     else SCROLLING.delete(element);
 
     box.style.overflowY = tall ? 'auto' : '';
     box.style.overscrollBehavior = tall ? 'contain' : '';
-    fit(16);
+    limit(16);
 
     // Its padding and border come on top of that where the page has no `box-sizing: border-box`.
     const more = element.offsetHeight - (viewport - 16);
-    if (more > 1) fit(16 + more);
+    if (more > 1) limit(16 + more);
 }
 
 /**
