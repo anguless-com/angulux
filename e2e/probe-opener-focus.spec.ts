@@ -18,6 +18,7 @@ const CASES = [
     { name: 'Dialog without a mask', opener: '#modeless button', layer: '.p-dialog', close: '.p-dialog-close-button' },
     { name: 'Drawer', opener: '#drawer button', layer: '.p-drawer', close: '.p-drawer-close-button' },
     { name: 'Drawer without a mask', opener: '#side button', layer: '.p-drawer', close: '.p-drawer-close-button' },
+    { name: 'Drawer beside the page', opener: '#help button', layer: '.p-drawer', close: '.p-drawer-close-button' },
     { name: 'ConfirmDialog', opener: '#confirm button', layer: '.p-confirmdialog', close: '.p-confirmdialog-reject-button' },
     { name: 'Popover', opener: '#popover button', layer: '.p-popover' },
     { name: 'Menu', opener: '#menu button', layer: '.p-menu' },
@@ -68,4 +69,29 @@ test('a drawer without a mask takes focus where the application asks for it, and
     await openWithClick(page, '#side button', '.p-drawer');
 
     await expect(page.getByRole('complementary', { name: 'A drawer without a mask' }).getByRole('textbox', { name: 'Note' })).toBeFocused();
+});
+
+/** Presses the key this many times; the name of the control that has focus after each. */
+async function round(page: Page, key: string, times: number): Promise<string[]> {
+    const met: string[] = [];
+    for (let i = 0; i < times; i++) {
+        await page.keyboard.press(key);
+        met.push(await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent?.trim() ?? ''));
+    }
+    return met;
+}
+
+test('Tab goes on from a drawer beside the page to the page, and comes back', async ({ page }) => {
+    await openWithClick(page, '#help button', '.p-drawer');
+    await expect(page.getByLabel('Find in the help')).toBeFocused();
+
+    expect(await round(page, 'Tab', 1)).toEqual(['After']);
+    expect(await round(page, 'Shift+Tab', 3)).toEqual(['Find in the help', 'Close', 'Show Filter Menu']);
+    await expect(page.locator('.p-drawer')).toBeVisible();
+});
+
+test('Tab goes round a drawer without a mask that does not let it go', async ({ page }) => {
+    await openWithClick(page, '#side button', '.p-drawer');
+
+    expect(await round(page, 'Tab', 3)).toEqual(['Close', 'In the drawer without a mask', 'Note']);
 });
