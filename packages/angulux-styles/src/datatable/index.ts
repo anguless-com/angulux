@@ -223,7 +223,7 @@ export const style = /*css*/ `
         max-width: calc(100vw - 1rem);
     }
 
-    .p-datatable-filter-overlay :is(.p-inputtext, .p-inputnumber) {
+    :where(.p-datatable-filter-overlay) :is(.p-inputtext, .p-inputnumber) {
         min-width: 0;
         max-width: 100%;
     }
