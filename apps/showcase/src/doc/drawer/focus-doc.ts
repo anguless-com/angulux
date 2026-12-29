@@ -13,6 +13,7 @@ import { InputTextModule } from '@anguless/angulux/inputtext';
                 ariaLabel="Filters"
                 [modal]="false"
                 [focusOnShow]="true"
+                [focusTrap]="false"
                 initialFocus="#drawer-city"
                 [visible]="visible()"
                 (visibleChange)="visible.set($event)"

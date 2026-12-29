@@ -1868,3 +1868,31 @@ describe('Drawer: focus on open, as the application asks for it', () => {
         expect(document.activeElement?.id).toBe('df-opener');
     });
 });
+
+@Component({
+    imports: [Drawer],
+    template: `<agl-drawer header="Help" [visible]="true" [modal]="false" [focusTrap]="focusTrap()"><input aria-label="Find" /></agl-drawer>`
+})
+class HelpDrawerHost {
+    focusTrap = signal(true);
+}
+
+// Tab went round a drawer without a mask for good, and never reached the page it stands beside.
+describe('Drawer: Tab beside the page', () => {
+    it('is kept inside by the two edges of the focus trap, and focusTrap takes them away and puts them back', async () => {
+        TestBed.configureTestingModule({ imports: [HelpDrawerHost], providers: [provideZonelessChangeDetection()] });
+        const host = TestBed.createComponent(HelpDrawerHost);
+        const edges = () => host.nativeElement.querySelectorAll('[data-p-hidden-focusable="true"]').length;
+        await waitUntil(() => edges() === 2, host, 3000);
+
+        for (const [focusTrap, count] of [
+            [false, 0],
+            [true, 2]
+        ] as const) {
+            host.componentInstance.focusTrap.set(focusTrap);
+            await host.whenStable();
+            expect(edges()).withContext(`edges with focusTrap ${focusTrap}`).toBe(count);
+        }
+        host.destroy();
+    });
+});

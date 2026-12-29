@@ -69,6 +69,7 @@ const DRAWER_INSTANCE = new InjectionToken<Drawer>('DRAWER_INSTANCE');
                 [attr.aria-label]="ariaLabel"
                 [attr.aria-labelledby]="labelledBy"
                 aglFocusTrap
+                [aglFocusTrapDisabled]="!focusTrap"
                 [attr.data-p]="dataP"
                 [attr.data-p-open]="visible"
             >
@@ -191,6 +192,12 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
      * @group Props
      */
     @Input() initialFocus: string | undefined;
+    /**
+     * Whether Tab and Shift+Tab go round the controls of the drawer. Turn it off for a drawer without `modal` that is used
+     * beside the page: Tab then goes on to the page.
+     * @group Props
+     */
+    @Input({ transform: booleanAttribute }) focusTrap: boolean = true;
     /**
      * Whether to automatically manage layering.
      * @group Props
