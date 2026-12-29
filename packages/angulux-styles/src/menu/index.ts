@@ -1,3 +1,5 @@
+// The label takes a line of 1.25 and gives a quarter of it back in its margins: a row of one line is as tall as with a
+// line of 1, and one of two lines can be read.
 export const style = /*css*/ `
     .p-menu {
         background: dt('menu.background');
@@ -41,7 +43,8 @@ export const style = /*css*/ `
     }
 
     .p-menu-item-label {
-        line-height: 1;
+        line-height: 1.25;
+        margin-block: -0.125em;
     }
 
     .p-menu-item-icon {

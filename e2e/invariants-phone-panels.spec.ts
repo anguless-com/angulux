@@ -7,8 +7,9 @@ import { expect, test, type Page } from '@playwright/test';
  * so the calendar read as one that fits. Right to left it moved the page under the field it was placed by.
  *
  * It is whole from top to bottom too, where neither side of its opener has the room: on a page that was
- * scrolled its first lines were above the screen. One taller than the screen scrolls on its own, to its end. And a list with labels that no phone has the width for is
- * no wider than the screen: it was as wide as its longest label.
+ * scrolled its first lines were above the screen. One taller than the screen scrolls on its own, to its end.
+ * And a list with labels that no phone has the width for is no wider than the screen: it was as wide as its
+ * longest label. A calendar of two months has them one under the other: the second was off the screen.
  * The page is apps/verify/src/lux-phone.ts.
  */
 
@@ -48,9 +49,9 @@ const PLACED_BY: Record<string, string> = {
     'filter of the last column': '#table th:last-child .p-datatable-column-filter-button'
 };
 
-async function open(page: Page, at: string, width: number, height = 800, labels = '', items = ''): Promise<void> {
+async function open(page: Page, at: string, width: number, height = 800, labels = '', items = '', months = 1): Promise<void> {
     await page.setViewportSize({ width, height });
-    await page.goto(`/lux-phone?at=${at}&labels=${labels}&items=${items}`);
+    await page.goto(`/lux-phone?at=${at}&labels=${labels}&items=${items}&months=${months}`);
     await expect(page.locator('#table tbody tr')).toHaveCount(3);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'the page itself').toBe(0);
 }
@@ -211,6 +212,29 @@ test.describe('labels that no phone has the width for', () => {
         });
     }
 
+    for (const name of ['menu', 'tiered menu']) {
+        test(`${name}: a label on two lines can be read, and a row of one line is as tall as its words ask for`, async ({ page }) => {
+            await open(page, 'start', 320, 800, 'long');
+            await PANELS[name].open(page);
+            await measure(page, PANELS[name].panel);
+            const labels = await page.locator(`${PANELS[name].panel} [class$="item-label"]:visible`).evaluateAll((all) =>
+                all.map((e) => {
+                    const range = document.createRange();
+                    range.selectNodeContents(e);
+                    const lines = [...new Set([...range.getClientRects()].map((r) => Math.round(r.top)))];
+                    const { fontSize, marginTop, marginBottom } = getComputedStyle(e);
+                    // Between two lines, and what the label asks of its row, in its own type size.
+                    return { lines: lines.length, step: (lines[1] - lines[0]) / parseFloat(fontSize), row: ((e as HTMLElement).offsetHeight + parseFloat(marginTop) + parseFloat(marginBottom)) / parseFloat(fontSize) };
+                })
+            );
+            const [short, long] = [labels.filter((e) => e.lines === 1), labels.filter((e) => e.lines > 1)];
+            expect(long).toHaveLength(1);
+            expect(long[0].step).toBeGreaterThanOrEqual(1.18);
+            for (const { row } of short) expect(Math.abs(row - 1)).toBeLessThan(0.07);
+            expect(short.length).toBeGreaterThan(0);
+        });
+    }
+
     test('a row of a list that scrolls virtually keeps its one line', async ({ page }) => {
         await open(page, 'start', 320, 800, 'long');
         await page.locator('#virtual').click();
@@ -240,6 +264,88 @@ test.describe('labels that no phone has the width for', () => {
             await measure(page, PANELS[name].panel);
             const heights = await page.locator(`${PANELS[name].panel} li:visible`).evaluateAll((rows) => rows.map((e) => (e as HTMLElement).offsetHeight));
             expect(new Set(heights).size, name).toBe(1);
+        }
+    });
+});
+
+test.describe('a calendar of two months', () => {
+    const PANEL = '.p-datepicker-panel:not(.p-datepicker-panel-inline)';
+    /** The months shown, and the arrows that can be pressed with the month each is in. */
+    const months = (page: Page, panel: string) =>
+        page.locator(panel).evaluate((e) => {
+            const shown = [...e.querySelectorAll<HTMLElement>('.p-datepicker-calendar')].filter((month) => month.offsetParent);
+            const arrows = (name: string) => shown.flatMap((month, i) => ([...month.querySelectorAll(`button.p-datepicker-${name}-button`)].some((b) => getComputedStyle(b).visibility === 'visible') ? [i] : []));
+            const [one, two] = shown.map((month) => month.getBoundingClientRect());
+            return { count: shown.length, stacked: !!two && two.top >= one.bottom && Math.abs(two.left - one.left) < 1, beside: !!two && two.left >= one.right - 1, previous: arrows('prev'), next: arrows('next') };
+        });
+
+    for (const [name, field] of Object.entries({ calendar: '#date input', 'calendar, in place': '#date-self input' })) {
+        test(`${name}: one month under the other on a phone, both arrows over the first`, async ({ page }) => {
+            for (const width of [320, 390]) {
+                for (const at of ['start', 'end']) {
+                    await open(page, at, width, 800, '', '', 2);
+                    await page.locator(field).click();
+                    expectClear(name, await measure(page, PANEL), `${at} of ${width}px`);
+                    expect(await months(page, PANEL), `${at} of ${width}px`).toEqual({ count: 2, stacked: true, beside: false, previous: [0], next: [0] });
+                }
+            }
+        });
+
+        test(`${name}: scrolls to its last day on a low screen`, async ({ page }) => {
+            await open(page, 'center', 390, 560, '', '', 2);
+            await page.locator(field).click();
+            await expectScrolls(page, PANEL);
+        });
+    }
+
+    test('the arrows move both months, and keep focus', async ({ page }) => {
+        await open(page, 'start', 390, 800, '', '', 2);
+        await page.locator('#date input').click();
+        await measure(page, PANEL);
+        const names = () => page.locator(`${PANEL} table[role="grid"]`).evaluateAll((grids) => grids.map((e) => e.getAttribute('aria-label')));
+        expect(await names()).toEqual(['December 2026', 'January 2027']);
+        const [previous, next] = ['Previous Month', 'Next Month'].map((label) => page.locator(PANEL).getByRole('button', { name: label }).locator('visible=true'));
+        await next.click();
+        await expect.poll(names).toEqual(['January 2027', 'February 2027']);
+        await next.press('Enter');
+        await expect.poll(names).toEqual(['February 2027', 'March 2027']);
+        await expect(next).toBeFocused();
+        await previous.press('Enter');
+        await expect.poll(names).toEqual(['January 2027', 'February 2027']);
+        await expect(previous).toBeFocused();
+    });
+
+    test('one on the page needs no scrolling sideways', async ({ page }) => {
+        await open(page, 'start', 390, 800, '', 'page', 2);
+        const panel = '#date-page .p-datepicker-panel';
+        expect(await page.locator(panel).evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+        expect(await months(page, panel)).toEqual({ count: 2, stacked: true, beside: false, previous: [0], next: [0] });
+    });
+
+    test('one in a narrow box of a wide screen scrolls in that box, and leaves the page alone', async ({ page }) => {
+        // The day chosen, the 29th of December, is in the first week of January too, past the edge of the box.
+        await page.setViewportSize({ width: 1000, height: 800 });
+        await page.goto('/lux-phone?at=end&items=page&months=2');
+        await page.addStyleTag({ content: '#date-page { width: 350px !important; }' });
+        const panel = page.locator('#date-page .p-datepicker-panel');
+        await expect(panel.locator('td .p-hidden-accessible')).toHaveCount(2);
+        expect(await panel.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeGreaterThan(200);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    });
+
+    test('an application that asks for one month on a phone gets one, with both arrows', async ({ page }) => {
+        await open(page, 'start', 320, 800, '', '', 2);
+        await page.locator('#date-fewer input').click();
+        expectClear('calendar', await measure(page, PANEL), 'start');
+        expect(await months(page, PANEL)).toEqual({ count: 1, stacked: false, beside: false, previous: [0], next: [0] });
+    });
+
+    test('on a wide screen they stand side by side, as they did', async ({ page }) => {
+        for (const field of ['#date input', '#date-self input', '#date-fewer input']) {
+            await open(page, 'start', 1000, 800, '', '', 2);
+            await page.locator(field).click();
+            await measure(page, PANEL);
+            expect(await months(page, PANEL), field).toEqual({ count: 2, stacked: false, beside: true, previous: [0], next: [1] });
         }
     });
 });
