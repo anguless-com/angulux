@@ -17,6 +17,7 @@ const CASES = [
     { name: 'Dialog, from a plain button', opener: '#dialog-plain', layer: '.p-dialog', close: '.p-dialog-close-button' },
     { name: 'Dialog without a mask', opener: '#modeless button', layer: '.p-dialog', close: '.p-dialog-close-button' },
     { name: 'Drawer', opener: '#drawer button', layer: '.p-drawer', close: '.p-drawer-close-button' },
+    { name: 'Drawer without a mask', opener: '#side button', layer: '.p-drawer', close: '.p-drawer-close-button' },
     { name: 'ConfirmDialog', opener: '#confirm button', layer: '.p-confirmdialog', close: '.p-confirmdialog-reject-button' },
     { name: 'Popover', opener: '#popover button', layer: '.p-popover' },
     { name: 'Menu', opener: '#menu button', layer: '.p-menu' },
@@ -62,3 +63,9 @@ for (const { name, opener, layer, close } of CASES) {
         expect(errors).toEqual([]);
     });
 }
+
+test('a drawer without a mask takes focus where the application asks for it, and is read by the name it was given', async ({ page }) => {
+    await openWithClick(page, '#side button', '.p-drawer');
+
+    await expect(page.getByRole('complementary', { name: 'A drawer without a mask' }).getByRole('textbox', { name: 'Note' })).toBeFocused();
+});

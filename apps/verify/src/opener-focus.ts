@@ -26,6 +26,7 @@ import { TieredMenuModule } from '@anguless/angulux/tieredmenu';
             <agl-button id="dialog" label="Dialog" (onClick)="dialog.set(true)" />
             <agl-button id="modeless" label="Dialog without a mask" (onClick)="modeless.set(true)" />
             <agl-button id="drawer" label="Drawer" (onClick)="drawer.set(true)" />
+            <agl-button id="side" label="Drawer without a mask" (onClick)="side.set(true)" />
             <agl-button id="confirm" label="Confirm" (onClick)="ask()" />
             <agl-button id="popover" label="Popover" (onClick)="pop.toggle($event)" />
             <agl-button id="menu" label="Menu" (onClick)="list.toggle($event)" />
@@ -48,6 +49,10 @@ import { TieredMenuModule } from '@anguless/angulux/tieredmenu';
         <agl-dialog header="A dialog" [modal]="true" [(visible)]="dialog"><input aria-label="In the dialog" /></agl-dialog>
         <agl-dialog header="No mask" [modal]="false" position="bottomright" [(visible)]="modeless"><input aria-label="In the dialog without a mask" /></agl-dialog>
         <agl-drawer header="A drawer" [(visible)]="drawer"><input aria-label="In the drawer" /></agl-drawer>
+        <agl-drawer ariaLabel="A drawer without a mask" [modal]="false" [focusOnShow]="true" initialFocus="#note" position="right" [(visible)]="side">
+            <input aria-label="In the drawer without a mask" />
+            <input id="note" aria-label="Note" />
+        </agl-drawer>
         <agl-confirmDialog />
         <agl-popover #pop><input aria-label="In the popover" /></agl-popover>
         <agl-menu #list [model]="items" [popup]="true" appendTo="body" />
@@ -60,6 +65,7 @@ export class OpenerFocus {
     protected readonly dialog = signal(false);
     protected readonly modeless = signal(false);
     protected readonly drawer = signal(false);
+    protected readonly side = signal(false);
     protected readonly items: MenuItem[] = [{ label: 'Copy' }, { label: 'Move' }];
     protected readonly people = [{ name: 'Ada' }, { name: 'Grace' }];
 

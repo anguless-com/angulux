@@ -32,6 +32,11 @@ import { DrawerPassThrough } from '@anguless/angulux/types/drawer';
 import { ZIndexUtils } from '@anguless/angulux/utils';
 import { DrawerStyle } from './style/drawerstyle';
 
+/** `booleanAttribute`, except that an input that is not set stays `undefined`. */
+function optionalBoolean(value: unknown): boolean | undefined {
+    return value == null ? undefined : booleanAttribute(value);
+}
+
 const DRAWER_INSTANCE = new InjectionToken<Drawer>('DRAWER_INSTANCE');
 
 /**
@@ -61,6 +66,7 @@ const DRAWER_INSTANCE = new InjectionToken<Drawer>('DRAWER_INSTANCE');
                 [style]="style"
                 [attr.role]="modal ? 'dialog' : 'complementary'"
                 [attr.aria-modal]="modal || null"
+                [attr.aria-label]="ariaLabel"
                 [attr.aria-labelledby]="labelledBy"
                 aglFocusTrap
                 [attr.data-p]="dataP"
@@ -158,6 +164,33 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
      * @group Props
      */
     @Input() ariaCloseLabel: string | undefined;
+    /**
+     * Name of the drawer for a screen reader, instead of its header. For a drawer without header text, a `#headless` one
+     * among them, or one whose header is more than a name.
+     * @group Props
+     */
+    @Input() ariaLabel: string | undefined;
+    /**
+     * One or more ids of elements whose text names the drawer. Wins over `ariaLabel` and over the header.
+     * @group Props
+     */
+    @Input() ariaLabelledBy: string | undefined;
+    /**
+     * Whether focus moves into the drawer once it has entered: to the `initialFocus` target, else an element marked
+     * `autofocus`, else the first control outside the header, else the first control, else the drawer itself. Focus the
+     * application has already moved inside stays where it is. Unset, it follows `modal`: a drawer without a mask leaves
+     * focus on the page.
+     * @defaultValue undefined
+     * @group Props
+     */
+    @Input({ transform: optionalBoolean }) focusOnShow: boolean | undefined;
+    /**
+     * Names the element that receives focus when the drawer opens: a CSS selector matched inside the drawer. A selector
+     * that matches nothing, or an element that cannot take focus, falls back to the usual order. Applies when focus moves
+     * into the drawer, see `focusOnShow`.
+     * @group Props
+     */
+    @Input() initialFocus: string | undefined;
     /**
      * Whether to automatically manage layering.
      * @group Props
@@ -296,11 +329,15 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
     protected readonly titleId: string = uuid('pn_id_');
 
     /**
-     * The drawer is named by its header text, or by its header template. A name the app already gives through `pt` stays in
-     * charge: `aria-labelledby` would otherwise win over its `aria-label`.
+     * The drawer is named by the element the app points at, else by its header text, else by its header template. A name
+     * the app gives as text, through `ariaLabel` or `pt`, stays in charge of the header: `aria-labelledby` would otherwise
+     * win over its `aria-label`.
      */
     protected get labelledBy(): string | null {
-        if ((!this.header && !this.headerTemplate()) || this.headlessTemplate()) {
+        if (this.ariaLabelledBy) {
+            return this.ariaLabelledBy;
+        }
+        if (this.ariaLabel || (!this.header && !this.headerTemplate()) || this.headlessTemplate()) {
             return null;
         }
         const root = this.ptm('root') as Record<string, unknown> | undefined;
@@ -376,23 +413,35 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
     }
 
     /**
-     * Moves focus into a modal drawer once it has entered: the element marked `autofocus`, else
-     * the first control outside the header, else the first control, else the drawer itself.
+     * Moves focus into the drawer once it has entered: the element the app named (`initialFocus`), else the one marked
+     * `autofocus`, else the first control outside the header, else the first control, else the drawer itself. One that
+     * cannot take focus is passed over: focus would stay on the opener, behind the mask.
      * Focus the app has already moved inside (from `onShow`) is left where it is.
      */
     private focusIn(): void {
         const container = this.container;
-        if (!container || container.contains(this.document.activeElement)) {
+        // In a shadow root the document only sees the host of the root as the active element.
+        const isInside = () => !!container?.contains((container.getRootNode() as Document | ShadowRoot).activeElement);
+        if (!container || isInside()) {
             return;
+        }
+        let named: HTMLElement | null = null;
+        try {
+            named = this.initialFocus ? container.querySelector<HTMLElement>(this.initialFocus) : null;
+        } catch {
+            // Not a selector: the usual order.
         }
         // The library's own helper: the one in angulux-utils counted a control inside a hidden
         // wrapper, and the focus given to it stayed on the opener, outside the drawer.
         const controls = ɵgetFocusableElements(container, ':not(.p-hidden-focusable)');
-        const target = container.querySelector<HTMLElement>('[autofocus]') ?? controls.find((el) => !el.closest('.p-drawer-header')) ?? controls[0];
-        if (!target) {
-            container.tabIndex = -1;
+        for (const target of [named, container.querySelector<HTMLElement>('[autofocus]'), controls.find((el) => !el.closest('.p-drawer-header')), controls[0]]) {
+            target?.focus();
+            if (isInside()) {
+                return;
+            }
         }
-        (target ?? container).focus();
+        container.tabIndex = -1;
+        container.focus();
     }
 
     show() {
@@ -537,7 +586,7 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
 
     onAfterEnter() {
         this.releasePresses?.();
-        if (this.modal) {
+        if (this.focusOnShow ?? this.modal) {
             this.focusIn();
         }
     }

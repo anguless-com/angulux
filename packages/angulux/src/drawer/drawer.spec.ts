@@ -1706,3 +1706,120 @@ describe('Drawer: named by its header template', () => {
         host.destroy();
     });
 });
+
+@Component({
+    imports: [Drawer],
+    template: `
+        <agl-drawer [visible]="true" ariaLabel="Shopping cart">
+            <ng-template #header><h2>Cart</h2><button type="button">Clear</button></ng-template>
+        </agl-drawer>
+        <agl-drawer [visible]="true" ariaLabel="Site menu">
+            <ng-template #headless><a href="#home">Home</a></ng-template>
+        </agl-drawer>
+        <agl-drawer [visible]="true" header="Filters" ariaLabel="Not this one" ariaLabelledBy="dn-title dn-count">
+            <h3 id="dn-title">Active filters</h3>
+            <span id="dn-count">3</span>
+        </agl-drawer>
+        <agl-drawer [visible]="true" header="Settings" [pt]="{ root: { 'aria-label': 'Named through pt' } }" />
+        <agl-drawer [visible]="true" [modal]="false" ariaLabel="Details" />
+    `
+})
+class NamedDrawersHost {}
+
+// A headless drawer, one without a header and one whose header holds more than a name had no input for it (#259).
+describe('Drawer: named by the application', () => {
+    it('takes ariaLabel or ariaLabelledBy instead of its header, and leaves a name given through pt alone', async () => {
+        TestBed.configureTestingModule({ imports: [NamedDrawersHost], providers: [provideZonelessChangeDetection()] });
+        const host = TestBed.createComponent(NamedDrawersHost);
+        await waitUntil(() => host.nativeElement.querySelectorAll('[data-p-open]').length === 5, host, 3000);
+        const drawers = Array.from<HTMLElement>(host.nativeElement.querySelectorAll('[data-p-open]'));
+
+        expect(drawers.map((el) => el.getAttribute('aria-label'))).toEqual(['Shopping cart', 'Site menu', 'Not this one', 'Named through pt', 'Details']);
+        expect(drawers.map((el) => labelledByText(el))).toEqual(['', '', 'Active filters 3', '', '']);
+        host.destroy();
+    });
+});
+
+@Component({
+    imports: [Drawer],
+    template: `
+        <agl-drawer header="Edit" [visible]="visible()" (visibleChange)="visible.set($event)" [modal]="modal()" [focusOnShow]="focusOnShow()" [initialFocus]="initialFocus()">
+            <input id="df-first" aria-label="First" />
+            <div id="df-group"><input id="df-second" aria-label="Second" /></div>
+        </agl-drawer>
+    `
+})
+class FocusDrawerHost {
+    visible = signal(false);
+    modal = signal(true);
+    focusOnShow = signal<boolean | undefined>(undefined);
+    initialFocus = signal<string | undefined>(undefined);
+}
+
+describe('Drawer: focus on open, as the application asks for it', () => {
+    let host: ComponentFixture<FocusDrawerHost>;
+    let opener: HTMLButtonElement;
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({ imports: [FocusDrawerHost], providers: [provideZonelessChangeDetection()] });
+        host = TestBed.createComponent(FocusDrawerHost);
+        opener = document.createElement('button');
+        opener.id = 'df-opener';
+        document.body.appendChild(opener);
+        opener.focus();
+    });
+
+    afterEach(() => {
+        host.destroy();
+        opener.remove();
+    });
+
+    /** Opens the drawer with these inputs; the id of what has focus once it has entered. */
+    async function focusedAfter(inputs: { modal?: boolean; focusOnShow?: boolean; initialFocus?: string }): Promise<string | undefined> {
+        const { modal = true, focusOnShow, initialFocus } = inputs;
+        host.componentInstance.modal.set(modal);
+        host.componentInstance.focusOnShow.set(focusOnShow);
+        host.componentInstance.initialFocus.set(initialFocus);
+        const drawer = host.debugElement.query(By.directive(Drawer)).componentInstance as Drawer;
+        let entered = false;
+        const onAfterEnter = drawer.onAfterEnter.bind(drawer);
+        spyOn(drawer, 'onAfterEnter').and.callFake(() => {
+            onAfterEnter();
+            entered = true;
+        });
+        await host.whenStable();
+        host.componentInstance.visible.set(true);
+        await waitUntil(() => entered, host, 3000);
+        return document.activeElement?.id;
+    }
+
+    it('goes to the element that initialFocus names', async () => {
+        expect(await focusedAfter({ initialFocus: '#df-second' })).toBe('df-second');
+    });
+
+    for (const [what, initialFocus] of [
+        ['matches nothing', '#df-none'],
+        ['is not a selector', '[['],
+        ['names an element that cannot take focus', '#df-group']
+    ]) {
+        it(`goes to the first control when initialFocus ${what}`, async () => {
+            expect(await focusedAfter({ initialFocus })).toBe('df-first');
+        });
+    }
+
+    it('stays on the opener of a modal drawer with focusOnShow off', async () => {
+        expect(await focusedAfter({ focusOnShow: false, initialFocus: '#df-second' })).toBe('df-opener');
+    });
+
+    it('stays on the page beside a drawer without a mask, unless focusOnShow asks for it', async () => {
+        expect(await focusedAfter({ modal: false, initialFocus: '#df-second' })).toBe('df-opener');
+    });
+
+    it('moves into a drawer without a mask with focusOnShow, and goes back to the opener when it closes', async () => {
+        expect(await focusedAfter({ modal: false, focusOnShow: true })).toBe('df-first');
+
+        host.componentInstance.visible.set(false);
+        await waitUntil(() => !document.querySelector('[data-p-open]'), host, 3000);
+        expect(document.activeElement?.id).toBe('df-opener');
+    });
+});

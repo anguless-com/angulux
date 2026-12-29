@@ -1,7 +1,7 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "cc0ed5f53180891da15dc20e9e98cff0f6c7ce05f0a9bc014ed2535a0c90c158",
+        "sourceHash": "21eeb283e72b4a07aeb7e16e29ce3f280771f07ed82e5991182a0fd5b2cf983c",
         "closureCount": 65
     },
     "modules": [
@@ -4390,6 +4390,50 @@
                             "field": "ariaCloseLabel",
                             "type": "string | undefined",
                             "description": "Aria label of the close icon.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabel",
+                            "field": "ariaLabel",
+                            "type": "string | undefined",
+                            "description": "Name of the drawer for a screen reader, instead of its header. For a drawer without header text, a `#headless` one\namong them, or one whose header is more than a name.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabelledBy",
+                            "field": "ariaLabelledBy",
+                            "type": "string | undefined",
+                            "description": "One or more ids of elements whose text names the drawer. Wins over `ariaLabel` and over the header.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "focusOnShow",
+                            "field": "focusOnShow",
+                            "type": "boolean | undefined",
+                            "description": "Whether focus moves into the drawer once it has entered: to the `initialFocus` target, else an element marked\n`autofocus`, else the first control outside the header, else the first control, else the drawer itself. Focus the\napplication has already moved inside stays where it is. Unset, it follows `modal`: a drawer without a mask leaves\nfocus on the page.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "initialFocus",
+                            "field": "initialFocus",
+                            "type": "string | undefined",
+                            "description": "Names the element that receives focus when the drawer opens: a CSS selector matched inside the drawer. A selector\nthat matches nothing, or an element that cannot take focus, falls back to the usual order. Applies when focus moves\ninto the drawer, see `focusOnShow`.",
                             "group": "Props",
                             "default": null,
                             "defaultDeclared": false,
