@@ -659,8 +659,15 @@ describe('Drawer', () => {
         let host: ComponentFixture<TestDrawerBasicComponent>;
         const masks = () => document.querySelectorAll('body > .p-drawer-mask').length;
         const scrollBlocked = () => document.body.classList.contains('p-overflow-hidden');
+        const leaving = () => document.querySelectorAll('body > .p-drawer-mask.p-overlay-mask-leave-active').length;
+        /** The fade of the mask, which a preset gives: these tests have none. */
+        const fade = document.createElement('style');
+        fade.textContent = 'body > .p-overlay-mask-leave-active { animation: drawer-spec-fade 300ms forwards; } @keyframes drawer-spec-fade { to { opacity: 0; } }';
+
+        afterEach(() => fade.remove());
 
         beforeEach(async () => {
+            document.head.append(fade);
             host = TestBed.createComponent(TestDrawerBasicComponent);
             host.componentInstance.blockScroll = true;
             host.componentInstance.visible = true;
@@ -681,11 +688,49 @@ describe('Drawer', () => {
         it('takes its mask away when destroyed while the mask fades out', async () => {
             host.componentInstance.visible = false;
             host.changeDetectorRef.markForCheck();
-            await waitUntil(() => !!document.querySelector('body > .p-drawer-mask.p-overlay-mask-leave-active'), host, 3000);
+            await waitUntil(() => leaving() === 1, host, 3000);
             host.destroy();
 
             expect(masks()).withContext('masks left on the page').toBe(0);
             expect(scrollBlocked()).withContext('page scroll still blocked').toBe(false);
+        });
+
+        it('takes its mask away once it has faded out', async () => {
+            host.componentInstance.visible = false;
+            host.changeDetectorRef.markForCheck();
+            await waitUntil(() => leaving() === 1, host, 3000);
+            await waitUntil(() => masks() === 0, host, 3000);
+
+            expect(scrollBlocked()).withContext('page scroll still blocked').toBe(false);
+            host.destroy();
+        });
+
+        // The mask waited for an `animationend` that a mask with nothing to play never sends.
+        it('takes its mask away when the mask has no animation', async () => {
+            fade.remove();
+            host.componentInstance.visible = false;
+            host.changeDetectorRef.markForCheck();
+            await waitUntil(() => masks() === 0, host, 3000);
+
+            expect(scrollBlocked()).withContext('page scroll still blocked').toBe(false);
+            host.destroy();
+        });
+
+        it('has a mask of its own when it opens again while the last one fades out', async () => {
+            host.componentInstance.visible = false;
+            host.changeDetectorRef.markForCheck();
+            await waitUntil(() => leaving() === 1, host, 3000);
+            const faded = Promise.allSettled(document.querySelector('body > .p-drawer-mask')!.getAnimations().map((animation) => animation.finished));
+            host.componentInstance.visible = true;
+            host.changeDetectorRef.markForCheck();
+            await waitUntil(() => masks() === 1 && leaving() === 0, host, 3000);
+            // The moment the last mask was to be taken away.
+            await faded;
+            await host.whenStable();
+
+            expect(masks()).withContext('masks of the open drawer').toBe(1);
+            expect(scrollBlocked()).withContext('page scroll blocked').toBe(true);
+            host.destroy();
         });
     });
 
