@@ -1139,11 +1139,11 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
 
     alignOverlay() {
         if (this.container && this.target) {
+            // Submenus beside the list would be cut off by one that scrolls.
+            if (!this.queryMatches()) this.container.style.overflowY = 'visible';
+
             if (this.relativeAlign) relativePosition(this.container!, this.target);
             else absolutePosition(this.container!, this.target);
-
-            // Submenus beside the list would be cut off by one that scrolls.
-            if (!this.queryMatches()) addStyle(this.container, { maxHeight: '', overflowY: '' });
 
             const targetWidth = getOuterWidth(this.target);
 

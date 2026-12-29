@@ -5,29 +5,44 @@ import getWindowScrollLeft from './getWindowScrollLeft';
 import getWindowScrollTop from './getWindowScrollTop';
 import isTouchDevice from './isTouchDevice';
 
-/** The panels that scroll on their own, for want of a screen as tall as they are. */
-const SCROLLING = new WeakSet<HTMLElement>();
+/** The panels that scroll on their own, for want of a screen as tall as they are, by the element that is placed. */
+const SCROLLING = new WeakMap<HTMLElement, HTMLElement>();
+
+/** The box that is drawn as the panel: what is placed can be a box around it, which would cut off its border and shadow. */
+function drawnBox(element: HTMLElement): HTMLElement {
+    const { backgroundColor, borderTopWidth } = getComputedStyle(element);
+    const plain = /^transparent$|^rgba.*, 0\)$|\/ 0\)$/.test(backgroundColor) && !parseFloat(borderTopWidth);
+
+    return plain && element.childElementCount === 1 ? drawnBox(element.firstElementChild as HTMLElement) : element;
+}
 
 /**
  * A panel taller than the screen takes what the screen has, less 8px on both sides, and scrolls. Its end was
  * out of reach: a scroll of the page moves the panel along or closes it. For the same reason a scroll that
- * gets to its end stops there.
+ * gets to its end stops there. One that says it shows what is outside of it (`overflow-y: visible`) is left alone.
  */
 function fitHeight(element: HTMLElement, viewport: number): void {
-    const { style, offsetHeight, clientHeight, scrollHeight } = element;
-    const scrolls = SCROLLING.has(element);
-    const tall = (scrolls ? scrollHeight + offsetHeight - clientHeight : offsetHeight) > viewport;
+    if (element.style.overflowY === 'visible') return;
 
-    if (tall === scrolls) return;
+    const scrolls = SCROLLING.get(element);
+    const hidden = scrolls ? scrolls.scrollHeight - scrolls.clientHeight : 0;
+    const tall = element.offsetHeight + hidden > viewport;
 
-    SCROLLING[tall ? 'add' : 'delete'](element);
-    style.overflowY = tall ? 'auto' : '';
-    style.overscrollBehavior = tall ? 'contain' : '';
-    style.maxHeight = tall ? 'calc(100dvh - 16px)' : '';
+    if (tall === !!scrolls) return;
+
+    const box = scrolls ?? drawnBox(element);
+    const fit = (less: number) => (box.style.maxHeight = tall ? `calc(100dvh - ${less}px)` : '');
+
+    if (tall) SCROLLING.set(element, box);
+    else SCROLLING.delete(element);
+
+    box.style.overflowY = tall ? 'auto' : '';
+    box.style.overscrollBehavior = tall ? 'contain' : '';
+    fit(16);
 
     // Its padding and border come on top of that where the page has no `box-sizing: border-box`.
     const more = element.offsetHeight - (viewport - 16);
-    if (tall && more > 1) style.maxHeight = `calc(100dvh - ${16 + more}px)`;
+    if (more > 1) fit(16 + more);
 }
 
 /**

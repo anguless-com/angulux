@@ -80,13 +80,12 @@ async function measure(page: Page, panel: string): Promise<{ left: number; right
 /** A panel taller than the screen: 8px from the top and the bottom of it, and its last line comes into view while it stays open. */
 async function expectScrolls(page: Page, panel: string, where = ''): Promise<void> {
     await measure(page, panel);
-    // The box that scrolls is the panel, or for a list the box it is placed in.
-    const seen = await page.locator(panel).evaluate(async (e) => {
-        const box = e.closest<HTMLElement>('.p-overlay') ?? (e as HTMLElement);
+    // What scrolls is the panel, not a box around it: that would cut off its border and shadow.
+    const seen = await page.locator(panel).evaluate(async (box) => {
         const { top, bottom } = box.getBoundingClientRect();
         box.scrollTop = box.scrollHeight;
         for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
-        const last = [...e.querySelectorAll<HTMLElement>('li, button, p, input, td')].filter((c) => c.offsetParent && c.offsetHeight).pop()!.getBoundingClientRect();
+        const last = [...box.querySelectorAll<HTMLElement>('li, button, p, input, td')].filter((c) => c.offsetParent && c.offsetHeight).pop()!.getBoundingClientRect();
         return { top, under: innerHeight - bottom, end: box.getBoundingClientRect().bottom - last.bottom, chained: getComputedStyle(box).overscrollBehaviorY };
     });
     expect(Math.abs(seen.top - 8), `${where}: from the top of the screen`).toBeLessThanOrEqual(1);
@@ -333,8 +332,13 @@ test.describe('more than the screen has the height for', () => {
     test('a scroll that gets to the end of a menu does not go on to the page', async ({ page, browserName }) => {
         test.skip(browserName === 'webkit', 'Playwright has no wheel for WebKit on a phone');
         await open(page, 'center', 390, 700, '', 'many');
-        // The page scrolls in a box of its own, as in many applications: a scroll of that closes a menu.
-        await page.locator('main').evaluate((e) => Object.assign(e.style, { height: '100vh', boxSizing: 'border-box', overflow: 'auto', paddingBottom: '900px' }));
+        // What scrolls is a box in the page, as in many applications, and a scroll of that closes a menu.
+        const more = await page.locator('main').evaluate((e) => {
+            document.body.style.overflow = 'hidden';
+            Object.assign(e.style, { height: '100vh', boxSizing: 'border-box', overflow: 'auto' });
+            return e.scrollHeight - e.clientHeight;
+        });
+        expect(more, 'the box can be scrolled').toBeGreaterThan(50);
         await PANELS.menu.open(page);
         await measure(page, '.p-menu-overlay');
         await page.mouse.move(195, 350);
@@ -361,15 +365,6 @@ test.describe('more than the screen has the height for', () => {
         expect(after.bottom).toBeLessThanOrEqual(793.5);
     });
 
-    test('on a wide screen the submenus of a tall tiered menu are not cut off', async ({ page }) => {
-        await open(page, 'start', 1100, 500, '', 'many');
-        await PANELS['tiered menu'].open(page);
-        await measure(page, '.p-tieredmenu-overlay');
-        await page.locator('.p-tieredmenu-overlay li').first().click();
-        const { x, y, width, height } = (await page.getByText('As a PDF').boundingBox())!;
-        expect(await page.evaluate(([left, top]) => document.elementFromPoint(left, top)?.textContent?.trim(), [x + width / 2, y + height / 2])).toBe('As a PDF');
-    });
-
     test('a filter panel is placed again when it gets another rule', async ({ page }) => {
         await open(page, 'center', 390);
         const { open: openPanel, panel } = PANELS['filter of the first column'];
@@ -393,7 +388,12 @@ test.describe('more than the screen has the height for', () => {
 
         // The list of a field in it opens, and stays open for a choice.
         await page.locator(`${panel} .p-datatable-filter-constraint-dropdown`).last().click();
-        await page.locator('.p-select-option', { hasText: 'Contains' }).first().click();
+        await measure(page, '.p-select-overlay');
+        const option = page.locator('.p-select-option', { hasText: 'Contains' }).first();
+        await expect(option).toBeInViewport({ ratio: 1 });
+        // Not `option.click()`: in WebKit that scrolls the panel first, and a scroll closes the list.
+        const { x, y, width, height: high } = (await option.boundingBox())!;
+        await page.mouse.click(x + width / 2, y + high / 2);
         await expect(page.locator(`${panel} .p-datatable-filter-constraint-dropdown`).last()).toContainText('Contains');
 
         // With one rule again it needs no scrolling.
@@ -401,5 +401,18 @@ test.describe('more than the screen has the height for', () => {
         await expect(page.locator('.p-datatable-filter-rule')).toHaveCount(1);
         await measure(page, panel);
         expect(await page.locator(panel).evaluate((e) => [e.style.overflowY, e.style.maxHeight])).toEqual(['', '']);
+    });
+});
+
+test.describe('with a mouse', () => {
+    test.use({ isMobile: false, hasTouch: false });
+
+    test('on a wide screen the submenus of a tall tiered menu are not cut off', async ({ page }) => {
+        await open(page, 'start', 1100, 500, '', 'many');
+        await PANELS['tiered menu'].open(page);
+        await measure(page, '.p-tieredmenu-overlay');
+        await page.locator('.p-tieredmenu-overlay li').first().click();
+        const { x, y, width, height } = (await page.getByText('As a PDF').boundingBox())!;
+        expect(await page.evaluate(([left, top]) => document.elementFromPoint(left, top)?.textContent?.trim(), [x + width / 2, y + height / 2])).toBe('As a PDF');
     });
 });
