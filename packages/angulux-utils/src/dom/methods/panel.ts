@@ -5,44 +5,22 @@ import getWindowScrollLeft from './getWindowScrollLeft';
 import getWindowScrollTop from './getWindowScrollTop';
 import isTouchDevice from './isTouchDevice';
 
-/** The panels that scroll on their own, for want of a screen as tall as they are, by the element that is placed. */
-const SCROLLING = new WeakMap<HTMLElement, HTMLElement>();
-
-/** The box that is drawn as the panel: what is placed can be a box around it, which would cut off its border and shadow. */
-function drawnBox(element: HTMLElement): HTMLElement {
-    const { backgroundColor, borderTopWidth } = getComputedStyle(element);
-    const plain = /^transparent$|^rgba.*, 0\)$|\/ 0\)$/.test(backgroundColor) && !parseFloat(borderTopWidth);
-
-    return plain && element.childElementCount === 1 ? drawnBox(element.firstElementChild as HTMLElement) : element;
-}
-
 /**
  * A panel taller than the screen takes what the screen has, less 8px on both sides, and scrolls. Its end was
  * out of reach: a scroll of the page moves the panel along or closes it. For the same reason a scroll that
  * gets to its end stops there. One that says it shows what is outside of it (`overflow-y: visible`) is left alone.
  */
 function fitHeight(element: HTMLElement, viewport: number): void {
-    if (element.style.overflowY === 'visible') return;
+    let box = element;
 
-    const scrolls = SCROLLING.get(element);
-    const hidden = scrolls ? scrolls.scrollHeight - scrolls.clientHeight : 0;
-    const tall = element.offsetHeight + hidden > viewport;
+    // What is placed can be a plain box around the panel, which would cut off its border and its shadow.
+    while (box.childElementCount === 1 && getComputedStyle(box).backgroundColor === 'rgba(0, 0, 0, 0)') box = box.firstElementChild as HTMLElement;
 
-    if (tall === !!scrolls) return;
+    const scrolls = box.style.maxHeight.includes('100dvh');
+    const tall = element.offsetHeight + (scrolls ? box.scrollHeight - box.clientHeight : 0) > viewport;
 
-    const box = scrolls ?? drawnBox(element);
-    const limit = (less: number) => (box.style.maxHeight = tall ? `calc(100dvh - ${less}px)` : '');
-
-    if (tall) SCROLLING.set(element, box);
-    else SCROLLING.delete(element);
-
-    box.style.overflowY = tall ? 'auto' : '';
-    box.style.overscrollBehavior = tall ? 'contain' : '';
-    limit(16);
-
-    // Its padding and border come on top of that where the page has no `box-sizing: border-box`.
-    const more = element.offsetHeight - (viewport - 16);
-    if (more > 1) limit(16 + more);
+    if (tall !== scrolls && element.style.overflowY !== 'visible')
+        Object.assign(box.style, tall ? { maxHeight: 'calc(100dvh - 16px)', overflowY: 'auto', overscrollBehavior: 'contain', boxSizing: 'border-box' } : { maxHeight: '', overflowY: '' });
 }
 
 /**
@@ -65,9 +43,7 @@ export function measurePanel(element: HTMLElement, target: HTMLElement) {
     element.style.position = position;
     fitHeight(element, measured.viewport);
 
-    const { width, height } = element.offsetParent ? { width: element.offsetWidth, height: element.offsetHeight } : getHiddenElementDimensions(element);
-
-    return { ...measured, width, height };
+    return { ...measured, ...(element.offsetParent ? { width: element.offsetWidth, height: element.offsetHeight } : getHiddenElementDimensions(element)) };
 }
 
 /**
