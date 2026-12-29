@@ -2,6 +2,9 @@
 // of the first: Next would be in the head of the last, which can be under the end of the screen. (`!important`: which
 // arrow shows is in the style attribute of its button.) An application that wants fewer months on a narrow screen says
 // so with `responsiveOptions`, as it does for three of them on a tablet.
+//
+// The panel is `relative` because it scrolls: a chosen day comes with a line for screen readers that is
+// `position: absolute`, and past the edge of the panel that made the page itself wider.
 export const style = /*css*/ `
     .p-datepicker {
         display: inline-flex;
@@ -91,6 +94,7 @@ export const style = /*css*/ `
     }
 
     .p-datepicker-panel {
+        position: relative;
         width: auto;
         padding: dt('datepicker.panel.padding');
         background: dt('datepicker.panel.background');

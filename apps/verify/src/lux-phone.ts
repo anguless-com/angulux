@@ -17,7 +17,8 @@ import { TieredMenuModule } from '@anguless/angulux/tieredmenu';
  * has the least room at an end. `?labels=long` gives the lists and menus labels that no phone has the width
  * for, and adds a list that scrolls virtually, one that opens as a dialog and one with a width of its own.
  * `?items=many` gives the menus and the popover more than a phone has the height for, and the calendar a time.
- * `?months=2` gives the calendars that many months, and adds one on the page and one that says how many a phone gets.
+ * `?months=2` gives the calendars that many months and adds one that says how many a phone gets, and with
+ * `items=page` one that is on the page.
  * e2e/invariants-phone-panels.spec.ts opens them one by one.
  *
  * `?preset=` names the preset, as on lux-shape.ts (main.ts).
@@ -108,6 +109,8 @@ import { TieredMenuModule } from '@anguless/angulux/tieredmenu';
             }
             @if (months > 1) {
                 <agl-datePicker id="date-fewer" ariaLabel="Due, one month on a phone" appendTo="body" [numberOfMonths]="months" [responsiveOptions]="fewer" [(ngModel)]="due" />
+            }
+            @if (onPage) {
                 <agl-datePicker id="date-page" class="page" ariaLabel="Due, on the page" [inline]="true" [numberOfMonths]="months" [(ngModel)]="due" />
             }
             <agl-popover #words><p>Anyone with this link can read the list of orders, and the names of the customers who placed them, until you turn it off.</p>
@@ -131,6 +134,7 @@ export class LuxPhone {
     readonly due = new Date(2026, 11, 29);
     readonly tall = new URLSearchParams(location.search).get('items') === 'many';
     readonly months = Number(new URLSearchParams(location.search).get('months') ?? 1);
+    readonly onPage = new URLSearchParams(location.search).get('items') === 'page';
     readonly fewer = [{ breakpoint: '640px', numMonths: 1 }];
     readonly rules = this.tall ? Array.from({ length: 40 }, (_, i) => `Rule ${i + 1} of 40`) : [];
     readonly more = this.tall ? Array.from({ length: 30 }, (_, i) => this.item(`Item ${i + 1}`)) : [];

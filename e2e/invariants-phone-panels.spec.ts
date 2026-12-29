@@ -316,10 +316,21 @@ test.describe('a calendar of two months', () => {
     });
 
     test('one on the page needs no scrolling sideways', async ({ page }) => {
-        await open(page, 'start', 390, 800, '', '', 2);
+        await open(page, 'start', 390, 800, '', 'page', 2);
         const panel = '#date-page .p-datepicker-panel';
         expect(await page.locator(panel).evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
         expect(await months(page, panel)).toEqual({ count: 2, stacked: true, beside: false, previous: [0], next: [0] });
+    });
+
+    test('one in a narrow box of a wide screen scrolls in that box, and leaves the page alone', async ({ page }) => {
+        // The day chosen, the 29th of December, is in the first week of January too, past the edge of the box.
+        await page.setViewportSize({ width: 1000, height: 800 });
+        await page.goto('/lux-phone?at=end&items=page&months=2');
+        await page.addStyleTag({ content: '#date-page { width: 350px !important; }' });
+        const panel = page.locator('#date-page .p-datepicker-panel');
+        await expect(panel.locator('td .p-hidden-accessible')).toHaveCount(2);
+        expect(await panel.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeGreaterThan(200);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     });
 
     test('an application that asks for one month on a phone gets one, with both arrows', async ({ page }) => {
