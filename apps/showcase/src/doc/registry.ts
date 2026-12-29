@@ -762,6 +762,13 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             label: 'Full screen',
             description: 'A full-screen drawer covers the viewport instead of one edge of it.',
             load: () => import('./drawer/fullscreen-doc').then((m) => m.FullScreenDoc)
+        },
+        {
+            id: 'drawer-focus',
+            label: 'Name and focus',
+            description:
+                'Header text names the drawer. Without it, ariaLabel does, or ariaLabelledBy with the id of an element. A modal drawer takes focus when it opens; one without a mask leaves it on the page, unless focusOnShow asks for it. initialFocus picks the control.',
+            load: () => import('./drawer/focus-doc').then((m) => m.FocusDoc)
         }
     ],
     confirmdialog: [
