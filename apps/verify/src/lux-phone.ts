@@ -1,5 +1,6 @@
-import { Component, ViewEncapsulation } from '@angular/core';
+import { Component, signal, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MenuItem } from '@anguless/angulux/api';
 import { ButtonModule } from '@anguless/angulux/button';
 import { DatePickerModule } from '@anguless/angulux/datepicker';
 import { MenuModule } from '@anguless/angulux/menu';
@@ -15,6 +16,7 @@ import { TieredMenuModule } from '@anguless/angulux/tieredmenu';
  * a phone. `?at=start|middle|end` is where on its line each opener stands: a panel wider than its opener
  * has the least room at an end. `?labels=long` gives the lists and menus labels that no phone has the width
  * for, and adds a list that scrolls virtually, one that opens as a dialog and one with a width of its own.
+ * `?items=many` gives the menus and the popover more than a phone has the height for, and the calendar a time.
  * e2e/invariants-phone-panels.spec.ts opens them one by one.
  *
  * `?preset=` names the preset, as on lux-shape.ts (main.ts).
@@ -23,7 +25,7 @@ import { TieredMenuModule } from '@anguless/angulux/tieredmenu';
     selector: 'agl-verify-root',
     imports: [ButtonModule, DatePickerModule, FormsModule, MenuModule, MultiSelectModule, PasswordModule, PopoverModule, SelectModule, TableModule, TieredMenuModule],
     encapsulation: ViewEncapsulation.None,
-    host: { '[style.--at]': 'at' },
+    host: { '[style.--at]': 'at', '[attr.data-chosen]': 'did()' },
     styles: `
         body:has(> agl-verify-root > main) {
             padding: 0;
@@ -78,7 +80,7 @@ import { TieredMenuModule } from '@anguless/angulux/tieredmenu';
             <agl-select id="select" ariaLabel="Plan" appendTo="body" [(ngModel)]="plan" [options]="plans" />
             <agl-select id="select-self" ariaLabel="Plan, in place" appendTo="self" [(ngModel)]="plan" [options]="plans" />
             <agl-multiselect id="multiselect" ariaLabel="Plans" appendTo="body" [(ngModel)]="chosen" [options]="plans" />
-            <agl-datePicker id="date" ariaLabel="Due" appendTo="body" [(ngModel)]="due" />
+            <agl-datePicker id="date" ariaLabel="Due" appendTo="body" [showTime]="tall" [(ngModel)]="due" />
             <agl-datePicker id="date-self" ariaLabel="Due, in place" appendTo="self" [(ngModel)]="due" />
             <agl-password id="password" ariaLabel="Password" [(ngModel)]="secret" />
             <input id="password-directive" type="password" aglPassword aria-label="Password, a field of the page" [(ngModel)]="secret" />
@@ -102,10 +104,14 @@ import { TieredMenuModule } from '@anguless/angulux/tieredmenu';
                 <agl-select id="modal" ariaLabel="Plan, in a dialog" appendTo="body" [(ngModel)]="plan" [options]="plans" [overlayOptions]="{ mode: 'modal' }" />
                 <agl-select id="own" ariaLabel="Plan, in 12rem" appendTo="body" panelStyleClass="own" [(ngModel)]="plan" [options]="plans" />
             }
-            <agl-popover #words><p>Anyone with this link can read the list of orders, and the names of the customers who placed them, until you turn it off.</p></agl-popover>
+            <agl-popover #words><p>Anyone with this link can read the list of orders, and the names of the customers who placed them, until you turn it off.</p>
+                @for (rule of rules; track rule) {
+                    <p>{{ rule }}</p>
+                }
+            </agl-popover>
             <agl-popover #form><p class="wide">Anyone with this link can read the list of orders.</p></agl-popover>
-            <agl-menu #menu appendTo="body" [model]="[{ label: 'Duplicate' }, { label: long ? plans[1] : 'Export as PDF' }]" [popup]="true" />
-            <agl-tieredMenu #tiered appendTo="body" [model]="[{ label: 'Export', items: [{ label: 'As a spreadsheet' }, { label: 'As a PDF' }] }, { label: long ? plans[1] : 'Close' }]" [popup]="true" />
+            <agl-menu #menu appendTo="body" [model]="actions" [popup]="true" />
+            <agl-tieredMenu #tiered appendTo="body" [model]="file" [popup]="true" />
         </main>
     `
 })
@@ -117,7 +123,18 @@ export class LuxPhone {
         : ['Free', 'Business, billed every year', 'Enterprise, by contract'];
     readonly many = Array.from({ length: 200 }, (_, i) => `${i + 1}. ${this.plans[i % 3]}`);
     readonly due = new Date(2026, 11, 29);
+    readonly tall = new URLSearchParams(location.search).get('items') === 'many';
+    readonly rules = this.tall ? Array.from({ length: 40 }, (_, i) => `Rule ${i + 1} of 40`) : [];
+    readonly more = this.tall ? Array.from({ length: 30 }, (_, i) => this.item(`Item ${i + 1}`)) : [];
+    readonly actions: MenuItem[] = [this.item('Duplicate'), this.item(this.long ? this.plans[1] : 'Export as PDF'), ...this.more];
+    readonly file: MenuItem[] = [{ label: 'Export', items: ['As a spreadsheet', 'As a PDF', 'As words', 'As a picture'].map((label) => this.item(label)) }, { label: 'Share', items: [this.item('By mail'), this.item('By link')] }, this.item(this.long ? this.plans[1] : 'Close'), ...this.more];
+    readonly did = signal('');
     plan = 'Free';
     chosen = ['Free'];
     secret = '';
+
+    /** An item that writes its label on the page's element, so a test can tell it was chosen. */
+    private item(label: string): MenuItem {
+        return { label, command: () => this.did.set(label) };
+    }
 }

@@ -329,10 +329,11 @@ export class Popover extends BaseComponent<PopoverPassThrough> {
 
     align() {
         if (this.target && this.container) {
+            const { style } = this.container;
             absolutePosition(this.container, this.target, false);
 
             // Moved over its target for want of room (absolutePosition takes the margin away then): its arrow would point at nothing.
-            if (this.container.style.marginTop === '0px') this.container.style.setProperty($dt('popover.gutter').name, '0px');
+            if (style.marginTop === '0px') style.setProperty($dt('popover.gutter').name, '0px');
 
             const containerOffset = <any>getOffset(this.container);
             const targetOffset = <any>getOffset(this.target);
@@ -341,13 +342,13 @@ export class Popover extends BaseComponent<PopoverPassThrough> {
             // under a target narrower than twice the inset it points at the middle. The old sum
             // took two corner radii off and put the tip to the left of a target at the right edge.
             const arrow = $dt('popover.arrow.left').name;
-            this.container.style.setProperty(arrow, '0px');
+            style.setProperty(arrow, '0px');
             const inset = parseFloat(this.document.defaultView?.getComputedStyle(this.container, '::before').left ?? '') || 0;
             // Where the panel was just put, not where it is drawn: it is scaled while it enters.
             // On a right-to-left page it is placed from its inline end, which is the same left edge.
-            const placed = parseFloat(this.container.style.insetInlineStart || this.container.style.insetInlineEnd);
+            const placed = parseFloat(style.insetInlineStart || style.insetInlineEnd);
             const arrowLeft = targetOffset.left - (Number.isNaN(placed) ? containerOffset.left : placed) - this.container.clientLeft + Math.min(this.target.getBoundingClientRect().width / 2, inset) - inset;
-            this.container.style.setProperty(arrow, `${arrowLeft}px`);
+            style.setProperty(arrow, `${arrowLeft}px`);
 
             if (containerOffset.top < targetOffset.top) {
                 this.container.setAttribute('data-p-popover-flipped', 'true');

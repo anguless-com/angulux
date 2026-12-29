@@ -1,5 +1,6 @@
 import { CommonModule, isPlatformBrowser, NgComponentOutlet } from '@angular/common';
 import {
+    afterNextRender,
     booleanAttribute,
     ChangeDetectionStrategy,
     ChangeDetectorRef,
@@ -6241,6 +6242,7 @@ export class ColumnFilter extends BaseComponent {
             operator: this.getDefaultOperator()
         });
         ɵfocus(this.clearButtonViewChild?.nativeElement);
+        this.alignAfterRender();
     }
 
     removeConstraint(filterMeta: FilterMetadata) {
@@ -6249,6 +6251,7 @@ export class ColumnFilter extends BaseComponent {
             this.dataTable._filter();
         }
         ɵfocus(this.clearButtonViewChild?.nativeElement);
+        this.alignAfterRender();
     }
 
     onOperatorChange(value: any) {
@@ -6329,13 +6332,21 @@ export class ColumnFilter extends BaseComponent {
         this.selfClick = true;
     }
 
+    private alignOverlay() {
+        absolutePosition(this.overlay!, findSingle(this.el.nativeElement, '[data-pc-name="pccolumnfilterbutton"]') as HTMLElement);
+    }
+
+    /** A rule more or less is another height, so the panel is placed again: it grew past the end of the screen. */
+    private alignAfterRender() {
+        afterNextRender(() => this.overlayVisible && this.overlay && this.alignOverlay(), { injector: this.injector });
+    }
+
     onOverlayBeforeEnter(event: MotionEvent) {
         this.overlay = event.element as HTMLElement;
         if (this.overlay && this.overlay.parentElement !== this.document.body) {
-            const buttonEl = <HTMLButtonElement>findSingle(this.el.nativeElement, '[data-pc-name="pccolumnfilterbutton"]');
             appendChild(this.document.body, this.overlay);
             addStyle(this.overlay!, { position: 'absolute', top: '0' });
-            absolutePosition(this.overlay, buttonEl);
+            this.alignOverlay();
             ZIndexUtils.set('overlay', this.overlay, this.config.zIndex.overlay);
         }
         // A filter in a filter row has no text in its cell, so its ariaLabel names the menu.

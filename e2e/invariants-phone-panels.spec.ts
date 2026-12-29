@@ -7,7 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
  * so the calendar read as one that fits. Right to left it moved the page under the field it was placed by.
  *
  * It is whole from top to bottom too, where neither side of its opener has the room: on a page that was
- * scrolled its first lines were above the screen. And a list with labels that no phone has the width for is
+ * scrolled its first lines were above the screen. One taller than the screen scrolls on its own, to its end. And a list with labels that no phone has the width for is
  * no wider than the screen: it was as wide as its longest label.
  * The page is apps/verify/src/lux-phone.ts.
  */
@@ -48,9 +48,9 @@ const PLACED_BY: Record<string, string> = {
     'filter of the last column': '#table th:last-child .p-datatable-column-filter-button'
 };
 
-async function open(page: Page, at: string, width: number, height = 800, labels = ''): Promise<void> {
+async function open(page: Page, at: string, width: number, height = 800, labels = '', items = ''): Promise<void> {
     await page.setViewportSize({ width, height });
-    await page.goto(`/lux-phone?at=${at}&labels=${labels}`);
+    await page.goto(`/lux-phone?at=${at}&labels=${labels}&items=${items}`);
     await expect(page.locator('#table tbody tr')).toHaveCount(3);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'the page itself').toBe(0);
 }
@@ -75,6 +75,24 @@ async function measure(page: Page, panel: string): Promise<{ left: number; right
         }
         return last;
     });
+}
+
+/** A panel taller than the screen: 8px from the top and the bottom of it, and its last line comes into view while it stays open. */
+async function expectScrolls(page: Page, panel: string, where = ''): Promise<void> {
+    await measure(page, panel);
+    // What scrolls is the panel, not a box around it: that would cut off its border and shadow.
+    const seen = await page.locator(panel).evaluate(async (box) => {
+        const { top, bottom } = box.getBoundingClientRect();
+        box.scrollTop = box.scrollHeight;
+        for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+        const last = [...box.querySelectorAll<HTMLElement>('li, button, p, input, td')].filter((c) => c.offsetParent && c.offsetHeight).pop()!.getBoundingClientRect();
+        return { top, under: innerHeight - bottom, end: box.getBoundingClientRect().bottom - last.bottom, chained: getComputedStyle(box).overscrollBehaviorY };
+    });
+    expect(Math.abs(seen.top - 8), `${where}: from the top of the screen`).toBeLessThanOrEqual(1);
+    expect(Math.abs(seen.under - 8), `${where}: from the bottom of the screen`).toBeLessThanOrEqual(1);
+    expect(seen.end, `${where}: its last line in view`).toBeGreaterThanOrEqual(-0.5);
+    expect(seen.chained, where).toBe('contain');
+    await expect(page.locator(panel), where).toBeVisible();
 }
 
 /** 8px from both edges, or in the middle where a panel leaves no room for that. Words always do: they take another line. */
@@ -164,14 +182,14 @@ for (const [name, { open: openPanel, panel }] of Object.entries(PANELS)) {
                 );
                 expect(await page.evaluate(() => window.scrollY), 'the page is scrolled').toBeGreaterThan(200);
                 await openPanel(page);
-                const now = await measure(page, panel);
                 const where = `${height}px high, from ${from}`;
                 if (spare > 0) {
+                    const now = await measure(page, panel);
                     expect(now.top, where).toBeGreaterThan(6.5);
                     expect(height - now.bottom, where).toBeGreaterThan(6.5);
                     // Over its opener a popover has nothing to point at.
                     if (name.startsWith('popover')) expect(await page.locator(panel).evaluate((e) => ['::before', '::after'].map((arrow) => getComputedStyle(e, arrow).borderBottomWidth)), where).toEqual(['0px', '0px']);
-                } else expect(Math.abs(now.top), `${where}: from the top of the screen`).toBeLessThanOrEqual(1);
+                } else await expectScrolls(page, panel, where);
             }
         }
     });
@@ -253,4 +271,169 @@ test('the meter of a password opens over a field at the bottom of the screen', a
         await page.locator('main').click({ position: { x: 5, y: 300 } });
         await expect(page.locator('.p-password-overlay')).toHaveCount(0);
     }
+});
+
+test.describe('more than the screen has the height for', () => {
+    const TALL = { menu: '#menu button', 'tiered menu': '#tiered button', calendar: '#date input', 'popover of words': '#words button' };
+    const last = (page: Page, panel: string) => page.locator(`${panel} li:visible`).last();
+
+    for (const name of Object.keys(TALL)) {
+        test(`${name}: scrolls to its end, on a phone held either way`, async ({ page }) => {
+            for (const [width, height] of [
+                [390, 700],
+                [700, 320]
+            ]) {
+                if (name === 'calendar' && height > 320) continue; // It fits.
+                await open(page, 'center', width, height, '', 'many');
+                await PANELS[name].open(page);
+                // From its first line: focus goes to a list as a whole, and the browser showed the middle of it.
+                if (name !== 'calendar') {
+                    await measure(page, PANELS[name].panel);
+                    expect(await page.locator(PANELS[name].panel).evaluate((e) => e.scrollTop)).toBe(0);
+                }
+                await expectScrolls(page, PANELS[name].panel, `${width} by ${height}`);
+            }
+        });
+    }
+
+    for (const name of ['menu', 'tiered menu']) {
+        const { open: openPanel, panel } = PANELS[name];
+
+        test(`${name}: its last item is chosen by a finger`, async ({ page }) => {
+            await open(page, 'center', 390, 700, '', 'many');
+            await openPanel(page);
+            await expectScrolls(page, panel);
+            const { x, y, width, height } = (await last(page, panel).boundingBox())!;
+            await page.touchscreen.tap(x + width / 2, y + height / 2);
+            await expect(page.locator('agl-verify-root')).toHaveAttribute('data-chosen', 'Item 30');
+            await expect(page.locator(panel)).toBeHidden();
+        });
+
+        test(`${name}: the item the keys are on is in view`, async ({ page }) => {
+            await open(page, 'center', 390, 700, '', 'many');
+            await openPanel(page);
+            await measure(page, panel);
+            for (const key of ['End', 'Home', 'ArrowDown']) {
+                await page.keyboard.press(key);
+                await expect
+                    .poll(
+                        () =>
+                            page.locator(`${panel} li.p-focus`).evaluate((e, selector) => {
+                                const [item, box] = [e, e.closest(selector)!].map((c) => c.getBoundingClientRect());
+                                return item.top >= box.top && item.bottom <= box.bottom;
+                            }, panel),
+                        { message: key }
+                    )
+                    .toBe(true);
+            }
+        });
+    }
+
+    test('a scroll that gets to the end of a menu does not go on to the page', async ({ page, browserName }) => {
+        test.skip(browserName === 'webkit', 'Playwright has no wheel for WebKit on a phone');
+        await open(page, 'center', 390, 700, '', 'many');
+        // What scrolls is a box in the page, as in many applications, and a scroll of that closes a menu.
+        const more = await page.locator('main').evaluate((e) => {
+            document.body.style.overflow = 'hidden';
+            Object.assign(e.style, { height: '100vh', boxSizing: 'border-box', overflow: 'auto' });
+            return e.scrollHeight - e.clientHeight;
+        });
+        expect(more, 'the box can be scrolled').toBeGreaterThan(50);
+        await PANELS.menu.open(page);
+        await measure(page, '.p-menu-overlay');
+        await page.mouse.move(195, 350);
+        for (let i = 0; i < 12; i++) {
+            await page.mouse.wheel(0, 300);
+            await page.waitForTimeout(40);
+        }
+        await expect(last(page, '.p-menu-overlay')).toBeInViewport({ ratio: 1 });
+        expect(await page.locator('main').evaluate((e) => e.scrollTop)).toBe(0);
+    });
+
+    test('a tiered menu that grows by a submenu is placed again', async ({ page }) => {
+        await open(page, 'center', 390, 800);
+        await page.locator('main').evaluate((e) => {
+            e.style.paddingBlock = '900px';
+            window.scrollTo(0, window.scrollY + document.querySelector('#tiered button')!.getBoundingClientRect().bottom - 690);
+        });
+        await PANELS['tiered menu'].open(page);
+        const before = await measure(page, '.p-tieredmenu-overlay');
+        await page.locator('.p-tieredmenu-overlay li').first().click();
+        await expect(page.getByText('As a picture')).toBeVisible();
+        const after = await measure(page, '.p-tieredmenu-overlay');
+        expect(after.bottom - after.top).toBeGreaterThan(before.bottom - before.top + 60);
+        expect(after.bottom).toBeLessThanOrEqual(793.5);
+    });
+
+    test('a filter panel is placed again when it gets another rule', async ({ page }) => {
+        await open(page, 'center', 390);
+        const { open: openPanel, panel } = PANELS['filter of the first column'];
+        await openPanel(page);
+        const one = await measure(page, panel);
+        await page.keyboard.press('Escape');
+        await expect(page.locator(panel)).toBeHidden();
+
+        // Room under its button for one rule, not for two.
+        const height = Math.round(one.bottom - one.top) + 60;
+        await open(page, 'center', 390, height);
+        await page.locator('main').evaluate((e) => {
+            e.style.paddingBlock = '900px';
+            window.scrollTo(0, window.scrollY + document.querySelector('#table th .p-datatable-column-filter-button')!.getBoundingClientRect().top - 5);
+        });
+        await openPanel(page);
+        await measure(page, panel);
+        await page.getByRole('button', { name: 'Add Rule' }).click();
+        await expect(page.locator('.p-datatable-filter-rule')).toHaveCount(2);
+        await expectScrolls(page, panel, 'two rules');
+
+        // The list of a field in it opens, and stays open for a choice.
+        await page.locator(`${panel} .p-datatable-filter-constraint-dropdown`).last().click();
+        await measure(page, '.p-select-overlay');
+        const option = page.locator('.p-select-option', { hasText: 'Contains' }).first();
+        await expect(option).toBeInViewport({ ratio: 1 });
+        // Not `option.click()`: in WebKit that scrolls the panel first, and a scroll closes the list.
+        const { x, y, width, height: high } = (await option.boundingBox())!;
+        await page.mouse.click(x + width / 2, y + high / 2);
+        await expect(page.locator(`${panel} .p-datatable-filter-constraint-dropdown`).last()).toContainText('Contains');
+
+        // With one rule again it needs no scrolling.
+        await page.getByRole('button', { name: 'Remove Rule' }).last().click();
+        await expect(page.locator('.p-datatable-filter-rule')).toHaveCount(1);
+        await measure(page, panel);
+        expect(await page.locator(panel).evaluate((e) => [e.style.overflowY, e.style.maxHeight])).toEqual(['', '']);
+    });
+});
+
+test.describe('with a mouse', () => {
+    test.use({ isMobile: false, hasTouch: false });
+
+    test('on a wide screen the submenus of a tall tiered menu are not cut off', async ({ page }) => {
+        await open(page, 'start', 1100, 500, '', 'many');
+        await PANELS['tiered menu'].open(page);
+        await measure(page, '.p-tieredmenu-overlay');
+        await page.locator('.p-tieredmenu-overlay li').first().click();
+        const { x, y, width, height } = (await page.getByText('As a PDF').boundingBox())!;
+        expect(await page.evaluate(([left, top]) => document.elementFromPoint(left, top)?.textContent?.trim(), [x + width / 2, y + height / 2])).toBe('As a PDF');
+    });
+});
+
+test('on a wide touch screen one tap opens a submenu, and a tap on another item moves on to that', async ({ page }) => {
+    // The browser says a finger entered the item, then that it clicked it: the first opened the submenu and the second closed it.
+    await open(page, 'start', 1100);
+    await PANELS['tiered menu'].open(page);
+    await measure(page, '.p-tieredmenu-overlay');
+    const tap = async (label: string) => {
+        const { x, y, width, height } = (await page.locator('.p-tieredmenu-item-content:visible', { hasText: label }).first().boundingBox())!;
+        await page.touchscreen.tap(x + width / 2, y + height / 2);
+    };
+    for (const [label, inside, other] of [
+        ['Export', 'As a PDF', 'By mail'],
+        ['Share', 'By mail', 'As a PDF']
+    ]) {
+        await tap(label);
+        await expect(page.getByText(inside)).toBeVisible();
+        await expect(page.getByText(other)).toBeHidden();
+    }
+    await tap('Share');
+    await expect(page.getByText('By mail')).toBeHidden();
 });
