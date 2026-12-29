@@ -1,6 +1,6 @@
 {
     "_comment": "A FIXED benchmark set, derived once from corpus/corpus.json and then committed. questions.test.mjs re-verifies every expectation against the corpus on each run, so a library change turns the suite red instead of letting the benchmark quietly measure nothing.",
-    "corpusSourceHash": "899fed8a88b7e26c2d3cee249a901fc5234f4e05afad4801084b155150538b69",
+    "corpusSourceHash": "c5227f000d73c32f20ec500a0627f8d19915712ec2c20e24edebc0050e56a66e",
     "count": 24,
     "questions": [
         {

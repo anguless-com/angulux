@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
@@ -2030,5 +2030,113 @@ describe('Dialog: named by its header template', () => {
         const ids = Array.from(document.querySelectorAll('[role="dialog"] [id]')).map((e) => e.id);
         expect(new Set(ids).size).withContext('ids are unique').toBe(ids.length);
         host.destroy();
+    });
+});
+
+@Component({
+    imports: [Dialog],
+    template: `
+        <button type="button" id="fi-opener">Save</button>
+        <agl-dialog [header]="header()" [modal]="modal()" [closable]="closable()" [visible]="visible()" (visibleChange)="visible.set($event)" [initialFocus]="initialFocus()">
+            @if (fields()) {
+                <input id="fi-first" aria-label="First" />
+                <div id="fi-group"><input id="fi-second" aria-label="Second" [disabled]="loading()" /></div>
+            } @else {
+                Saving, please wait.
+            }
+        </agl-dialog>
+        <agl-dialog [modal]="true" [visible]="searching()">
+            <ng-template #headless><input id="fi-headless" aria-label="Search" /></ng-template>
+        </agl-dialog>
+    `
+})
+class FocusInsideHost {
+    header = signal<string | undefined>('Edit');
+    modal = signal(true);
+    closable = signal(true);
+    visible = signal(false);
+    searching = signal(false);
+    fields = signal(true);
+    loading = signal(false);
+    initialFocus = signal<string | undefined>(undefined);
+}
+
+// Focus left on the opener of a modal dialog is behind its mask: Enter presses the opener again.
+describe('Dialog: focus on open does not stay behind the mask', () => {
+    let host: ComponentFixture<FocusInsideHost>;
+    const focused = () => document.activeElement?.id;
+    const openDialog = () => document.querySelector<HTMLElement>('[role="dialog"]');
+    const inside = () => !!openDialog()?.contains(document.activeElement);
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [FocusInsideHost], providers: [provideZonelessChangeDetection()] });
+        host = TestBed.createComponent(FocusInsideHost);
+        await host.whenStable();
+        document.getElementById('fi-opener')!.focus();
+    });
+
+    afterEach(() => host.destroy());
+
+    async function open(): Promise<void> {
+        const dialog = host.debugElement.query(By.directive(Dialog)).componentInstance as Dialog;
+        let entered = false;
+        const shown = dialog.onShow.subscribe(() => (entered = true));
+        await host.whenStable();
+        host.componentInstance.visible.set(true);
+        await waitUntil(() => entered, host, 3000);
+        shown.unsubscribe();
+    }
+
+    it('goes to the first control when initialFocus names an element that cannot take focus', async () => {
+        host.componentInstance.initialFocus.set('#fi-group');
+        await open();
+        await waitUntil(inside, host, 3000);
+        expect(focused()).toBe('fi-first');
+    });
+
+    it('goes to the first control when initialFocus names a control that stays disabled', async () => {
+        host.componentInstance.initialFocus.set('#fi-second');
+        host.componentInstance.loading.set(true);
+        await open();
+        await waitUntil(inside, host, 3000);
+        expect(focused()).toBe('fi-first');
+    });
+
+    it('waits for a control that is disabled while its data loads', async () => {
+        host.componentInstance.initialFocus.set('#fi-second');
+        host.componentInstance.loading.set(true);
+        await open();
+        await timersDue();
+        expect(focused()).toBe('fi-opener');
+        host.componentInstance.loading.set(false);
+        await waitUntil(inside, host, 3000);
+        expect(focused()).toBe('fi-second');
+    });
+
+    it('goes to the text of a modal dialog without a control, and back to the opener when it closes', async () => {
+        host.componentInstance.fields.set(false);
+        host.componentInstance.closable.set(false);
+        await open();
+        await waitUntil(inside, host, 3000);
+        expect(document.activeElement?.textContent?.trim()).toBe('Saving, please wait.');
+
+        host.componentInstance.visible.set(false);
+        await waitUntil(() => !openDialog(), host, 3000);
+        expect(focused()).toBe('fi-opener');
+    });
+
+    it('goes to the first control of a modal headless dialog', async () => {
+        host.componentInstance.searching.set(true);
+        await waitUntil(() => focused() === 'fi-headless', host, 3000);
+        expect(focused()).toBe('fi-headless');
+    });
+
+    it('stays on the page beside a dialog without a mask and without a control', async () => {
+        host.componentInstance.modal.set(false);
+        host.componentInstance.fields.set(false);
+        host.componentInstance.closable.set(false);
+        await open();
+        await timersDue();
+        expect(focused()).toBe('fi-opener');
     });
 });

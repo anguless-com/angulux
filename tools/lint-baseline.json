@@ -432,7 +432,6 @@
             "@angular-eslint/template/prefer-control-flow": 6
         },
         "packages/angulux/src/focustrap/focustrap.ts": {
-            "@typescript-eslint/no-explicit-any": 2,
             "no-restricted-syntax/redundant-standalone": 1
         },
         "packages/angulux/src/iconfield/iconfield.spec.ts": {
@@ -831,7 +830,7 @@
             "@angular-eslint/template/click-events-have-key-events": 1,
             "@angular-eslint/template/interactive-supports-focus": 1,
             "@angular-eslint/template/prefer-style-binding": 1,
-            "@typescript-eslint/no-explicit-any": 18,
+            "@typescript-eslint/no-explicit-any": 17,
             "no-restricted-imports": 1,
             "no-restricted-syntax/redundant-onpush": 1,
             "no-restricted-syntax/redundant-standalone": 1

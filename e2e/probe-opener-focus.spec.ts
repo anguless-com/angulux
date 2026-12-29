@@ -95,3 +95,19 @@ test('Tab goes round a drawer without a mask that does not let it go', async ({ 
 
     expect(await round(page, 'Tab', 3)).toEqual(['Close', 'In the drawer without a mask', 'Note']);
 });
+
+/** A dialog without a control left focus on the button behind its mask, where Enter saved again. */
+test('a modal dialog of text alone keeps the keyboard from the page behind it', async ({ page }) => {
+    await page.goto('/opener-focus');
+    const text = page.getByRole('dialog', { name: 'Saving' }).getByText('Please wait.');
+
+    await page.locator('#save').focus();
+    await page.keyboard.press('Enter');
+    await expect(text).toBeFocused();
+
+    for (const key of ['Enter', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'Enter']) {
+        await page.keyboard.press(key);
+        await expect(text, `after ${key}`).toBeFocused();
+    }
+    await expect(page.locator('#save')).toHaveText('Save, 1 times');
+});

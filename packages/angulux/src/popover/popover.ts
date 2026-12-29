@@ -21,7 +21,7 @@ import {
 } from '@angular/core';
 import { MotionEvent, MotionOptions } from '@anguless/angulux-motion';
 import { $dt } from '@anguless/angulux-styled';
-import { absolutePosition, addClass, appendChild, findSingle, getOffset, isIOS, isTouchDevice } from '@anguless/angulux-utils';
+import { absolutePosition, addClass, appendChild, getOffset, isIOS, isTouchDevice } from '@anguless/angulux-utils';
 import { OverlayService, SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
@@ -406,22 +406,28 @@ export class Popover extends BaseComponent<PopoverPassThrough> {
     focus() {
         // The element the app named wins, then one marked autofocus, then the first focusable element of
         // any kind (#187: only buttons were considered, so a panel of links focused a secondary action).
-        let named: Element | null = null;
+        // One that cannot take focus is passed over: focus stayed on the target.
+        const panel = this.container as HTMLElement;
+        let named: HTMLElement | null = null;
         if (this.initialFocus) {
             try {
-                named = this.container!.querySelector(this.initialFocus);
+                named = panel.querySelector<HTMLElement>(this.initialFocus);
             } catch {
                 named = null;
             }
         }
         // The library's own helper: the one in angulux-utils counted a control inside a hidden
         // wrapper, and focus given to it stayed on the target.
-        let focusable = <any>(named ?? findSingle(this.container!, '[autofocus]') ?? ɵgetFocusableElements(this.container!)[0]);
-        if (focusable) {
-            this.zone.runOutsideAngular(() => {
-                setTimeout(() => focusable.focus(), 5);
-            });
-        }
+        const targets = [named, panel.querySelector<HTMLElement>('[autofocus]'), ɵgetFocusableElements(panel)[0]];
+        this.zone.runOutsideAngular(() => {
+            setTimeout(() => {
+                targets.some((target) => {
+                    target?.focus();
+                    // In a shadow root the document only sees the host of the root as the active element.
+                    return panel.contains((panel.getRootNode() as Document | ShadowRoot).activeElement ?? null);
+                });
+            }, 5);
+        });
     }
     /**
      * Hides the panel.
