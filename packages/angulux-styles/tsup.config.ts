@@ -1,5 +1,6 @@
 import { globSync } from 'glob';
 import { defineConfig } from 'tsup';
+import { squeezeCssPlugin } from '../../tools/build/squeeze-css.mjs';
 
 const isProduction = process.env.NODE_ENV === 'production';
 
@@ -23,6 +24,7 @@ export default defineConfig([
         format: ['esm'],
         outDir: 'dist',
         external: [/^@anguless\/angulux-(.*)$/],
+        esbuildPlugins: [squeezeCssPlugin],
         minify: isProduction ? 'terser' : false,
         sourcemap: isProduction,
         splitting: false,
@@ -42,6 +44,7 @@ export default defineConfig([
         outDir: 'dist',
         dts: true,
         external: [/^@anguless\/angulux-(.*)$/],
+        esbuildPlugins: [squeezeCssPlugin],
         minify: isProduction,
         sourcemap: isProduction,
         splitting: false
