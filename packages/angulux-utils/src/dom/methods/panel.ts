@@ -41,14 +41,33 @@ export function keepOnScreen(left: number, { width, box, screen }: ReturnType<ty
     return width > end - start ? Math.max(0, (screen - width) / 2) : Math.min(Math.max(left, start), end - width);
 }
 
-/** Puts a panel under what it opens beside, or over it where `origin` is `bottom`. */
-export function putPanel(element: HTMLElement, top: number, origin: string, gutter: boolean): void {
-    element.style.top = top + 'px';
-    element.style.transformOrigin = origin;
+/**
+ * Where the top edge of a panel goes on the screen: under what it opens beside, or over it where only that
+ * has the room. Where neither has, it opens on the side with more of it and moves over its field as far as it
+ * takes to be whole and 8px from the edge. A panel taller than the screen starts at the top of it.
+ *
+ * Its margin counts as room it needs: that is where the arrow of a popover is.
+ */
+export function standOnScreen(element: HTMLElement, { height, box, under, viewport }: ReturnType<typeof measurePanel>): { top: number; over: boolean; moved: boolean } {
+    const margin = Math.abs(parseFloat(getComputedStyle(element).marginTop)) || 2;
+    const roomOver = box.top - margin;
+    const roomUnder = viewport - under - margin;
+    const over = height > roomUnder && roomOver > roomUnder;
+    const moved = height > (over ? roomOver : roomUnder);
+    const edge = Math.max(0, Math.min(8, (viewport - height) / 2));
 
-    if (gutter) {
+    return { top: moved ? (over ? edge : Math.max(0, viewport - height - edge)) : over ? box.top - height : under, over, moved };
+}
+
+/** Puts a panel `top` pixels down. The gutter is what is between it and its field, so one that is over its field has none. */
+export function putPanel(element: HTMLElement, top: number, { over, moved }: { over: boolean; moved: boolean }, gutter: boolean): void {
+    element.style.top = top + 'px';
+    element.style.transformOrigin = over ? 'bottom' : 'top';
+
+    if (moved) element.style.marginTop = '0';
+    else if (gutter) {
         const value = getCSSVariableByRegex(/-anchor-gutter$/)?.value;
 
-        element.style.marginTop = origin === 'bottom' ? `calc(${value ?? '2px'} * -1)` : (value ?? '');
+        element.style.marginTop = over ? `calc(${value ?? '2px'} * -1)` : (value ?? '');
     }
 }

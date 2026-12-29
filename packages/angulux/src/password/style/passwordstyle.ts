@@ -2,12 +2,19 @@ import { Injectable } from '@angular/core';
 import { style as password_style } from '@anguless/angulux-styles/password';
 import { BaseStyle } from '@anguless/angulux/base';
 
+// The panel is what gives the overlay around it its size, and the overlay is what is placed: taken out of the flow, it
+// left a box without height, which fits anywhere, and the meter opened under a field at the bottom of the screen.
+// `min-content`: as wide as the field, and words that need more take another line, as before.
 const style = /*css*/ `
 ${password_style}
 
 /* For AnguluxConfig */
 .p-password-overlay {
     min-width: 100%;
+}
+
+.p-overlay .p-password-overlay {
+    width: min-content;
 }
 
 agl-password.ng-invalid.ng-dirty .p-inputtext {
@@ -56,8 +63,7 @@ agl-password.ng-invalid.ng-dirty .p-inputtext::placeholder {
 `;
 
 const inlineStyles = {
-    root: ({ instance }) => ({ position: instance.$appendTo() === 'self' ? 'relative' : undefined }),
-    overlay: { position: 'absolute' }
+    root: ({ instance }) => ({ position: instance.$appendTo() === 'self' ? 'relative' : undefined })
 };
 
 const classes = {
