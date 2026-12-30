@@ -26,7 +26,7 @@ import {
 } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { MotionEvent, MotionOptions } from '@anguless/angulux-motion';
-import { absolutePosition, addStyle, appendChild, findLastIndex, findSingle, focus, getOuterWidth, isEmpty, isNotEmpty, isPrintableCharacter, isRTL, isTouchDevice, relativePosition, resolve, uuid } from '@anguless/angulux-utils';
+import { absolutePosition, addStyle, appendChild, findLastIndex, findSingle, focus, getOuterWidth, getViewport, isEmpty, isNotEmpty, isPrintableCharacter, isRTL, isTouchDevice, relativePosition, resolve, uuid } from '@anguless/angulux-utils';
 import { MenuItem, OverlayService, SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
@@ -335,8 +335,8 @@ export class TieredMenuSub extends BaseComponent<TieredMenuPassThrough> {
 
     positionSubmenu(sublist) {
         if (isPlatformBrowser(this.tieredMenu.platformId)) {
-            if (sublist) {
-                nestedPosition(sublist, this.level);
+            if (sublist && nestedPosition(sublist, this.level)) {
+                this.tieredMenu.openInList();
             }
         }
     }
@@ -681,6 +681,11 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
     /** What was last over the menu: a mouse, a pen or a finger. */
     protected pointer = '';
 
+    /** Whether the screen has less height than the popup, or than one of its submenus. */
+    private readonly tooTall = signal(false);
+
+    /** Whether submenus open in the list, as on a phone: the list can scroll then, and nothing beside it is cut off. */
+    protected readonly inList = computed(() => this.queryMatches() || this.tooTall());
 
     get visibleItems() {
         const processedItem = this.activeItemPath().find((p) => p.key === this.focusedItemInfo().parentKey);
@@ -1064,14 +1069,26 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
         grouped && (this.dirty = true);
         isFocus && this.focusListAfterClick();
 
-        if (type === 'hover' && this.queryMatches()) {
+        if (type === 'hover' && this.inList()) {
             return;
         }
 
         this.activeItemPath.set(activeItemPath);
 
-        // On a phone a submenu opens in the list, which is taller then.
-        if (this.popup && this.queryMatches()) afterNextRender(() => this.visible && this.alignOverlay(), { injector: this.injector });
+        // A submenu that opens in the list makes it taller.
+        if (this.inList()) this.alignLater();
+    }
+
+    /** A submenu that the screen has no height for beside its item opens in the list instead, and so do the others. */
+    openInList() {
+        if (this.popup && !this.inList()) {
+            this.tooTall.set(true);
+            this.alignLater();
+        }
+    }
+
+    private alignLater() {
+        if (this.popup) afterNextRender(() => this.visible && this.alignOverlay(), { injector: this.injector });
     }
 
     /**
@@ -1110,6 +1127,7 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
             this.onShow.emit({});
             this.$attrSelector && this.container?.setAttribute(this.$attrSelector, '');
             this.appendOverlay();
+            if (this.container.offsetHeight > getViewport().height) this.tooTall.set(true);
             this.alignOverlay();
         }
     }
@@ -1135,6 +1153,7 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
         this.restoreOverlayAppend();
         this.onOverlayHide();
         this.render.set(false);
+        this.tooTall.set(false);
     }
 
     relativeAlign: boolean = false;
@@ -1142,7 +1161,8 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
     alignOverlay() {
         if (this.container && this.target) {
             // Submenus beside the list would be cut off by one that scrolls.
-            if (!this.queryMatches()) this.container.style.overflowY = 'visible';
+            if (!this.inList()) this.container.style.overflowY = 'visible';
+            else if (this.container.style.overflowY === 'visible') this.container.style.overflowY = '';
 
             if (this.relativeAlign) relativePosition(this.container!, this.target);
             else absolutePosition(this.container!, this.target);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, ViewChild, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, ViewChild, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
@@ -1628,6 +1628,135 @@ describe('nestedPosition: the side a submenu opens on', () => {
         expect(submenuOf('ltr', 'left')).toBe('100%');
         expect(submenuOf('ltr', 'right')).toBe('-100%');
     });
+
+    // An item 20px high with its top at `itemTop`, and a submenu `height` high, over and under it as the screen has room.
+    const heightOf = (itemTop: number, height: number) => {
+        root.innerHTML = `<ul style="position: fixed; top: ${itemTop}px; left: 0; width: 100px; margin: 0; padding: 0; list-style: none"><li style="position: relative"><div style="width: 100px; height: 20px"></div><ul id="sub" style="position: absolute; width: 100px; height: ${height}px; margin: 0; padding: 0"></ul></li></ul>`;
+        const sub = root.querySelector('#sub') as HTMLElement;
+        const tooTall = nestedPosition(sub, 1);
+        const { top, bottom } = sub.getBoundingClientRect();
+        return { top, under: window.innerHeight - bottom, tooTall };
+    };
+
+    it('with room under or over its item a submenu is in line with the item, as it was', () => {
+        expect(heightOf(30, 100)).toEqual({ top: 30, under: window.innerHeight - 130, tooTall: false });
+        expect(heightOf(window.innerHeight - 30, 100)).toEqual({ top: window.innerHeight - 110, under: 10, tooTall: false });
+    });
+
+    it('with no room for it on either side a submenu is whole, 8px from the bottom of the screen', () => {
+        const height = window.innerHeight - 40;
+        const { top, under, tooTall } = heightOf(Math.round(window.innerHeight / 2), height);
+        expect([top, under, tooTall]).toEqual([32, 8, false]);
+    });
+
+    it('a submenu taller than the screen starts on it, and is said to be too tall', () => {
+        const { top, tooTall } = heightOf(Math.round(window.innerHeight / 2), window.innerHeight + 200);
+        expect([top, tooTall]).toEqual([8, true]);
+    });
+});
+
+@Component({
+    imports: [TieredMenu],
+    template: `
+        <button id="tall-open" type="button" (click)="popup.toggle($event)">Open</button>
+        <!-- A ground of its own, as every theme gives it: that is the box that scrolls. -->
+        <agl-tieredMenu #popup [model]="items()" [popup]="true" appendTo="body" breakpoint="1px" ariaLabel="More" [style]="{ background: 'white' }" />
+        @if (inline()) {
+            <agl-tieredMenu id="inline" [model]="items()" breakpoint="1px" ariaLabel="On the page" />
+        }
+    `
+})
+class TallTieredMenuHost {
+    readonly inline = signal(false);
+    readonly items = signal<MenuItem[]>([]);
+}
+
+/*
+ * On a screen wider than the breakpoint a menu taller than it ended below the screen: its list cannot
+ * scroll while submenus open beside it, they would be cut off. It opens them in the list then, as on a phone.
+ */
+describe('TieredMenu: more than the screen has the height for', () => {
+    let fixture: ComponentFixture<TallTieredMenuHost>;
+    const rows = (count: number): MenuItem[] => Array.from({ length: count }, (_, i) => ({ label: `Item ${i + 1}` }));
+    const panel = () => document.querySelector<HTMLElement>('body > [data-pc-section="root"]')!;
+    const listed = () => panel().classList.contains('p-tieredmenu-mobile');
+    const settle = async () => {
+        await fixture.whenStable();
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        await fixture.whenStable();
+    };
+    const open = async (items: MenuItem[]) => {
+        fixture.componentInstance.items.set(items);
+        await settle();
+        document.getElementById('tall-open')!.click();
+        await settle();
+    };
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [TallTieredMenuHost], providers: [provideZonelessChangeDetection()] });
+        fixture = TestBed.createComponent(TallTieredMenuHost);
+        document.body.appendChild(fixture.nativeElement);
+        await settle();
+    });
+
+    afterEach(() => {
+        fixture.destroy();
+        fixture.nativeElement.remove();
+    });
+
+    it('a list taller than the screen scrolls, and a submenu opens in it', async () => {
+        await open([{ label: 'Export', items: rows(3) }, ...rows(80)]);
+        expect(panel().scrollHeight).toBeGreaterThan(window.innerHeight);
+        expect(listed()).toBeTrue();
+        expect(panel().offsetHeight).toBeLessThanOrEqual(window.innerHeight);
+        expect(getComputedStyle(panel()).overflowY).toBe('auto');
+
+        panel().querySelector<HTMLElement>('[data-pc-section="itemcontent"]')!.click();
+        await settle();
+        expect(getComputedStyle(panel().querySelector('[data-pc-section="submenu"]')!).position).toBe('static');
+    });
+
+    it('a submenu taller than the screen opens in the list, which scrolls then', async () => {
+        await open([{ label: 'Export', items: rows(80) }, ...rows(2)]);
+        expect(listed()).toBeFalse();
+
+        panel().querySelector<HTMLElement>('[data-pc-section="itemcontent"]')!.click();
+        await settle();
+        expect(listed()).toBeTrue();
+        expect(panel().offsetHeight).toBeLessThanOrEqual(window.innerHeight);
+        expect(getComputedStyle(panel()).overflowY).toBe('auto');
+    });
+
+    it('a menu the screen has the height for opens its submenus beside it, also after one that was taller', async () => {
+        await open(rows(80));
+        expect(listed()).toBeTrue();
+        document.getElementById('tall-open')!.click();
+        await expectGone();
+
+        await open([{ label: 'Export', items: rows(3) }, ...rows(2)]);
+        expect(listed()).toBeFalse();
+        expect(getComputedStyle(panel()).overflowY).toBe('visible');
+        panel().querySelector<HTMLElement>('[data-pc-section="itemcontent"]')!.click();
+        await settle();
+        expect(listed()).toBeFalse();
+        expect(getComputedStyle(panel().querySelector('[data-pc-section="submenu"]')!).position).toBe('absolute');
+    });
+
+    it('a menu on the page stays as it is: the page scrolls', async () => {
+        fixture.componentInstance.inline.set(true);
+        fixture.componentInstance.items.set([{ label: 'Export', items: rows(80) }, ...rows(2)]);
+        await settle();
+        const inline = document.querySelector<HTMLElement>('#inline [data-pc-section="root"]')!;
+        inline.querySelector<HTMLElement>('[data-pc-section="itemcontent"]')!.click();
+        await settle();
+        expect(inline.classList.contains('p-tieredmenu-mobile')).toBeFalse();
+        expect(getComputedStyle(inline.querySelector('[data-pc-section="submenu"]')!).position).toBe('absolute');
+    });
+
+    async function expectGone() {
+        for (let i = 0; i < 60 && panel(); i++) await settle();
+        expect(panel()).toBeNull();
+    }
 });
 
 @Component({

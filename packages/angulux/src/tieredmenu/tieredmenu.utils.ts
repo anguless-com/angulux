@@ -6,8 +6,12 @@ import { calculateScrollbarWidth, getHiddenElementOuterHeight, getHiddenElementO
  * measured the room on the right in any page, so right to left a menu near the right edge, where
  * such a page starts, opened its submenus to the right and off the screen. This is that helper,
  * with the room measured on the side a submenu opens towards.
+ *
+ * One with no room under its item opens upwards, and where that is not enough either it moves down
+ * until it is whole: on a low screen its first items were above the edge. Returns whether it is
+ * taller than the screen.
  */
-export function nestedPosition(element: HTMLElement, level: number): void {
+export function nestedPosition(element: HTMLElement, level: number): boolean {
     const parentItem = element.parentElement;
     const viewport = getViewport();
     const viewportWidth = viewport.width - calculateScrollbarWidth();
@@ -27,6 +31,13 @@ export function nestedPosition(element: HTMLElement, level: number): void {
         else inlineStart = viewportWidth - sublistWidth + 'px';
     }
 
-    element.style.top = element.getBoundingClientRect().top + itemOuterHeight + sublistHeight > viewport.height ? `-${sublistHeight - itemOuterHeight}px` : '0px';
+    const itemTop = parentItem?.getBoundingClientRect().top ?? 0;
+    let top = element.getBoundingClientRect().top + itemOuterHeight + sublistHeight > viewport.height ? itemOuterHeight - sublistHeight : 0;
+
+    if (itemTop + top < 0) top = Math.min(0, Math.max(8, viewport.height - sublistHeight - 8) - itemTop);
+
+    element.style.top = top + 'px';
     element.style.insetInlineStart = inlineStart;
+
+    return sublistHeight > viewport.height;
 }

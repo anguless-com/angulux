@@ -11,6 +11,8 @@ import { calendarsDrawn } from './calendars-drawn';
  * scrolled its first lines were above the screen. One taller than the screen scrolls on its own, to its end.
  * And a list with labels that no phone has the width for is no wider than the screen: it was as wide as its
  * longest label. A calendar of two months has them one under the other: the second was off the screen.
+ * On a tablet held upright one of three months has two of them on a line. And on a wide screen with little
+ * height a tiered menu is whole: it ended below the screen, and its submenus started above it.
  * The page is apps/verify/src/lux-phone.ts.
  */
 
@@ -353,6 +355,103 @@ test.describe('a calendar of two months', () => {
     });
 });
 
+test.describe('a calendar of three months on a tablet held upright', () => {
+    const PANEL = '.p-datepicker-panel:not(.p-datepicker-panel-inline)';
+    /** Where each month shown stands, as its line and its place on it, and the months whose arrows can be pressed. */
+    const layout = (page: Page, panel: string) =>
+        page.locator(panel).evaluate((e) => {
+            const shown = [...e.querySelectorAll<HTMLElement>('.p-datepicker-calendar')].filter((month) => month.offsetParent);
+            const boxes = shown.map((month) => month.querySelector('table')!.getBoundingClientRect());
+            const order = (values: number[]) => [...new Set(values.map(Math.round))].sort((a, b) => a - b);
+            const rtl = getComputedStyle(e).direction === 'rtl';
+            const [lines, places] = [order(boxes.map((b) => b.top)), order(boxes.map((b) => (rtl ? -b.right : b.left)))];
+            const arrows = (name: string) => shown.flatMap((month, i) => ([...month.querySelectorAll(`button.p-datepicker-${name}-button`)].some((b) => getComputedStyle(b).visibility === 'visible') ? [i] : []));
+            return { at: boxes.map((b) => [lines.indexOf(Math.round(b.top)), places.indexOf(Math.round(rtl ? -b.right : b.left))]), widths: order(boxes.map((b) => b.width)), previous: arrows('prev'), next: arrows('next') };
+        });
+
+    for (const preset of ['aura', 'lux']) {
+        test(`${preset}: two on a line and the third under the first, both arrows on the first line`, async ({ page }) => {
+            for (const [width, at, dir] of [
+                [744, 'start', 'ltr'],
+                [768, 'end', 'ltr'],
+                [768, 'start', 'rtl'],
+                [834, 'center', 'ltr'],
+                [932, 'end', 'ltr']
+            ] as const) {
+                for (const field of ['#date input', '#date-self input']) {
+                    const where = `${field} at the ${at} of ${width}px, ${dir}`;
+                    await page.setViewportSize({ width, height: 1000 });
+                    await page.goto(`/lux-phone?at=${at}&months=3&preset=${preset}`);
+                    await page.evaluate((d) => (document.documentElement.dir = d), dir);
+                    await page.locator(field).click();
+                    const { left, right, sideways } = await measure(page, PANEL);
+                    expect(sideways, where).toBe(0);
+                    expect(Math.min(left, right), where).toBeGreaterThan(6.5);
+                    const { at: stands, widths, previous, next } = await layout(page, PANEL);
+                    expect({ stands, previous, next }, where).toEqual({
+                        stands: [
+                            [0, 0],
+                            [0, 1],
+                            [1, 0]
+                        ],
+                        previous: [0],
+                        next: [1]
+                    });
+                    // The month on a line of its own is no wider than the others.
+                    expect(widths.at(-1)! - widths[0], where).toBeLessThanOrEqual(1);
+                }
+            }
+        });
+    }
+
+    test('one on the page needs no scrolling sideways', async ({ page }) => {
+        await page.setViewportSize({ width: 768, height: 1000 });
+        await page.goto('/lux-phone?at=start&items=page&months=3');
+        await calendarsDrawn(page);
+        const panel = '#date-page .p-datepicker-panel';
+        expect(await page.locator(panel).evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+        expect((await layout(page, panel)).next).toEqual([1]);
+    });
+
+    test('an application that asks for fewer months gets that many, side by side, and one fills the panel', async ({ page }) => {
+        for (const [width, count] of [
+            [768, 2],
+            [690, 1]
+        ]) {
+            await page.setViewportSize({ width, height: 1000 });
+            await page.goto('/lux-phone?at=start&months=3');
+            // A field wider than a month: the panel is as wide as its field.
+            await page.addStyleTag({ content: '#date-fewer { width: 30rem !important; }' });
+            await page.locator('#date-fewer input').click();
+            await measure(page, PANEL);
+            const { at, previous, next } = await layout(page, PANEL);
+            expect({ at, previous, next }, `${width}px`).toEqual({ at: Array.from({ length: count }, (_, i) => [0, i]), previous: [0], next: [count - 1] });
+            const spare = await page.locator(PANEL).evaluate((e) => {
+                const months = [...e.querySelectorAll<HTMLElement>('.p-datepicker-calendar')].filter((month) => month.offsetParent).map((month) => month.getBoundingClientRect());
+                return Math.round(e.querySelector('.p-datepicker-calendar-container')!.getBoundingClientRect().right - months.at(-1)!.right);
+            });
+            expect(spare, `${width}px`).toBe(0);
+        }
+    });
+
+    test('on a wide screen they stand side by side, as they did', async ({ page }) => {
+        await page.setViewportSize({ width: 1000, height: 1000 });
+        await page.goto('/lux-phone?at=start&months=3');
+        await page.locator('#date input').click();
+        await measure(page, PANEL);
+        const { at, previous, next } = await layout(page, PANEL);
+        expect({ at, previous, next }).toEqual({
+            at: [
+                [0, 0],
+                [0, 1],
+                [0, 2]
+            ],
+            previous: [0],
+            next: [2]
+        });
+    });
+});
+
 test('a filter panel is on the screen where its fields ask for more', async ({ page }) => {
     // A field asks for the width of 20 characters: in 16px of some fonts that is all of a phone of 320px.
     await open(page, 'center', 320);
@@ -516,13 +615,79 @@ test.describe('more than the screen has the height for', () => {
 test.describe('with a mouse', () => {
     test.use({ isMobile: false, hasTouch: false });
 
-    test('on a wide screen the submenus of a tall tiered menu are not cut off', async ({ page }) => {
-        await open(page, 'start', 1100, 500, '', 'many');
+    const MENU = '.p-tieredmenu-overlay';
+    /** A wide screen this high, with the opener of the tiered menu `from` of the way down it, and the menu open. */
+    const onLowScreen = async (page: Page, height: number, from: number, items = '') => {
+        await open(page, 'start', 1100, height, '', items);
+        await page.locator('main').evaluate(
+            (e, y) => {
+                e.style.paddingBlock = '900px';
+                window.scrollTo(0, window.scrollY + document.querySelector('#tiered button')!.getBoundingClientRect().top - y);
+            },
+            (height - 35) * from
+        );
         await PANELS['tiered menu'].open(page);
-        await measure(page, '.p-tieredmenu-overlay');
-        await page.locator('.p-tieredmenu-overlay li').first().click();
-        const { x, y, width, height } = (await page.getByText('As a PDF').boundingBox())!;
-        expect(await page.evaluate(([left, top]) => document.elementFromPoint(left, top)?.textContent?.trim(), [x + width / 2, y + height / 2])).toBe('As a PDF');
+        return measure(page, MENU);
+    };
+    /** Whether the middle of what says this is on the screen, and nothing is over it. */
+    const seen = (page: Page, text: string) =>
+        page.getByText(text, { exact: true }).evaluate((e) => {
+            const { left, top, width, height } = e.getBoundingClientRect();
+            return document.elementFromPoint(left + width / 2, top + height / 2)?.textContent?.trim();
+        });
+
+    test('on a wide screen with little height a tall tiered menu scrolls to its end, and shows its submenus', async ({ page }) => {
+        for (const from of [0.1, 0.8]) {
+            await onLowScreen(page, 500, from, 'many');
+            await page.locator(`${MENU} li`).first().click();
+            await expect(page.getByText('As a picture')).toBeVisible();
+            await measure(page, MENU);
+            for (const label of ['As a spreadsheet', 'As a PDF', 'As a picture', 'Share']) expect(await seen(page, label), label).toBe(label);
+            await expectScrolls(page, MENU, `from ${from}`);
+            await page.getByText('Item 30', { exact: true }).click();
+            await expect(page.locator('agl-verify-root')).toHaveAttribute('data-chosen', 'Item 30');
+        }
+    });
+
+    test('on a wide screen a submenu is whole where neither side of its item has the room', async ({ page }) => {
+        const { top, bottom } = await onLowScreen(page, 800, 0.1);
+        await page.locator(`${MENU} li`).first().click();
+        const beside = await measure(page, `${MENU} .p-tieredmenu-submenu`);
+        const high = beside.bottom - beside.top;
+        expect(high, 'it is taller than the menu').toBeGreaterThan(bottom - top);
+
+        const height = Math.round(high) + 40;
+        await onLowScreen(page, height, 0.5);
+        await page.locator(`${MENU} li`).first().click();
+        const now = await measure(page, `${MENU} .p-tieredmenu-submenu`);
+        expect(now.top).toBeGreaterThan(6.5);
+        expect(height - now.bottom).toBeGreaterThan(6.5);
+        const menu = (await page.locator(MENU).boundingBox())!;
+        expect(now.left, 'beside the menu').toBeGreaterThanOrEqual(menu.x + menu.width - 3);
+        for (const label of ['As a spreadsheet', 'As a picture']) expect(await seen(page, label), label).toBe(label);
+    });
+
+    test('on a wide screen a submenu taller than the screen opens in the list, which scrolls', async ({ page }) => {
+        const { top, bottom } = await onLowScreen(page, 800, 0.1);
+        // The menu fits, its first submenu does not.
+        await onLowScreen(page, Math.round(bottom - top) + 10, 0.5);
+        await expect(page.locator(MENU)).not.toHaveClass(/mobile/);
+        await page.locator(`${MENU} li`).first().click();
+        await expect(page.locator(MENU)).toHaveClass(/mobile/);
+        await expectScrolls(page, MENU, 'with the submenu');
+        await page.getByText('As a spreadsheet').click();
+        await expect(page.locator('agl-verify-root')).toHaveAttribute('data-chosen', 'As a spreadsheet');
+    });
+
+    test('on a wide screen with the height for it a tiered menu opens its submenus beside it, by hovering too', async ({ page }) => {
+        await onLowScreen(page, 800, 0.1);
+        await page.locator(`${MENU} li`).first().click();
+        await expect(page.getByText('As a PDF')).toBeVisible();
+        await page.getByText('Share', { exact: true }).hover();
+        await expect(page.getByText('By mail')).toBeVisible();
+        const [menu, submenu] = [await page.locator(MENU).boundingBox(), await page.locator(`${MENU} .p-tieredmenu-submenu`, { hasText: 'By mail' }).boundingBox()];
+        expect(submenu!.x).toBeGreaterThanOrEqual(menu!.x + menu!.width - 3);
+        await expect(page.locator(MENU)).not.toHaveClass(/mobile/);
     });
 });
 
