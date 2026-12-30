@@ -1420,3 +1420,80 @@ describe('Tabs without ResizeObserver', () => {
         expect((fixture.nativeElement as HTMLElement).textContent).toContain('Order list');
     });
 });
+
+@Component({
+    imports: [TabsModule],
+    template: `
+        <agl-tabs value="My orders">
+            <agl-tablist>
+                <agl-tab value="My orders">My orders</agl-tab>
+                <agl-tab value="Old returns">Returns <button type="button">Close</button> <input aria-label="Name" value="Returns" /> <span tabindex="0">3</span></agl-tab>
+                <agl-tab value="bills">Bills</agl-tab>
+            </agl-tablist>
+            <agl-tabpanels>
+                <agl-tabpanel value="My orders">Order list</agl-tabpanel>
+                <agl-tabpanel value="Old returns">Return list</agl-tabpanel>
+                <agl-tabpanel value="bills">Bill list</agl-tabpanel>
+            </agl-tabpanels>
+        </agl-tabs>
+    `
+})
+class NamedTabsHost {}
+
+describe('Tab: values with spaces, and controls inside a tab', () => {
+    let root: HTMLElement;
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [NamedTabsHost], providers: [provideZonelessChangeDetection()] });
+        const fixture = TestBed.createComponent(NamedTabsHost);
+        root = fixture.nativeElement;
+        await fixture.whenStable();
+    });
+
+    const press = (target: Element, code: string) => {
+        const event = new KeyboardEvent('keydown', { code, key: code === 'Space' ? ' ' : code, bubbles: true, cancelable: true });
+        target.dispatchEvent(event);
+        return event;
+    };
+    const chosen = () => {
+        TestBed.tick();
+        return root.querySelector('[role="tab"][aria-selected="true"]')!.textContent!.trim();
+    };
+
+    it('ties each tab to its panel, whatever the value', () => {
+        const byId = (id: string | null) => root.querySelector(`[id="${id}"]`);
+        const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
+
+        expect(tabs.length).toBe(3);
+        for (const tab of tabs) {
+            expect(tab.id).not.toMatch(/\s/);
+            const panel = byId(tab.getAttribute('aria-controls'));
+            expect(panel?.getAttribute('role')).withContext(tab.id).toBe('tabpanel');
+            expect(panel!.getAttribute('aria-labelledby')).toBe(tab.id);
+        }
+        expect(tabs[2].id).withContext('a value without a space keeps the id it had').toMatch(/_tab_bills$/);
+    });
+
+    it('leaves Enter and Space to a button inside the tab', () => {
+        for (const code of ['Enter', 'NumpadEnter', 'Space']) {
+            expect(press(root.querySelector('button')!, code).defaultPrevented)
+                .withContext(code)
+                .toBeFalse();
+        }
+        expect(chosen()).toBe('My orders');
+    });
+
+    it('leaves every key to a field inside the tab', () => {
+        for (const code of ['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown', 'Space', 'Enter']) {
+            expect(press(root.querySelector('input')!, code).defaultPrevented)
+                .withContext(code)
+                .toBeFalse();
+        }
+    });
+
+    it('still goes from tab to tab with the arrows from something else that has focus in it, and chooses one with Enter (control)', () => {
+        expect(press(root.querySelector('span[tabindex]')!, 'ArrowRight').defaultPrevented).toBeTrue();
+        expect(press(root.querySelectorAll('[role="tab"]')[2], 'Enter').defaultPrevented).toBeTrue();
+        expect(chosen()).toBe('Bills');
+    });
+});

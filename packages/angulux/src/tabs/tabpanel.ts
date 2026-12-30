@@ -3,6 +3,7 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, computed, content
 import { equals } from '@anguless/angulux-utils';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
+import { partId } from './part-id';
 import { TabPanelStyle } from './style/tabpanelstyle';
 import { Tabs } from './tabs';
 import { TabPanelPassThrough } from '@anguless/angulux/types/tabs';
@@ -73,9 +74,9 @@ export class TabPanel extends BaseComponent<TabPanelPassThrough> {
      */
     content = contentChild('content');
 
-    id = computed(() => `${this.pcTabs.id()}_tabpanel_${this.value()}`);
+    id = computed(() => partId(this.pcTabs.id(), 'tabpanel', this.value()));
 
-    ariaLabelledby = computed(() => `${this.pcTabs.id()}_tab_${this.value()}`);
+    ariaLabelledby = computed(() => partId(this.pcTabs.id(), 'tab', this.value()));
 
     active = computed(() => equals(this.pcTabs.value(), this.value()));
 
