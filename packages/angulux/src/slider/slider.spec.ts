@@ -1489,7 +1489,7 @@ describe('Slider', () => {
     });
 });
 
-/** Each of these failed on the component as it came from upstream. */
+/** What a person does with it. All but two of these fail on the component as it came from upstream. */
 describe('Slider in the hands of a user', () => {
     @Component({
         imports: [Slider, FormsModule],

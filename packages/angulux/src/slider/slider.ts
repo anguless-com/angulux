@@ -128,12 +128,14 @@ export class Slider extends BaseEditableHolder<SliderPassThrough> {
     }
 
     /**
-     * When enabled, displays an animation on click of the slider bar.
+     * When enabled, the handle glides to where the bar is pressed. It jumps there for a person who asked the system for less motion.
+     * @defaultValue false
      * @group Props
      */
     @Input({ transform: booleanAttribute }) animate: boolean | undefined;
     /**
      * Minimum boundary value. Anything that is not a number is read as 0.
+     * @defaultValue 0
      * @group Props
      */
     @Input({ transform: (value: unknown) => numberAttribute(value, 0) }) get min(): number {
@@ -145,6 +147,7 @@ export class Slider extends BaseEditableHolder<SliderPassThrough> {
     }
     /**
      * Maximum boundary value. Anything that is not a number is read as 100.
+     * @defaultValue 100
      * @group Props
      */
     @Input({ transform: (value: unknown) => numberAttribute(value, 100) }) get max(): number {
@@ -162,16 +165,19 @@ export class Slider extends BaseEditableHolder<SliderPassThrough> {
     private _max = signal(100);
     /**
      * Orientation of the slider.
+     * @defaultValue 'horizontal'
      * @group Props
      */
     @Input() orientation: 'horizontal' | 'vertical' = 'horizontal';
     /**
      * Step factor to increment/decrement the value. The steps are counted from `min`, and `max` can be reached where it is not one of them.
+     * @defaultValue undefined
      * @group Props
      */
     @Input({ transform: numberAttribute }) step: number | undefined;
     /**
      * When specified, allows two boundary values to be picked.
+     * @defaultValue false
      * @group Props
      */
     @Input({ transform: booleanAttribute }) get range(): boolean | undefined {
@@ -186,41 +192,49 @@ export class Slider extends BaseEditableHolder<SliderPassThrough> {
     /**
      * Style class of the component.
      * @deprecated since v20.0.0, use `class` instead.
+     * @defaultValue undefined
      * @group Props
      */
     @Input() styleClass: string | undefined;
     /**
      * Defines a string that labels the input for accessibility.
+     * @defaultValue undefined
      * @group Props
      */
     @Input() ariaLabel: string | undefined;
     /**
      * Establishes relationships between the component and label(s) where its value should be one or more element IDs.
+     * @defaultValue undefined
      * @group Props
      */
     @Input() ariaLabelledBy: string | undefined;
     /**
      * With `range`, the name of the handle of the lower value, in place of `ariaLabel` and `ariaLabelledBy`.
+     * @defaultValue undefined
      * @group Props
      */
     startAriaLabel = input<string | undefined>();
     /**
      * With `range`, the name of the handle of the upper value, in place of `ariaLabel` and `ariaLabelledBy`.
+     * @defaultValue undefined
      * @group Props
      */
     endAriaLabel = input<string | undefined>();
     /**
      * Index of the element in tabbing order.
+     * @defaultValue 0
      * @group Props
      */
     @Input({ transform: numberAttribute }) tabindex: number = 0;
     /**
      * When present, it specifies that the component should automatically get focus on load.
+     * @defaultValue false
      * @group Props
      */
     @Input({ transform: booleanAttribute }) autofocus: boolean | undefined;
     /**
      * When present, the value cannot be changed: the handles take the focus, and no drag, press or key.
+     * @defaultValue false
      * @group Props
      */
     readonly = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute });

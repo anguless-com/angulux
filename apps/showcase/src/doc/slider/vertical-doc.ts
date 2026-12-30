@@ -7,8 +7,10 @@ import { SliderModule } from '@anguless/angulux/slider';
     imports: [FormsModule, SliderModule],
     template: `
         <div class="card">
-            <agl-slider [(ngModel)]="level" orientation="vertical" ariaLabel="Level" style="height: 10rem" />
-            <agl-slider [(ngModel)]="span" [range]="true" orientation="vertical" startAriaLabel="Lowest level" endAriaLabel="Highest level" style="height: 10rem" />
+            <div style="display: flex; gap: 4rem; height: 10rem">
+                <agl-slider [(ngModel)]="level" orientation="vertical" ariaLabel="Level" style="height: 100%" />
+                <agl-slider [(ngModel)]="span" [range]="true" orientation="vertical" startAriaLabel="Lowest level" endAriaLabel="Highest level" style="height: 100%" />
+            </div>
         </div>
     `
 })

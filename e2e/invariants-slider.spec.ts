@@ -183,6 +183,32 @@ test('slider — an invalid one stays marked under the pointer, and the handle t
     expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)!.getAttribute('aria-label'), at)).toBe('Lowest price');
 });
 
+for (const preset of ['lux', 'compact']) {
+    for (const colorScheme of ['light', 'dark'] as const) {
+        test(`slider (${preset}, ${colorScheme}) — a handle at the start of its bar is told from the page`, async ({ page }) => {
+            await page.emulateMedia({ colorScheme });
+            await open(page, preset);
+            await handle(page, 'Volume').focus();
+            await page.keyboard.press('Home');
+            await holds(page, 'one', 0);
+
+            // Nothing is filled there, so its edge is all that shows it: 3 to 1 (WCAG 1.4.11).
+            const ratio = await page.evaluate(() => {
+                const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+                const light = (selector: string) => {
+                    context.fillStyle = getComputedStyle(document.querySelector(selector)!).backgroundColor;
+                    context.fillRect(0, 0, 1, 1);
+                    const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((c) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4));
+                    return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
+                };
+                const [a, b] = [light('main'), light('#one .p-slider-handle')];
+                return Math.max(a, b) / Math.min(a, b);
+            });
+            expect(ratio).toBeGreaterThan(3);
+        });
+    }
+}
+
 test('slider — a header that stays in place is over it', async ({ page }) => {
     await page.setViewportSize({ width: 400, height: 300 });
     await open(page);
