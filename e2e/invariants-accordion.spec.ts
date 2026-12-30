@@ -170,15 +170,23 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     test(`accordion — a panel ${reducedMotion === 'reduce' ? 'is open at once' : 'grows as it opens'} (${reducedMotion})`, async ({ page }) => {
         await page.emulateMedia({ reducedMotion });
         await open(page);
-        const names = await page.evaluate(async () => {
+        const names = await page.evaluateHandle(() => {
             const names: string[] = [];
             document.addEventListener('animationstart', (e) => names.push(e.animationName), true);
-            document.querySelector<HTMLElement>('#many agl-accordion-panel:last-child [role="button"]')!.click();
-            await new Promise((resolve) => setTimeout(resolve, 400));
             return names;
         });
-        expect(names.some((name) => name.includes('collapsible'))).toBe(reducedMotion === 'no-preference');
+        const grew = () => names.evaluate((all) => all.some((name) => name.includes('collapsible')));
+
+        await header(page, 'many', 'Color').click();
         await expect(region(page, 'Color')).toBeVisible();
+        if (reducedMotion === 'no-preference') {
+            await expect.poll(grew).toBe(true);
+        } else {
+            // Two frames on, an animation would have started, and after `settled` it would have been recorded.
+            await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+            await settled(page);
+            expect(await grew()).toBe(false);
+        }
     });
 }
 
