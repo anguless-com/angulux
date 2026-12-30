@@ -256,6 +256,38 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             load: () => import('./card/advanced-doc').then((m) => m.AdvancedDoc)
         }
     ],
+    accordion: [
+        {
+            id: 'accordion-basic',
+            label: 'Basic',
+            description: 'An accordion holds panels, each a header and its content. value names the open one; bind it with [(value)] to read it or to open a panel from the page.',
+            load: () => import('./accordion/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'accordion-multiple',
+            label: 'Multiple',
+            description: 'With multiple more than one panel can be open, and value is an array.',
+            load: () => import('./accordion/multiple-doc').then((m) => m.MultipleDoc)
+        },
+        {
+            id: 'accordion-heading',
+            label: 'In headings',
+            description: 'A screen reader lists the headings of a page. Put each header in one, of the level that fits, and the questions are in that list. It looks the same.',
+            load: () => import('./accordion/heading-doc').then((m) => m.HeadingDoc)
+        },
+        {
+            id: 'accordion-icons',
+            label: 'Icons',
+            description: 'expandIcon and collapseIcon take the classes of an icon. For anything else there is the toggleicon template of a header.',
+            load: () => import('./accordion/icons-doc').then((m) => m.IconsDoc)
+        },
+        {
+            id: 'accordion-disabled',
+            label: 'Disabled',
+            description: 'A disabled panel keeps the state it is in, and the keyboard goes past it.',
+            load: () => import('./accordion/disabled-doc').then((m) => m.DisabledDoc)
+        }
+    ],
     tabs: [
         {
             id: 'tabs-basic',
