@@ -31,7 +31,7 @@ export interface NavGroup {
 export const NAV_GROUPS: readonly NavGroup[] = [
     {
         label: 'Form controls',
-        modules: ['checkbox', 'colorpicker', 'datepicker', 'fileupload', 'inputnumber', 'inputtext', 'multiselect', 'password', 'radiobutton', 'select', 'selectbutton', 'textarea', 'togglebutton', 'toggleswitch']
+        modules: ['checkbox', 'colorpicker', 'datepicker', 'fileupload', 'inputnumber', 'inputtext', 'multiselect', 'password', 'radiobutton', 'select', 'selectbutton', 'slider', 'textarea', 'togglebutton', 'toggleswitch']
     },
     { label: 'Form layout', modules: ['fluid', 'iconfield', 'iftalabel', 'inputicon'] },
     { label: 'Buttons and menus', modules: ['button', 'splitbutton', 'menu', 'tieredmenu'] },

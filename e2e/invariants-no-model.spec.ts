@@ -25,7 +25,7 @@ async function open(page: Page): Promise<string[]> {
 test('no model — every control of the page is drawn, and none reports an error', async ({ page }) => {
     const errors = await open(page);
 
-    for (const id of ['text', 'area', 'password', 'number', 'check', 'check-a', 'check-b', 'radio-a', 'radio-b', 'switch', 'toggle', 'segments', 'select', 'multi', 'date', 'colour']) {
+    for (const id of ['text', 'area', 'password', 'number', 'check', 'check-a', 'check-b', 'radio-a', 'radio-b', 'switch', 'toggle', 'segments', 'select', 'multi', 'date', 'colour', 'slider', 'slider-range']) {
         await expect(page.locator(`#${id}`), id).toBeVisible();
     }
     expect(errors).toEqual([]);
@@ -165,5 +165,22 @@ test('no model — a colour picker shows the colour chosen on its swatch', async
     await page.mouse.click(box.x + box.width * 0.25, box.y + box.height * 0.75);
 
     await expect.poll(colour).not.toBe(before);
+    expect(errors).toEqual([]);
+});
+
+test('no model — a slider keeps the value of a press on its bar, and a range both of its ends', async ({ page }) => {
+    const errors = await open(page);
+    const press = async (id: string, part: number) => {
+        const bar = (await page.locator(id).boundingBox())!;
+        await page.mouse.click(bar.x + bar.width * part, bar.y + bar.height / 2);
+    };
+
+    await press('#slider', 0.6);
+    await expect(page.getByRole('slider', { name: 'Slider' })).toHaveAttribute('aria-valuenow', '60');
+
+    await press('#slider-range', 0.8);
+    await press('#slider-range', 0.1);
+    await expect(page.getByRole('slider', { name: 'From' })).toHaveAttribute('aria-valuenow', '10');
+    await expect(page.getByRole('slider', { name: 'To' })).toHaveAttribute('aria-valuenow', '80');
     expect(errors).toEqual([]);
 });

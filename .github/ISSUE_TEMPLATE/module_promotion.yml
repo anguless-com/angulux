@@ -1,18 +1,18 @@
 name: Module promotion (attic → shipped)
-description: Ask for one of the 52 unported modules to be built and published, or claim it to do yourself.
+description: Ask for one of the 51 unported modules to be built and published, or claim it to do yourself.
 title: 'feat(attic): promote '
 labels: ['attic-promotion', 'needs triage']
 body:
     - type: markdown
       attributes:
           value: |
-              angulux ships **65 of PrimeNG's 117 modules**. The other 52 are carried
+              angulux ships **66 of PrimeNG's 117 modules**. The other 51 are carried
               **verbatim, MIT, unmodified** in
               [`packages/angulux/attic/`](https://github.com/anguless-com/angulux/tree/main/packages/angulux/attic)
               — present in the repository, but not built and not published.
 
               This is deliberate: every shipped module is inside the closure that the gates
-              cover. "65 modules with a warranty" is the offer; "117 modules nobody checks"
+              cover. "66 modules with a warranty" is the offer; "117 modules nobody checks"
               is not.
 
               **The best outcome of this issue is that you promote it yourself.**

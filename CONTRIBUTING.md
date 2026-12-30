@@ -128,7 +128,7 @@ should take and what silence means.
 ## What to work on
 
 **Promoting a module out of the attic is the most useful contribution**, and the most
-well-defined. The 52 unported modules sit verbatim in
+well-defined. The 51 unported modules sit verbatim in
 [`packages/angulux/attic/`](packages/angulux/attic/) — MIT source, not built, not published.
 Every one of them has an issue labelled `attic-promotion`, sized, with the ones that are
 genuinely beginner-friendly labelled `good first issue`:
@@ -137,7 +137,7 @@ genuinely beginner-friendly labelled `good first issue`:
 node tools/community/seed-attic-issues.mjs      # see the list and the sizes locally
 ```
 
-[`docs/attic-promotion.md`](docs/attic-promotion.md) is the same 52 sorted by what a
+[`docs/attic-promotion.md`](docs/attic-promotion.md) is the same 51 sorted by what a
 promotion actually costs — what each one drags in, whether it arrives with an inherited
 spec suite, and the costs that are invisible until you are halfway through. Two of those
 are worth knowing before you pick: `editor` reaches its engine through a dynamic
@@ -168,9 +168,8 @@ A promotion is complete when:
    `packages/angulux-mcp/benchmark/questions.json`, `docs/attic-promotion.md` (regenerate
    with `node tools/community/survey-attic.mjs`, never by hand), and the prose counts in
    the README, the issue templates and elsewhere. `npm run test:tools` catches the
-   assertions and the stamp; the prose is on you. Two of those numbers are derived rather
-   than stated — "and 46 others" in the README, and the count of beginner-sized modules in
-   this file — so a search for the old number will not find them.
+   assertions and the stamp, and `check:module-counts` names every sentence that still says
+   the old number.
 
 Bug fixes and Angular-compatibility work are equally welcome. **New API design is currently
 out of scope**: the public API is frozen until the next Angular major. See

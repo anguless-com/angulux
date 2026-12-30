@@ -1,151 +1,124 @@
-import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { booleanAttribute, ChangeDetectionStrategy, Component, ElementRef, EventEmitter, forwardRef, HostListener, inject, InjectionToken, Input, NgModule, NgZone, numberAttribute, Output, ViewChild, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, Component, ElementRef, EventEmitter, forwardRef, inject, InjectionToken, input, Input, NgModule, numberAttribute, Output, signal, ViewChild, ViewEncapsulation } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
-import { addClass, getWindowScrollLeft, getWindowScrollTop, isRTL, removeClass } from '@anguless/angulux-utils';
+import { getWindowScrollLeft, getWindowScrollTop, isRTL } from '@anguless/angulux-utils';
 import { SharedModule } from '@anguless/angulux/api';
 import { AutoFocus } from '@anguless/angulux/autofocus';
 import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseEditableHolder } from '@anguless/angulux/baseeditableholder';
-import { Bind, BindModule } from '@anguless/angulux/bind';
+import { Bind } from '@anguless/angulux/bind';
 import { Nullable, VoidListener } from '@anguless/angulux/ts-helpers';
-import type { SliderChangeEvent, SliderSlideEndEvent } from '@anguless/angulux/types/slider';
-import { SliderPassThrough } from '@anguless/angulux/types/slider';
+import type { SliderChangeEvent, SliderPassThrough, SliderSlideEndEvent } from '@anguless/angulux/types/slider';
 import { SliderStyle } from './style/sliderstyle';
 
 const SLIDER_INSTANCE = new InjectionToken<Slider>('SLIDER_INSTANCE');
 
-export const SLIDER_VALUE_ACCESSOR: any = {
+export const SLIDER_VALUE_ACCESSOR = {
     provide: NG_VALUE_ACCESSOR,
     useExisting: forwardRef(() => Slider),
     multi: true
 };
+
 /**
- * Slider is a component to provide input with a drag handle.
+ * Slider picks a number, or the two ends of a range, with a handle on a bar.
+ *
+ * Pointer: a press on the bar brings the nearest handle there, and a handle follows the pointer
+ * until it is let go. A handle of a range that is dragged past the other one goes on as the other,
+ * so the first value is never above the second.
+ *
+ * Keyboard: ArrowRight and ArrowUp raise the value by `step`, or by 1 without one, and ArrowLeft and
+ * ArrowDown lower it. On a horizontal slider in a right-to-left page ArrowLeft raises it, as the
+ * handle then goes that way. PageUp and PageDown move by a tenth of the bar, or by `step` where that
+ * is more, and Home and End go to the ends. A handle of a range stops at the other one.
+ *
+ * Name it with `ariaLabel` or `ariaLabelledBy`. The two handles of a range are two controls to a
+ * screen reader: `startAriaLabel` and `endAriaLabel` tell them apart.
  * @group Components
  */
 @Component({
     selector: 'agl-slider',
-    standalone: true,
-    imports: [CommonModule, AutoFocus, SharedModule, BindModule],
+    imports: [AutoFocus, Bind],
     template: `
         <span
-            *ngIf="range && orientation == 'horizontal'"
             [class]="cx('range')"
-            [ngStyle]="{
-                'inset-inline-start': offset !== null && offset !== undefined ? offset + '%' : handleValues[0] + '%',
-                width: diff ? diff + '%' : handleValues[1] - handleValues[0] + '%'
-            }"
             [style]="sx('range')"
-            [attr.data-pc-section]="'range'"
+            [style.inset-inline-start]="isVertical() ? undefined : offset + '%'"
+            [style.width]="isVertical() ? undefined : diff + '%'"
+            [style.bottom]="isVertical() ? offset + '%' : undefined"
+            [style.height]="isVertical() ? diff + '%' : undefined"
             [attr.data-p]="dataP"
             [aglBind]="ptm('range')"
         ></span>
         <span
-            *ngIf="range && orientation == 'vertical'"
-            [class]="cx('range')"
-            [ngStyle]="{
-                bottom: offset !== null && offset !== undefined ? offset + '%' : handleValues[0] + '%',
-                height: diff ? diff + '%' : handleValues[1] - handleValues[0] + '%'
-            }"
-            [style]="sx('range')"
-            [attr.data-pc-section]="'range'"
-            [attr.data-p]="dataP"
-            [aglBind]="ptm('range')"
-        ></span>
-        <span *ngIf="!range && orientation == 'vertical'" [class]="cx('range')" [attr.data-pc-section]="'range'" [style]="sx('range')" [ngStyle]="{ height: handleValue + '%' }" [aglBind]="ptm('range')"></span>
-        <span *ngIf="!range && orientation == 'horizontal'" [class]="cx('range')" [attr.data-pc-section]="'range'" [style]="sx('range')" [ngStyle]="{ width: handleValue + '%' }" [aglBind]="ptm('range')"></span>
-        <span
-            *ngIf="!range"
             #sliderHandle
-            [class]="cx('handle')"
-            [style.transition]="dragging ? 'none' : null"
-            [ngStyle]="{
-                'inset-inline-start': orientation == 'horizontal' ? handleValue + '%' : null,
-                bottom: orientation == 'vertical' ? handleValue + '%' : null
-            }"
+            [class]="cn(cx('handle'), range && handleIndex === 0 && 'p-slider-handle-active')"
             [style]="sx('handle')"
-            (touchstart)="onDragStart($event)"
-            (touchmove)="onDrag($event)"
-            (touchend)="onDragEnd($event)"
-            (mousedown)="onMouseDown($event)"
-            (keydown)="onKeyDown($event)"
-            [attr.tabindex]="$disabled() ? null : tabindex"
-            role="slider"
-            [attr.aria-valuemin]="min"
-            [attr.aria-valuenow]="value"
-            [attr.aria-valuemax]="max"
-            [attr.aria-labelledby]="ariaLabelledBy"
-            [attr.aria-label]="ariaLabel"
-            [attr.aria-orientation]="orientation"
-            [attr.data-pc-section]="'handle'"
-            [aglAutoFocus]="autofocus"
-            [aglBind]="ptm('handle')"
-            [attr.data-p]="dataP"
-        ></span>
-        <span
-            *ngIf="range"
-            #sliderHandleStart
-            [style.transition]="dragging ? 'none' : null"
-            [class]="cn(cx('handle'), handleIndex == 0 && 'p-slider-handle-active')"
-            [style]="sx('handle')"
-            [ngStyle]="{ 'inset-inline-start': rangeStartLeft, bottom: rangeStartBottom }"
-            (keydown)="onKeyDown($event, 0)"
-            (mousedown)="onMouseDown($event, 0)"
+            [style.inset-inline-start]="rangeStartLeft"
+            [style.bottom]="rangeStartBottom"
             (touchstart)="onDragStart($event, 0)"
             (touchmove)="onDrag($event)"
             (touchend)="onDragEnd($event)"
+            (touchcancel)="onDragEnd($event)"
+            (mousedown)="onMouseDown($event, 0)"
+            (keydown)="onKeyDown($event, 0)"
             [attr.tabindex]="$disabled() ? null : tabindex"
             role="slider"
             [attr.aria-valuemin]="min"
-            [attr.aria-valuenow]="value ? value[0] : null"
-            [attr.aria-valuemax]="max"
-            [attr.aria-labelledby]="ariaLabelledBy"
-            [attr.aria-label]="ariaLabel"
+            [attr.aria-valuenow]="shown(0)"
+            [attr.aria-valuemax]="range ? shown(1) : max"
+            [attr.aria-labelledby]="labelledBy(startAriaLabel())"
+            [attr.aria-label]="label(startAriaLabel())"
             [attr.aria-orientation]="orientation"
-            [attr.data-pc-section]="'startHandler'"
+            [attr.aria-disabled]="$disabled() || null"
+            [attr.aria-readonly]="readonly() || null"
+            [attr.aria-invalid]="$invalid() || null"
             [aglAutoFocus]="autofocus"
-            [aglBind]="ptm('startHandler')"
+            [aglBind]="ptm(range ? 'startHandler' : 'handle')"
             [attr.data-p]="dataP"
         ></span>
-        <span
-            *ngIf="range"
-            #sliderHandleEnd
-            [style.transition]="dragging ? 'none' : null"
-            [class]="cn(cx('handle'), handleIndex == 1 && 'p-slider-handle-active')"
-            [ngStyle]="{ 'inset-inline-start': rangeEndLeft, bottom: rangeEndBottom }"
-            [style]="sx('handle')"
-            (keydown)="onKeyDown($event, 1)"
-            (mousedown)="onMouseDown($event, 1)"
-            (touchstart)="onDragStart($event, 1)"
-            (touchmove)="onDrag($event)"
-            (touchend)="onDragEnd($event)"
-            [attr.tabindex]="$disabled() ? null : tabindex"
-            role="slider"
-            [attr.aria-valuemin]="min"
-            [attr.aria-valuenow]="value ? value[1] : null"
-            [attr.aria-valuemax]="max"
-            [attr.aria-labelledby]="ariaLabelledBy"
-            [attr.aria-label]="ariaLabel"
-            [attr.aria-orientation]="orientation"
-            [attr.data-pc-section]="'endHandler'"
-            [aglBind]="ptm('endHandler')"
-            [attr.data-p]="dataP"
-        ></span>
+        @if (range) {
+            <span
+                #sliderHandleEnd
+                [class]="cn(cx('handle'), handleIndex === 1 && 'p-slider-handle-active')"
+                [style]="sx('handle')"
+                [style.inset-inline-start]="rangeEndLeft"
+                [style.bottom]="rangeEndBottom"
+                (touchstart)="onDragStart($event, 1)"
+                (touchmove)="onDrag($event)"
+                (touchend)="onDragEnd($event)"
+                (touchcancel)="onDragEnd($event)"
+                (mousedown)="onMouseDown($event, 1)"
+                (keydown)="onKeyDown($event, 1)"
+                [attr.tabindex]="$disabled() ? null : tabindex"
+                role="slider"
+                [attr.aria-valuemin]="shown(0)"
+                [attr.aria-valuenow]="shown(1)"
+                [attr.aria-valuemax]="max"
+                [attr.aria-labelledby]="labelledBy(endAriaLabel())"
+                [attr.aria-label]="label(endAriaLabel())"
+                [attr.aria-orientation]="orientation"
+                [attr.aria-disabled]="$disabled() || null"
+                [attr.aria-readonly]="readonly() || null"
+                [attr.aria-invalid]="$invalid() || null"
+                [aglBind]="ptm('endHandler')"
+                [attr.data-p]="dataP"
+            ></span>
+        }
     `,
     providers: [SLIDER_VALUE_ACCESSOR, SliderStyle, { provide: SLIDER_INSTANCE, useExisting: Slider }, { provide: PARENT_INSTANCE, useExisting: Slider }],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
     host: {
-        '[attr.data-pc-name]': "'slider'",
-        '[attr.data-pc-section]': "'root'",
         '[class]': "cn(cx('root'), styleClass)",
         '[attr.data-p]': 'dataP',
-        '[attr.data-p-sliding]': 'false'
+        '[attr.data-p-sliding]': 'sliding()',
+        '(mousedown)': 'onBarMouseDown($event)',
+        '(click)': 'onHostClick($event)',
+        '(focusout)': 'onFocusOut($event)'
     },
     hostDirectives: [Bind]
 })
 export class Slider extends BaseEditableHolder<SliderPassThrough> {
     componentName = 'Slider';
+
     $pcSlider: Slider | undefined = inject(SLIDER_INSTANCE, { optional: true, skipSelf: true }) ?? undefined;
 
     bindDirectiveInstance = inject(Bind, { self: true });
@@ -160,22 +133,40 @@ export class Slider extends BaseEditableHolder<SliderPassThrough> {
      */
     @Input({ transform: booleanAttribute }) animate: boolean | undefined;
     /**
-     * Mininum boundary value.
+     * Minimum boundary value. Anything that is not a number is read as 0.
      * @group Props
      */
-    @Input({ transform: numberAttribute }) min: number = 0;
+    @Input({ transform: (value: unknown) => numberAttribute(value, 0) }) get min(): number {
+        return this._min();
+    }
+    set min(value: number) {
+        this._min.set(value);
+        this.refresh();
+    }
     /**
-     * Maximum boundary value.
+     * Maximum boundary value. Anything that is not a number is read as 100.
      * @group Props
      */
-    @Input({ transform: numberAttribute }) max: number = 100;
+    @Input({ transform: (value: unknown) => numberAttribute(value, 100) }) get max(): number {
+        return this._max();
+    }
+    set max(value: number) {
+        this._max.set(value);
+        this.refresh();
+    }
+    // Signal Forms' min and max rules set these outside a template binding, which leaves this OnPush
+    // view unchecked. Held in a signal, the template redraws whoever sets them, and the handle moves
+    // to where its value is between the new ends.
+    private _min = signal(0);
+
+    private _max = signal(100);
     /**
      * Orientation of the slider.
      * @group Props
      */
     @Input() orientation: 'horizontal' | 'vertical' = 'horizontal';
     /**
-     * Step factor to increment/decrement the value.
+     * Step factor to increment/decrement the value. The steps are counted from `min`, and `max` can be reached where it is not one of them.
      * @group Props
      */
     @Input({ transform: numberAttribute }) step: number | undefined;
@@ -183,7 +174,15 @@ export class Slider extends BaseEditableHolder<SliderPassThrough> {
      * When specified, allows two boundary values to be picked.
      * @group Props
      */
-    @Input({ transform: booleanAttribute }) range: boolean | undefined;
+    @Input({ transform: booleanAttribute }) get range(): boolean | undefined {
+        return this._range;
+    }
+    set range(value: boolean | undefined) {
+        this._range = value;
+        if (this.model === undefined) this.refresh();
+        else this.writeControlValue(this.model);
+    }
+    private _range: boolean | undefined;
     /**
      * Style class of the component.
      * @deprecated since v20.0.0, use `class` instead.
@@ -201,6 +200,16 @@ export class Slider extends BaseEditableHolder<SliderPassThrough> {
      */
     @Input() ariaLabelledBy: string | undefined;
     /**
+     * With `range`, the name of the handle of the lower value, in place of `ariaLabel` and `ariaLabelledBy`.
+     * @group Props
+     */
+    startAriaLabel = input<string | undefined>();
+    /**
+     * With `range`, the name of the handle of the upper value, in place of `ariaLabel` and `ariaLabelledBy`.
+     * @group Props
+     */
+    endAriaLabel = input<string | undefined>();
+    /**
      * Index of the element in tabbing order.
      * @group Props
      */
@@ -210,6 +219,11 @@ export class Slider extends BaseEditableHolder<SliderPassThrough> {
      * @group Props
      */
     @Input({ transform: booleanAttribute }) autofocus: boolean | undefined;
+    /**
+     * When present, the value cannot be changed: the handles take the focus, and no drag, press or key.
+     * @group Props
+     */
+    readonly = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute });
     /**
      * Callback to invoke on value change.
      * @param {SliderChangeEvent} event - Custom value change event.
@@ -223,9 +237,10 @@ export class Slider extends BaseEditableHolder<SliderPassThrough> {
      */
     @Output() onSlideEnd: EventEmitter<SliderSlideEndEvent> = new EventEmitter<SliderSlideEndEvent>();
 
+    /** The handle, or with `range` the one of the lower value. */
     @ViewChild('sliderHandle') sliderHandle: Nullable<ElementRef>;
 
-    @ViewChild('sliderHandleStart') sliderHandleStart: Nullable<ElementRef>;
+    @ViewChild('sliderHandle') sliderHandleStart: Nullable<ElementRef>;
 
     @ViewChild('sliderHandleEnd') sliderHandleEnd: Nullable<ElementRef>;
 
@@ -235,17 +250,20 @@ export class Slider extends BaseEditableHolder<SliderPassThrough> {
 
     public values: Nullable<number[]>;
 
+    /** Where the handles are, in percent of the bar. */
     public handleValue: Nullable<number>;
 
     public handleValues: number[] = [];
 
+    /** How long the filled part of the bar is, and where it begins, in percent of the bar. */
     diff: Nullable<number>;
 
     offset: Nullable<number>;
 
-    bottom: Nullable<number>;
-
     public dragging: Nullable<boolean>;
+
+    /** A handle follows the pointer. */
+    sliding = signal(false);
 
     public dragListener: VoidListener;
 
@@ -259,164 +277,153 @@ export class Slider extends BaseEditableHolder<SliderPassThrough> {
 
     public barHeight: Nullable<number>;
 
+    /** The press that began on a handle, or on the bar, is dealt with: the click that ends it is not another one. */
     public sliderHandleClick: Nullable<boolean>;
 
     public handleIndex: number = 0;
 
-    public startHandleValue: any;
+    public startHandleValue: Nullable<number>;
 
     public startx: Nullable<number>;
 
     public starty: Nullable<number>;
 
-    private ngZone = inject(NgZone);
+    /** The finger that drags. Another one on the other handle would move this one. */
+    private touchId: number | undefined;
 
-    @HostListener('click', ['$event'])
+    /** The value as the form holds it: `null` is not 0, which the handle shows for it. */
+    private model: unknown;
+
+    onInit() {
+        this.refresh();
+    }
+
     onHostClick(event: MouseEvent) {
         this.onBarClick(event);
     }
 
-    onMouseDown(event: Event, index?: number) {
-        if (this.$disabled()) {
+    onMouseDown(event: MouseEvent, index: number = 0) {
+        if (this.locked() || event.button) {
             return;
         }
 
-        this.dragging = true;
-        this.updateDomData();
+        this.handleIndex = index;
         this.sliderHandleClick = true;
-        if (this.range && this.handleValues && this.handleValues[0] === this.max) {
-            this.handleIndex = 0;
-        } else {
-            (this.handleIndex as any) = index;
-        }
-
+        this.startDrag(event);
         this.bindDragListeners();
-        (event.target as HTMLInputElement).focus();
+        (event.target as HTMLElement).focus();
         event.preventDefault();
-
-        if (this.animate) {
-            removeClass(this.el.nativeElement, 'p-slider-animate');
-        }
     }
 
-    onDragStart(event: TouchEvent, index?: number) {
-        if (this.$disabled()) {
+    /** A press on the bar brings the nearest handle there, and it follows the pointer from then on. */
+    onBarMouseDown(event: MouseEvent) {
+        if (this.locked() || event.button || this.isHandle(event.target)) {
             return;
         }
 
-        this.el.nativeElement.setAttribute('data-p-sliding', true);
+        this.sliderHandleClick = true;
+        this.updateDomData();
+        this.handleChange(event);
+        this.startDrag(event);
+        this.bindDragListeners();
+        event.preventDefault();
+    }
 
-        var touchobj = event.changedTouches[0];
-        this.startHandleValue = this.range ? this.handleValues[index as number] : this.handleValue;
-        this.dragging = true;
-        if (this.range && this.handleValues && this.handleValues[0] === this.max) {
-            this.handleIndex = 0;
-        } else {
-            this.handleIndex = index as number;
+    onDragStart(event: TouchEvent, index: number = 0) {
+        if (this.locked()) {
+            return;
         }
 
-        if (this.orientation === 'horizontal') {
-            this.startx = parseInt((touchobj as any).clientX, 10);
-            this.barWidth = this.el.nativeElement.offsetWidth;
-        } else {
-            this.starty = parseInt((touchobj as any).clientY, 10);
-            this.barHeight = this.el.nativeElement.offsetHeight;
-        }
+        if (!this.dragging) {
+            const touch = event.changedTouches[0];
 
-        if (this.animate) {
-            removeClass(this.el.nativeElement, 'p-slider-animate');
+            this.touchId = touch.identifier;
+            this.handleIndex = index;
+            this.startDrag(touch);
+            this.sliding.set(true);
+
+            // Under a finger the area of a handle is larger than the handle, and may cover the other one.
+            if (this.range) {
+                this.handleIndex = this.nearestHandle(this.calculateHandleValue(touch));
+                this.startHandleValue = this.handleValues[this.handleIndex];
+            }
         }
 
         event.preventDefault();
     }
 
     onDrag(event: TouchEvent) {
-        if (this.$disabled()) {
-            return;
+        const touch = this.dragTouch(event);
+
+        if (touch) {
+            this.dragTo(event, touch);
         }
-
-        var touchobj = event.changedTouches[0],
-            handleValue = 0;
-
-        if (this.orientation === 'horizontal') {
-            handleValue = Math.floor(((parseInt((touchobj as any).clientX, 10) - (this.startx as number)) * 100) / (this.barWidth as number)) + this.startHandleValue;
-        } else {
-            handleValue = Math.floor((((this.starty as number) - parseInt((touchobj as any).clientY, 10)) * 100) / (this.barHeight as number)) + this.startHandleValue;
-        }
-
-        this.setValueFromHandle(event, handleValue);
 
         event.preventDefault();
     }
 
     onDragEnd(event: TouchEvent) {
-        if (this.$disabled()) {
-            return;
-        }
-
-        this.dragging = false;
-        this.el.nativeElement.setAttribute('data-p-sliding', false);
-
-        if (this.range) this.onSlideEnd.emit({ originalEvent: event, values: this.values as number[] });
-        else this.onSlideEnd.emit({ originalEvent: event, value: this.value as number });
-
-        if (this.animate) {
-            addClass(this.el.nativeElement, 'p-slider-animate');
+        if (this.dragTouch(event)) {
+            this.endDrag(event);
         }
 
         event.preventDefault();
     }
 
     onBarClick(event: Event) {
-        if (this.$disabled()) {
+        if (this.locked()) {
             return;
         }
 
-        if (!this.sliderHandleClick) {
+        if (!this.sliderHandleClick && !this.isHandle(event.target)) {
             this.updateDomData();
             this.handleChange(event);
-
-            if (this.range) this.onSlideEnd.emit({ originalEvent: event, values: this.values as number[] });
-            else this.onSlideEnd.emit({ originalEvent: event, value: this.value as number });
+            this.emitSlideEnd(event);
         }
 
         this.sliderHandleClick = false;
     }
 
-    onKeyDown(event: any, index?) {
+    onKeyDown(event: KeyboardEvent, index: number = 0) {
+        // With a modifier the key is the browser's: Alt and ArrowLeft go a page back.
+        if (this.locked() || event.altKey || event.ctrlKey || event.metaKey) {
+            return;
+        }
+
         this.handleIndex = index;
 
-        switch (event.code) {
-            case 'ArrowDown':
+        // Right to left the bar begins on the right, so the arrow that points to its end is the left one.
+        const forward = !this.isVertical() && isRTL(this.el.nativeElement) ? 'ArrowLeft' : 'ArrowRight';
+
+        switch (event.key) {
             case 'ArrowLeft':
+            case 'ArrowRight':
+                if (event.key === forward) this.incrementValue(event, index);
+                else this.decrementValue(event, index);
+                break;
+
+            case 'ArrowDown':
                 this.decrementValue(event, index);
-                event.preventDefault();
                 break;
 
             case 'ArrowUp':
-            case 'ArrowRight':
                 this.incrementValue(event, index);
-                event.preventDefault();
                 break;
 
             case 'PageDown':
                 this.decrementValue(event, index, true);
-                event.preventDefault();
                 break;
 
             case 'PageUp':
                 this.incrementValue(event, index, true);
-                event.preventDefault();
                 break;
 
             case 'Home':
-                this.updateValue(this.min, event);
-                event.preventDefault();
+                this.moveTo(this.min, event);
                 break;
 
             case 'End':
-                this.updateValue(this.max, event);
-                event.preventDefault();
+                this.moveTo(this.max, event);
                 break;
 
             default:
@@ -424,135 +431,160 @@ export class Slider extends BaseEditableHolder<SliderPassThrough> {
         }
     }
 
-    decrementValue(event, index, pageKey = false) {
-        let newValue;
+    decrementValue(event: Event, index: number = 0, pageKey = false) {
+        const target = this.shown(index) - this.keyDistance(pageKey);
 
+        this.moveTo(this.min + Math.ceil(this.stepsTo(target) - 1e-9) * this.stepSize(), event);
+    }
+
+    incrementValue(event: Event, index: number = 0, pageKey = false) {
+        const target = this.shown(index) + this.keyDistance(pageKey);
+
+        this.moveTo(this.min + Math.floor(this.stepsTo(target) + 1e-9) * this.stepSize(), event);
+    }
+
+    /** A key's way to a value: a handle of a range stops at the other one. */
+    private moveTo(value: number, event: Event) {
         if (this.range) {
-            if (this.step) newValue = (this.values?.[index] ?? 0) - this.step;
-            else newValue = (this.values?.[index] ?? 0) - 1;
-        } else {
-            if (this.step) newValue = this.value! - this.step;
-            else if (!this.step && pageKey) newValue = this.value! - 10;
-            else newValue = this.value! - 1;
+            value = this.handleIndex ? Math.max(value, this.shown(0)) : Math.min(value, this.shown(1));
         }
 
-        this.updateValue(newValue, event);
+        this.changeTo(value, event);
         event.preventDefault();
     }
 
-    incrementValue(event, index, pageKey = false) {
-        let newValue;
+    /** Sets a value that differs from the form's. A drag within one step, or a key at the end of the bar, is no change. */
+    private changeTo(value: number, event: Event) {
+        const held = this.model === null || this.model === undefined ? undefined : this.range ? this.values?.[this.handleIndex] : this.value;
 
-        if (this.range) {
-            if (this.step) newValue = (this.values?.[index] ?? 0) + this.step;
-            else newValue = (this.values?.[index] ?? 0) + 1;
-        } else {
-            if (this.step) newValue = this.value! + this.step;
-            else if (!this.step && pageKey) newValue = this.value! + 10;
-            else newValue = this.value! + 1;
-        }
-
-        this.updateValue(newValue, event);
-        event.preventDefault();
+        if (this.getNormalizedValue(this.clamp(value)) === held) this.focusHandle();
+        else this.updateValue(value, event);
     }
 
+    private stepSize(): number {
+        return this.step && this.step > 0 ? this.step : 1;
+    }
+
+    private stepsTo(value: number): number {
+        return (value - this.min) / this.stepSize();
+    }
+
+    private keyDistance(pageKey: boolean): number {
+        return pageKey ? Math.max(this.stepSize(), (this.max - this.min) / 10) : this.stepSize();
+    }
+
+    /** The pointer is on the bar: the handle nearest to it goes there. */
     handleChange(event: Event) {
-        let handleValue = this.calculateHandleValue(event);
+        const handleValue = this.calculateHandleValue(event as MouseEvent);
+
+        if (this.range) {
+            this.handleIndex = this.nearestHandle(handleValue);
+        }
+
         this.setValueFromHandle(event, handleValue);
     }
 
-    bindDragListeners() {
-        if (isPlatformBrowser(this.platformId)) {
-            this.ngZone.runOutsideAngular(() => {
-                const documentTarget: any = this.el ? this.el.nativeElement.ownerDocument : this.document;
+    private nearestHandle(handleValue: number): number {
+        const [start, end] = this.handleValues;
+        const nearer = Math.abs(handleValue - start) - Math.abs(handleValue - end);
 
-                if (!this.dragListener) {
-                    this.dragListener = this.renderer.listen(documentTarget, 'mousemove', (event) => {
-                        if (this.dragging) {
-                            this.el.nativeElement.setAttribute('data-p-sliding', true);
-                            this.ngZone.run(() => {
-                                this.handleChange(event);
-                            });
-                        }
-                    });
-                }
+        // Where both are in one place, the one on the pointer's side.
+        return nearer < 0 || (nearer === 0 && handleValue < start) ? 0 : 1;
+    }
 
-                if (!this.mouseupListener) {
-                    this.mouseupListener = this.renderer.listen(documentTarget, 'mouseup', (event) => {
-                        if (this.dragging) {
-                            this.dragging = false;
-                            this.el.nativeElement.setAttribute('data-p-sliding', false);
-                            this.ngZone.run(() => {
-                                if (this.range) this.onSlideEnd.emit({ originalEvent: event, values: this.values as number[] });
-                                else this.onSlideEnd.emit({ originalEvent: event, value: this.value as number });
+    private isHandle(target: EventTarget | null): boolean {
+        return !!(target as Element | null)?.closest?.('[role="slider"]');
+    }
 
-                                if (this.animate) {
-                                    addClass(this.el.nativeElement, 'p-slider-animate');
-                                }
-                            });
-                        }
-                    });
-                }
-            });
+    private locked(): boolean {
+        return this.$disabled() || !!this.readonly();
+    }
+
+    private startDrag(point: { clientX: number; clientY: number }) {
+        this.updateDomData();
+        this.dragging = true;
+        this.startx = point.clientX;
+        this.starty = point.clientY;
+        this.startHandleValue = this.range ? this.handleValues[this.handleIndex] : this.handleValue;
+    }
+
+    /** The handle goes as far as the pointer has gone since the drag began. */
+    private dragTo(event: Event, point: { clientX: number; clientY: number }) {
+        const length = this.isVertical() ? this.barHeight : this.barWidth;
+
+        if (!this.dragging || this.locked() || !length) {
+            return;
         }
+
+        let way = this.isVertical() ? (this.starty ?? 0) - point.clientY : point.clientX - (this.startx ?? 0);
+
+        if (!this.isVertical() && isRTL(this.el.nativeElement)) {
+            way = -way;
+        }
+
+        this.sliding.set(true);
+        this.setValueFromHandle(event, (this.startHandleValue ?? 0) + (way * 100) / length);
+    }
+
+    private dragTouch(event: TouchEvent): Touch | undefined {
+        return this.dragging ? Array.from(event.changedTouches).find((touch) => touch.identifier === this.touchId) : undefined;
+    }
+
+    private endDrag(event: Event) {
+        this.dragging = false;
+        this.sliding.set(false);
+        this.unbindDragListeners();
+
+        // Let go outside the slider, the press ends with no click here, and the next one was taken for it.
+        if (!this.el.nativeElement.contains(event.target)) {
+            this.sliderHandleClick = false;
+        }
+
+        this.emitSlideEnd(event);
+    }
+
+    private emitSlideEnd(event: Event) {
+        this.onSlideEnd.emit(this.range ? { originalEvent: event, values: [this.shown(0), this.shown(1)] } : { originalEvent: event, value: this.shown(0) });
+    }
+
+    /** For as long as the button is down. */
+    bindDragListeners() {
+        const documentTarget = this.el.nativeElement.ownerDocument;
+
+        this.unbindDragListeners();
+        this.dragListener = this.renderer.listen(documentTarget, 'mousemove', (event: MouseEvent) => this.dragTo(event, event));
+        this.mouseupListener = this.renderer.listen(documentTarget, 'mouseup', (event: MouseEvent) => this.endDrag(event));
     }
 
     unbindDragListeners() {
-        if (this.dragListener) {
-            this.dragListener();
-            this.dragListener = null;
-        }
+        this.dragListener?.();
+        this.dragListener = null;
+        this.mouseupListener?.();
+        this.mouseupListener = null;
+    }
 
-        if (this.mouseupListener) {
-            this.mouseupListener();
-            this.mouseupListener = null;
+    setValueFromHandle(event: Event, handleValue: number) {
+        if (Number.isFinite(handleValue)) {
+            this.handleStepChange(this.getValueFromHandle(handleValue), this.shown(this.handleIndex), event);
         }
     }
 
-    setValueFromHandle(event: Event, handleValue: any) {
-        let newValue = this.getValueFromHandle(handleValue);
+    /** The step nearest to a place on the bar. Halfway between two, the one the handle comes from. */
+    handleStepChange(newValue: number, oldValue: number, event: Event) {
+        const value = this.clamp(newValue);
+        const below = this.min + Math.floor(this.stepsTo(value) + 1e-9) * this.stepSize();
+        const above = Math.min(below + this.stepSize(), this.max);
+        const nearer = value - below - (above - value);
 
-        if (this.range) {
-            if (this.step) {
-                this.handleStepChange(newValue, (this.values as any)[this.handleIndex]);
-            } else {
-                this.handleValues[this.handleIndex] = handleValue;
-                this.updateValue(newValue, event);
-            }
-        } else {
-            if (this.step) {
-                this.handleStepChange(newValue, this.value as any);
-            } else {
-                this.handleValue = handleValue;
-                this.updateValue(newValue, event);
-            }
-        }
-
-        this.cd.markForCheck();
-    }
-
-    handleStepChange(newValue: number, oldValue: number) {
-        let diff = newValue - oldValue;
-        let val = oldValue;
-        let _step = this.step as number;
-
-        if (diff < 0) {
-            val = oldValue + Math.ceil(newValue / _step - oldValue / _step) * _step;
-        } else if (diff > 0) {
-            val = oldValue + Math.floor(newValue / _step - oldValue / _step) * _step;
-        }
-
-        this.updateValue(val);
-        this.updateHandleValue();
+        this.changeTo(nearer < 0 || (nearer === 0 && oldValue <= below) ? below : above, event);
     }
 
     get rangeStartLeft() {
-        if (!this.isVertical()) return this.handleValues[0] > 100 ? 100 + '%' : this.handleValues[0] + '%';
-        return null;
+        return this.isVertical() ? null : this.startPosition() + '%';
     }
 
     get rangeStartBottom() {
-        return this.isVertical() ? this.handleValues[0] + '%' : 'auto';
+        return this.isVertical() ? this.startPosition() + '%' : 'auto';
     }
 
     get rangeEndLeft() {
@@ -563,48 +595,59 @@ export class Slider extends BaseEditableHolder<SliderPassThrough> {
         return this.isVertical() ? this.handleValues[1] + '%' : 'auto';
     }
 
+    private startPosition() {
+        return this.range ? this.handleValues[0] : this.handleValue;
+    }
+
     isVertical(): boolean {
         return this.orientation === 'vertical';
     }
 
     updateDomData(): void {
-        let rect = this.el.nativeElement.getBoundingClientRect();
+        const rect = this.el.nativeElement.getBoundingClientRect();
+
         this.initX = rect.left + getWindowScrollLeft();
         this.initY = rect.top + getWindowScrollTop();
         this.barWidth = this.el.nativeElement.offsetWidth;
         this.barHeight = this.el.nativeElement.offsetHeight;
     }
 
-    calculateHandleValue(event: Event): number {
-        if (this.orientation === 'horizontal') {
-            if (isRTL(this.el.nativeElement)) {
-                return (((this.initX as number) + (this.barWidth as number) - (event as MouseEvent).pageX) * 100) / (this.barWidth as number);
-            } else {
-                return (((event as MouseEvent).pageX - (this.initX as number)) * 100) / (this.barWidth as number);
-            }
-        } else {
-            return (((this.initY as number) + (this.barHeight as number) - (event as MouseEvent).pageY) * 100) / (this.barHeight as number);
+    calculateHandleValue(point: { pageX: number; pageY: number }): number {
+        const [initX, initY, barWidth, barHeight] = [this.initX ?? 0, this.initY ?? 0, this.barWidth ?? 0, this.barHeight ?? 0];
+
+        if (this.isVertical()) {
+            return ((initY + barHeight - point.pageY) * 100) / barHeight;
         }
+
+        return ((isRTL(this.el.nativeElement) ? initX + barWidth - point.pageX : point.pageX - initX) * 100) / barWidth;
+    }
+
+    /** The value a handle shows: the form's, brought between the ends of the bar. */
+    shown(index: number): number {
+        return this.clamp(Number(this.range ? this.values?.[index] : this.value) || 0);
+    }
+
+    private clamp(value: number): number {
+        return Math.max(this.min, Math.min(this.max, value));
+    }
+
+    /** Puts the handles and the filled part where the value is. */
+    private refresh() {
+        this.updateHandleValue();
+        this.updateDiffAndOffset();
+        this.cd.markForCheck();
     }
 
     updateHandleValue(): void {
-        if (this.range) {
-            this.handleValues[0] = (((this.values as number[])[0] < this.min ? 0 : (this.values as number[])[0] - this.min) * 100) / (this.max - this.min);
-            this.handleValues[1] = (((this.values as number[])[1] > this.max ? 100 : (this.values as number[])[1] - this.min) * 100) / (this.max - this.min);
-        } else {
-            if ((this.value as number) < this.min) this.handleValue = 0;
-            else if ((this.value as number) > this.max) this.handleValue = 100;
-            else this.handleValue = (((this.value as number) - this.min) * 100) / (this.max - this.min);
-        }
+        const position = (index: number) => (this.max > this.min ? ((this.shown(index) - this.min) * 100) / (this.max - this.min) : 0);
 
-        if (this.step) {
-            this.updateDiffAndOffset();
-        }
+        if (this.range) this.handleValues = [position(0), position(1)];
+        else this.handleValue = position(0);
     }
 
     updateDiffAndOffset(): void {
-        this.diff = this.getDiff();
-        this.offset = this.getOffset();
+        this.diff = this.range ? this.getDiff() : this.handleValue;
+        this.offset = this.range ? this.getOffset() : 0;
     }
 
     getDiff(): number {
@@ -616,77 +659,59 @@ export class Slider extends BaseEditableHolder<SliderPassThrough> {
     }
 
     updateValue(val: number, event?: Event): void {
+        const value = this.getNormalizedValue(this.clamp(val));
+
         if (this.range) {
-            let value = val;
+            const other = this.shown(1 - this.handleIndex);
 
-            if (this.handleIndex == 0) {
-                if (value < this.min) {
-                    value = this.min;
-                    this.handleValues[0] = 0;
-                } else if (value > (this.values as number[])[1]) {
-                    if (value > this.max) {
-                        value = this.max;
-                        this.handleValues[0] = 100;
-                    }
-                }
-                this.sliderHandleStart?.nativeElement.focus();
-            } else {
-                if (value > this.max) {
-                    value = this.max;
-                    this.handleValues[1] = 100;
-                    this.offset = this.handleValues[1];
-                } else if (value < this.min) {
-                    value = this.min;
-                    this.handleValues[1] = 0;
-                } else if (value < (this.values as number[])[0]) {
-                    this.offset = this.handleValues[1];
-                }
-                this.sliderHandleEnd?.nativeElement.focus();
+            // Past the other handle this one goes on as the other. The two changed places before, and
+            // the lower value was then on the handle that a screen reader calls the upper one.
+            if (this.handleIndex ? value < other : value > other) {
+                this.handleIndex = 1 - this.handleIndex;
             }
 
-            if (this.step) {
-                this.updateHandleValue();
-            } else {
-                this.updateDiffAndOffset();
-            }
-
-            (this.values as number[])[this.handleIndex] = this.getNormalizedValue(value);
-            let newValues = [this.minVal, this.maxVal];
-            this.onModelChange(newValues);
-            this.onChange.emit({ event: event as Event, values: this.values as number[] });
+            // A new array each time: the form's own was written into.
+            this.values = this.handleIndex ? [other, value] : [value, other];
+            this.model = this.values;
+            this.refresh();
+            this.onModelChange([this.minVal, this.maxVal]);
+            this.onChange.emit({ event: event as Event, values: this.values });
         } else {
-            if (val < this.min) {
-                val = this.min;
-                this.handleValue = 0;
-            } else if (val > this.max) {
-                val = this.max;
-                this.handleValue = 100;
-            }
-
-            this.value = this.getNormalizedValue(val);
-
-            this.onModelChange(this.value);
-            this.onChange.emit({ event: event as Event, value: this.value });
-            this.sliderHandle?.nativeElement.focus();
+            this.value = this.model = value;
+            this.refresh();
+            this.onModelChange(value);
+            this.onChange.emit({ event: event as Event, value });
         }
-        this.updateHandleValue();
+
+        this.focusHandle();
+    }
+
+    private focusHandle() {
+        const handle = !this.range ? this.sliderHandle : this.handleIndex ? this.sliderHandleEnd : this.sliderHandleStart;
+
+        handle?.nativeElement.focus();
     }
 
     getValueFromHandle(handleValue: number): number {
         return (this.max - this.min) * (handleValue / 100) + this.min;
     }
 
-    getDecimalsCount(value: number): number {
-        if (value && Math.floor(value) !== value) return value.toString().split('.')[1].length || 0;
-        return 0;
+    getDecimalsCount(value: Nullable<number>): number {
+        // 0.0000001 is written 1e-7.
+        const [digits, exponent] = String(value ?? 0).split('e-');
+
+        return (digits.split('.')[1]?.length ?? 0) + Number(exponent ?? 0);
     }
 
     getNormalizedValue(val: number): number {
-        let decimalsCount = this.getDecimalsCount(this.step as number);
-        if (decimalsCount > 0) {
-            return +parseFloat(val.toString()).toFixed(decimalsCount);
-        } else {
-            return Math.floor(val);
+        const decimalsCount = Math.max(...[this.step, this.min, this.max].map((value) => this.getDecimalsCount(value)));
+
+        return decimalsCount > 0 ? +val.toFixed(decimalsCount) : Math.floor(val);
+    }
+
+    onFocusOut(event: FocusEvent) {
+        if (!this.el.nativeElement.contains(event.relatedTarget)) {
+            this.onModelTouched();
         }
     }
 
@@ -695,10 +720,24 @@ export class Slider extends BaseEditableHolder<SliderPassThrough> {
     }
 
     get minVal() {
-        return Math.min((this.values as number[])[1], (this.values as number[])[0]);
+        const [start, end] = this.values as number[];
+
+        return Math.min(start, end);
     }
+
     get maxVal() {
-        return Math.max((this.values as number[])[1], (this.values as number[])[0]);
+        const [start, end] = this.values as number[];
+
+        return Math.max(start, end);
+    }
+
+    /** The name of a handle: its own where the slider has two, or that of the slider. */
+    label(own: string | undefined): string | null {
+        return (this.range && own) || this.ariaLabel || null;
+    }
+
+    labelledBy(own: string | undefined): string | null {
+        return this.range && own ? null : this.ariaLabelledBy || null;
     }
 
     /**
@@ -707,9 +746,16 @@ export class Slider extends BaseEditableHolder<SliderPassThrough> {
      * @see {@link BaseEditableHolder.writeControlValue}
      * Writes the value to the control.
      */
-    writeControlValue(value: any): void {
-        if (this.range) this.values = value || [0, 0];
-        else this.value = value || 0;
+    writeControlValue(value: unknown): void {
+        this.model = value ?? null;
+
+        if (this.range) {
+            const [start = 0, end = start] = (Array.isArray(value) ? value : [value || 0]) as number[];
+
+            this.values = start > end ? [end, start] : [start, end];
+        } else {
+            this.value = (Array.isArray(value) ? value[0] : value) || 0;
+        }
 
         this.updateHandleValue();
         this.updateDiffAndOffset();

@@ -27,6 +27,7 @@ import { Password, PasswordDirective } from '@anguless/angulux/password';
 import { RadioButton } from '@anguless/angulux/radiobutton';
 import { Select } from '@anguless/angulux/select';
 import { SelectButton } from '@anguless/angulux/selectbutton';
+import { Slider } from '@anguless/angulux/slider';
 import { Textarea } from '@anguless/angulux/textarea';
 import { ToggleButton } from '@anguless/angulux/togglebutton';
 import { ToggleSwitch } from '@anguless/angulux/toggleswitch';
@@ -44,7 +45,7 @@ interface Rgb {
 
 @Component({
     selector: 'fixture-form-field',
-    imports: [FormField, Checkbox, ColorPicker, DatePicker, InputNumber, InputText, MultiSelect, Password, PasswordDirective, RadioButton, Select, SelectButton, Textarea, ToggleButton, ToggleSwitch],
+    imports: [FormField, Checkbox, ColorPicker, DatePicker, InputNumber, InputText, MultiSelect, Password, PasswordDirective, RadioButton, Select, SelectButton, Slider, Textarea, ToggleButton, ToggleSwitch],
     template: `
         <agl-inputnumber [formField]="f.amount" />
         <agl-inputnumber [formField]="f.count" [showButtons]="true" />
@@ -68,6 +69,8 @@ interface Rgb {
         <agl-checkbox [formField]="f.cities" value="Rome" />
         <agl-radiobutton [formField]="f.city" value="Rome" />
         <agl-radiobutton [formField]="f.city" value="Paris" />
+        <agl-slider [formField]="f.amount" />
+        <agl-slider [formField]="f.limits" [range]="true" />
         <agl-toggleswitch [formField]="f.agree" />
         <agl-togglebutton [formField]="f.agree" onLabel="On" offLabel="Off" />
 
@@ -92,6 +95,7 @@ export class FormFieldFixture {
     model = signal({
         amount: null as number | null,
         count: 0,
+        limits: [0, 100] as number[],
         when: null as Date | null,
         span: [] as Date[],
         days: [] as Date[],

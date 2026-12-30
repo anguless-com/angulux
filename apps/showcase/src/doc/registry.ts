@@ -588,6 +588,44 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             load: () => import('./textarea/invalid-doc').then((m) => m.InvalidDoc)
         }
     ],
+    slider: [
+        {
+            id: 'slider-basic',
+            label: 'Basic',
+            description: 'A slider binds to a number, from 0 to 100 unless min and max say otherwise. Name it with ariaLabel, or with ariaLabelledBy and the id of its label.',
+            load: () => import('./slider/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'slider-range',
+            label: 'Range',
+            description: 'With range it binds to an array of two numbers. startAriaLabel and endAriaLabel name the two handles. One that is dragged past the other goes on as the other, so the first number is never above the second.',
+            load: () => import('./slider/range-doc').then((m) => m.RangeDoc)
+        },
+        {
+            id: 'slider-step',
+            label: 'Step',
+            description: 'step is the distance between two values, counted from min. PageUp and PageDown move by a tenth of the bar, or by step where that is more.',
+            load: () => import('./slider/step-doc').then((m) => m.StepDoc)
+        },
+        {
+            id: 'slider-field',
+            label: 'With a field',
+            description: 'The same value in a slider and in a field, for a number that is quicker to type.',
+            load: () => import('./slider/field-doc').then((m) => m.FieldDoc)
+        },
+        {
+            id: 'slider-vertical',
+            label: 'Vertical',
+            description: 'An upright slider takes its height from the page, and is 100 pixels tall without one.',
+            load: () => import('./slider/vertical-doc').then((m) => m.VerticalDoc)
+        },
+        {
+            id: 'slider-disabled',
+            label: 'Disabled',
+            description: 'A disabled slider still shows its value.',
+            load: () => import('./slider/disabled-doc').then((m) => m.DisabledDoc)
+        }
+    ],
     toggleswitch: [
         {
             id: 'toggleswitch-basic',
