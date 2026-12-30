@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { style } from '@primeuix/styles/slider';
-import { BaseStyle } from 'primeng/base';
+import { style } from '@anguless/angulux-styles/slider';
+import { BaseStyle } from '@anguless/angulux/base';
 
 const inlineStyles = {
     handle: { position: 'absolute' },
@@ -36,8 +36,6 @@ export class SliderStyle extends BaseStyle {
 /**
  *
  * Slider is a component to provide input with a drag handle.
- *
- * [Live Demo](https://www.primeng.org/slider/)
  *
  * @module sliderstyle
  *

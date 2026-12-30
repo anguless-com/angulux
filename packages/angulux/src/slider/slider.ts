@@ -1,15 +1,15 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { booleanAttribute, ChangeDetectionStrategy, Component, ElementRef, EventEmitter, forwardRef, HostListener, inject, InjectionToken, Input, NgModule, NgZone, numberAttribute, Output, ViewChild, ViewEncapsulation } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
-import { addClass, getWindowScrollLeft, getWindowScrollTop, isRTL, removeClass } from '@primeuix/utils';
-import { SharedModule } from 'primeng/api';
-import { AutoFocus } from 'primeng/autofocus';
-import { PARENT_INSTANCE } from 'primeng/basecomponent';
-import { BaseEditableHolder } from 'primeng/baseeditableholder';
-import { Bind, BindModule } from 'primeng/bind';
-import { Nullable, VoidListener } from 'primeng/ts-helpers';
-import type { SliderChangeEvent, SliderSlideEndEvent } from 'primeng/types/slider';
-import { SliderPassThrough } from 'primeng/types/slider';
+import { addClass, getWindowScrollLeft, getWindowScrollTop, isRTL, removeClass } from '@anguless/angulux-utils';
+import { SharedModule } from '@anguless/angulux/api';
+import { AutoFocus } from '@anguless/angulux/autofocus';
+import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
+import { BaseEditableHolder } from '@anguless/angulux/baseeditableholder';
+import { Bind, BindModule } from '@anguless/angulux/bind';
+import { Nullable, VoidListener } from '@anguless/angulux/ts-helpers';
+import type { SliderChangeEvent, SliderSlideEndEvent } from '@anguless/angulux/types/slider';
+import { SliderPassThrough } from '@anguless/angulux/types/slider';
 import { SliderStyle } from './style/sliderstyle';
 
 const SLIDER_INSTANCE = new InjectionToken<Slider>('SLIDER_INSTANCE');
@@ -24,7 +24,7 @@ export const SLIDER_VALUE_ACCESSOR: any = {
  * @group Components
  */
 @Component({
-    selector: 'p-slider',
+    selector: 'agl-slider',
     standalone: true,
     imports: [CommonModule, AutoFocus, SharedModule, BindModule],
     template: `
@@ -38,7 +38,7 @@ export const SLIDER_VALUE_ACCESSOR: any = {
             [style]="sx('range')"
             [attr.data-pc-section]="'range'"
             [attr.data-p]="dataP"
-            [pBind]="ptm('range')"
+            [aglBind]="ptm('range')"
         ></span>
         <span
             *ngIf="range && orientation == 'vertical'"
@@ -50,10 +50,10 @@ export const SLIDER_VALUE_ACCESSOR: any = {
             [style]="sx('range')"
             [attr.data-pc-section]="'range'"
             [attr.data-p]="dataP"
-            [pBind]="ptm('range')"
+            [aglBind]="ptm('range')"
         ></span>
-        <span *ngIf="!range && orientation == 'vertical'" [class]="cx('range')" [attr.data-pc-section]="'range'" [style]="sx('range')" [ngStyle]="{ height: handleValue + '%' }" [pBind]="ptm('range')"></span>
-        <span *ngIf="!range && orientation == 'horizontal'" [class]="cx('range')" [attr.data-pc-section]="'range'" [style]="sx('range')" [ngStyle]="{ width: handleValue + '%' }" [pBind]="ptm('range')"></span>
+        <span *ngIf="!range && orientation == 'vertical'" [class]="cx('range')" [attr.data-pc-section]="'range'" [style]="sx('range')" [ngStyle]="{ height: handleValue + '%' }" [aglBind]="ptm('range')"></span>
+        <span *ngIf="!range && orientation == 'horizontal'" [class]="cx('range')" [attr.data-pc-section]="'range'" [style]="sx('range')" [ngStyle]="{ width: handleValue + '%' }" [aglBind]="ptm('range')"></span>
         <span
             *ngIf="!range"
             #sliderHandle
@@ -78,8 +78,8 @@ export const SLIDER_VALUE_ACCESSOR: any = {
             [attr.aria-label]="ariaLabel"
             [attr.aria-orientation]="orientation"
             [attr.data-pc-section]="'handle'"
-            [pAutoFocus]="autofocus"
-            [pBind]="ptm('handle')"
+            [aglAutoFocus]="autofocus"
+            [aglBind]="ptm('handle')"
             [attr.data-p]="dataP"
         ></span>
         <span
@@ -103,8 +103,8 @@ export const SLIDER_VALUE_ACCESSOR: any = {
             [attr.aria-label]="ariaLabel"
             [attr.aria-orientation]="orientation"
             [attr.data-pc-section]="'startHandler'"
-            [pAutoFocus]="autofocus"
-            [pBind]="ptm('startHandler')"
+            [aglAutoFocus]="autofocus"
+            [aglBind]="ptm('startHandler')"
             [attr.data-p]="dataP"
         ></span>
         <span
@@ -128,7 +128,7 @@ export const SLIDER_VALUE_ACCESSOR: any = {
             [attr.aria-label]="ariaLabel"
             [attr.aria-orientation]="orientation"
             [attr.data-pc-section]="'endHandler'"
-            [pBind]="ptm('endHandler')"
+            [aglBind]="ptm('endHandler')"
             [attr.data-p]="dataP"
         ></span>
     `,
