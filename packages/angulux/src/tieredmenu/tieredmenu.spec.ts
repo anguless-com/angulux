@@ -1600,14 +1600,15 @@ describe('TieredMenu: the arrow keys in a right-to-left page', () => {
 describe('nestedPosition: the side a submenu opens on', () => {
     let root: HTMLElement;
 
-    // An item 100px wide, its submenu 100px wide, in a menu against one edge of the page.
-    const submenuOf = (dir: 'ltr' | 'rtl', edge: 'left' | 'right') => {
+    // An item 100px wide and 20px high in a menu against one edge of the page, and its submenu, which is in an
+    // element of its own as in the component.
+    const placed = (dir: 'ltr' | 'rtl', edge: 'left' | 'right', itemTop = 0, width = 100, height = 20) => {
         root.dir = dir;
-        root.innerHTML = `<ul style="position: fixed; top: 0; ${edge}: 0; width: 100px; margin: 0; padding: 0; list-style: none"><li style="position: relative"><div style="width: 100px; height: 20px"></div><ul id="sub" style="position: absolute; width: 100px; height: 20px; margin: 0; padding: 0"></ul></li></ul>`;
+        root.innerHTML = `<ul style="position: fixed; top: ${itemTop}px; ${edge}: 0; width: 100px; margin: 0; padding: 0; list-style: none"><li style="position: relative"><div style="height: 20px"></div><agl-tieredmenusub><ul id="sub" style="position: absolute; width: ${width}px; height: ${height}px; margin: 0; padding: 0"></ul></agl-tieredmenusub></li></ul>`;
         const sub = root.querySelector('#sub') as HTMLElement;
-        nestedPosition(sub, 1);
-        return sub.style.insetInlineStart;
+        return { tooTall: nestedPosition(sub, 1), sub, box: sub.getBoundingClientRect() };
     };
+    const submenuOf = (dir: 'ltr' | 'rtl', edge: 'left' | 'right') => placed(dir, edge).sub.style.insetInlineStart;
 
     beforeEach(() => {
         root = document.createElement('div');
@@ -1621,37 +1622,34 @@ describe('nestedPosition: the side a submenu opens on', () => {
     });
 
     it('right to left, a menu at the left edge opens it before the item, on the right, with no room on the left', () => {
-        expect(submenuOf('rtl', 'left')).toBe('-100%');
+        expect(submenuOf('rtl', 'left')).toBe('-100px');
     });
 
     it('left to right, after the item at the left edge and before it at the right edge (control)', () => {
         expect(submenuOf('ltr', 'left')).toBe('100%');
-        expect(submenuOf('ltr', 'right')).toBe('-100%');
+        expect(submenuOf('ltr', 'right')).toBe('-100px');
     });
 
-    // An item 20px high with its top at `itemTop`, and a submenu `height` high, over and under it as the screen has room.
-    const heightOf = (itemTop: number, height: number) => {
-        root.innerHTML = `<ul style="position: fixed; top: ${itemTop}px; left: 0; width: 100px; margin: 0; padding: 0; list-style: none"><li style="position: relative"><div style="width: 100px; height: 20px"></div><ul id="sub" style="position: absolute; width: 100px; height: ${height}px; margin: 0; padding: 0"></ul></li></ul>`;
-        const sub = root.querySelector('#sub') as HTMLElement;
-        const tooTall = nestedPosition(sub, 1);
-        const { top, bottom } = sub.getBoundingClientRect();
-        return { top, under: window.innerHeight - bottom, tooTall };
-    };
-
-    it('with room under or over its item a submenu is in line with the item, as it was', () => {
-        expect(heightOf(30, 100)).toEqual({ top: 30, under: window.innerHeight - 130, tooTall: false });
-        expect(heightOf(window.innerHeight - 30, 100)).toEqual({ top: window.innerHeight - 110, under: 10, tooTall: false });
+    it('a submenu wider than its item, opened before it, does not cover the menu', () => {
+        expect(placed('ltr', 'right', 0, 180).box.right).toBe(document.documentElement.clientWidth - 100);
+        expect(placed('rtl', 'left', 0, 180).box.left).toBe(100);
     });
 
-    it('with no room for it on either side a submenu is whole, 8px from the bottom of the screen', () => {
-        const height = window.innerHeight - 40;
-        const { top, under, tooTall } = heightOf(Math.round(window.innerHeight / 2), height);
-        expect([top, under, tooTall]).toEqual([32, 8, false]);
+    it('a submenu with the room under it is in line with its item', () => {
+        const { box, tooTall } = placed('ltr', 'left', 30, 100, 100);
+        expect([box.top, tooTall]).toEqual([30, false]);
     });
 
-    it('a submenu taller than the screen starts on it, and is said to be too tall', () => {
-        const { top, tooTall } = heightOf(Math.round(window.innerHeight / 2), window.innerHeight + 200);
-        expect([top, tooTall]).toEqual([8, true]);
+    it('one that would go on below the screen moves up until it is whole, 8px from the edge', () => {
+        const low = placed('ltr', 'left', window.innerHeight - 30, 100, 100);
+        expect([window.innerHeight - low.box.bottom, low.tooTall]).toEqual([8, false]);
+        const tall = placed('ltr', 'left', 100, 100, window.innerHeight - 40);
+        expect([tall.box.top, window.innerHeight - tall.box.bottom, tall.tooTall]).toEqual([32, 8, false]);
+    });
+
+    it('one taller than the screen starts on it, and is said to be too tall', () => {
+        const { box, tooTall } = placed('ltr', 'left', 100, 100, window.innerHeight + 200);
+        expect([box.top, tooTall]).toEqual([8, true]);
     });
 });
 

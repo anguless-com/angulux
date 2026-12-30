@@ -335,7 +335,7 @@ export class TieredMenuSub extends BaseComponent<TieredMenuPassThrough> {
 
     positionSubmenu(sublist) {
         if (isPlatformBrowser(this.tieredMenu.platformId)) {
-            if (sublist && nestedPosition(sublist, this.level)) {
+            if (sublist && !this.root && nestedPosition(sublist, this.level)) {
                 this.tieredMenu.openInList();
             }
         }
@@ -1075,20 +1075,15 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
 
         this.activeItemPath.set(activeItemPath);
 
-        // A submenu that opens in the list makes it taller.
-        if (this.inList()) this.alignLater();
+        if (this.inList()) this.openInList();
     }
 
-    /** A submenu that the screen has no height for beside its item opens in the list instead, and so do the others. */
+    /** From here on submenus open in the list of a popup. That makes it taller, so it is placed again. */
     openInList() {
-        if (this.popup && !this.inList()) {
+        if (this.popup) {
             this.tooTall.set(true);
-            this.alignLater();
+            afterNextRender(() => this.visible && this.alignOverlay(), { injector: this.injector });
         }
-    }
-
-    private alignLater() {
-        if (this.popup) afterNextRender(() => this.visible && this.alignOverlay(), { injector: this.injector });
     }
 
     /**
@@ -1161,8 +1156,9 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
     alignOverlay() {
         if (this.container && this.target) {
             // Submenus beside the list would be cut off by one that scrolls.
-            if (!this.inList()) this.container.style.overflowY = 'visible';
-            else if (this.container.style.overflowY === 'visible') this.container.style.overflowY = '';
+            const { style } = this.container;
+            if (!this.inList()) style.overflowY = 'visible';
+            else if (style.overflowY === 'visible') style.overflowY = '';
 
             if (this.relativeAlign) relativePosition(this.container!, this.target);
             else absolutePosition(this.container!, this.target);
