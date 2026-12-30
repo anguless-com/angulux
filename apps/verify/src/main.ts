@@ -68,7 +68,7 @@ if (path.startsWith('/upstream-zone')) {
             })
         )
         .catch((err) => console.error(err));
-} else if (path.startsWith('/lux-shape') || path.startsWith('/lux-layers') || path.startsWith('/lux-invalid') || path.startsWith('/lux-disabled') || path.startsWith('/lux-hover') || path.startsWith('/lux-table') || path.startsWith('/lux-level') || path.startsWith('/lux-size') || path.startsWith('/lux-badge') || path.startsWith('/lux-paginator') || path.startsWith('/lux-font') || path.startsWith('/lux-phone')) {
+} else if (path.startsWith('/lux-shape') || path.startsWith('/lux-layers') || path.startsWith('/lux-invalid') || path.startsWith('/lux-disabled') || path.startsWith('/lux-hover') || path.startsWith('/lux-table') || path.startsWith('/lux-level') || path.startsWith('/lux-size') || path.startsWith('/lux-badge') || path.startsWith('/lux-paginator') || path.startsWith('/lux-font') || path.startsWith('/lux-phone') || path.startsWith('/lux-slider')) {
     /* The shape of a preset, measured, in the preset `?preset=` names: the upstream one Lux was
        derived from, Lux, or Lux Compact. /lux-shape is a page of ordinary UI (lux-shape.ts,
        e2e/lux-shape.spec.ts); /lux-layers is one floating layer at a time (lux-layers.ts,
@@ -82,7 +82,8 @@ if (path.startsWith('/upstream-zone')) {
        rest (lux-badge.ts, e2e/invariants-badge-host.spec.ts); /lux-paginator is a paginator with each of its parts, for the
        screen of a phone (lux-paginator.ts, e2e/invariants-paginator-phone.spec.ts); /lux-font is every component that writes
        words in a native button or field, on a page without a reset (lux-font.ts, e2e/invariants-native-font.spec.ts); /lux-phone is everything that opens a panel beside itself, for the
-       screen of a phone (lux-phone.ts, e2e/invariants-phone-panels.spec.ts). `lux-large` is a preset an application built on Lux, with fields of
+       screen of a phone (lux-phone.ts, e2e/invariants-phone-panels.spec.ts); /lux-slider is a slider in each of its states
+       (lux-slider.ts, e2e/invariants-slider.spec.ts). `lux-large` is a preset an application built on Lux, with fields of
        18px (e2e/invariants-touch-field-size.spec.ts). */
     const loadPreset = (): Promise<unknown> => {
         switch (new URLSearchParams(location.search).get('preset')) {
@@ -109,6 +110,7 @@ if (path.startsWith('/upstream-zone')) {
         if (path.startsWith('/lux-paginator')) return import('./lux-paginator').then((m) => m.LuxPaginator);
         if (path.startsWith('/lux-font')) return import('./lux-font').then((m) => m.LuxFont);
         if (path.startsWith('/lux-phone')) return import('./lux-phone').then((m) => m.LuxPhone);
+        if (path.startsWith('/lux-slider')) return import('./lux-slider').then((m) => m.LuxSlider);
         if (path.startsWith('/lux-badge')) return import('./lux-badge').then((m) => m.LuxBadge);
 
         return import('./lux-shape').then((m) => m.LuxShape);

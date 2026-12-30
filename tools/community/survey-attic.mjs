@@ -14,7 +14,7 @@ import { join } from 'node:path';
  */
 const ATTIC = 'packages/angulux/attic';
 const SRC = 'packages/angulux/src';
-const EOL = '\r\n';
+const EOL = '\n';
 
 const inSrc = new Set(readdirSync(SRC, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name));
 const mods = readdirSync(ATTIC, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
@@ -217,5 +217,4 @@ writeFileSync('docs/attic-promotion.md', md.join(EOL) + EOL, 'utf8');
 
 const t = readFileSync('docs/attic-promotion.md', 'utf8');
 console.log('rows:', rows.length, '| clean:', clean.length, '| noSpec:', noSpec.length, '| cdk:', needCdk.length, '| runtimeDyn:', runtimeDyn.length, '| specDyn:', specDynRows.length);
-console.log('bare LF:', (t.match(/(?<!\r)\n/g) || []).length);
 console.log('lines:', t.split(EOL).length);

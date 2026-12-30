@@ -81,6 +81,7 @@ export const ELEMENTS = {
     'p-selectItem': 'agl-selectItem',
     'p-selectbutton': 'agl-selectbutton',
     'p-skeleton': 'agl-skeleton',
+    'p-slider': 'agl-slider',
     'p-sortIcon': 'agl-sortIcon',
     'p-split-button': 'agl-split-button',
     'p-splitButton': 'agl-splitButton',

@@ -130,8 +130,12 @@ const SITES = [
     ['README.md', site('%N% of \\d+ modules\\. Missing'), 'shipped'],
     ['README.md', site('\\d+ of %N% modules\\. Missing'), 'total'],
     ['README.md', site('for all %N% modules generated'), 'shipped'],
+    ['README.md', site("central claim — \"%N% of PrimeNG's \\d+ modules"), 'shipped'],
     ['SUPPORT.md', site("%N% of PrimeNG's modules are carried"), 'attic'],
     ['TRIAGE.md', site('one of the %N% unbuilt modules'), 'attic'],
+
+    ['packages/angulux/attic/README.md', site("angulux ships %N% of PrimeNG's \\d+ modules"), 'shipped'],
+    ['packages/angulux/attic/README.md', site('Hiding the other %N% would'), 'attic'],
 
     // ── the generated cost table. Regenerate it with tools/community/survey-attic.mjs. ──
     ['docs/attic-promotion.md', site("ships \\*\\*%N%\\*\\* of PrimeNG's \\d+ modules"), 'shipped'],

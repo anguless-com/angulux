@@ -9,6 +9,7 @@ import { PasswordModule } from '@anguless/angulux/password';
 import { RadioButtonModule } from '@anguless/angulux/radiobutton';
 import { SelectModule } from '@anguless/angulux/select';
 import { SelectButtonModule } from '@anguless/angulux/selectbutton';
+import { SliderModule } from '@anguless/angulux/slider';
 import { TextareaModule } from '@anguless/angulux/textarea';
 import { ToggleButtonModule } from '@anguless/angulux/togglebutton';
 import { ToggleSwitchModule } from '@anguless/angulux/toggleswitch';
@@ -31,6 +32,7 @@ import { ToggleSwitchModule } from '@anguless/angulux/toggleswitch';
         RadioButtonModule,
         SelectModule,
         SelectButtonModule,
+        SliderModule,
         TextareaModule,
         ToggleButtonModule,
         ToggleSwitchModule
@@ -63,6 +65,8 @@ import { ToggleSwitchModule } from '@anguless/angulux/toggleswitch';
             <agl-multiselect id="multi" [options]="cities" optionLabel="name" placeholder="Cities" ariaLabel="Cities" />
             <agl-datepicker id="date" inputId="date-input" ariaLabel="Date" />
             <agl-colorpicker id="colour" />
+            <agl-slider id="slider" ariaLabel="Slider" style="width: 200px" />
+            <agl-slider id="slider-range" [range]="true" startAriaLabel="From" endAriaLabel="To" style="width: 200px" />
         </main>
     `
 })

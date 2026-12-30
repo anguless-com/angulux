@@ -37,9 +37,10 @@ const SEEDS = [
     'multiselect', 'password', 'popover', 'progressbar', 'progressspinner', 'radiobutton',
     'ripple', 'select', 'selectbutton', 'skeleton', 'splitbutton', 'table', 'tabs', 'tag',
     'textarea', 'timeline', 'toast', 'toggleswitch', 'tooltip', 'treetable',
-    // Promoted out of attic/ on 2026-08-31. Not a measured app import like the rest: it is
-    // here because the library now ships it, and the closure is what the library warrants.
-    'iftalabel'
+    // Promoted out of attic/ (iftalabel on 2026-08-31, slider on 2026-12-30). Not measured app
+    // imports like the rest: they are here because the library now ships them, and the closure
+    // is what the library warrants.
+    'iftalabel', 'slider'
 ];
 
 function resolveSrc() {

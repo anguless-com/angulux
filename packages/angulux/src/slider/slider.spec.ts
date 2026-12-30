@@ -1,19 +1,18 @@
-import { Component, provideZonelessChangeDetection } from '@angular/core';
+import { Component, provideZonelessChangeDetection, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormControl, FormGroup, FormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { form, FormField, max, min, readonly } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 
-import { CommonModule } from '@angular/common';
-import { SharedModule } from 'primeng/api';
-import { providePrimeNG } from 'primeng/config';
-import { SliderChangeEvent, SliderSlideEndEvent } from 'primeng/types/slider';
+import { provideAngulux } from '@anguless/angulux/config';
+import { SliderChangeEvent, SliderSlideEndEvent } from '@anguless/angulux/types/slider';
 import { Slider, SliderModule } from './slider';
 
 // Test Components
 @Component({
-    standalone: false,
+    imports: [Slider, FormsModule],
     template: `
-        <p-slider
+        <agl-slider
             [(ngModel)]="value"
             [min]="min"
             [max]="max"
@@ -29,7 +28,7 @@ import { Slider, SliderModule } from './slider';
             (onChange)="onSliderChange($event)"
             (onSlideEnd)="onSlideEnd($event)"
         >
-        </p-slider>
+        </agl-slider>
     `
 })
 class TestBasicSliderComponent {
@@ -51,10 +50,10 @@ class TestBasicSliderComponent {
 }
 
 @Component({
-    standalone: false,
+    imports: [Slider, ReactiveFormsModule],
     template: `
         <form [formGroup]="form">
-            <p-slider formControlName="sliderValue"></p-slider>
+            <agl-slider formControlName="sliderValue"></agl-slider>
         </form>
     `
 })
@@ -65,10 +64,10 @@ class TestFormSliderComponent {
 }
 
 @Component({
-    standalone: false,
+    imports: [Slider, ReactiveFormsModule],
     template: `
         <form [formGroup]="form">
-            <p-slider [range]="true" formControlName="rangeValue"> </p-slider>
+            <agl-slider [range]="true" formControlName="rangeValue"> </agl-slider>
         </form>
     `
 })
@@ -84,7 +83,7 @@ describe('Slider', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [Slider, SliderModule, FormsModule, CommonModule, SharedModule],
+            imports: [SliderModule],
             providers: [provideZonelessChangeDetection()]
         }).compileComponents();
 
@@ -235,12 +234,11 @@ describe('Slider', () => {
         it('should handle step change correctly', () => {
             component.step = 10;
             spyOn(component, 'updateValue');
-            spyOn(component, 'updateHandleValue');
 
-            component.handleStepChange(35, 20);
+            const event = new Event('mousemove');
+            component.handleStepChange(35, 20, event);
 
-            expect(component.updateValue).toHaveBeenCalledWith(30);
-            expect(component.updateHandleValue).toHaveBeenCalled();
+            expect(component.updateValue).toHaveBeenCalledWith(30, event);
         });
 
         it('should get min and max values correctly for range', () => {
@@ -278,7 +276,6 @@ describe('Slider', () => {
 
             // Trigger the event directly since DOM-based event testing can be unreliable
             testComponent.onSliderChange({ event: new Event('change'), value: 50 });
-            await new Promise((resolve) => setTimeout(resolve, 100));
             await testFixture.whenStable();
 
             expect(testComponent.onSliderChange).toHaveBeenCalledWith({ event: jasmine.any(Event), value: 50 });
@@ -289,14 +286,12 @@ describe('Slider', () => {
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
             testFixture.detectChanges();
-            await new Promise((resolve) => setTimeout(resolve, 100));
             await testFixture.whenStable();
 
             spyOn(testComponent, 'onSliderChange');
 
             // Trigger the event directly since DOM-based event testing can be unreliable
             testComponent.onSliderChange({ event: new Event('change'), values: [20, 80] });
-            await new Promise((resolve) => setTimeout(resolve, 100));
             await testFixture.whenStable();
 
             expect(testComponent.onSliderChange).toHaveBeenCalledWith({ event: jasmine.any(Event), values: [20, 80] });
@@ -307,14 +302,13 @@ describe('Slider', () => {
 
             // Trigger the event directly since DOM-based event testing can be unreliable
             testComponent.onSlideEnd({ originalEvent: new Event('mouseup'), value: 75 });
-            await new Promise((resolve) => setTimeout(resolve, 100));
             await testFixture.whenStable();
 
             expect(testComponent.onSlideEnd).toHaveBeenCalledWith({ originalEvent: jasmine.any(Event), value: 75 });
         });
 
         it('should handle keyboard navigation', () => {
-            const sliderElement = testFixture.debugElement.query(By.css('p-slider'));
+            const sliderElement = testFixture.debugElement.query(By.css('agl-slider'));
             expect(sliderElement).toBeTruthy();
 
             const handleElement = testFixture.debugElement.query(By.css('[role="slider"]'));
@@ -340,7 +334,7 @@ describe('Slider', () => {
         });
 
         it('should handle focus events', () => {
-            const sliderElement = testFixture.debugElement.query(By.css('p-slider'));
+            const sliderElement = testFixture.debugElement.query(By.css('agl-slider'));
             expect(sliderElement).toBeTruthy();
         });
     });
@@ -358,10 +352,9 @@ describe('Slider', () => {
         it('should work with reactive forms', async () => {
             formTestComponent.form.patchValue({ sliderValue: 75 });
             formTestFixture.detectChanges();
-            await new Promise((resolve) => setTimeout(resolve, 100));
             await formTestFixture.whenStable();
 
-            expect(formTestComponent.form.value.sliderValue).toBe(75 as any);
+            expect(formTestComponent.form.value.sliderValue).toBe(75);
         });
 
         it('should validate required field', async () => {
@@ -369,7 +362,6 @@ describe('Slider', () => {
 
             formTestComponent.form.patchValue({ sliderValue: 25 });
             formTestFixture.detectChanges();
-            await new Promise((resolve) => setTimeout(resolve, 100));
             await formTestFixture.whenStable();
 
             expect(formTestComponent.form.valid).toBe(true);
@@ -378,12 +370,10 @@ describe('Slider', () => {
         it('should handle form reset', async () => {
             formTestComponent.form.patchValue({ sliderValue: 80 });
             formTestFixture.detectChanges();
-            await new Promise((resolve) => setTimeout(resolve, 100));
             await formTestFixture.whenStable();
 
             formTestComponent.form.reset();
             formTestFixture.detectChanges();
-            await new Promise((resolve) => setTimeout(resolve, 100));
             await formTestFixture.whenStable();
 
             expect(formTestComponent.form.pristine).toBe(true);
@@ -392,7 +382,6 @@ describe('Slider', () => {
         it('should handle disabled state through form control', async () => {
             formTestComponent.form.get('sliderValue')?.disable();
             formTestFixture.detectChanges();
-            await new Promise((resolve) => setTimeout(resolve, 100));
             await formTestFixture.whenStable();
 
             expect(formTestComponent.form.get('sliderValue')?.disabled).toBe(true);
@@ -404,7 +393,6 @@ describe('Slider', () => {
 
             rangeFormComponent.componentInstance.form.patchValue({ rangeValue: [30, 70] });
             rangeFormComponent.detectChanges();
-            await new Promise((resolve) => setTimeout(resolve, 100));
             await rangeFormComponent.whenStable();
 
             expect(rangeFormComponent.componentInstance.form.value.rangeValue).toEqual([30, 70]);
@@ -482,12 +470,8 @@ describe('Slider', () => {
             await testFixture.whenStable();
             testFixture.detectChanges();
 
-            const handle = testFixture.debugElement.query(By.css('[pautofocus]'));
-            if (handle) {
-                expect(handle.nativeElement.hasAttribute('pautofocus')).toBe(true);
-            } else {
-                expect(testComponent.autofocus).toBe(true);
-            }
+            const handle = testFixture.debugElement.query(By.css('[role="slider"]'));
+            expect(handle.nativeElement.hasAttribute('autofocus')).toBe(true);
         });
 
         it('should handle tabindex correctly', async () => {
@@ -530,7 +514,7 @@ describe('Slider', () => {
         });
 
         it('should create slider element', () => {
-            const sliderEl = testFixture.debugElement.query(By.css('p-slider'));
+            const sliderEl = testFixture.debugElement.query(By.css('agl-slider'));
             expect(sliderEl).toBeTruthy();
         });
 
@@ -540,7 +524,7 @@ describe('Slider', () => {
             await testFixture.whenStable();
             testFixture.detectChanges();
 
-            const sliderEl = testFixture.debugElement.query(By.css('p-slider'));
+            const sliderEl = testFixture.debugElement.query(By.css('agl-slider'));
             if (sliderEl) {
                 const handleEl = testFixture.debugElement.query(By.css('[role="slider"]'));
                 if (handleEl) {
@@ -559,7 +543,7 @@ describe('Slider', () => {
             await testFixture.whenStable();
             testFixture.detectChanges();
 
-            const sliderEl = testFixture.debugElement.query(By.css('p-slider'));
+            const sliderEl = testFixture.debugElement.query(By.css('agl-slider'));
             expect(sliderEl).toBeTruthy();
             expect(testComponent.animate).toBe(true);
         });
@@ -570,7 +554,7 @@ describe('Slider', () => {
             await testFixture.whenStable();
             testFixture.detectChanges();
 
-            const sliderEl = testFixture.debugElement.query(By.css('p-slider'));
+            const sliderEl = testFixture.debugElement.query(By.css('agl-slider'));
             expect(sliderEl).toBeTruthy();
             expect(testComponent.orientation).toBe('vertical');
         });
@@ -581,7 +565,7 @@ describe('Slider', () => {
             await testFixture.whenStable();
             testFixture.detectChanges();
 
-            const sliderEl = testFixture.debugElement.query(By.css('p-slider'));
+            const sliderEl = testFixture.debugElement.query(By.css('agl-slider'));
             expect(sliderEl).toBeTruthy();
             expect(testComponent.range).toBe(true);
         });
@@ -592,7 +576,7 @@ describe('Slider', () => {
             await testFixture.whenStable();
             testFixture.detectChanges();
 
-            const sliderEl = testFixture.debugElement.query(By.css('p-slider'));
+            const sliderEl = testFixture.debugElement.query(By.css('agl-slider'));
             expect(sliderEl).toBeTruthy();
             expect(testComponent.orientation).toBe('horizontal');
         });
@@ -603,18 +587,17 @@ describe('Slider', () => {
             await testFixture.whenStable();
             testFixture.detectChanges();
 
-            const sliderEl = testFixture.debugElement.query(By.css('p-slider'));
+            const sliderEl = testFixture.debugElement.query(By.css('agl-slider'));
             expect(sliderEl).toBeTruthy();
             expect(testComponent.orientation).toBe('vertical');
 
-            await new Promise((resolve) => setTimeout(resolve, 100));
             await testFixture.whenStable();
         });
 
         it('should handle mouse drag events', async () => {
             testFixture.detectChanges();
 
-            const sliderEl = testFixture.debugElement.query(By.css('p-slider'));
+            const sliderEl = testFixture.debugElement.query(By.css('agl-slider'));
             expect(sliderEl).toBeTruthy();
 
             // Test that the slider element can handle mouse interactions
@@ -629,7 +612,7 @@ describe('Slider', () => {
             await testFixture.whenStable();
             testFixture.detectChanges();
 
-            const sliderEl = testFixture.debugElement.query(By.css('p-slider'));
+            const sliderEl = testFixture.debugElement.query(By.css('agl-slider'));
             expect(sliderEl).toBeTruthy();
             expect(testComponent.step).toBe(2);
             expect(testComponent.value).toBe(50);
@@ -643,7 +626,7 @@ describe('Slider', () => {
             await testFixture.whenStable();
             testFixture.detectChanges();
 
-            const sliderEl = testFixture.debugElement.query(By.css('p-slider'));
+            const sliderEl = testFixture.debugElement.query(By.css('agl-slider'));
             expect(sliderEl).toBeTruthy();
             expect(testComponent.step).toBe(0.01);
             expect(testComponent.max).toBe(2.5);
@@ -659,7 +642,6 @@ describe('Slider', () => {
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
             testFixture.detectChanges();
-            await new Promise((resolve) => setTimeout(resolve, 100));
             await testFixture.whenStable();
 
             expect(testComponent.value).toBe(75);
@@ -671,7 +653,7 @@ describe('Slider', () => {
             await testFixture.whenStable();
             testFixture.detectChanges();
 
-            const sliderEl = testFixture.debugElement.query(By.css('p-slider'));
+            const sliderEl = testFixture.debugElement.query(By.css('agl-slider'));
             expect(sliderEl).toBeTruthy();
             expect(testComponent.range).toBe(true);
         });
@@ -714,7 +696,7 @@ describe('Slider', () => {
         });
 
         it('should handle zero step value', () => {
-            component.step = undefined as any;
+            component.step = undefined;
             spyOn(component, 'updateValue');
 
             const mockEvent = new Event('keydown');
@@ -782,7 +764,7 @@ describe('Slider', () => {
             const mockEvent = {
                 target: { focus: jasmine.createSpy('focus') },
                 preventDefault: jasmine.createSpy('preventDefault')
-            } as unknown as Event;
+            } as unknown as MouseEvent;
 
             component.onMouseDown(mockEvent);
 
@@ -801,7 +783,6 @@ describe('Slider', () => {
 
             for (let i = 0; i < 5; i++) {
                 component.updateValue(50 + i);
-                await new Promise((resolve) => setTimeout(resolve, 10));
                 await fixture.whenStable();
             }
 
@@ -870,29 +851,27 @@ describe('Slider', () => {
         });
 
         it('should handle onSlideEnd event emission', async () => {
-            let slideEndEvent: any;
+            let slideEndEvent: SliderSlideEndEvent | undefined;
             component.onSlideEnd.subscribe((event) => (slideEndEvent = event));
 
             component.onBarClick(new Event('click'));
-            await new Promise((resolve) => setTimeout(resolve, 100));
             await fixture.whenStable();
 
             expect(slideEndEvent).toBeDefined();
-            expect(slideEndEvent.value).toBeDefined();
+            expect(slideEndEvent!.value).toBeDefined();
         });
 
         it('should handle range slider onSlideEnd event emission', async () => {
             component.range = true;
             component.values = [30, 70];
-            let slideEndEvent: any;
+            let slideEndEvent: SliderSlideEndEvent | undefined;
             component.onSlideEnd.subscribe((event) => (slideEndEvent = event));
 
             component.onBarClick(new Event('click'));
-            await new Promise((resolve) => setTimeout(resolve, 100));
             await fixture.whenStable();
 
             expect(slideEndEvent).toBeDefined();
-            expect(slideEndEvent.values).toBeDefined();
+            expect(slideEndEvent!.values).toBeDefined();
         });
 
         it('should handle RTL orientation in calculation', () => {
@@ -982,10 +961,7 @@ describe('Slider', () => {
                     offsetWidth: 300,
                     offsetHeight: 20
                 }
-            } as any;
-
-            spyOn(window, 'scrollX').and.returnValue(5);
-            spyOn(window, 'scrollY').and.returnValue(10);
+            };
 
             component.updateDomData();
 
@@ -1027,7 +1003,6 @@ describe('Slider', () => {
 
             const mockEvent = new Event('click');
             component.onBarClick(mockEvent);
-            await new Promise((resolve) => setTimeout(resolve, 100));
             await fixture.whenStable();
 
             expect(component.updateDomData).toHaveBeenCalled();
@@ -1049,8 +1024,8 @@ describe('Slider', () => {
 
         it('should handle focus on slider handles', () => {
             component.range = true;
-            component.sliderHandleStart = { nativeElement: { focus: jasmine.createSpy('focus') } } as any;
-            component.sliderHandleEnd = { nativeElement: { focus: jasmine.createSpy('focus') } } as any;
+            component.sliderHandleStart = { nativeElement: { focus: jasmine.createSpy('focus') } };
+            component.sliderHandleEnd = { nativeElement: { focus: jasmine.createSpy('focus') } };
             component.values = [20, 80];
             component.handleIndex = 0;
 
@@ -1068,7 +1043,7 @@ describe('Slider', () => {
                         add: jasmine.createSpy('add')
                     }
                 }
-            } as any;
+            };
 
             // Mock the mouse down event
             Object.defineProperty(component, '$disabled', {
@@ -1079,7 +1054,7 @@ describe('Slider', () => {
             const mockEvent = {
                 target: { focus: jasmine.createSpy('focus') },
                 preventDefault: jasmine.createSpy('preventDefault')
-            } as unknown as Event;
+            } as unknown as MouseEvent;
 
             spyOn(component, 'updateDomData');
             spyOn(component, 'bindDragListeners');
@@ -1132,9 +1107,8 @@ describe('Slider', () => {
 
         describe('Case 1: Simple string classes', () => {
             @Component({
-                standalone: true,
                 imports: [Slider, FormsModule],
-                template: `<p-slider [(ngModel)]="value" [pt]="pt"></p-slider>`
+                template: `<agl-slider [(ngModel)]="value" [pt]="pt"></agl-slider>`
             })
             class TestPTCase1Component {
                 value: number = 50;
@@ -1153,10 +1127,9 @@ describe('Slider', () => {
 
                 const fixture = TestBed.createComponent(TestPTCase1Component);
                 fixture.detectChanges();
-                await new Promise((resolve) => setTimeout(resolve, 100));
                 await fixture.whenStable();
 
-                const sliderRoot = fixture.debugElement.query(By.css('p-slider')).nativeElement;
+                const sliderRoot = fixture.debugElement.query(By.css('agl-slider')).nativeElement;
                 const range = fixture.debugElement.query(By.css('.p-slider-range'));
                 const handle = fixture.debugElement.query(By.css('.p-slider-handle'));
 
@@ -1168,21 +1141,20 @@ describe('Slider', () => {
 
         describe('Case 2: Objects with class, style, and attributes', () => {
             @Component({
-                standalone: true,
                 imports: [Slider, FormsModule],
-                template: `<p-slider [(ngModel)]="value" [pt]="pt"></p-slider>`
+                template: `<agl-slider [(ngModel)]="value" [pt]="pt"></agl-slider>`
             })
             class TestPTCase2Component {
                 value: number = 60;
                 pt = {
                     root: {
                         class: 'ROOT_OBJECT_CLASS',
-                        style: { 'background-color': 'lightblue' } as any,
+                        style: { 'background-color': 'lightblue' },
                         'data-test': 'root-test'
                     },
                     range: {
                         class: 'RANGE_OBJECT_CLASS',
-                        style: { 'background-color': 'green' } as any
+                        style: { 'background-color': 'green' }
                     },
                     handle: {
                         class: 'HANDLE_OBJECT_CLASS',
@@ -1199,10 +1171,9 @@ describe('Slider', () => {
 
                 const fixture = TestBed.createComponent(TestPTCase2Component);
                 fixture.detectChanges();
-                await new Promise((resolve) => setTimeout(resolve, 100));
                 await fixture.whenStable();
 
-                const sliderRoot = fixture.debugElement.query(By.css('p-slider')).nativeElement;
+                const sliderRoot = fixture.debugElement.query(By.css('agl-slider')).nativeElement;
                 const range = fixture.debugElement.query(By.css('.p-slider-range'));
                 const handle = fixture.debugElement.query(By.css('.p-slider-handle'));
 
@@ -1224,9 +1195,8 @@ describe('Slider', () => {
 
         describe('Case 3: Mixed object and string values', () => {
             @Component({
-                standalone: true,
                 imports: [Slider, FormsModule],
-                template: `<p-slider [(ngModel)]="value" [range]="true" [pt]="pt"></p-slider>`
+                template: `<agl-slider [(ngModel)]="value" [range]="true" [pt]="pt"></agl-slider>`
             })
             class TestPTCase3Component {
                 value: number[] = [20, 80];
@@ -1250,10 +1220,9 @@ describe('Slider', () => {
 
                 const fixture = TestBed.createComponent(TestPTCase3Component);
                 fixture.detectChanges();
-                await new Promise((resolve) => setTimeout(resolve, 100));
                 await fixture.whenStable();
 
-                const sliderRoot = fixture.debugElement.query(By.css('p-slider')).nativeElement;
+                const sliderRoot = fixture.debugElement.query(By.css('agl-slider')).nativeElement;
                 const range = fixture.debugElement.query(By.css('.p-slider-range'));
                 const handles = fixture.debugElement.queryAll(By.css('.p-slider-handle'));
 
@@ -1277,9 +1246,8 @@ describe('Slider', () => {
 
         describe('Case 4: Use variables from instance', () => {
             @Component({
-                standalone: true,
                 imports: [Slider, FormsModule],
-                template: `<p-slider [(ngModel)]="value" [min]="min" [max]="max" [orientation]="orientation" [pt]="pt"></p-slider>`
+                template: `<agl-slider [(ngModel)]="value" [min]="min" [max]="max" [orientation]="orientation" [pt]="pt"></agl-slider>`
             })
             class TestPTCase4Component {
                 value: number = 50;
@@ -1287,16 +1255,16 @@ describe('Slider', () => {
                 max: number = 100;
                 orientation: 'horizontal' | 'vertical' = 'horizontal';
                 pt = {
-                    root: ({ instance }: any) => {
+                    root: ({ instance }: { instance: Slider }) => {
                         return {
                             class: instance?.orientation === 'vertical' ? 'VERTICAL_CLASS' : 'HORIZONTAL_CLASS'
                         };
                     },
-                    range: ({ instance }: any) => {
+                    range: ({ instance }: { instance: Slider }) => {
                         return {
                             style: {
-                                'background-color': instance?.value > 50 ? 'blue' : 'red'
-                            } as any
+                                'background-color': (instance?.value ?? 0) > 50 ? 'blue' : 'red'
+                            }
                         };
                     }
                 };
@@ -1310,10 +1278,9 @@ describe('Slider', () => {
 
                 const fixture = TestBed.createComponent(TestPTCase4Component);
                 fixture.detectChanges();
-                await new Promise((resolve) => setTimeout(resolve, 100));
                 await fixture.whenStable();
 
-                const sliderRoot = fixture.debugElement.query(By.css('p-slider')).nativeElement;
+                const sliderRoot = fixture.debugElement.query(By.css('agl-slider')).nativeElement;
                 const range = fixture.debugElement.query(By.css('.p-slider-range'));
 
                 expect(sliderRoot.classList.contains('HORIZONTAL_CLASS') || sliderRoot.classList.contains('VERTICAL_CLASS')).toBe(true);
@@ -1327,7 +1294,6 @@ describe('Slider', () => {
                 fixture.changeDetectorRef.markForCheck();
                 await fixture.whenStable();
                 fixture.detectChanges();
-                await new Promise((resolve) => setTimeout(resolve, 100));
                 await fixture.whenStable();
 
                 // Root class should change
@@ -1337,15 +1303,14 @@ describe('Slider', () => {
 
         describe('Case 5: Event binding', () => {
             @Component({
-                standalone: true,
                 imports: [Slider, FormsModule],
-                template: `<p-slider [(ngModel)]="value" [pt]="pt"></p-slider>`
+                template: `<agl-slider [(ngModel)]="value" [pt]="pt"></agl-slider>`
             })
             class TestPTCase5Component {
                 value: number = 50;
                 clickCount: number = 0;
                 pt = {
-                    handle: ({ instance }: any) => {
+                    handle: ({ instance }: { instance: Slider }) => {
                         return {
                             onclick: (event: Event) => {
                                 this.clickCount++;
@@ -1364,7 +1329,6 @@ describe('Slider', () => {
                 const fixture = TestBed.createComponent(TestPTCase5Component);
                 const component = fixture.componentInstance;
                 fixture.detectChanges();
-                await new Promise((resolve) => setTimeout(resolve, 100));
                 await fixture.whenStable();
 
                 const handle = fixture.debugElement.query(By.css('.p-slider-handle'));
@@ -1380,9 +1344,8 @@ describe('Slider', () => {
         describe('Case 6: Inline PT test', () => {
             it('should apply inline string PT', async () => {
                 @Component({
-                    standalone: true,
                     imports: [Slider, FormsModule],
-                    template: `<p-slider [(ngModel)]="value" [pt]="{ root: 'INLINE_ROOT_CLASS' }"></p-slider>`
+                    template: `<agl-slider [(ngModel)]="value" [pt]="{ root: 'INLINE_ROOT_CLASS' }"></agl-slider>`
                 })
                 class TestInlineComponent {
                     value: number = 50;
@@ -1395,18 +1358,16 @@ describe('Slider', () => {
 
                 const fixture = TestBed.createComponent(TestInlineComponent);
                 fixture.detectChanges();
-                await new Promise((resolve) => setTimeout(resolve, 100));
                 await fixture.whenStable();
 
-                const sliderRoot = fixture.debugElement.query(By.css('p-slider')).nativeElement;
+                const sliderRoot = fixture.debugElement.query(By.css('agl-slider')).nativeElement;
                 expect(sliderRoot.classList.contains('INLINE_ROOT_CLASS')).toBe(true);
             });
 
             it('should apply inline object PT', async () => {
                 @Component({
-                    standalone: true,
                     imports: [Slider, FormsModule],
-                    template: `<p-slider [(ngModel)]="value" [pt]="{ root: { class: 'INLINE_OBJECT_CLASS', style: { border: '2px solid red' } } }"></p-slider>`
+                    template: `<agl-slider [(ngModel)]="value" [pt]="{ root: { class: 'INLINE_OBJECT_CLASS', style: { border: '2px solid red' } } }"></agl-slider>`
                 })
                 class TestInlineObjectComponent {
                     value: number = 50;
@@ -1419,21 +1380,19 @@ describe('Slider', () => {
 
                 const fixture = TestBed.createComponent(TestInlineObjectComponent);
                 fixture.detectChanges();
-                await new Promise((resolve) => setTimeout(resolve, 100));
                 await fixture.whenStable();
 
-                const sliderRoot = fixture.debugElement.query(By.css('p-slider')).nativeElement;
+                const sliderRoot = fixture.debugElement.query(By.css('agl-slider')).nativeElement;
                 expect(sliderRoot.classList.contains('INLINE_OBJECT_CLASS')).toBe(true);
                 expect(sliderRoot.style.border).toBe('2px solid red');
             });
         });
 
-        describe('Case 7: Global PT from PrimeNGConfig', () => {
+        describe('Case 7: Global PT from angulux configuration', () => {
             it('should apply global PT configuration', async () => {
                 @Component({
-                    standalone: true,
                     imports: [Slider, FormsModule],
-                    template: `<p-slider [(ngModel)]="value1"></p-slider><p-slider [(ngModel)]="value2"></p-slider>`
+                    template: `<agl-slider [(ngModel)]="value1"></agl-slider><agl-slider [(ngModel)]="value2"></agl-slider>`
                 })
                 class TestGlobalPTComponent {
                     value1: number = 30;
@@ -1444,14 +1403,14 @@ describe('Slider', () => {
                     imports: [TestGlobalPTComponent],
                     providers: [
                         provideZonelessChangeDetection(),
-                        providePrimeNG({
+                        provideAngulux({
                             pt: {
                                 slider: {
                                     root: { 'data-test': 'global-slider' },
                                     handle: 'GLOBAL_HANDLE_CLASS',
                                     range: {
                                         class: 'GLOBAL_RANGE_CLASS',
-                                        style: { height: '8px' } as any
+                                        style: { height: '8px' }
                                     }
                                 }
                             }
@@ -1461,10 +1420,9 @@ describe('Slider', () => {
 
                 const fixture = TestBed.createComponent(TestGlobalPTComponent);
                 fixture.detectChanges();
-                await new Promise((resolve) => setTimeout(resolve, 100));
                 await fixture.whenStable();
 
-                const sliders = fixture.debugElement.queryAll(By.css('p-slider'));
+                const sliders = fixture.debugElement.queryAll(By.css('agl-slider'));
                 expect(sliders.length).toBe(2);
 
                 sliders.forEach((slider) => {
@@ -1491,9 +1449,8 @@ describe('Slider', () => {
                 const hookCalls: string[] = [];
 
                 @Component({
-                    standalone: true,
                     imports: [Slider, FormsModule],
-                    template: `<p-slider [(ngModel)]="value" [pt]="pt"></p-slider>`
+                    template: `<agl-slider [(ngModel)]="value" [pt]="pt"></agl-slider>`
                 })
                 class TestHooksComponent {
                     value: number = 50;
@@ -1517,12 +1474,11 @@ describe('Slider', () => {
 
                 const fixture = TestBed.createComponent(TestHooksComponent);
                 fixture.detectChanges();
-                await new Promise((resolve) => setTimeout(resolve, 100));
                 await fixture.whenStable();
 
                 expect(hookCalls).toContain('onAfterViewInit');
 
-                const sliderRoot = fixture.debugElement.query(By.css('p-slider')).nativeElement;
+                const sliderRoot = fixture.debugElement.query(By.css('agl-slider')).nativeElement;
                 expect(sliderRoot.classList.contains('MY-SLIDER')).toBe(true);
 
                 fixture.destroy();
@@ -1530,5 +1486,487 @@ describe('Slider', () => {
                 expect(hookCalls).toContain('onDestroy');
             });
         });
+    });
+});
+
+/** What a person does with it. All but two of these fail on the component as it came from upstream. */
+describe('Slider in the hands of a user', () => {
+    @Component({
+        imports: [Slider, FormsModule],
+        template: `
+            <div [dir]="dir()" style="padding: 20px">
+                <agl-slider
+                    style="width: 200px; height: 200px"
+                    [ngModel]="value()"
+                    (ngModelChange)="model.push($event)"
+                    [min]="min()"
+                    [max]="max()"
+                    [step]="step()"
+                    [range]="range()"
+                    [orientation]="orientation()"
+                    [disabled]="disabled()"
+                    [readonly]="readonly()"
+                    ariaLabel="Price"
+                    [startAriaLabel]="start()"
+                    [endAriaLabel]="end()"
+                    (onChange)="changes.push($event)"
+                    (onSlideEnd)="ends.push($event)"
+                />
+                <button type="button">After</button>
+            </div>
+        `
+    })
+    class Host {
+        value = signal<number | number[] | null>(50);
+        dir = signal<'ltr' | 'rtl'>('ltr');
+        min = signal<number | undefined>(0);
+        max = signal<number | undefined>(100);
+        step = signal<number | undefined>(undefined);
+        range = signal(false);
+        orientation = signal<'horizontal' | 'vertical'>('horizontal');
+        disabled = signal(false);
+        readonly = signal(false);
+        start = signal<string | undefined>(undefined);
+        end = signal<string | undefined>(undefined);
+        model: (number | number[])[] = [];
+        changes: SliderChangeEvent[] = [];
+        ends: SliderSlideEndEvent[] = [];
+    }
+
+    let fixture: ComponentFixture<Host>;
+    let host: Host;
+    const root = () => fixture.nativeElement.querySelector('agl-slider') as HTMLElement;
+    const handles = () => [...root().querySelectorAll<HTMLElement>('[role="slider"]')];
+    const attr = (name: string) => handles().map((handle) => handle.getAttribute(name));
+    const last = <T>(list: T[]) => list[list.length - 1];
+
+    async function set(values: Partial<{ [K in keyof Host]: Host[K] extends WritableSignal<infer T> ? T : never }>) {
+        for (const [name, value] of Object.entries(values)) (host[name as keyof Host] as WritableSignal<unknown>).set(value);
+        await fixture.whenStable();
+        await fixture.whenStable();
+    }
+
+    function key(name: string, index = 0, init: KeyboardEventInit = {}) {
+        const event = new KeyboardEvent('keydown', { key: name, code: name, bubbles: true, cancelable: true, ...init });
+        handles()[index].dispatchEvent(event);
+        return event;
+    }
+
+    /** The place that is so many percent along the bar, from its left edge or its bottom. */
+    function at(percent: number) {
+        const box = root().getBoundingClientRect();
+        const upright = host.orientation() === 'vertical';
+        return { clientX: box.left + (upright ? 1 : (box.width * percent) / 100), clientY: upright ? box.bottom - (box.height * percent) / 100 : box.top + 1 };
+    }
+
+    const mouse = (type: string, target: EventTarget, percent: number, init: MouseEventInit = {}) => target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, ...at(percent), ...init }));
+
+    function touch(type: string, target: HTMLElement, percent: number, identifier = 0) {
+        return target.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, changedTouches: [new Touch({ identifier, target, pageX: at(percent).clientX + scrollX, pageY: at(percent).clientY + scrollY, ...at(percent) })] }));
+    }
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [Host], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(Host);
+        host = fixture.componentInstance;
+        document.body.appendChild(fixture.nativeElement);
+        await set({});
+    });
+
+    describe('what a screen reader hears', () => {
+        it('reads the value of each handle of a range, between the ends it can go to', async () => {
+            await set({ range: true, value: [20, 80] });
+
+            expect(attr('aria-valuenow')).toEqual(['20', '80']);
+            expect(attr('aria-valuemin')).toEqual(['0', '20']);
+            expect(attr('aria-valuemax')).toEqual(['80', '100']);
+        });
+
+        it('gives each handle of a range its own name', async () => {
+            await set({ range: true, value: [20, 80] });
+            expect(attr('aria-label')).toEqual(['Price', 'Price']);
+
+            await set({ start: 'Lowest price', end: 'Highest price' });
+            expect(attr('aria-label')).toEqual(['Lowest price', 'Highest price']);
+
+            await set({ range: false, value: 20 });
+            expect(attr('aria-label')).toEqual(['Price']);
+        });
+
+        it('says that it is disabled, read-only and invalid', async () => {
+            expect(attr('aria-disabled')).toEqual([null]);
+
+            await set({ disabled: true, readonly: true });
+            expect(attr('aria-disabled')).toEqual(['true']);
+            expect(attr('aria-readonly')).toEqual(['true']);
+            expect(attr('tabindex')).toEqual([null]);
+        });
+    });
+
+    describe('the place of the handle', () => {
+        const places = () => handles().map((handle) => handle.style.insetInlineStart);
+
+        it('follows min and max, which moved nothing once the value was there', async () => {
+            expect(places()).toEqual(['50%']);
+
+            await set({ max: 200 });
+            expect(places()).toEqual(['25%']);
+
+            await set({ min: 40, max: 60 });
+            expect(places()).toEqual(['50%']);
+        });
+
+        it('stays on the bar for a value outside it', async () => {
+            await set({ range: true, min: 0, max: 50, value: [-20, 80] });
+            expect(places()).toEqual(['0%', '100%']);
+            expect(attr('aria-valuenow')).toEqual(['0', '50']);
+        });
+
+        it('takes min and max that are not set as 0 and 100', async () => {
+            await set({ min: undefined, max: undefined });
+            expect(places()).toEqual(['50%']);
+            expect(attr('aria-valuemax')).toEqual(['100']);
+        });
+
+        it('has a place where there is nothing to choose, and where there is no value', async () => {
+            await set({ min: 5, max: 5 });
+            expect(places()).toEqual(['0%']);
+
+            await set({ range: true, value: null, min: 10, max: 90 });
+            expect(places()).toEqual(['0%', '0%']);
+            expect(attr('aria-valuenow')).toEqual(['10', '10']);
+        });
+    });
+
+    describe('keys', () => {
+        it('PageUp and PageDown move a tenth of the bar, on a range and with a small step too', async () => {
+            key('PageUp');
+            expect(host.model).toEqual([60]);
+
+            await set({ step: 1 });
+            key('PageDown');
+            expect(last(host.model)).toBe(50);
+
+            await set({ range: true, value: [20, 80] });
+            key('PageUp');
+            expect(last(host.model)).toEqual([30, 80]);
+
+            await set({ step: 25, value: [25, 75] });
+            key('PageDown', 1);
+            expect(last(host.model)).toEqual([25, 50]);
+        });
+
+        it('go back to the steps from an end that is not one of them', async () => {
+            await set({ step: 30, value: 60 });
+            key('End');
+            key('ArrowLeft');
+            key('ArrowLeft');
+            expect(host.model).toEqual([100, 90, 60]);
+        });
+
+        it('count steps from min, with the decimals of both', async () => {
+            await set({ min: 0.5, max: 3.5, step: 1, value: 0.5 });
+            key('ArrowRight');
+            expect(host.model).toEqual([1.5]);
+
+            await set({ min: 0, max: 1, step: 0.1, value: 0.2 });
+            key('ArrowRight');
+            key('ArrowRight');
+            expect(host.model).toEqual([1.5, 0.3, 0.4]);
+
+            await set({ max: 0.000001, step: 0.0000001, value: 0 });
+            key('ArrowRight');
+            expect(last(host.model)).toBe(0.0000001);
+        });
+
+        it('stop a handle of a range at the other one', async () => {
+            await set({ range: true, value: [20, 21] });
+            key('ArrowRight');
+            key('ArrowRight');
+            key('End');
+            expect(host.model).toEqual([[21, 21]]);
+
+            await set({ value: [20, 80] });
+            key('Home', 1);
+            expect(last(host.model)).toEqual([20, 20]);
+        });
+
+        it('right to left, the arrows go the way they point', async () => {
+            await set({ dir: 'rtl' });
+            key('ArrowLeft');
+            key('ArrowRight');
+            key('ArrowRight');
+            expect(host.model).toEqual([51, 50, 49]);
+
+            key('ArrowUp');
+            expect(last(host.model)).toBe(50);
+        });
+
+        it('leave a key with a modifier to the browser', () => {
+            expect(key('ArrowLeft', 0, { altKey: true }).defaultPrevented).toBeFalse();
+            expect(key('Home', 0, { ctrlKey: true }).defaultPrevented).toBeFalse();
+            expect(host.model).toEqual([]);
+            expect(key('ArrowLeft').defaultPrevented).toBeTrue();
+        });
+
+        it('change nothing at the end of the bar', async () => {
+            await set({ value: 100 });
+            key('ArrowRight');
+            key('End');
+            expect(host.model).toEqual([]);
+            expect(host.changes).toEqual([]);
+        });
+
+        it('choose the first value of a field that has none', async () => {
+            await set({ value: null });
+            key('Home');
+            expect(host.model).toEqual([0]);
+        });
+    });
+
+    describe('the mouse', () => {
+        it('a press on the bar brings the nearest handle, which follows', async () => {
+            await set({ range: true, value: [20, 80] });
+            mouse('mousedown', root(), 70);
+            expect(host.model).toEqual([[20, 70]]);
+            expect(document.activeElement).toBe(handles()[1]);
+
+            mouse('mousemove', document, 60);
+            mouse('mouseup', root(), 60);
+            mouse('click', root(), 60);
+            expect(host.model).toEqual([
+                [20, 70],
+                [20, 60]
+            ]);
+            expect(host.ends.map((end) => end.values)).toEqual([[20, 60]]);
+        });
+
+        it('a handle dragged past the other goes on as the other, and the values stay in order', async () => {
+            await set({ range: true, value: [20, 40] });
+            mouse('mousedown', handles()[0], 20);
+            mouse('mousemove', document, 60);
+            expect(last(host.model)).toEqual([40, 60]);
+            expect(last(host.changes).values).toEqual([40, 60]);
+            expect(document.activeElement).toBe(handles()[1]);
+
+            mouse('mousemove', document, 70);
+            expect(last(host.model)).toEqual([40, 70]);
+            mouse('mousemove', document, 30);
+            expect(last(host.model)).toEqual([30, 40]);
+            mouse('mouseup', document, 30);
+        });
+
+        it('takes the step nearest to the pointer, and says which event it was', async () => {
+            await set({ step: 10 });
+            mouse('mousedown', root(), 58);
+            expect(host.model).toEqual([60]);
+            expect(host.changes[0].event.type).toBe('mousedown');
+            mouse('mouseup', root(), 58);
+        });
+
+        it('reaches an end that is not a step', async () => {
+            await set({ step: 30 });
+            mouse('mousedown', root(), 99);
+            expect(host.model).toEqual([100]);
+            mouse('mouseup', root(), 99);
+        });
+
+        it('a drag within one step is no change', async () => {
+            await set({ step: 10 });
+            mouse('mousedown', handles()[0], 50);
+            mouse('mousemove', document, 51);
+            mouse('mousemove', document, 53);
+            expect(host.model).toEqual([]);
+            mouse('mouseup', document, 53);
+        });
+
+        it('takes the press after one that was let go outside', async () => {
+            mouse('mousedown', handles()[0], 50);
+            mouse('mousemove', document, 60);
+            mouse('mouseup', document.body, 60);
+            mouse('click', root(), 20);
+            expect(host.model).toEqual([60, 20]);
+        });
+
+        it('listens to the page only while the button is down, and to the main button alone', async () => {
+            const slider = fixture.debugElement.query(By.directive(Slider)).componentInstance as Slider;
+
+            mouse('mousedown', handles()[0], 50, { button: 2 });
+            expect(slider.dragListener).toBeFalsy();
+            mouse('mousedown', handles()[0], 50);
+            expect(slider.dragListener).toBeTruthy();
+            mouse('mouseup', document, 50);
+            expect(slider.dragListener).toBeNull();
+            mouse('mousemove', document, 90);
+            expect(host.model).toEqual([]);
+        });
+
+        it('a click made in code on a handle is no press at the left edge', () => {
+            handles()[0].click();
+            expect(host.model).toEqual([]);
+        });
+    });
+
+    describe('a finger', () => {
+        it('drags right to left the way it goes', async () => {
+            await set({ dir: 'rtl', value: 50 });
+            touch('touchstart', handles()[0], 50);
+            touch('touchmove', handles()[0], 30);
+            touch('touchend', handles()[0], 30);
+            expect(host.model).toEqual([70]);
+            expect(host.ends.map((end) => end.value)).toEqual([70]);
+        });
+
+        it('sets values finer than a hundredth of the bar', async () => {
+            await set({ max: 1000, value: 500 });
+            touch('touchstart', handles()[0], 50);
+            touch('touchmove', handles()[0], 50.5);
+            expect(host.model).toEqual([505]);
+            touch('touchend', handles()[0], 50.5);
+        });
+
+        it('lets go when the system takes the touch away', async () => {
+            touch('touchstart', handles()[0], 50);
+            await fixture.whenStable();
+            expect(root().getAttribute('data-p-sliding')).toBe('true');
+            touch('touchcancel', handles()[0], 50);
+            await fixture.whenStable();
+            expect(root().getAttribute('data-p-sliding')).toBe('false');
+        });
+
+        it('takes the handle from the bar beside it, and leaves a touch farther away to the page', async () => {
+            await set({ value: 50 });
+            const beside = 50 + (20 / root().offsetWidth) * 100;
+            const far = 50 + (26 / root().offsetWidth) * 100;
+
+            expect(touch('touchstart', root(), far)).withContext('a scroll that begins there goes on').toBeTrue();
+            expect(touch('touchmove', root(), far)).toBeTrue();
+            expect(touch('touchend', root(), far)).withContext('and a tap ends in a click').toBeTrue();
+            expect(host.model).toEqual([]);
+
+            expect(touch('touchstart', root(), beside)).withContext('the page stays').toBeFalse();
+            expect(touch('touchmove', root(), beside + 20)).toBeFalse();
+            expect(host.model.at(-1)).toBe(70);
+            expect(touch('touchend', root(), beside + 20)).toBeFalse();
+        });
+
+        it('moves the handle under it where the area of the other one covers it, and a second finger moves none', async () => {
+            await set({ range: true, value: [50, 58] });
+            touch('touchstart', handles()[1], 49);
+            touch('touchstart', handles()[1], 90, 1);
+            touch('touchmove', handles()[1], 95, 1);
+            touch('touchmove', handles()[1], 39);
+            expect(host.model).toEqual([[40, 58]]);
+            touch('touchend', handles()[1], 39);
+        });
+    });
+
+    describe('the form', () => {
+        it('keeps the array it gave', async () => {
+            const given = [20, 80];
+            await set({ range: true, value: given });
+            key('ArrowRight');
+            expect(given).toEqual([20, 80]);
+            expect(host.model).toEqual([[21, 80]]);
+        });
+
+        it('takes a range that comes the wrong way round, and one that was a single value', async () => {
+            await set({ range: true, value: [80, 20] });
+            expect(attr('aria-valuenow')).toEqual(['20', '80']);
+
+            await set({ range: false, value: 30 });
+            await set({ range: true });
+            expect(attr('aria-valuenow')).toEqual(['30', '30']);
+        });
+
+        it('hears that the slider was visited once the focus leaves it, not while it goes between its handles', async () => {
+            await set({ range: true, value: [20, 80] });
+            const touched = () => root().classList.contains('ng-touched');
+
+            handles()[0].focus();
+            handles()[1].focus();
+            await fixture.whenStable();
+            expect(touched()).toBeFalse();
+
+            fixture.nativeElement.querySelector('button').focus();
+            await fixture.whenStable();
+            expect(touched()).toBeTrue();
+        });
+
+        for (const state of ['disabled', 'readonly'] as const) {
+            it(`${state}: takes no key, press or drag`, async () => {
+                await set({ [state]: true });
+                key('ArrowRight');
+                mouse('mousedown', root(), 80);
+                mouse('click', root(), 80);
+                mouse('mousedown', handles()[0], 50);
+                mouse('mousemove', document, 80);
+                mouse('mouseup', document, 80);
+                touch('touchstart', handles()[0], 50);
+                touch('touchmove', handles()[0], 80);
+                touch('touchend', handles()[0], 80);
+                expect(host.model).toEqual([]);
+                expect(host.ends).toEqual([]);
+            });
+        }
+    });
+
+    it('upright, the top of the bar is the upper end', async () => {
+        await set({ orientation: 'vertical' });
+        mouse('mousedown', root(), 75);
+        expect(host.model).toEqual([75]);
+        mouse('mousemove', document, 90);
+        expect(last(host.model)).toBe(90);
+        mouse('mouseup', document, 90);
+        await fixture.whenStable();
+        expect(handles()[0].style.bottom).toBe('90%');
+    });
+});
+
+describe('Slider in a signal form', () => {
+    @Component({
+        imports: [Slider, FormField],
+        template: `
+            <agl-slider id="amount" [formField]="f.amount" ariaLabel="Amount" />
+            <agl-slider id="span" [formField]="f.span" [range]="true" ariaLabel="Span" />
+        `
+    })
+    class SignalFormHost {
+        model = signal({ amount: 30, span: [10, 20] });
+        top = signal(60);
+        locked = signal(false);
+        f = form(this.model, (path) => {
+            min(path.amount, 20);
+            max(path.amount, () => this.top());
+            readonly(path.amount, () => this.locked());
+        });
+    }
+
+    it('takes min, max and readonly from the rules of the field, and writes the value back', async () => {
+        await TestBed.configureTestingModule({ imports: [SignalFormHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        const fixture = TestBed.createComponent(SignalFormHost);
+        const host = fixture.componentInstance;
+        await fixture.whenStable();
+        const handle = (id: string, index = 0) => fixture.nativeElement.querySelectorAll(`#${id} [role="slider"]`)[index] as HTMLElement;
+        const press = (id: string, key: string, index = 0) => handle(id, index).dispatchEvent(new KeyboardEvent('keydown', { key, code: key, bubbles: true }));
+
+        expect(handle('amount').style.insetInlineStart).toBe('25%');
+        expect(handle('span').getAttribute('aria-valuemax')).withContext('a field without rules has the usual ends').toBe('20');
+        expect(handle('span', 1).getAttribute('aria-valuemax')).toBe('100');
+
+        host.top.set(40);
+        await fixture.whenStable();
+        expect(handle('amount').style.insetInlineStart).toBe('50%');
+
+        press('amount', 'ArrowRight');
+        press('span', 'ArrowRight', 1);
+        await fixture.whenStable();
+        expect(host.model()).toEqual({ amount: 31, span: [10, 21] });
+
+        host.locked.set(true);
+        await fixture.whenStable();
+        press('amount', 'ArrowRight');
+        expect(host.model().amount).toBe(31);
+        expect(handle('amount').getAttribute('aria-readonly')).toBe('true');
     });
 });

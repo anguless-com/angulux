@@ -88,7 +88,10 @@ const P_CLASS = /(['"])\.p-[a-zA-Z0-9_-]+/g;
 // being the first thing focused when a modal drawer opens.
 // 531 → 534 on 2026-12-04: three in `confirmdialog.ts`. `focusSelector()` names the accept, reject
 // and close buttons for `defaultFocus`, which the inner dialog focuses through `initialFocus`.
-const P_CLASS_BASELINE = 534;
+// 534 → 544 on 2026-12-30: ten in `slider.spec.ts`, inherited with the module when it left the
+// attic. They read the handle and the filled part (`.p-slider-handle`, `.p-slider-range`) that a
+// pass-through class lands on.
+const P_CLASS_BASELINE = 544;
 
 const SKIP_DIRS = new Set(['node_modules', 'dist', '.angular', 'attic', 'ref', '.git']);
 const SRC_DIRS = ['packages', 'apps/verify'];

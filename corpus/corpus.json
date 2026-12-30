@@ -1,8 +1,8 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "915380f355cd687efdd79de4c77545bab9af8ebd05a01311d34b44a7627a943c",
-        "closureCount": 65
+        "sourceHash": "e14cb6ab9409849f7e8e57cb6c0e6bf6b64ed9e376ebb747f288c4ecb294cb84",
+        "closureCount": 66
     },
     "modules": [
         {
@@ -12190,6 +12190,200 @@
                         }
                     ],
                     "outputs": [],
+                    "slots": []
+                }
+            ]
+        },
+        {
+            "name": "slider",
+            "entrypoint": "@anguless/angulux/slider",
+            "description": "",
+            "ngModules": [
+                "SliderModule"
+            ],
+            "declarations": [
+                {
+                    "name": "Slider",
+                    "kind": "component",
+                    "selector": "agl-slider",
+                    "extends": "BaseEditableHolder",
+                    "description": "Slider picks a number, or the two ends of a range, with a handle on a bar.\n\nPointer: a press on the bar brings the nearest handle there, and a handle follows the pointer\nuntil it is let go. A handle of a range that is dragged past the other one goes on as the other,\nso the first value is never above the second.\n\nKeyboard: ArrowRight and ArrowUp raise the value by `step`, or by 1 without one, and ArrowLeft and\nArrowDown lower it. On a horizontal slider in a right-to-left page ArrowLeft raises it, as the\nhandle then goes that way. PageUp and PageDown move by a tenth of the bar, or by `step` where that\nis more, and Home and End go to the ends. A handle of a range stops at the other one.\n\nName it with `ariaLabel` or `ariaLabelledBy`. The two handles of a range are two controls to a\nscreen reader: `startAriaLabel` and `endAriaLabel` tell them apart.",
+                    "inputs": [
+                        {
+                            "name": "animate",
+                            "field": "animate",
+                            "type": "boolean | undefined",
+                            "description": "When enabled, the handle glides to where the bar is pressed. It jumps there for a person who asked the system for less motion.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "min",
+                            "field": "min",
+                            "type": "number",
+                            "description": "Minimum boundary value. Anything that is not a number is read as 0.",
+                            "group": "Props",
+                            "default": "0",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "max",
+                            "field": "max",
+                            "type": "number",
+                            "description": "Maximum boundary value. Anything that is not a number is read as 100.",
+                            "group": "Props",
+                            "default": "100",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "orientation",
+                            "field": "orientation",
+                            "type": "'horizontal' | 'vertical'",
+                            "description": "Orientation of the slider.",
+                            "group": "Props",
+                            "default": "'horizontal'",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "step",
+                            "field": "step",
+                            "type": "number | undefined",
+                            "description": "Step factor to increment/decrement the value. The steps are counted from `min`, and `max` can be reached where it is not one of them.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "range",
+                            "field": "range",
+                            "type": "boolean | undefined",
+                            "description": "When specified, allows two boundary values to be picked.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the component.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": "since v20.0.0, use `class` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabel",
+                            "field": "ariaLabel",
+                            "type": "string | undefined",
+                            "description": "Defines a string that labels the input for accessibility.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabelledBy",
+                            "field": "ariaLabelledBy",
+                            "type": "string | undefined",
+                            "description": "Establishes relationships between the component and label(s) where its value should be one or more element IDs.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "startAriaLabel",
+                            "field": "startAriaLabel",
+                            "type": "string | undefined",
+                            "description": "With `range`, the name of the handle of the lower value, in place of `ariaLabel` and `ariaLabelledBy`.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "endAriaLabel",
+                            "field": "endAriaLabel",
+                            "type": "string | undefined",
+                            "description": "With `range`, the name of the handle of the upper value, in place of `ariaLabel` and `ariaLabelledBy`.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "tabindex",
+                            "field": "tabindex",
+                            "type": "number",
+                            "description": "Index of the element in tabbing order.",
+                            "group": "Props",
+                            "default": "0",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "autofocus",
+                            "field": "autofocus",
+                            "type": "boolean | undefined",
+                            "description": "When present, it specifies that the component should automatically get focus on load.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "readonly",
+                            "field": "readonly",
+                            "type": "boolean | undefined",
+                            "description": "When present, the value cannot be changed: the handles take the focus, and no drag, press or key.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "onChange",
+                            "field": "onChange",
+                            "type": "EventEmitter<SliderChangeEvent>",
+                            "description": "Callback to invoke on value change.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onSlideEnd",
+                            "field": "onSlideEnd",
+                            "type": "EventEmitter<SliderSlideEndEvent>",
+                            "description": "Callback to invoke when slide ended.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
                     "slots": []
                 }
             ]

@@ -5,7 +5,6 @@ export const root: SliderTokenSections.Root = {
 };
 
 export const track: SliderTokenSections.Track = {
-    background: '{content.border.color}',
     borderRadius: '{content.border.radius}',
     size: '3px'
 };
@@ -18,8 +17,8 @@ export const handle: SliderTokenSections.Handle = {
     width: '20px',
     height: '20px',
     borderRadius: '50%',
-    background: '{content.border.color}',
-    hoverBackground: '{content.border.color}',
+    background: '{primary.color}',
+    hoverBackground: '{primary.hover.color}',
     content: {
         borderRadius: '50%',
         hoverBackground: '{content.background}',
@@ -38,6 +37,9 @@ export const handle: SliderTokenSections.Handle = {
 
 export const colorScheme: SliderTokenSections.ColorScheme = {
     light: {
+        track: {
+            background: '{surface.300}'
+        },
         handle: {
             content: {
                 background: '{surface.0}'
@@ -45,9 +47,12 @@ export const colorScheme: SliderTokenSections.ColorScheme = {
         }
     },
     dark: {
+        track: {
+            background: '{surface.700}'
+        },
         handle: {
             content: {
-                background: '{surface.950}'
+                background: '{surface.900}'
             }
         }
     }

@@ -1,8 +1,8 @@
 {
     "_comment": "GENERATED — do not edit by hand. Source: tools/scope/gen-closure.mjs",
     "generatedFrom": "packages/angulux/src",
-    "seedCount": 44,
-    "closureCount": 65,
+    "seedCount": 45,
+    "closureCount": 66,
     "outOfScopeCount": 0,
     "seeds": [
         "api",
@@ -48,7 +48,8 @@
         "toggleswitch",
         "tooltip",
         "treetable",
-        "iftalabel"
+        "iftalabel",
+        "slider"
     ],
     "infrastructurePulledIn": [
         "autofocus",
@@ -123,6 +124,7 @@
         "select",
         "selectbutton",
         "skeleton",
+        "slider",
         "splitbutton",
         "table",
         "tabs",
