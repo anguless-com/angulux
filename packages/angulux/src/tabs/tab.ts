@@ -5,6 +5,7 @@ import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent'
 import { Bind } from '@anguless/angulux/bind';
 import { Ripple } from '@anguless/angulux/ripple';
 import { TabPassThrough } from '@anguless/angulux/types/tabs';
+import { partId } from './part-id';
 import { TabStyle } from './style/tabstyle';
 import { TabList } from './tablist';
 import { Tabs } from './tabs';
@@ -70,9 +71,9 @@ export class Tab extends BaseComponent<TabPassThrough> {
 
     ripple = computed(() => this.config.ripple());
 
-    id = computed(() => `${this.pcTabs.id()}_tab_${this.value()}`);
+    id = computed(() => partId(this.pcTabs.id(), 'tab', this.value()));
 
-    ariaControls = computed(() => `${this.pcTabs.id()}_tabpanel_${this.value()}`);
+    ariaControls = computed(() => partId(this.pcTabs.id(), 'tabpanel', this.value()));
 
     active = computed(() => equals(this.pcTabs.value(), this.value()));
 
@@ -93,6 +94,14 @@ export class Tab extends BaseComponent<TabPassThrough> {
     }
 
     @HostListener('keydown', ['$event']) onKeyDown(event: KeyboardEvent) {
+        const target = event.target as HTMLElement;
+
+        // A control inside the tab keeps the keys it uses. Enter on a close button chose the tab and did not
+        // press the button, and a field for the name of the tab had no arrows, Home, End or space (upstream).
+        if (target !== event.currentTarget && (['Enter', 'NumpadEnter', 'Space'].includes(event.code) || target.isContentEditable || target.matches('input, textarea, select'))) {
+            return;
+        }
+
         switch (event.code) {
             case 'ArrowRight':
             case 'ArrowLeft':
