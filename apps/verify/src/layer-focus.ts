@@ -84,8 +84,8 @@ import { ToggleSwitchModule } from '@anguless/angulux/toggleswitch';
             </div>
         </ng-template>
 
-        <agl-dialog header="The dialog" [modal]="true" [initialFocus]="focus()" [visible]="open() === 'dialog'" (visibleChange)="open.set('')"><ng-container [ngTemplateOutlet]="form" /></agl-dialog>
-        <agl-drawer header="The drawer" [initialFocus]="focus()" [visible]="open() === 'drawer'" (visibleChange)="open.set('')"><ng-container [ngTemplateOutlet]="form" /></agl-drawer>
+        <agl-dialog header="The dialog" [modal]="true" [initialFocus]="focus()" [visible]="open() === 'dialog'" (visibleChange)="open.set($event ? 'dialog' : '')"><ng-container [ngTemplateOutlet]="form" /></agl-dialog>
+        <agl-drawer header="The drawer" [initialFocus]="focus()" [visible]="open() === 'drawer'" (visibleChange)="open.set($event ? 'drawer' : '')"><ng-container [ngTemplateOutlet]="form" /></agl-drawer>
         <agl-popover #pop [initialFocus]="focus()"><ng-container [ngTemplateOutlet]="form" /></agl-popover>
 
         <agl-drawer header="Saving" [closable]="false" [visible]="open() === 'text-drawer'"><p>Please wait.</p></agl-drawer>

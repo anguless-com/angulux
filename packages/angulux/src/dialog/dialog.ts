@@ -30,7 +30,7 @@ import { OverlayService, SharedModule, TranslationKeys } from '@anguless/angulux
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { Button, ButtonProps } from '@anguless/angulux/button';
-import { blockBodyScroll, unblockBodyScroll, ɵfocusedOrPressed, ɵgetFocusableElements } from '@anguless/angulux/dom';
+import { blockBodyScroll, unblockBodyScroll, ɵfocusedOrPressed, ɵfocusFirst, ɵfocusText, ɵgetFocusableElements } from '@anguless/angulux/dom';
 import { FocusTrap, ɵholdPressesBehind } from '@anguless/angulux/focustrap';
 import { TimesIcon, WindowMaximizeIcon, WindowMinimizeIcon } from '@anguless/angulux/icons';
 import { MotionModule } from '@anguless/angulux/motion';
@@ -301,7 +301,8 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
     /**
      * Names the element that receives focus when the dialog opens: a CSS selector matched inside the
      * dialog. Use it when the first field is not the one to type into, or when a lint rule forbids the
-     * `autofocus` attribute. Applies with `focusOnShow`.
+     * `autofocus` attribute. It may name a component or a group of fields: the first control in it gets
+     * focus. Applies with `focusOnShow`.
      * @group Props
      */
     @Input() initialFocus: string | undefined;
@@ -748,11 +749,11 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
                 if (this.focusIsInside()) {
                     return;
                 }
-                target.focus();
+                ɵfocusFirst(target);
                 if (this.focusIsInside() || this.container() !== root) {
                     return;
                 }
-                if (++tries < 60 && target.isConnected && (target.matches(':disabled') || !target.offsetParent)) {
+                if (++tries < 60 && target.isConnected && (target.matches(':disabled') || target.querySelector(':disabled,[aria-disabled=true]') || !target.offsetParent)) {
                     requestAnimationFrame(attempt);
                 } else if (this.modal || this.focused() === before) {
                     // Beside a dialog without a mask the user may have gone on in the page meanwhile.
@@ -794,16 +795,7 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
         // dialog has none of the three; a dialog of text alone, "Saving, please wait", takes it itself.
         const root = this.container();
         if (root && !this._focus(root)) {
-            const text = content ?? root;
-            this.zone.runOutsideAngular(() => {
-                setTimeout(() => {
-                    if (!this.focusIsInside()) {
-                        text.tabIndex = -1;
-                        text.style.outline = 'none';
-                        text.focus();
-                    }
-                }, 5);
-            });
+            this.zone.runOutsideAngular(() => setTimeout(() => !this.focusIsInside() && ɵfocusText(root), 5));
         }
     }
 

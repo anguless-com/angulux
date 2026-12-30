@@ -767,7 +767,7 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             id: 'drawer-focus',
             label: 'Name and focus',
             description:
-                'Header text names the drawer. Without it, ariaLabel does, or ariaLabelledBy with the id of an element. A modal drawer takes focus when it opens; one without a mask leaves it on the page, unless focusOnShow asks for it. initialFocus picks the control. With focusTrap off, Tab goes on from the drawer to the page beside it.',
+                'Header text names the drawer. Without it, ariaLabel does, or ariaLabelledBy with the id of an element. A modal drawer takes focus when it opens; one without a mask leaves it on the page, unless focusOnShow asks for it. initialFocus picks the control: a field, or the component it is in. With focusTrap off, Tab goes on from the drawer to the page beside it.',
             load: () => import('./drawer/focus-doc').then((m) => m.FocusDoc)
         }
     ],

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection, sig
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
+import { Select } from '@anguless/angulux/select';
 import { Drawer } from './drawer';
 import { waitUntil } from '../spec-helpers';
 
@@ -1786,11 +1787,13 @@ describe('Drawer: named by the application', () => {
 });
 
 @Component({
-    imports: [Drawer],
+    imports: [Drawer, Select],
     template: `
         <agl-drawer header="Edit" [visible]="visible()" (visibleChange)="visible.set($event)" [modal]="modal()" [focusOnShow]="focusOnShow()" [initialFocus]="initialFocus()">
             <input id="df-first" aria-label="First" />
+            <p id="df-text">Names of people</p>
             <div id="df-group"><input id="df-second" aria-label="Second" /></div>
+            <agl-select id="df-select" [options]="['One']" ariaLabel="Third" />
         </agl-drawer>
     `
 })
@@ -1842,10 +1845,20 @@ describe('Drawer: focus on open, as the application asks for it', () => {
         expect(await focusedAfter({ initialFocus: '#df-second' })).toBe('df-second');
     });
 
+    // The id is on the tag of the component, or of the group, and the control is inside.
+    it('goes to the control in the component that initialFocus names', async () => {
+        await focusedAfter({ initialFocus: '#df-select' });
+        expect(document.activeElement?.getAttribute('aria-label')).toBe('Third');
+    });
+
+    it('goes to the first control in the group that initialFocus names', async () => {
+        expect(await focusedAfter({ initialFocus: '#df-group' })).toBe('df-second');
+    });
+
     for (const [what, initialFocus] of [
         ['matches nothing', '#df-none'],
         ['is not a selector', '[['],
-        ['names an element that cannot take focus', '#df-group']
+        ['names an element that cannot take focus', '#df-text']
     ]) {
         it(`goes to the first control when initialFocus ${what}`, async () => {
             expect(await focusedAfter({ initialFocus })).toBe('df-first');
@@ -1867,6 +1880,40 @@ describe('Drawer: focus on open, as the application asks for it', () => {
         await waitUntil(() => !document.querySelector('[data-p-open]'), host, 3000);
         expect(document.activeElement?.id).toBe('df-opener');
     });
+});
+
+@Component({
+    imports: [Drawer],
+    template: `
+        <agl-drawer header="Saving" [visible]="visible() === 'plain'" [closable]="false"><p>Please wait.</p></agl-drawer>
+        <agl-drawer ariaLabel="Saving" [visible]="visible() === 'headless'">
+            <ng-template #headless><p>One moment.</p></ng-template>
+        </agl-drawer>
+    `
+})
+class TextDrawerHost {
+    visible = signal('');
+}
+
+// The drawer itself stands before the first edge of its focus trap: from there Shift+Tab went to the page behind.
+describe('Drawer: without a control', () => {
+    for (const [visible, text] of [
+        ['plain', 'Please wait.'],
+        ['headless', 'One moment.']
+    ]) {
+        it(`${visible}: focus rests on its text`, async () => {
+            TestBed.configureTestingModule({ imports: [TextDrawerHost], providers: [provideZonelessChangeDetection()] });
+            const host = TestBed.createComponent(TextDrawerHost);
+            await host.whenStable();
+            host.componentInstance.visible.set(visible);
+            const inside = () => document.activeElement?.closest('[data-p-open]');
+            await waitUntil(() => !!inside(), host, 3000);
+
+            expect(document.activeElement?.textContent?.trim()).toBe(text);
+            expect(document.activeElement).not.toBe(inside()!);
+            host.destroy();
+        });
+    }
 });
 
 @Component({

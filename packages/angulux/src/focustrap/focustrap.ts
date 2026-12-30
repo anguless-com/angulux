@@ -2,7 +2,7 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { booleanAttribute, Directive, inject, Input, NgModule, PLATFORM_ID, SimpleChanges } from '@angular/core';
 import { createElement, focus } from '@anguless/angulux-utils';
 import { BaseComponent } from '@anguless/angulux/basecomponent';
-import { ɵgetFocusableElements } from '@anguless/angulux/dom';
+import { ɵfocusText, ɵgetFocusableElements } from '@anguless/angulux/dom';
 
 /**
  * Focus Trap keeps focus within a certain DOM element while tabbing.
@@ -105,11 +105,19 @@ export class FocusTrap extends BaseComponent {
     /**
      * An edge that gets focus from outside the trap, or from the other edge, gives it to its nearest
      * control; from inside, to the other edge. In a trap without a control, focus rests on its text
-     * and goes back there: an edge kept it, and the next Tab left the trap.
+     * and goes back there: an edge kept it, and the next Tab left the trap. A dialog or a drawer
+     * behind whose mask the page lies can lose its last control while it is open, a button that is
+     * disabled while it saves, and focus with it: the text takes it then.
      */
     private passOn({ currentTarget, relatedTarget }: FocusEvent, otherEdge: HTMLElement, index: number): void {
         const controls = this.controls((currentTarget as HTMLElement).parentElement as HTMLElement);
-        const entered = relatedTarget === otherEdge || !this.el.nativeElement?.contains(relatedTarget);
+        const trap: HTMLElement | undefined = this.el.nativeElement;
+        const entered = relatedTarget === otherEdge || !trap?.contains(relatedTarget as Node | null);
+
+        if (entered && !controls.length && trap?.matches('[data-p~=modal]')) {
+            ɵfocusText(trap);
+            return;
+        }
 
         focus((entered ? controls.at(index) : controls.length ? otherEdge : relatedTarget) as HTMLElement);
     }

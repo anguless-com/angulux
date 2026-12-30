@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, PLATFORM_ID, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, PLATFORM_ID, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
@@ -920,10 +920,12 @@ describe('FocusTrap: controls inside a hidden wrapper', () => {
     imports: [FocusTrapModule],
     template: `
         <button type="button" id="nc-before">Before</button>
-        <div aglFocusTrap><p id="nc-text" tabindex="-1">Saving, please wait.</p></div>
+        <div aglFocusTrap [attr.data-p]="modal() ? 'modal' : null"><p id="nc-text" tabindex="-1">Saving, please wait.</p></div>
     `
 })
-class NoControlTrapHost {}
+class NoControlTrapHost {
+    modal = signal(false);
+}
 
 // Focus rests on the text of such a layer. An edge kept it on Tab, and the next Tab left the trap.
 describe('FocusTrap: without a control', () => {
@@ -952,5 +954,15 @@ describe('FocusTrap: without a control', () => {
         byId('nc-before').focus();
         trap.firstHiddenFocusableElement.focus();
         expect(document.activeElement).toBe(trap.firstHiddenFocusableElement);
+    });
+
+    it('sends it to the text of a modal layer: its last control was disabled, and focus was lost', async () => {
+        fixture.componentInstance.modal.set(true);
+        await fixture.whenStable();
+        for (const edge of [trap.lastHiddenFocusableElement, trap.firstHiddenFocusableElement]) {
+            (document.activeElement as HTMLElement).blur();
+            edge.focus();
+            expect(document.activeElement).toBe(byId('nc-text'));
+        }
     });
 });

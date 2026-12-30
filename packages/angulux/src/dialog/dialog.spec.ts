@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 
 import { ButtonModule } from '@anguless/angulux/button';
 import { FocusTrap } from '@anguless/angulux/focustrap';
+import { Select } from '@anguless/angulux/select';
 import { settled, timersDue, waitUntil } from '../spec-helpers';
 import { Dialog } from './dialog';
 
@@ -2034,19 +2035,27 @@ describe('Dialog: named by its header template', () => {
 });
 
 @Component({
-    imports: [Dialog],
+    imports: [Dialog, Select],
     template: `
         <button type="button" id="fi-opener">Save</button>
         <agl-dialog [header]="header()" [modal]="modal()" [closable]="closable()" [visible]="visible()" (visibleChange)="visible.set($event)" [initialFocus]="initialFocus()">
             @if (fields()) {
                 <input id="fi-first" aria-label="First" />
+                <p id="fi-text">Names of people</p>
                 <div id="fi-group"><input id="fi-second" aria-label="Second" [disabled]="loading()" /></div>
+                <agl-select id="fi-select" [options]="['One']" [disabled]="loading()" ariaLabel="Third" />
             } @else {
                 Saving, please wait.
             }
         </agl-dialog>
         <agl-dialog [modal]="true" [visible]="searching()">
-            <ng-template #headless><input id="fi-headless" aria-label="Search" /></ng-template>
+            <ng-template #headless>
+                @if (fields()) {
+                    <input id="fi-headless" aria-label="Search" />
+                } @else {
+                    <p id="fi-note">Searching.</p>
+                }
+            </ng-template>
         </agl-dialog>
     `
 })
@@ -2088,30 +2097,50 @@ describe('Dialog: focus on open does not stay behind the mask', () => {
     }
 
     it('goes to the first control when initialFocus names an element that cannot take focus', async () => {
+        host.componentInstance.initialFocus.set('#fi-text');
+        await open();
+        await waitUntil(inside, host, 3000);
+        expect(focused()).toBe('fi-first');
+    });
+
+    // The id is on the tag of the component, or of the group, and the control is inside.
+    it('goes to the control in the component, or in the group, that initialFocus names', async () => {
+        host.componentInstance.initialFocus.set('#fi-select');
+        await open();
+        await waitUntil(inside, host, 3000);
+        expect(document.activeElement?.getAttribute('aria-label')).toBe('Third');
+
+        host.componentInstance.visible.set(false);
+        await waitUntil(() => !openDialog(), host, 3000);
         host.componentInstance.initialFocus.set('#fi-group');
         await open();
         await waitUntil(inside, host, 3000);
-        expect(focused()).toBe('fi-first');
-    });
-
-    it('goes to the first control when initialFocus names a control that stays disabled', async () => {
-        host.componentInstance.initialFocus.set('#fi-second');
-        host.componentInstance.loading.set(true);
-        await open();
-        await waitUntil(inside, host, 3000);
-        expect(focused()).toBe('fi-first');
-    });
-
-    it('waits for a control that is disabled while its data loads', async () => {
-        host.componentInstance.initialFocus.set('#fi-second');
-        host.componentInstance.loading.set(true);
-        await open();
-        await timersDue();
-        expect(focused()).toBe('fi-opener');
-        host.componentInstance.loading.set(false);
-        await waitUntil(inside, host, 3000);
         expect(focused()).toBe('fi-second');
     });
+
+    for (const [what, name] of [
+        ['a control', '#fi-second'],
+        ['a component', '#fi-select']
+    ]) {
+        it(`goes to the first control when initialFocus names ${what} that stays disabled`, async () => {
+            host.componentInstance.initialFocus.set(name);
+            host.componentInstance.loading.set(true);
+            await open();
+            await waitUntil(inside, host, 3000);
+            expect(focused()).toBe('fi-first');
+        });
+
+        it(`waits for ${what} that is disabled while its data loads`, async () => {
+            host.componentInstance.initialFocus.set(name);
+            host.componentInstance.loading.set(true);
+            await open();
+            await timersDue();
+            expect(focused()).toBe('fi-opener');
+            host.componentInstance.loading.set(false);
+            await waitUntil(inside, host, 3000);
+            expect(document.querySelector(name)!.contains(document.activeElement)).toBe(true);
+        });
+    }
 
     it('goes to the text of a modal dialog without a control, and back to the opener when it closes', async () => {
         host.componentInstance.fields.set(false);
@@ -2129,6 +2158,14 @@ describe('Dialog: focus on open does not stay behind the mask', () => {
         host.componentInstance.searching.set(true);
         await waitUntil(() => focused() === 'fi-headless', host, 3000);
         expect(focused()).toBe('fi-headless');
+    });
+
+    // The dialog itself stands before the first edge of its focus trap: from there Shift+Tab went to the page behind.
+    it('goes to the text of a modal headless dialog without a control', async () => {
+        host.componentInstance.fields.set(false);
+        host.componentInstance.searching.set(true);
+        await waitUntil(inside, host, 3000);
+        expect(focused()).toBe('fi-note');
     });
 
     it('stays on the page beside a dialog without a mask and without a control', async () => {
