@@ -11,7 +11,11 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
  * The page is apps/verify/src/lux-slider.ts.
  */
 
-const model = async (page: Page) => JSON.parse((await page.locator('#model').textContent())!);
+type Name = 'one' | 'range' | 'steps' | 'animated' | 'rtl' | 'upright';
+
+/** What the application holds, once the page has drawn it. */
+const holds = (page: Page, name: Name, value: number | number[], message?: string) =>
+    expect.poll(async () => JSON.parse((await page.locator('#model').textContent())!)[name], { message }).toEqual(value);
 const handle = (page: Page, name: string): Locator => page.getByRole('slider', { name, exact: true });
 
 /** The middle of an element. */
@@ -80,18 +84,18 @@ test('slider — a handle follows the pointer, from where it was taken', async (
     await page.mouse.move(at.x + 6, at.y);
     await page.mouse.down();
     await page.mouse.move(at.x + 7, at.y);
-    expect((await model(page)).one).toBeLessThanOrEqual(41);
+    await expect(page.locator('#one')).toHaveAttribute('data-p-sliding', 'true');
+    expect(Math.abs((await middle(handle(page, 'Volume'))).x - at.x)).toBeLessThanOrEqual(2);
 
     // The pointer may leave the bar.
     await page.mouse.move(at.x + 6 + 60, at.y + 80, { steps: 5 });
-    expect((await model(page)).one).toBe(70);
-    await expect(page.locator('#one')).toHaveAttribute('data-p-sliding', 'true');
+    await holds(page, 'one', 70);
     await page.mouse.up();
     await expect(page.locator('#one')).toHaveAttribute('data-p-sliding', 'false');
     await expect(handle(page, 'Volume')).toBeFocused();
 
     await page.mouse.move(at.x, at.y);
-    expect((await model(page)).one, 'let go').toBe(70);
+    await holds(page, 'one', 70, 'let go');
     expect(errors).toEqual([]);
 });
 
@@ -100,20 +104,20 @@ test('slider — a press beside the thin bar is on it, and moves the nearest han
     const bar = (await page.locator('#range').boundingBox())!;
 
     await page.mouse.click(bar.x + bar.width * 0.9, bar.y - 6);
-    expect((await model(page)).range).toEqual([20, 90]);
+    await holds(page, 'range', [20, 90]);
     await expect(handle(page, 'Highest price')).toBeFocused();
 
     await page.mouse.click(bar.x + bar.width * 0.1, bar.y + bar.height + 6);
-    expect((await model(page)).range).toEqual([10, 90]);
+    await holds(page, 'range', [10, 90]);
     await expect(handle(page, 'Lowest price')).toBeFocused();
 
     // Farther than the edge of a handle it is the page.
     await page.mouse.click(bar.x + bar.width * 0.5, bar.y - 13);
-    expect((await model(page)).range).toEqual([10, 90]);
+    await holds(page, 'range', [10, 90]);
 
     const steps = (await page.locator('#steps').boundingBox())!;
     await page.mouse.click(steps.x + steps.width * 0.69, steps.y + 1);
-    expect((await model(page)).steps, 'the nearest step').toBe(60);
+    await holds(page, 'steps', 60, 'the nearest step');
     expect(errors).toEqual([]);
 });
 
@@ -126,7 +130,7 @@ test('slider — a handle dragged past the other one goes on as the other', asyn
     await page.mouse.move(start.x + 120, start.y, { steps: 12 });
     await page.mouse.up();
 
-    expect((await model(page)).range).toEqual([60, 80]);
+    await holds(page, 'range', [60, 80]);
     await expect(handle(page, 'Highest price')).toBeFocused();
     await expect(handle(page, 'Lowest price')).toHaveAttribute('aria-valuenow', '60');
     await expect(handle(page, 'Lowest price')).toHaveAttribute('aria-valuemax', '80');
@@ -142,17 +146,17 @@ test('slider — the keys move it, and right to left the arrows go the way they 
     };
 
     await keys('Volume', 'ArrowRight', 'ArrowUp', 'PageUp', 'ArrowLeft');
-    expect((await model(page)).one).toBe(51);
+    await holds(page, 'one', 51);
     await keys('Size', 'End', 'ArrowDown');
-    expect((await model(page)).steps).toBe(80);
+    await holds(page, 'steps', 80);
     await keys('Lowest price', 'End');
-    expect((await model(page)).range, 'a handle stops at the other one').toEqual([60, 60]);
+    await holds(page, 'range', [60, 60], 'a handle stops at the other one');
     await keys('Height', 'Home', 'ArrowUp');
-    expect((await model(page)).upright).toBe(1);
+    await holds(page, 'upright', 1);
 
     const before = (await middle(handle(page, 'Level'))).x;
     await keys('Level', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft');
-    expect((await model(page)).rtl).toBe(45);
+    await holds(page, 'rtl', 45);
     expect((await middle(handle(page, 'Level'))).x).toBeLessThan(before);
 
     await keys('Quota', 'ArrowRight');
@@ -174,6 +178,7 @@ test('slider — an invalid one stays marked under the pointer, and the handle t
 
     await handle(page, 'Lowest price').focus();
     await page.keyboard.press('End');
+    await holds(page, 'range', [60, 60]);
     const at = await middle(handle(page, 'Lowest price'));
     expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)!.getAttribute('aria-label'), at)).toBe('Lowest price');
 });
@@ -194,19 +199,12 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
         await page.emulateMedia({ reducedMotion });
         await open(page);
         const bar = (await page.locator('#animated').boundingBox())!;
-        const started = page.locator('#animated').evaluate(
-            (el) =>
-                new Promise<string[]>((resolve) => {
-                    const names: string[] = [];
-                    el.addEventListener('transitionrun', (e) => names.push((e as TransitionEvent).propertyName));
-                    el.addEventListener('click', () => requestAnimationFrame(() => requestAnimationFrame(() => resolve(names.filter((n) => /left|inset|width/.test(n))))));
-                })
-        );
+        await page.locator('#animated').evaluate((el) => el.addEventListener('transitionrun', (e) => (el.dataset.moved = `${el.dataset.moved ?? ''} ${(e as TransitionEvent).propertyName}`)));
 
         await page.mouse.click(bar.x + bar.width * 0.8, bar.y + 1);
-        expect((await model(page)).animated).toBe(80);
-        expect((await started).length > 0).toBe(reducedMotion === 'no-preference');
+        await holds(page, 'animated', 80);
         await expect.poll(async () => Math.round((await middle(handle(page, 'Speed'))).x - bar.x)).toBe(160);
+        expect(/left|inset|width/.test((await page.locator('#animated').getAttribute('data-moved')) ?? '')).toBe(reducedMotion === 'no-preference');
     });
 }
 
@@ -224,7 +222,7 @@ test.describe('under a finger', () => {
 
         const bar = (await page.locator('#one').boundingBox())!;
         await page.touchscreen.tap(bar.x + bar.width * 0.8, bar.y + 1);
-        expect((await model(page)).one).toBe(80);
+        await holds(page, 'one', 80);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the larger area makes the page no wider').toBe(true);
         expect(errors).toEqual([]);
     });
@@ -240,7 +238,7 @@ test.describe('under a finger', () => {
         for (let i = 1; i <= 10; i++) await send('touchMove', at.x + 12 - i * 4, at.y + 12 - i * 6);
         await send('touchEnd', at.x - 28, at.y - 48);
 
-        await expect.poll(async () => (await model(page)).rtl, 'right to left, to the left is up').toBe(60);
+        await holds(page, 'rtl', 60, 'right to left, to the left is up');
         expect(await page.evaluate(() => scrollY)).toBe(0);
         expect(errors).toEqual([]);
     });
