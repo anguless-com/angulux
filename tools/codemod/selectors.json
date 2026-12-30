@@ -1,5 +1,12 @@
 {
   "elementSelectors": [
+    "p-accordion",
+    "p-accordion-content",
+    "p-accordion-header",
+    "p-accordion-panel",
+    "p-accordioncontent",
+    "p-accordionheader",
+    "p-accordionpanel",
     "p-avatar",
     "p-avatar-group",
     "p-avatarGroup",

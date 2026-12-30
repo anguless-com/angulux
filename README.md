@@ -50,8 +50,8 @@ its own. It works in any project; it does not require angulux.
 angulux is **not** a drop-in replacement for PrimeNG, and it is **not** trying to be the
 community's continuation of it. Three facts decide whether you should keep reading:
 
-1. **It ships 66 of PrimeNG's 117 modules.** Editor, Tree, OrganizationChart, PickList,
-   OrderList and Listbox are among those not ported — all 51 are listed in
+1. **It ships 67 of PrimeNG's 117 modules.** Editor, Tree, OrganizationChart, PickList,
+   OrderList and Listbox are among those not ported — all 50 are listed in
    [`packages/angulux/attic/`](packages/angulux/attic/). See
    [What angulux is NOT](#what-angulux-is-not).
 2. **Selectors were renamed.** `p-button` is `agl-button`, `pTooltip` is `aglTooltip`.
@@ -83,7 +83,7 @@ closes a class of failure that has already happened in this repository.
 | Gate | What it refuses to let through |
 |---|---|
 | `check:catalog` | a dependency version drifting off the pinned catalog, or an installed dependency or override declared as a range in any package manifest |
-| `check:scope` | the transitive closure drifting off the 66 warranted modules |
+| `check:scope` | the transitive closure drifting off the 67 warranted modules |
 | `check:license` | any PrimeTek package from a post-MIT release entering the tree — and, separately, any licence-flagged material sitting in `ref/` that `PROVENANCE.md` does not declare, and either evidence clone in `ref/` being modified or moved off the commit `PROVENANCE.md` records |
 | `check:names` | PrimeNG names surviving in selector, API or **trademark** positions — including inside bare strings, JSDoc links and DOM attributes |
 | `check:risk-coverage` | the browser gate's scope drifting off the risky decorators computed from source |
@@ -103,7 +103,7 @@ closes a class of failure that has already happened in this repository.
 | `check:demo-code` | the documentation site claiming something the library does not do — a demo whose shown code stopped matching the demo that ran, a page entry pointing at a different file than it names, or a module documented on the public web that no release contains |
 | `check:peer-licence` | angulux's own manifest telling a **consumer's** package manager to install a commercially-licensed PrimeTek package — `check:license` proves the tree installed *here* is clean, which is a different question from what the published version ranges admit |
 | `check:install-scripts` | a dependency running arbitrary code during `pnpm install` without anyone deciding it should — the release job installs while holding `id-token: write`, so one compromised transitive package could mint an npm credential and publish as this project with a valid attestation |
-| `check:module-counts` | the project's central claim — "66 of PrimeNG's 117 modules" — going stale in the fifty-odd places it is written down, including the MCP tool descriptions that leave the repository; the three counts are re-derived from the closure and the attic directory, and the attic cost table is compared as a **set**, so a promoted module cannot linger in it while every number on the page stays right |
+| `check:module-counts` | the project's central claim — "67 of PrimeNG's 117 modules" — going stale in the fifty-odd places it is written down, including the MCP tool descriptions that leave the repository; the three counts are re-derived from the closure and the attic directory, and the attic cost table is compared as a **set**, so a promoted module cannot linger in it while every number on the page stays right |
 | `check:gate-count` | this list going stale — the count and the gate names are re-derived from `package.json` and checked against every place they are written down |
 
 ```bash
@@ -175,9 +175,9 @@ The commitment is **a green build within 14 days of every Angular major RC**, ve
 nightly job that builds against `@angular/core@next` and reports publicly. angulux's major
 version is locked to Angular's major, so `angulux@22.x` targets Angular 22 and nothing else.
 
-### 3. 66 warranted modules instead of 117 unverified ones
+### 3. 67 warranted modules instead of 117 unverified ones
 
-Every shipped module is inside the closure that the gates cover. The other 51 live in
+Every shipped module is inside the closure that the gates cover. The other 50 live in
 [`packages/angulux/attic/`](packages/angulux/attic/) — verbatim upstream source, not built,
 not published, kept in the open as a roadmap. Promoting one is a well-defined contribution; see
 [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -185,7 +185,7 @@ not published, kept in the open as a roadmap. Promoting one is a well-defined co
 ## What angulux is NOT
 
 - **Not a drop-in replacement.** Selectors changed. A migration codemod is planned, not shipped.
-- **Not feature-parity with PrimeNG.** 66 of 117 modules. Missing, among others: Editor,
+- **Not feature-parity with PrimeNG.** 67 of 117 modules. Missing, among others: Editor,
   Tree, TreeSelect, OrganizationChart, PickList, OrderList, Listbox, Terminal, Dock.
   (TreeTable **is** shipped; Tree is not.)
 - **Not affiliated with PrimeTek or Google.** See [NOTICE](NOTICE).
@@ -267,7 +267,7 @@ npx playwright test --config e2e/webkit.config.ts       # the same tests in Safa
 ## Documentation
 
 <https://angulux.anguless.com> is the documentation site: a page per module with runnable
-demos, and an API reference for all 66 modules generated from `corpus/corpus.json` — the same
+demos, and an API reference for all 67 modules generated from `corpus/corpus.json` — the same
 corpus that produces the files in the next section, so the two cannot say different things
 about the same API.
 

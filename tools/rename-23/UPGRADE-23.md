@@ -39,8 +39,8 @@ It ends with the places it could not rewrite, one `file:line` each, and leaves t
 | the generated host attribute `pc<n>` | `agl<n>` |
 | generated ids `pn_id_<n>` and `pui_id_<n>` | `agl_id_<n>` (one counter for both) |
 | the 15 inputs below, such as `pButtonPT` | `aglButtonPT` |
-| the pass-through keys that start with `pc` (79, such as `pcOverlay`) | `aglOverlay` |
-| the `$pc` properties of the components, which hold the instance of a parent of the same kind (60, such as `$pcButton`) | `$aglButton` |
+| the pass-through keys that start with `pc` (81, such as `pcOverlay`) | `aglOverlay` |
+| the `$pc` properties of the components, which hold the instance of a parent of the same kind (64, such as `$pcButton`) | `$aglButton` |
 
 Component selectors (`agl-button`, `aglTooltip`), the rest of the component APIs and the token names of the presets (`{primary.color}`) do not change.
 
@@ -67,10 +67,14 @@ Component selectors (`agl-button`, `aglTooltip`), the rest of the component APIs
 #### The pass-through keys and `$pc` properties
 
 <details>
-<summary>All 139 names</summary>
+<summary>All 145 names</summary>
 
 | 22.x | 23.0.0 |
 |---|---|
+| `$pcAccordion` | `$aglAccordion` |
+| `$pcAccordionContent` | `$aglAccordionContent` |
+| `$pcAccordionHeader` | `$aglAccordionHeader` |
+| `$pcAccordionPanel` | `$aglAccordionPanel` |
 | `$pcAvatar` | `$aglAvatar` |
 | `$pcAvatarGroup` | `$aglAvatarGroup` |
 | `$pcBadge` | `$aglBadge` |
@@ -132,6 +136,8 @@ Component selectors (`agl-button`, `aglTooltip`), the rest of the component APIs
 | `$pcToggleSwitch` | `$aglToggleSwitch` |
 | `$pcTooltip` | `$aglTooltip` |
 | `pcAcceptButton` | `aglAcceptButton` |
+| `pcAccordion` | `aglAccordion` |
+| `pcAccordionPanel` | `aglAccordionPanel` |
 | `pcAction` | `aglAction` |
 | `pcAddRuleButtonLabel` | `aglAddRuleButtonLabel` |
 | `pcBadge` | `aglBadge` |

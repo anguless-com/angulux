@@ -38,7 +38,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     { label: 'Data', modules: ['table', 'treetable', 'paginator', 'scroller', 'timeline', 'chart'] },
     { label: 'Overlays', modules: ['dialog', 'confirmdialog', 'drawer', 'popover', 'tooltip', 'overlay'] },
     { label: 'Feedback', modules: ['message', 'toast', 'progressbar', 'progressspinner', 'skeleton'] },
-    { label: 'Layout', modules: ['card', 'divider', 'tabs'] },
+    { label: 'Layout', modules: ['accordion', 'card', 'divider', 'tabs'] },
     { label: 'Display', modules: ['avatar', 'avatargroup', 'badge', 'chip', 'tag', 'icons'] },
     { label: 'Behaviour', modules: ['autofocus', 'focustrap', 'ripple', 'bind', 'motion'] },
     { label: 'Core', modules: ['api', 'config', 'usestyle', 'base', 'basecomponent', 'baseeditableholder', 'baseinput', 'basemodelholder', 'dom', 'utils', 'types', 'ts-helpers'] }
