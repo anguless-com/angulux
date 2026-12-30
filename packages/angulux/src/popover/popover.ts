@@ -25,7 +25,7 @@ import { absolutePosition, addClass, appendChild, getOffset, isIOS, isTouchDevic
 import { OverlayService, SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
-import { ConnectedOverlayScrollHandler, ɵgetFocusableElements } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler, ɵfocusFirst, ɵgetFocusableElements } from '@anguless/angulux/dom';
 import { MotionModule } from '@anguless/angulux/motion';
 import { Nullable, VoidListener } from '@anguless/angulux/ts-helpers';
 import { PopoverContentTemplateContext, PopoverPassThrough } from '@anguless/angulux/types/popover';
@@ -139,7 +139,8 @@ export class Popover extends BaseComponent<PopoverPassThrough> {
     @Input({ transform: booleanAttribute }) focusOnShow: boolean = true;
     /**
      * Names the element that receives focus when the panel opens: a CSS selector matched inside the
-     * panel. Applies with `focusOnShow`.
+     * panel. It may name a component or a group of fields: the first control in it gets focus. Applies
+     * with `focusOnShow`.
      * @group Props
      */
     @Input() initialFocus: string | undefined;
@@ -422,7 +423,7 @@ export class Popover extends BaseComponent<PopoverPassThrough> {
         this.zone.runOutsideAngular(() => {
             setTimeout(() => {
                 targets.some((target) => {
-                    target?.focus();
+                    ɵfocusFirst(target);
                     // In a shadow root the document only sees the host of the root as the active element.
                     return panel.contains((panel.getRootNode() as Document | ShadowRoot).activeElement ?? null);
                 });

@@ -542,6 +542,25 @@ describe('Popover', () => {
             container.remove();
         });
 
+        it('goes to the first control in the element that initialFocus names, or that is marked autofocus', async () => {
+            const container = document.createElement('div');
+            container.innerHTML = '<button>Close</button><agl-named><input id="po-named" /><input /></agl-named><agl-marked autofocus><input id="po-marked" /></agl-marked>';
+            document.body.appendChild(container);
+            popoverInstance.container = container;
+
+            for (const [initialFocus, id] of [
+                ['agl-named', 'po-named'],
+                [undefined, 'po-marked']
+            ] as const) {
+                (document.activeElement as HTMLElement).blur();
+                popoverInstance.initialFocus = initialFocus;
+                popoverInstance.focus();
+                await waitUntil(() => document.activeElement?.id === id, fixture);
+                expect(document.activeElement?.id).toBe(id);
+            }
+            container.remove();
+        });
+
         it('should prefer an element marked autofocus over the first button', async () => {
             const container = document.createElement('div');
             const button = document.createElement('button');

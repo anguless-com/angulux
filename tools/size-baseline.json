@@ -3,7 +3,7 @@
     "entryPoints": {
         "(all components)": 1436514,
         "api": 21376,
-        "autofocus": 39310,
+        "autofocus": 38596,
         "avatar": 45994,
         "avatargroup": 41916,
         "badge": 48931,
@@ -100,7 +100,7 @@
         "popover": 75280,
         "progressbar": 48093,
         "progressspinner": 43825,
-        "radiobutton": 56043,
+        "radiobutton": 55421,
         "ripple": 42316,
         "scroller": 73330,
         "select": 231842,
@@ -115,8 +115,8 @@
         "timeline": 49719,
         "toast": 94948,
         "togglebutton": 58876,
-        "toggleswitch": 55372,
-        "tooltip": 62705,
+        "toggleswitch": 54770,
+        "tooltip": 61991,
         "treetable": 465229,
         "usestyle": 1849,
         "utils": 5268

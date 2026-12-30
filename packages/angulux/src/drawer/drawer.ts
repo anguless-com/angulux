@@ -23,7 +23,7 @@ import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { Button, ButtonProps } from '@anguless/angulux/button';
-import { blockBodyScroll, unblockBodyScroll, ɵfocusedOrPressed, ɵgetFocusableElements } from '@anguless/angulux/dom';
+import { blockBodyScroll, unblockBodyScroll, ɵfocusedOrPressed, ɵfocusFirst, ɵfocusText, ɵgetFocusableElements } from '@anguless/angulux/dom';
 import { FocusTrapModule, ɵholdPressesBehind } from '@anguless/angulux/focustrap';
 import { TimesIcon } from '@anguless/angulux/icons';
 import { MotionModule } from '@anguless/angulux/motion';
@@ -178,7 +178,7 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
     @Input() ariaLabelledBy: string | undefined;
     /**
      * Whether focus moves into the drawer once it has entered: to the `initialFocus` target, else an element marked
-     * `autofocus`, else the first control outside the header, else the first control, else the drawer itself. Focus the
+     * `autofocus`, else the first control outside the header, else the first control, else the content itself. Focus the
      * application has already moved inside stays where it is. Unset, it follows `modal`: a drawer without a mask leaves
      * focus on the page.
      * @defaultValue undefined
@@ -186,9 +186,10 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
      */
     @Input({ transform: optionalBoolean }) focusOnShow: boolean | undefined;
     /**
-     * Names the element that receives focus when the drawer opens: a CSS selector matched inside the drawer. A selector
-     * that matches nothing, or an element that cannot take focus, falls back to the usual order. Applies when focus moves
-     * into the drawer, see `focusOnShow`.
+     * Names the element that receives focus when the drawer opens: a CSS selector matched inside the drawer. It may name
+     * a component or a group of fields: the first control in it gets focus. A selector that matches nothing, or an element
+     * without a control that can take focus, falls back to the usual order. Applies when focus moves into the drawer, see
+     * `focusOnShow`.
      * @group Props
      */
     @Input() initialFocus: string | undefined;
@@ -419,8 +420,8 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
 
     /**
      * Moves focus into the drawer once it has entered: the element the app named (`initialFocus`), else the one marked
-     * `autofocus`, else the first control outside the header, else the first control, else the drawer itself. One that
-     * cannot take focus is passed over: focus would stay on the opener, behind the mask.
+     * `autofocus`, else the first control outside the header, else the first control, else its text. One that cannot take
+     * focus is passed over: focus would stay on the opener, behind the mask.
      * Focus the app has already moved inside (from `onShow`) is left where it is.
      */
     private focusIn(): void {
@@ -440,13 +441,12 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
         // wrapper, and the focus given to it stayed on the opener, outside the drawer.
         const controls = ɵgetFocusableElements(container, ':not(.p-hidden-focusable)');
         for (const target of [named, container.querySelector<HTMLElement>('[autofocus]'), controls.find((el) => !el.closest('.p-drawer-header')), controls[0]]) {
-            target?.focus();
+            ɵfocusFirst(target);
             if (isInside()) {
                 return;
             }
         }
-        container.tabIndex = -1;
-        container.focus();
+        ɵfocusText(container);
     }
 
     show() {

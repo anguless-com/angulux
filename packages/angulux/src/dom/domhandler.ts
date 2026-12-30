@@ -229,15 +229,7 @@ export function ɵfocusedOrPressed(doc: Document): HTMLElement | null {
 }
 
 export function ɵgetFocusableSelectorString(selector = ''): string {
-    return `button:not([tabindex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector},
-    :is(a, area)[href]:not([tabindex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector},
-    input:not([tabindex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector},
-    select:not([tabindex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector},
-    textarea:not([tabindex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector},
-    [tabIndex]:not([tabIndex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector},
-    [contenteditable]:not([tabIndex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector},
-    .p-inputtext:not([tabindex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector},
-    .p-button:not([tabindex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector}`;
+    return `:is(button, a[href], area[href], input, select, textarea, [tabindex], [contenteditable], .p-inputtext, .p-button):not([tabindex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector}`;
 }
 
 export function ɵgetFocusableElements(element: ParentNode | null, selector = ''): HTMLElement[] {
@@ -251,6 +243,32 @@ export function ɵgetFocusableElements(element: ParentNode | null, selector = ''
     }
 
     return visibleFocusableElements;
+}
+
+/**
+ * Gives focus to the element, or, when it takes none itself, to the first control in it: an id and
+ * `autofocus` are written on the tag of a component, and the control is inside.
+ */
+export function ɵfocusFirst(element: HTMLElement | null | undefined): void {
+    element?.focus();
+    // In a shadow root the document only sees the host of the root as the active element.
+    if (element && (element.getRootNode() as Document | ShadowRoot).activeElement !== element) {
+        ɵgetFocusableElements(element)[0]?.focus();
+    }
+}
+
+/**
+ * Rests focus on the text of a layer without a control, "Saving, please wait". Between the two edges of its focus
+ * trap, that is: from the layer itself, which stands before the first edge, Shift+Tab goes to the page behind.
+ */
+export function ɵfocusText(layer: HTMLElement): void {
+    const parts = ([...layer.children] as HTMLElement[]).filter((part) => !part.matches('[data-p-hidden-focusable]'));
+    for (const text of [...parts.filter((part) => part.matches('[data-pc-section="content"]')), ...parts, layer]) {
+        text.tabIndex = -1;
+        text.style.outline = 'none';
+        text.focus();
+        if ((text.getRootNode() as Document | ShadowRoot).activeElement === text) return;
+    }
 }
 
 export function ɵgetFirstFocusableElement(element, selector = '') {

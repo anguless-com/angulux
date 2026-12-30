@@ -34,6 +34,12 @@ describe('focusable elements: links', () => {
         expect(ids(ɵgetFocusableElements(root))).toEqual(['name']);
     });
 
+    it('every kind of control is returned, but for the ones that are off, out of the tab order or left out by the caller', () => {
+        const kinds = ['button', 'a href="#a"', 'input', 'select', 'textarea', 'div tabindex="0"', 'div contenteditable="true"'];
+        root.innerHTML = kinds.map((kind, i) => ['', 'disabled', 'hidden', 'style="display:none"', 'class="edge"'].map((off) => `<${kind} id="${off ? 'off' : `on${i}`}" ${off}></${kind.split(' ')[0]}>`).join('')).join('');
+        expect(ids(ɵgetFocusableElements(root, ':not(.edge)'))).toEqual(kinds.map((_, i) => `on${i}`));
+    });
+
     it('DomHandler.isFocusableElement accepts a link and refuses an anchor with no href', () => {
         root.innerHTML = '<a id="link" href="#help">Help</a><a id="plain">Plain</a>';
         expect(DomHandler.isFocusableElement(root.querySelector('#link'))).toBe(true);
