@@ -33,5 +33,8 @@ for (const preset of ['aura', 'lux', 'compact']) {
         // What is typed in a select is as large as what is chosen in one.
         const chosen = await page.locator('#chosen .p-select-label').evaluate((el) => getComputedStyle(el).fontSize);
         await expect(page.locator('#typed input')).toHaveCSS('font-size', chosen);
+        // And its line is as high: the field of the browser has a line of its own, and the select was 5px shorter.
+        const [typed, picked] = await Promise.all(['#typed', '#chosen'].map((select) => page.locator(select).evaluate((el) => el.getBoundingClientRect().height)));
+        expect(Math.abs(typed - picked)).toBeLessThanOrEqual(0.5);
     });
 }

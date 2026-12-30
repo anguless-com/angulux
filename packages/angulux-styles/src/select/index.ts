@@ -109,6 +109,7 @@ export const style = /*css*/ `
         cursor: default;
         font-family: inherit;
         font-feature-settings: inherit;
+        line-height: inherit;
     }
 
     .p-select-overlay {

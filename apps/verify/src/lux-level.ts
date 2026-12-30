@@ -55,7 +55,10 @@ import { TreeTableModule } from '@anguless/angulux/treetable';
                     <agl-message severity="info" [size]="size" [class]="'plain ' + (size ?? 'default')">Your trial ends on Friday</agl-message>
                     <agl-message severity="info" [size]="size" [closable]="true" [class]="'closable ' + (size ?? 'default')">Your trial ends on Friday</agl-message>
                 }
-                <agl-message severity="info" variant="simple" [closable]="true" class="simple">Your trial ends on Friday</agl-message>
+                @for (size of sizes; track size) {
+                    <agl-message severity="info" variant="simple" [size]="size" [class]="'words-only ' + (size ?? 'default')">Your trial ends on Friday</agl-message>
+                    <agl-message severity="info" variant="simple" [size]="size" [closable]="true" [class]="'simple-closable ' + (size ?? 'default')">Your trial ends on Friday</agl-message>
+                }
             </section>
 
             <section>

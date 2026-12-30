@@ -11,7 +11,8 @@ import { calendarsDrawn } from './calendars-drawn';
  * scrolled its first lines were above the screen. One taller than the screen scrolls on its own, to its end.
  * And a list with labels that no phone has the width for is no wider than the screen: it was as wide as its
  * longest label. A calendar of two months has them one under the other: the second was off the screen.
- * On a tablet held upright one of three months has two of them on a line. And on a wide screen with little
+ * On a tablet held upright one of three months has two of them on a line, and so has one of four on a small
+ * desktop. And on a wide screen with little
  * height a tiered menu is whole, with its submenus: they went on below the screen.
  * The page is apps/verify/src/lux-phone.ts.
  */
@@ -355,20 +356,20 @@ test.describe('a calendar of two months', () => {
     });
 });
 
+/** Where each month shown stands, as its line and its place on it, and the months whose arrows can be pressed. */
+const layout = (page: Page, panel: string) =>
+    page.locator(panel).evaluate((e) => {
+        const shown = [...e.querySelectorAll<HTMLElement>('.p-datepicker-calendar')].filter((month) => month.offsetParent);
+        const boxes = shown.map((month) => month.querySelector('table')!.getBoundingClientRect());
+        const order = (values: number[]) => [...new Set(values.map(Math.round))].sort((a, b) => a - b);
+        const rtl = getComputedStyle(e).direction === 'rtl';
+        const [lines, places] = [order(boxes.map((b) => b.top)), order(boxes.map((b) => (rtl ? -b.right : b.left)))];
+        const arrows = (name: string) => shown.flatMap((month, i) => ([...month.querySelectorAll(`button.p-datepicker-${name}-button`)].some((b) => getComputedStyle(b).visibility === 'visible') ? [i] : []));
+        return { at: boxes.map((b) => [lines.indexOf(Math.round(b.top)), places.indexOf(Math.round(rtl ? -b.right : b.left))]), widths: order(boxes.map((b) => b.width)), previous: arrows('prev'), next: arrows('next') };
+    });
+
 test.describe('a calendar of three months on a tablet held upright', () => {
     const PANEL = '.p-datepicker-panel:not(.p-datepicker-panel-inline)';
-    /** Where each month shown stands, as its line and its place on it, and the months whose arrows can be pressed. */
-    const layout = (page: Page, panel: string) =>
-        page.locator(panel).evaluate((e) => {
-            const shown = [...e.querySelectorAll<HTMLElement>('.p-datepicker-calendar')].filter((month) => month.offsetParent);
-            const boxes = shown.map((month) => month.querySelector('table')!.getBoundingClientRect());
-            const order = (values: number[]) => [...new Set(values.map(Math.round))].sort((a, b) => a - b);
-            const rtl = getComputedStyle(e).direction === 'rtl';
-            const [lines, places] = [order(boxes.map((b) => b.top)), order(boxes.map((b) => (rtl ? -b.right : b.left)))];
-            const arrows = (name: string) => shown.flatMap((month, i) => ([...month.querySelectorAll(`button.p-datepicker-${name}-button`)].some((b) => getComputedStyle(b).visibility === 'visible') ? [i] : []));
-            return { at: boxes.map((b) => [lines.indexOf(Math.round(b.top)), places.indexOf(Math.round(rtl ? -b.right : b.left))]), widths: order(boxes.map((b) => b.width)), previous: arrows('prev'), next: arrows('next') };
-        });
-
     for (const [preset, width, at, dir] of [
         ['aura', 744, 'start', 'ltr'],
         ['aura', 768, 'start', 'rtl'],
@@ -448,6 +449,73 @@ test.describe('a calendar of three months on a tablet held upright', () => {
             previous: [0],
             next: [2]
         });
+    });
+});
+
+test.describe('a calendar of four months on a small desktop', () => {
+    const PANEL = '.p-datepicker-panel:not(.p-datepicker-panel-inline)';
+    const TWO_LINES = [
+        [0, 0],
+        [0, 1],
+        [1, 0],
+        [1, 1]
+    ];
+
+    for (const [preset, width, at, dir] of [
+        ['aura', 1024, 'start', 'ltr'],
+        ['aura', 1200, 'center', 'rtl'],
+        ['lux', 929, 'end', 'ltr'],
+        ['lux', 1240, 'start', 'ltr']
+    ] as const) {
+        test(`${preset}, ${width}px, ${dir}: two on a line, both arrows on the first one`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 800 });
+            await page.goto(`/lux-phone?at=${at}&months=4&items=page&preset=${preset}`);
+            await page.evaluate((d) => (document.documentElement.dir = d), dir);
+            await calendarsDrawn(page);
+            const onPage = '#date-page .p-datepicker-panel';
+            expect(await page.locator(onPage).evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+            expect((await layout(page, onPage)).at).toEqual(TWO_LINES);
+
+            await page.locator('#date input').click();
+            const { left, right, sideways } = await measure(page, PANEL);
+            expect(sideways).toBe(0);
+            expect(Math.min(left, right)).toBeGreaterThan(6.5);
+            const { at: stands, widths, previous, next } = await layout(page, PANEL);
+            expect({ stands, previous, next }).toEqual({ stands: TWO_LINES, previous: [0], next: [1] });
+            expect(widths.at(-1)! - widths[0]).toBeLessThanOrEqual(1);
+        });
+    }
+
+    test('where the four fit they stand side by side, as they did', async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto('/lux-phone?at=start&months=4');
+        await page.locator('#date input').click();
+        expect((await measure(page, PANEL)).sideways).toBe(0);
+        const { at, previous, next } = await layout(page, PANEL);
+        expect({ at, previous, next }).toEqual({ at: [0, 1, 2, 3].map((place) => [0, place]), previous: [0], next: [3] });
+    });
+
+    test('an application that says how many a screen gets has that many side by side, or two on a line, and one arrow to the next month', async ({ page }) => {
+        for (const [width, stands, next] of [
+            [1200, [[0, 0], [0, 1], [0, 2]], 2],
+            [768, TWO_LINES.slice(0, 3), 1],
+            [690, TWO_LINES.slice(0, 2), 1],
+            [390, [[0, 0], [1, 0]], 0]
+        ] as const) {
+            await page.setViewportSize({ width, height: 1000 });
+            await page.goto('/lux-phone?at=start&months=4');
+            await page.locator('#date-fewer input').click();
+            await measure(page, PANEL);
+            const { at, widths, previous, next: forward } = await layout(page, PANEL);
+            expect({ at, previous, forward }, `${width}px`).toEqual({ at: stands, previous: [0], forward: [next] });
+            expect(widths.at(-1)! - widths[0], `${width}px`).toBeLessThanOrEqual(1);
+            // The panel ends as far from its months as it starts, where they stand on one line.
+            const [start, end] = await page.locator(PANEL).evaluate((e) => {
+                const [panel, ...tables] = [e, ...[...e.querySelectorAll<HTMLElement>('.p-datepicker-calendar table')].filter((table) => table.offsetParent)].map((el) => el.getBoundingClientRect());
+                return [Math.min(...tables.map((t) => t.left)) - panel.left, panel.right - Math.max(...tables.map((t) => t.right))];
+            });
+            expect(Math.abs(start - end), `${width}px`).toBeLessThanOrEqual(1);
+        }
     });
 });
 

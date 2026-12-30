@@ -260,10 +260,17 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
 
     /* The close button of a message stands in the padding of the message instead of adding to it, so a message
        that can be closed is as tall as one that cannot, and its cross ends where the padding does. A simple
-       message has no padding to stand in. */
+       message has no padding to stand in: its button is as small as a target may be (24px), and reaches a
+       pixel or two over and under the words. */
     .p-message:not(.p-message-simple) .p-message-close-button {
         margin-block: -0.3125rem;
         margin-inline-end: -0.375rem;
+    }
+
+    .p-message-simple .p-message-close-button {
+        width: 1.5rem;
+        height: 1.5rem;
+        margin-block: -0.1875rem;
     }
 
     /* The marker of an event is level with the first line of its words, and the line between two markers still
