@@ -372,7 +372,7 @@ test.describe('a calendar of three months on a tablet held upright', () => {
     for (const [preset, width, at, dir] of [
         ['aura', 744, 'start', 'ltr'],
         ['aura', 768, 'start', 'rtl'],
-        ['aura', 932, 'end', 'ltr'],
+        ['aura', 926, 'end', 'ltr'],
         ['lux', 768, 'end', 'ltr'],
         ['lux', 834, 'center', 'ltr']
     ] as const) {
@@ -431,11 +431,13 @@ test.describe('a calendar of three months on a tablet held upright', () => {
         }
     });
 
-    test('on a wide screen they stand side by side, as they did', async ({ page }) => {
-        await page.setViewportSize({ width: 1000, height: 1000 });
+    test('where the three fit they stand side by side, as they did: a large phone held sideways', async ({ page }) => {
+        await page.setViewportSize({ width: 932, height: 430 });
         await page.goto('/lux-phone?at=start&months=3');
         await page.locator('#date input').click();
-        await measure(page, PANEL);
+        const { left, right, sideways } = await measure(page, PANEL);
+        expect(sideways).toBe(0);
+        expect(Math.min(left, right)).toBeGreaterThan(6.5);
         const { at, previous, next } = await layout(page, PANEL);
         expect({ at, previous, next }).toEqual({
             at: [

@@ -228,7 +228,7 @@ export const style = /*css*/ `
         }
     }
 
-    @media (min-width: 40.01rem) and (max-width: 60rem) {
+    @media (min-width: 40.01rem) and (max-width: 58rem) {
         .p-datepicker-calendar-container:has(> :nth-child(3)) {
             display: grid;
         }
