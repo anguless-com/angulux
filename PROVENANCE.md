@@ -183,8 +183,8 @@ to reconstruct it later.
 
 | Path | Contents |
 |---|---|
-| `packages/angulux/src/**` | the 67 modules in the transitive closure — component code |
-| `packages/angulux/attic/**` | 50 modules outside the closure, kept verbatim, excluded from the build |
+| `packages/angulux/src/**` | the 68 modules in the transitive closure — component code |
+| `packages/angulux/attic/**` | 49 modules outside the closure, kept verbatim, excluded from the build |
 
 **Forked from `primeuix` (MIT, same notice):**
 
@@ -243,7 +243,7 @@ dropped · PrimeTek trademarks removed from the public API surface.
 | Command | What it blocks |
 |---|---|
 | `check:license` | a commercially licensed PrimeTek package reaching the dependency tree, **and** any licence-flagged material in `ref/` that section 7 does not declare (in either direction — undeclared material, or a declared row that is no longer on disk) |
-| `check:scope` | the transitive closure drifting from the agreed 67 modules |
+| `check:scope` | the transitive closure drifting from the agreed 68 modules |
 | `check:module-counts` | the shipped/attic/upstream counts drifting in prose — including the "of 117" figure, which is a claim about **upstream** software and stops being true the moment an attic module is deleted rather than promoted |
 | `check:catalog` | versions drifting out of the pinned catalog, a range on an installed dependency or an override in any package manifest, and the forked family being referenced from a registry instead of the workspace |
 | `check:names` | leftover PrimeNG names in selector, API or trademark positions — including the forms that live **inside strings**, which TypeScript never reports |

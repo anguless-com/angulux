@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { style } from '@primeuix/styles/breadcrumb';
+import { style } from '@anguless/angulux-styles/breadcrumb';
 import { BaseStyle } from '@anguless/angulux/base';
 
 const classes = {
@@ -25,8 +25,6 @@ export class BreadCrumbStyle extends BaseStyle {
 /**
  *
  * Breadcrumb provides contextual information about page hierarchy.
- *
- * [Live Demo](https://www.primeng.org/breadcrumb/)
  *
  * @module breadcrumbstyle
  *

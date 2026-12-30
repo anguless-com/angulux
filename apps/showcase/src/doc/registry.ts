@@ -288,6 +288,33 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             load: () => import('./accordion/disabled-doc').then((m) => m.DisabledDoc)
         }
     ],
+    breadcrumb: [
+        {
+            id: 'breadcrumb-basic',
+            label: 'Basic',
+            description:
+                'The pages above this one, from the top, and this one last. Give each page a routerLink, or a url, and the last item only a label: a screen reader is then told that it is the page the reader is on. home is the first item and is drawn as a house.',
+            load: () => import('./breadcrumb/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'breadcrumb-command',
+            label: 'Commands',
+            description: 'A trail can also stand for a place inside the page, such as a folder. An item with a command is a button, for the keyboard too.',
+            load: () => import('./breadcrumb/command-doc').then((m) => m.CommandDoc)
+        },
+        {
+            id: 'breadcrumb-icons',
+            label: 'Icons',
+            description: 'icon takes the classes of an icon, for home as well.',
+            load: () => import('./breadcrumb/icons-doc').then((m) => m.IconsDoc)
+        },
+        {
+            id: 'breadcrumb-separator',
+            label: 'Separator',
+            description: 'The separator template replaces the arrow. There is an item template too, which draws a whole item.',
+            load: () => import('./breadcrumb/separator-doc').then((m) => m.SeparatorDoc)
+        }
+    ],
     tabs: [
         {
             id: 'tabs-basic',

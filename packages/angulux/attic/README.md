@@ -16,7 +16,7 @@ Three reasons, in order of weight:
    `PROVENANCE.md`.
 2. **Roadmap.** This is the public backlog of what angulux could grow into. Issues
    labelled `good first issue: promote <module> from attic` come from here.
-3. **Honesty.** angulux ships 67 of PrimeNG's 117 modules. Hiding the other 50 would
+3. **Honesty.** angulux ships 68 of PrimeNG's 117 modules. Hiding the other 49 would
    misrepresent the project's scope.
 
 ## Why they are not in `src/`

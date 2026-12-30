@@ -146,4 +146,8 @@ export interface Aria {
     minimizeLabel?: string;
     /** The button of a SplitButton that opens its menu, when expandAriaLabel does not name it. Without it: 'More options'. */
     moreOptions?: string;
+    /** What a Breadcrumb is, when its ariaLabel does not say. Without it: 'Breadcrumb'. */
+    breadcrumb?: string;
+    /** The first item of a Breadcrumb, when it has only an icon and homeAriaLabel does not name it. Without it: 'Home'. */
+    home?: string;
 }

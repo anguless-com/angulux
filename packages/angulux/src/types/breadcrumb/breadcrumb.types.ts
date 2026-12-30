@@ -1,5 +1,6 @@
 import { TemplateRef } from '@angular/core';
 import type { MenuItem, PassThrough, PassThroughOption } from '@anguless/angulux/api';
+import type { BadgePassThrough } from '@anguless/angulux/types/badge';
 
 /**
  * Custom pass-through(pt) options.
@@ -37,6 +38,11 @@ export interface BreadcrumbPassThroughOptions<I = unknown> {
      * Used to pass attributes to the item label's DOM element.
      */
     itemLabel?: PassThroughOption<HTMLSpanElement, I>;
+    /**
+     * Used to pass attributes to the Badge component.
+     * @see {@link BadgePassThrough}
+     */
+    pcBadge?: BadgePassThrough;
     /**
      * Used to pass attributes to the separator's DOM element.
      */
