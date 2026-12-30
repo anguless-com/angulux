@@ -34,6 +34,7 @@ import { SliderModule } from '@anguless/angulux/slider';
             z-index: 1;
             grid-column: 1 / -1;
             padding: 8px 0;
+            overflow-wrap: anywhere;
             background: var(--p-content-background);
         }
         .upright {

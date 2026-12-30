@@ -54,10 +54,6 @@ export const SLIDER_VALUE_ACCESSOR = {
             [style]="sx('handle')"
             [style.inset-inline-start]="rangeStartLeft"
             [style.bottom]="rangeStartBottom"
-            (touchstart)="onDragStart($event, 0)"
-            (touchmove)="onDrag($event)"
-            (touchend)="onDragEnd($event)"
-            (touchcancel)="onDragEnd($event)"
             (mousedown)="onMouseDown($event, 0)"
             (keydown)="onKeyDown($event, 0)"
             [attr.tabindex]="$disabled() ? null : tabindex"
@@ -82,10 +78,6 @@ export const SLIDER_VALUE_ACCESSOR = {
                 [style]="sx('handle')"
                 [style.inset-inline-start]="rangeEndLeft"
                 [style.bottom]="rangeEndBottom"
-                (touchstart)="onDragStart($event, 1)"
-                (touchmove)="onDrag($event)"
-                (touchend)="onDragEnd($event)"
-                (touchcancel)="onDragEnd($event)"
                 (mousedown)="onMouseDown($event, 1)"
                 (keydown)="onKeyDown($event, 1)"
                 [attr.tabindex]="$disabled() ? null : tabindex"
@@ -110,6 +102,10 @@ export const SLIDER_VALUE_ACCESSOR = {
         '[class]': "cn(cx('root'), styleClass)",
         '[attr.data-p]': 'dataP',
         '[attr.data-p-sliding]': 'sliding()',
+        '(touchstart)': 'onTouchStart($event)',
+        '(touchmove)': 'onDrag($event)',
+        '(touchend)': 'onDragEnd($event)',
+        '(touchcancel)': 'onDragEnd($event)',
         '(mousedown)': 'onBarMouseDown($event)',
         '(click)': 'onHostClick($event)',
         '(focusout)': 'onFocusOut($event)'
@@ -343,6 +339,22 @@ export class Slider extends BaseEditableHolder<SliderPassThrough> {
         event.preventDefault();
     }
 
+    /** A finger on a handle, or on the bar within 22px of one, takes it. Elsewhere it may be scrolling the page. */
+    onTouchStart(event: TouchEvent) {
+        const touch = event.changedTouches[0];
+
+        this.updateDomData();
+
+        const at = this.calculateHandleValue(touch);
+        const index = this.range ? this.nearestHandle(at) : 0;
+        const away = Math.abs(at - (index ? this.handleValues[1] : (this.startPosition() ?? 0)));
+        const length = (this.isVertical() ? this.barHeight : this.barWidth) ?? 0;
+
+        if (this.isHandle(event.target) || (away * length) / 100 <= 22) {
+            this.onDragStart(event, index);
+        }
+    }
+
     onDragStart(event: TouchEvent, index: number = 0) {
         if (this.locked()) {
             return;
@@ -355,12 +367,6 @@ export class Slider extends BaseEditableHolder<SliderPassThrough> {
             this.handleIndex = index;
             this.startDrag(touch);
             this.sliding.set(true);
-
-            // Under a finger the area of a handle is larger than the handle, and may cover the other one.
-            if (this.range) {
-                this.handleIndex = this.nearestHandle(this.calculateHandleValue(touch));
-                this.startHandleValue = this.handleValues[this.handleIndex];
-            }
         }
 
         event.preventDefault();
@@ -371,17 +377,15 @@ export class Slider extends BaseEditableHolder<SliderPassThrough> {
 
         if (touch) {
             this.dragTo(event, touch);
+            event.preventDefault();
         }
-
-        event.preventDefault();
     }
 
     onDragEnd(event: TouchEvent) {
         if (this.dragTouch(event)) {
             this.endDrag(event);
+            event.preventDefault();
         }
-
-        event.preventDefault();
     }
 
     onBarClick(event: Event) {

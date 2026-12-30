@@ -1562,7 +1562,7 @@ describe('Slider in the hands of a user', () => {
     const mouse = (type: string, target: EventTarget, percent: number, init: MouseEventInit = {}) => target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, ...at(percent), ...init }));
 
     function touch(type: string, target: HTMLElement, percent: number, identifier = 0) {
-        target.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, changedTouches: [new Touch({ identifier, target, pageX: at(percent).clientX + scrollX, pageY: at(percent).clientY + scrollY, ...at(percent) })] }));
+        return target.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, changedTouches: [new Touch({ identifier, target, pageX: at(percent).clientX + scrollX, pageY: at(percent).clientY + scrollY, ...at(percent) })] }));
     }
 
     beforeEach(async () => {
@@ -1832,6 +1832,22 @@ describe('Slider in the hands of a user', () => {
             touch('touchcancel', handles()[0], 50);
             await fixture.whenStable();
             expect(root().getAttribute('data-p-sliding')).toBe('false');
+        });
+
+        it('takes the handle from the bar beside it, and leaves a touch farther away to the page', async () => {
+            await set({ value: 50 });
+            const beside = 50 + (20 / root().offsetWidth) * 100;
+            const far = 50 + (26 / root().offsetWidth) * 100;
+
+            expect(touch('touchstart', root(), far)).withContext('a scroll that begins there goes on').toBeTrue();
+            expect(touch('touchmove', root(), far)).toBeTrue();
+            expect(touch('touchend', root(), far)).withContext('and a tap ends in a click').toBeTrue();
+            expect(host.model).toEqual([]);
+
+            expect(touch('touchstart', root(), beside)).withContext('the page stays').toBeFalse();
+            expect(touch('touchmove', root(), beside + 20)).toBeFalse();
+            expect(host.model.at(-1)).toBe(70);
+            expect(touch('touchend', root(), beside + 20)).toBeFalse();
         });
 
         it('moves the handle under it where the area of the other one covers it, and a second finger moves none', async () => {

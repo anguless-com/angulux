@@ -59,12 +59,14 @@ const style = /*css*/ `
         }
     }
 
-    /* A finger needs 44px. What is around the handle keeps its place. */
+    /* A finger needs 44px. What is around the handle keeps its place: at the end of the bar the area would make the
+       page scroll sideways, so there it stops at the handle, and a touch beside it is the bar's (onTouchStart). */
     @media (pointer: coarse) {
         .p-slider-handle::after {
             content: '';
             position: absolute;
             inset: min(0px, (100% - 2.75rem) / 2);
+            inset-inline-end: 0;
         }
     }
 

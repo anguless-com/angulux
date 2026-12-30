@@ -242,28 +242,49 @@ test.describe('under a finger', () => {
         expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
         const at = await middle(handle(page, 'Volume'));
 
-        for (const [x, y] of [[0, -20], [0, 20], [-20, 0], [20, 0]]) {
+        // To its right the touch is on the bar, which hands it to the handle: the next test drags from there.
+        for (const [x, y] of [[0, -20], [0, 20], [-20, 0], [-14, 14], [8, -20]]) {
             expect(await page.evaluate(([px, py]) => document.elementFromPoint(px, py)!.getAttribute('aria-label'), [at.x + x, at.y + y]), `${x}, ${y}`).toBe('Volume');
         }
 
         const bar = (await page.locator('#one').boundingBox())!;
         await page.touchscreen.tap(bar.x + bar.width * 0.8, bar.y + 1);
         await holds(page, 'one', 80);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the larger area makes the page no wider').toBe(true);
         expect(errors).toEqual([]);
+    });
+
+    test('slider — the area of a finger does not make the page scroll sideways', async ({ page }) => {
+        await open(page);
+        // Not innerWidth: Chromium's phone widens that with the page.
+        const wider = () => page.evaluate(() => document.documentElement.scrollWidth - 390);
+        expect(await wider(), 'the page of the test').toBe(0);
+
+        // The handle at the end of the bar reaches the edge of the screen, and its area reached 12px past it.
+        await page.locator('#ends').evaluate((el) => (el.style.cssText = 'position: absolute; left: 10px; right: 10px'));
+        const end = (await handle(page, 'End').boundingBox())!;
+        expect(end.x + end.width).toBeCloseTo(390, 0);
+        expect(await wider()).toBe(0);
     });
 
     test('slider — a finger drags the handle and not the page', async ({ page, browserName }) => {
         test.skip(browserName !== 'chromium', 'The drag is sent through the DevTools protocol, which only Chromium has.');
+        await page.setViewportSize({ width: 390, height: 480 });
         const errors = await open(page);
+        expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), 'a page that can scroll').toBeGreaterThan(100);
         const client = await page.context().newCDPSession(page);
-        const at = await middle(handle(page, 'Level'));
         const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number, y: number) => client.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+        const drag = async (name: string, from: [number, number], by: number) => {
+            const at = await middle(handle(page, name));
+            const [x, y] = [at.x + from[0], at.y + from[1]];
+            await send('touchStart', x, y);
+            for (let i = 1; i <= 10; i++) await send('touchMove', x + (by * i) / 10, y - i * 6);
+            await send('touchEnd', x + by, y - 60);
+        };
 
-        await send('touchStart', at.x + 12, at.y + 12);
-        for (let i = 1; i <= 10; i++) await send('touchMove', at.x + 12 - i * 4, at.y + 12 - i * 6);
-        await send('touchEnd', at.x - 28, at.y - 48);
-
+        // Beside the handle, on the bar.
+        await drag('Volume', [18, 0], 40);
+        await holds(page, 'one', 60);
+        await drag('Level', [12, 12], -40);
         await holds(page, 'rtl', 60, 'right to left, to the left is up');
         expect(await page.evaluate(() => scrollY)).toBe(0);
         expect(errors).toEqual([]);
