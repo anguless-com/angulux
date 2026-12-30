@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { style as accordion_style } from '@primeuix/styles/accordion';
-import { BaseStyle } from 'primeng/base';
+import { BaseStyle } from '@anguless/angulux/base';
 
 const style = /*css*/ `
 ${accordion_style}

@@ -13,6 +13,13 @@
 
 /** Element selectors: `p-button` -> `agl-button` (115). */
 export const ELEMENTS = {
+    'p-accordion': 'agl-accordion',
+    'p-accordion-content': 'agl-accordion-content',
+    'p-accordion-header': 'agl-accordion-header',
+    'p-accordion-panel': 'agl-accordion-panel',
+    'p-accordioncontent': 'agl-accordioncontent',
+    'p-accordionheader': 'agl-accordionheader',
+    'p-accordionpanel': 'agl-accordionpanel',
     'p-avatar': 'agl-avatar',
     'p-avatar-group': 'agl-avatar-group',
     'p-avatarGroup': 'agl-avatarGroup',

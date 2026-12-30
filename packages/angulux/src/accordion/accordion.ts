@@ -21,14 +21,14 @@ import {
 } from '@angular/core';
 import { MotionOptions } from '@primeuix/motion';
 import { findSingle, focus, getAttribute, uuid } from '@primeuix/utils';
-import { BlockableUI, SharedModule } from 'primeng/api';
-import { BaseComponent, PARENT_INSTANCE } from 'primeng/basecomponent';
-import { Bind, BindModule } from 'primeng/bind';
-import { ChevronDownIcon, ChevronUpIcon } from 'primeng/icons';
-import { MotionModule } from 'primeng/motion';
-import { Ripple } from 'primeng/ripple';
-import { AccordionContentPassThrough, AccordionHeaderPassThrough, AccordionPanelPassThrough, AccordionPassThrough } from 'primeng/types/accordion';
-import { transformToBoolean } from 'primeng/utils';
+import { BlockableUI, SharedModule } from '@anguless/angulux/api';
+import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
+import { Bind, BindModule } from '@anguless/angulux/bind';
+import { ChevronDownIcon, ChevronUpIcon } from '@anguless/angulux/icons';
+import { MotionModule } from '@anguless/angulux/motion';
+import { Ripple } from '@anguless/angulux/ripple';
+import { AccordionContentPassThrough, AccordionHeaderPassThrough, AccordionPanelPassThrough, AccordionPassThrough } from '@anguless/angulux/types/accordion';
+import { transformToBoolean } from '@anguless/angulux/utils';
 import { AccordionStyle } from './style/accordionstyle';
 
 /**
@@ -75,7 +75,7 @@ const ACCORDION_INSTANCE = new InjectionToken<Accordion>('ACCORDION_INSTANCE');
  * @group Components
  */
 @Component({
-    selector: 'p-accordion-panel, p-accordionpanel',
+    selector: 'agl-accordion-panel, agl-accordionpanel',
     imports: [CommonModule, BindModule],
     standalone: true,
     template: `<ng-content />`,
@@ -130,7 +130,7 @@ export class AccordionPanel extends BaseComponent<AccordionPanelPassThrough> {
  * @group Components
  */
 @Component({
-    selector: 'p-accordion-header, p-accordionheader',
+    selector: 'agl-accordion-header, agl-accordionheader',
     imports: [CommonModule, ChevronDownIcon, ChevronUpIcon, BindModule],
     standalone: true,
     template: `
@@ -139,12 +139,12 @@ export class AccordionPanel extends BaseComponent<AccordionPanelPassThrough> {
             <ng-template *ngTemplateOutlet="toggleicon; context: { active: active() }"></ng-template>
         } @else {
             <ng-container *ngIf="active()">
-                <span *ngIf="pcAccordion.collapseIcon" [class]="cn(cx('toggleicon'), pcAccordion.collapseIcon)" [attr.aria-hidden]="true" [pBind]="ptm('toggleicon')"></span>
-                <svg data-p-icon="chevron-up" *ngIf="!pcAccordion.collapseIcon" [class]="cx('toggleicon')" [pBind]="ptm('toggleicon')" [attr.aria-hidden]="true" />
+                <span *ngIf="pcAccordion.collapseIcon" [class]="cn(cx('toggleicon'), pcAccordion.collapseIcon)" [attr.aria-hidden]="true" [aglBind]="ptm('toggleicon')"></span>
+                <svg data-p-icon="chevron-up" *ngIf="!pcAccordion.collapseIcon" [class]="cx('toggleicon')" [aglBind]="ptm('toggleicon')" [attr.aria-hidden]="true" />
             </ng-container>
             <ng-container *ngIf="!active()">
-                <span *ngIf="pcAccordion.expandIcon" [class]="cn(cx('toggleicon'), pcAccordion.expandIcon)" [attr.aria-hidden]="true" [pBind]="ptm('toggleicon')"></span>
-                <svg data-p-icon="chevron-down" *ngIf="!pcAccordion.expandIcon" [attr.aria-hidden]="true" [pBind]="ptm('toggleicon')" />
+                <span *ngIf="pcAccordion.expandIcon" [class]="cn(cx('toggleicon'), pcAccordion.expandIcon)" [attr.aria-hidden]="true" [aglBind]="ptm('toggleicon')"></span>
+                <svg data-p-icon="chevron-down" *ngIf="!pcAccordion.expandIcon" [attr.aria-hidden]="true" [aglBind]="ptm('toggleicon')" />
             </ng-container>
         }
     `,
@@ -329,17 +329,17 @@ export class AccordionHeader extends BaseComponent<AccordionHeaderPassThrough> {
 }
 
 @Component({
-    selector: 'p-accordion-content, p-accordioncontent',
+    selector: 'agl-accordion-content, agl-accordioncontent',
     imports: [CommonModule, BindModule, MotionModule],
     standalone: true,
     template: `
-        <p-motion [visible]="active()" name="p-collapsible" hideStrategy="visibility" [mountOnEnter]="false" [unmountOnLeave]="false" [options]="computedMotionOptions()">
-            <div [pBind]="ptm('contentWrapper', ptParams())" [class]="cx('contentWrapper')">
-                <div [pBind]="ptm('content', ptParams())" [class]="cx('content')">
+        <agl-motion [visible]="active()" name="p-collapsible" hideStrategy="visibility" [mountOnEnter]="false" [unmountOnLeave]="false" [options]="computedMotionOptions()">
+            <div [aglBind]="ptm('contentWrapper', ptParams())" [class]="cx('contentWrapper')">
+                <div [aglBind]="ptm('content', ptParams())" [class]="cx('content')">
                     <ng-content />
                 </div>
             </div>
-        </p-motion>
+        </agl-motion>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
@@ -391,7 +391,7 @@ export class AccordionContent extends BaseComponent<AccordionContentPassThrough>
  * @group Components
  */
 @Component({
-    selector: 'p-accordion',
+    selector: 'agl-accordion',
     standalone: true,
     imports: [CommonModule, SharedModule, BindModule],
     template: ` <ng-content />`,

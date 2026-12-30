@@ -7,7 +7,7 @@ import { Accordion, AccordionContent, AccordionHeader, AccordionPanel, Accordion
     standalone: true,
     imports: [Accordion, AccordionPanel, AccordionHeader, AccordionContent],
     template: `
-        <p-accordion
+        <agl-accordion
             [(value)]="value"
             [multiple]="multiple"
             [selectOnFocus]="selectOnFocus"
@@ -18,33 +18,33 @@ import { Accordion, AccordionContent, AccordionHeader, AccordionPanel, Accordion
             (onOpen)="onOpen($event)"
             (onClose)="onClose($event)"
         >
-            <p-accordion-panel [value]="'tab1'" [disabled]="tab1Disabled">
-                <p-accordion-header>
+            <agl-accordion-panel [value]="'tab1'" [disabled]="tab1Disabled">
+                <agl-accordion-header>
                     <span class="header-text">Tab 1 Header</span>
-                </p-accordion-header>
-                <p-accordion-content>
+                </agl-accordion-header>
+                <agl-accordion-content>
                     <div class="content-1">Tab 1 Content</div>
-                </p-accordion-content>
-            </p-accordion-panel>
+                </agl-accordion-content>
+            </agl-accordion-panel>
 
-            <p-accordion-panel [value]="'tab2'" [disabled]="tab2Disabled">
-                <p-accordion-header>
+            <agl-accordion-panel [value]="'tab2'" [disabled]="tab2Disabled">
+                <agl-accordion-header>
                     <span class="header-text">Tab 2 Header</span>
-                </p-accordion-header>
-                <p-accordion-content>
+                </agl-accordion-header>
+                <agl-accordion-content>
                     <div class="content-2">Tab 2 Content</div>
-                </p-accordion-content>
-            </p-accordion-panel>
+                </agl-accordion-content>
+            </agl-accordion-panel>
 
-            <p-accordion-panel [value]="'tab3'" [disabled]="tab3Disabled">
-                <p-accordion-header>
+            <agl-accordion-panel [value]="'tab3'" [disabled]="tab3Disabled">
+                <agl-accordion-header>
                     <span class="header-text">Tab 3 Header</span>
-                </p-accordion-header>
-                <p-accordion-content>
+                </agl-accordion-header>
+                <agl-accordion-content>
                     <div class="content-3">Tab 3 Content</div>
-                </p-accordion-content>
-            </p-accordion-panel>
-        </p-accordion>
+                </agl-accordion-content>
+            </agl-accordion-panel>
+        </agl-accordion>
     `
 })
 class TestAccordionComponent {
@@ -75,14 +75,14 @@ class TestAccordionComponent {
     standalone: true,
     imports: [Accordion, AccordionPanel, AccordionHeader, AccordionContent],
     template: `
-        <p-accordion [(value)]="value" [multiple]="true">
+        <agl-accordion [(value)]="value" [multiple]="true">
             @for (tab of tabs; track tab.id) {
-                <p-accordion-panel [value]="tab.id">
-                    <p-accordion-header>{{ tab.header }}</p-accordion-header>
-                    <p-accordion-content>{{ tab.content }}</p-accordion-content>
-                </p-accordion-panel>
+                <agl-accordion-panel [value]="tab.id">
+                    <agl-accordion-header>{{ tab.header }}</agl-accordion-header>
+                    <agl-accordion-content>{{ tab.content }}</agl-accordion-content>
+                </agl-accordion-panel>
             }
-        </p-accordion>
+        </agl-accordion>
     `
 })
 class TestDynamicAccordionComponent {
@@ -98,17 +98,17 @@ class TestDynamicAccordionComponent {
     standalone: true,
     imports: [Accordion, AccordionPanel, AccordionHeader, AccordionContent],
     template: `
-        <p-accordion [(value)]="value">
-            <p-accordion-panel value="custom">
-                <p-accordion-header>
+        <agl-accordion [(value)]="value">
+            <agl-accordion-panel value="custom">
+                <agl-accordion-header>
                     <ng-template #toggleicon let-active="active">
                         <span class="custom-icon">{{ active ? '▼' : '▶' }}</span>
                     </ng-template>
                     Custom Header with Icon
-                </p-accordion-header>
-                <p-accordion-content>Custom Content</p-accordion-content>
-            </p-accordion-panel>
-        </p-accordion>
+                </agl-accordion-header>
+                <agl-accordion-content>Custom Content</agl-accordion-content>
+            </agl-accordion-panel>
+        </agl-accordion>
     `
 })
 class TestCustomIconAccordionComponent {
@@ -119,16 +119,16 @@ class TestCustomIconAccordionComponent {
     standalone: true,
     imports: [Accordion, AccordionPanel, AccordionHeader, AccordionContent],
     template: `
-        <p-accordion [value]="'tab1'" [pt]="pt">
-            <p-accordion-panel [value]="'tab1'">
-                <p-accordion-header>PT Test Header 1</p-accordion-header>
-                <p-accordion-content>PT Test Content 1</p-accordion-content>
-            </p-accordion-panel>
-            <p-accordion-panel [value]="'tab2'">
-                <p-accordion-header>PT Test Header 2</p-accordion-header>
-                <p-accordion-content>PT Test Content 2</p-accordion-content>
-            </p-accordion-panel>
-        </p-accordion>
+        <agl-accordion [value]="'tab1'" [pt]="pt">
+            <agl-accordion-panel [value]="'tab1'">
+                <agl-accordion-header>PT Test Header 1</agl-accordion-header>
+                <agl-accordion-content>PT Test Content 1</agl-accordion-content>
+            </agl-accordion-panel>
+            <agl-accordion-panel [value]="'tab2'">
+                <agl-accordion-header>PT Test Header 2</agl-accordion-header>
+                <agl-accordion-content>PT Test Content 2</agl-accordion-content>
+            </agl-accordion-panel>
+        </agl-accordion>
     `
 })
 class TestPTAccordionComponent {
