@@ -228,6 +228,42 @@ export const style = /*css*/ `
         }
     }
 
+    @media (min-width: 40.01rem) and (max-width: 58rem) {
+        .p-datepicker-calendar-container:has(> :nth-child(3)) {
+            display: grid;
+        }
+
+        .p-datepicker-calendar:nth-child(odd) {
+            grid-column: 1;
+            border-inline-start: 0 none;
+            padding-inline-start: 0;
+        }
+
+        .p-datepicker-calendar:nth-child(even) {
+            grid-column: 2;
+            padding-inline-end: 0;
+        }
+
+        .p-datepicker-calendar:nth-child(n + 3) {
+            border-block-start: 1px solid dt('datepicker.group.border.color');
+            margin-block-start: dt('datepicker.group.gap');
+            padding-block-start: dt('datepicker.group.gap');
+        }
+
+        .p-datepicker-calendar-container .p-datepicker-calendar:nth-child(2n + 3):last-child {
+            grid-column: 1 / 3;
+            padding-inline-end: calc(50% + dt('datepicker.group.gap'));
+        }
+
+        .p-datepicker-calendar:nth-child(2) .p-datepicker-next-button {
+            visibility: visible !important;
+        }
+
+        .p-datepicker-calendar:nth-child(n + 3) .p-datepicker-next-button {
+            visibility: hidden !important;
+        }
+    }
+
     .p-datepicker-day-view {
         width: 100%;
         border-collapse: collapse;

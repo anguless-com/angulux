@@ -712,7 +712,7 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
         {
             id: 'tieredmenu-popup',
             label: 'Popup',
-            description: 'The same menu, opened from a trigger instead of sitting inline.',
+            description: 'The same menu, opened from a trigger instead of sitting inline. On a narrow screen, or one with less height than the menu, submenus open in the list, which scrolls.',
             load: () => import('./tieredmenu/popup-doc').then((m) => m.PopupDoc)
         }
     ],
