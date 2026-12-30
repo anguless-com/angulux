@@ -2,6 +2,7 @@
     "version": 1,
     "source": "tools/rename-23/map.mjs: classes, keyframes and data attributes in packages/angulux-styles/src, packages/angulux-themes/src, packages/angulux/src, packages/angulux-utils/src; inputs and pc names in packages/angulux/src; one-off names checked against their source line",
     "classes": {
+        "p-accordion": "agl-accordion",
         "p-accordioncontent": "agl-accordioncontent",
         "p-accordioncontent-content": "agl-accordioncontent-content",
         "p-accordioncontent-wrapper": "agl-accordioncontent-wrapper",
@@ -155,6 +156,7 @@
         "p-chip-image": "agl-chip-image",
         "p-chip-label": "agl-chip-label",
         "p-chip-remove-icon": "agl-chip-remove-icon",
+        "p-collapsible": "agl-collapsible",
         "p-collapsible-enter-active": "agl-collapsible-enter-active",
         "p-collapsible-leave-active": "agl-collapsible-leave-active",
         "p-colorpicker": "agl-colorpicker",
@@ -1304,6 +1306,10 @@
         "pTooltipUnstyled": "aglTooltipUnstyled"
     },
     "ptKeys": {
+        "$pcAccordion": "$aglAccordion",
+        "$pcAccordionContent": "$aglAccordionContent",
+        "$pcAccordionHeader": "$aglAccordionHeader",
+        "$pcAccordionPanel": "$aglAccordionPanel",
         "$pcAvatar": "$aglAvatar",
         "$pcAvatarGroup": "$aglAvatarGroup",
         "$pcBadge": "$aglBadge",
@@ -1365,6 +1371,8 @@
         "$pcToggleSwitch": "$aglToggleSwitch",
         "$pcTooltip": "$aglTooltip",
         "pcAcceptButton": "aglAcceptButton",
+        "pcAccordion": "aglAccordion",
+        "pcAccordionPanel": "aglAccordionPanel",
         "pcAction": "aglAction",
         "pcAddRuleButtonLabel": "aglAddRuleButtonLabel",
         "pcBadge": "aglBadge",

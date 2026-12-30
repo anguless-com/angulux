@@ -421,14 +421,14 @@ test('on the catalog ^23, a renamed tree passes and the map is frozen; a .p-butt
 });
 
 test('on the catalog ^23, a module promoted from attic as it is fails: attic keeps every PrimeNG name', () => {
-    const promoted = readFileSync(at('packages/angulux/attic/accordion/accordion.ts'), 'utf8');
-    const found = primeDomNamesIn(promoted, 'packages/angulux/src/accordion/accordion.ts');
-    assert.ok(found.length >= 5, `only ${found.length} names in attic's accordion`);
-    const fixture = gateFixture(23, { 'packages/angulux/src/accordion/accordion.ts': promoted });
+    const promoted = readFileSync(at('packages/angulux/attic/carousel/carousel.ts'), 'utf8');
+    const found = primeDomNamesIn(promoted, 'packages/angulux/src/carousel/carousel.ts');
+    assert.ok(found.length >= 5, `only ${found.length} names in attic's carousel`);
+    const fixture = gateFixture(23, { 'packages/angulux/src/carousel/carousel.ts': promoted });
     try {
         const run = fixture.run();
         assert.equal(run.status, 1);
-        assert.match(run.stdout, /PrimeNG DOM names[^\n]*: \d+\n\s+packages\/angulux\/src\/accordion\/accordion\.ts:\d+/);
+        assert.match(run.stdout, /PrimeNG DOM names[^\n]*: \d+\n\s+packages\/angulux\/src\/carousel\/carousel\.ts:\d+/);
     } finally {
         fixture.done();
     }

@@ -1,10 +1,217 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "e14cb6ab9409849f7e8e57cb6c0e6bf6b64ed9e376ebb747f288c4ecb294cb84",
-        "closureCount": 66
+        "sourceHash": "a2ae7e3b6de6a223d9249c451d3009df9d271a58ea37743923162a54042b2fbe",
+        "closureCount": 67
     },
     "modules": [
+        {
+            "name": "accordion",
+            "entrypoint": "@anguless/angulux/accordion",
+            "description": "",
+            "ngModules": [
+                "AccordionModule"
+            ],
+            "declarations": [
+                {
+                    "name": "AccordionPanel",
+                    "kind": "component",
+                    "selector": "agl-accordion-panel, agl-accordionpanel",
+                    "extends": "BaseComponent",
+                    "description": "AccordionPanel is one panel of an Accordion: a header and its content.",
+                    "inputs": [
+                        {
+                            "name": "value",
+                            "field": "value",
+                            "type": "undefined | null | string | number",
+                            "description": "What the accordion's `value` holds while this panel is open. A panel without one opens and closes on its own name.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "disabled",
+                            "field": "disabled",
+                            "type": "",
+                            "description": "Disables the panel: it keeps the state it is in.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "valueChange",
+                            "field": "value",
+                            "type": "undefined | null | string | number",
+                            "description": "What the accordion's `value` holds while this panel is open. A panel without one opens and closes on its own name.",
+                            "group": "Props",
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
+                    "slots": []
+                },
+                {
+                    "name": "AccordionHeader",
+                    "kind": "component",
+                    "selector": "agl-accordion-header, agl-accordionheader",
+                    "extends": "BaseComponent",
+                    "description": "AccordionHeader is the button that opens and closes a panel of an Accordion.",
+                    "inputs": [],
+                    "outputs": [],
+                    "slots": [
+                        {
+                            "name": "toggleicon",
+                            "field": "toggleIconTemplate",
+                            "description": "Toggle icon template.",
+                            "deprecated": null
+                        }
+                    ]
+                },
+                {
+                    "name": "AccordionContent",
+                    "kind": "component",
+                    "selector": "agl-accordion-content, agl-accordioncontent",
+                    "extends": "BaseComponent",
+                    "description": "AccordionContent is what a panel of an Accordion shows while it is open.",
+                    "inputs": [],
+                    "outputs": [],
+                    "slots": []
+                },
+                {
+                    "name": "Accordion",
+                    "kind": "component",
+                    "selector": "agl-accordion",
+                    "extends": "BaseComponent",
+                    "description": "Accordion stacks panels of content, each under a header that opens and closes it.\n\nKeyboard: Enter or Space on a header opens its panel and closes it. ArrowDown and ArrowUp go from\none header to the next, round the ends, and Home and End to the first and the last. The keys of\nwhat is inside a panel, or of a button in a header, are left to it.\n\nA screen reader lists the headers among the headings of the page where each is in one:\n`<h3><agl-accordion-header>…</agl-accordion-header></h3>`. It looks the same.",
+                    "inputs": [
+                        {
+                            "name": "value",
+                            "field": "value",
+                            "type": "undefined | null | string | number | string[] | number[]",
+                            "description": "The `value` of the open panel, or with `multiple` an array of them.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "multiple",
+                            "field": "multiple",
+                            "type": "",
+                            "description": "When enabled, more than one panel can be open at a time.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Class of the element.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": "since v20.0.0, use `class` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "expandIcon",
+                            "field": "expandIcon",
+                            "type": "string | undefined",
+                            "description": "Class of the icon of a closed panel, in place of an arrow down.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "collapseIcon",
+                            "field": "collapseIcon",
+                            "type": "string | undefined",
+                            "description": "Class of the icon of an open panel, in place of an arrow up.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "selectOnFocus",
+                            "field": "selectOnFocus",
+                            "type": "",
+                            "description": "When enabled, a panel opens as its header takes focus.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "transitionOptions",
+                            "field": "transitionOptions",
+                            "type": "string",
+                            "description": "Transition options of the animation. They have no effect.",
+                            "group": "Props",
+                            "default": "400ms cubic-bezier(0.86, 0, 0.07, 1)",
+                            "defaultDeclared": true,
+                            "deprecated": "since v21.0.0, use `motionOptions` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "motionOptions",
+                            "field": "motionOptions",
+                            "type": "MotionOptions | undefined",
+                            "description": "The motion options.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "valueChange",
+                            "field": "value",
+                            "type": "undefined | null | string | number | string[] | number[]",
+                            "description": "The `value` of the open panel, or with `multiple` an array of them.",
+                            "group": "Props",
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "onClose",
+                            "field": "onClose",
+                            "type": "EventEmitter<AccordionTabCloseEvent>",
+                            "description": "Callback to invoke when a panel is closed from its header, with the pointer or a key.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onOpen",
+                            "field": "onOpen",
+                            "type": "EventEmitter<AccordionTabOpenEvent>",
+                            "description": "Callback to invoke when a panel is opened from its header, with the pointer, a key, or focus.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "slots": []
+                }
+            ]
+        },
         {
             "name": "api",
             "entrypoint": "@anguless/angulux/api",

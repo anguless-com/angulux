@@ -1,26 +1,7 @@
-import { CommonModule } from '@angular/common';
-import {
-    ChangeDetectionStrategy,
-    Component,
-    computed,
-    ContentChild,
-    EventEmitter,
-    forwardRef,
-    HostListener,
-    inject,
-    InjectionToken,
-    Input,
-    input,
-    InputSignalWithTransform,
-    model,
-    NgModule,
-    Output,
-    signal,
-    TemplateRef,
-    ViewEncapsulation
-} from '@angular/core';
-import { MotionOptions } from '@primeuix/motion';
-import { findSingle, focus, getAttribute, uuid } from '@primeuix/utils';
+import { NgTemplateOutlet } from '@angular/common';
+import { booleanAttribute, Component, computed, contentChild, EventEmitter, forwardRef, inject, InjectionToken, Input, input, model, NgModule, Output, signal, TemplateRef, ViewEncapsulation } from '@angular/core';
+import { MotionOptions } from '@anguless/angulux-motion';
+import { uuid } from '@anguless/angulux-utils';
 import { BlockableUI, SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
@@ -28,7 +9,6 @@ import { ChevronDownIcon, ChevronUpIcon } from '@anguless/angulux/icons';
 import { MotionModule } from '@anguless/angulux/motion';
 import { Ripple } from '@anguless/angulux/ripple';
 import { AccordionContentPassThrough, AccordionHeaderPassThrough, AccordionPanelPassThrough, AccordionPassThrough } from '@anguless/angulux/types/accordion';
-import { transformToBoolean } from '@anguless/angulux/utils';
 import { AccordionStyle } from './style/accordionstyle';
 
 /**
@@ -42,9 +22,9 @@ export interface AccordionTabOpenEvent {
      */
     originalEvent: Event;
     /**
-     * Opened tab index.
+     * The `value` of the panel.
      */
-    index: number;
+    index: string | number;
 }
 
 /**
@@ -70,16 +50,16 @@ const ACCORDION_HEADER_INSTANCE = new InjectionToken<AccordionHeader>('ACCORDION
 const ACCORDION_CONTENT_INSTANCE = new InjectionToken<AccordionContent>('ACCORDION_CONTENT_INSTANCE');
 const ACCORDION_INSTANCE = new InjectionToken<Accordion>('ACCORDION_INSTANCE');
 
+/** The id of a part of a panel. A value may be any text, and an id with a space in it is two ids to `aria-controls`. */
+const partId = (accordion: Accordion, part: string, value: string | number) => `${accordion.id()}_${part}_${String(value).replace(/\s/g, (space) => '_' + space.charCodeAt(0).toString(16))}`;
+
 /**
- * AccordionPanel is a helper component for Accordion component.
+ * AccordionPanel is one panel of an Accordion: a header and its content.
  * @group Components
  */
 @Component({
     selector: 'agl-accordion-panel, agl-accordionpanel',
-    imports: [CommonModule, BindModule],
-    standalone: true,
     template: `<ng-content />`,
-    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
     host: {
         '[class]': 'cx("panel")',
@@ -102,53 +82,50 @@ export class AccordionPanel extends BaseComponent<AccordionPanelPassThrough> {
 
     pcAccordion = inject(forwardRef(() => Accordion));
     /**
-     * Value of the active tab.
+     * What the accordion's `value` holds while this panel is open. A panel without one opens and closes on its own name.
      * @defaultValue undefined
      * @group Props
      */
-    value = model<undefined | null | string | number | string[] | number[]>(undefined);
+    value = model<undefined | null | string | number>(undefined);
     /**
-     * Disables the tab when enabled.
+     * Disables the panel: it keeps the state it is in.
      * @defaultValue false
      * @group Props
      */
-    disabled: InputSignalWithTransform<any, boolean> = input(false, { transform: (v: any) => transformToBoolean(v) });
+    disabled = input(false, { transform: booleanAttribute });
 
-    active = computed(() => (this.pcAccordion.multiple() ? this.valueEquals(this.pcAccordion.value(), this.value()) : this.pcAccordion.value() === this.value()));
+    private ownKey = uuid('pn_id_');
 
-    valueEquals(currentValue: any, value: any): boolean {
-        if (Array.isArray(currentValue)) {
-            return currentValue.includes(value);
-        }
-        return currentValue === value;
+    /** The value, or without one a name of its own: the panels of no value were all open, and none could be closed. */
+    key = computed(() => this.value() ?? this.ownKey);
+
+    active = computed(() => this.valueEquals(this.pcAccordion.value(), this.key()));
+
+    valueEquals(currentValue: unknown, value: unknown): boolean {
+        return this.pcAccordion.multiple() && Array.isArray(currentValue) ? currentValue.includes(value) : currentValue === value;
     }
 
     _componentStyle = inject(AccordionStyle);
 }
 /**
- * AccordionHeader is a helper component for Accordion component.
+ * AccordionHeader is the button that opens and closes a panel of an Accordion.
  * @group Components
  */
 @Component({
     selector: 'agl-accordion-header, agl-accordionheader',
-    imports: [CommonModule, ChevronDownIcon, ChevronUpIcon, BindModule],
-    standalone: true,
+    imports: [NgTemplateOutlet, ChevronDownIcon, ChevronUpIcon, BindModule],
     template: `
         <ng-content />
-        @if (toggleicon) {
-            <ng-template *ngTemplateOutlet="toggleicon; context: { active: active() }"></ng-template>
+        @if (toggleIconTemplate(); as template) {
+            <ng-container *ngTemplateOutlet="template; context: { active: active() }" />
+        } @else if (icon(); as icon) {
+            <span [class]="cn(cx('toggleicon'), icon)" aria-hidden="true" [aglBind]="ptm('toggleicon')"></span>
+        } @else if (active()) {
+            <svg data-p-icon="chevron-up" [class]="cx('toggleicon')" [aglBind]="ptm('toggleicon')" aria-hidden="true" />
         } @else {
-            <ng-container *ngIf="active()">
-                <span *ngIf="pcAccordion.collapseIcon" [class]="cn(cx('toggleicon'), pcAccordion.collapseIcon)" [attr.aria-hidden]="true" [aglBind]="ptm('toggleicon')"></span>
-                <svg data-p-icon="chevron-up" *ngIf="!pcAccordion.collapseIcon" [class]="cx('toggleicon')" [aglBind]="ptm('toggleicon')" [attr.aria-hidden]="true" />
-            </ng-container>
-            <ng-container *ngIf="!active()">
-                <span *ngIf="pcAccordion.expandIcon" [class]="cn(cx('toggleicon'), pcAccordion.expandIcon)" [attr.aria-hidden]="true" [aglBind]="ptm('toggleicon')"></span>
-                <svg data-p-icon="chevron-down" *ngIf="!pcAccordion.expandIcon" [attr.aria-hidden]="true" [aglBind]="ptm('toggleicon')" />
-            </ng-container>
+            <svg data-p-icon="chevron-down" [class]="cx('toggleicon')" [aglBind]="ptm('toggleicon')" aria-hidden="true" />
         }
     `,
-    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
     host: {
         '[class]': "cx('header')",
@@ -156,12 +133,16 @@ export class AccordionPanel extends BaseComponent<AccordionPanelPassThrough> {
         '[attr.aria-expanded]': 'active()',
         '[attr.aria-controls]': 'ariaControls()',
         '[attr.aria-disabled]': 'disabled()',
-        '[attr.role]': '"button"',
-        '[attr.tabindex]': 'disabled()?"-1":"0"',
+        role: 'button',
+        '[attr.tabindex]': 'disabled() ? -1 : 0',
         '[attr.data-p-active]': 'active()',
         '[attr.data-p-disabled]': 'disabled()',
         '[style.user-select]': '"none"',
-        '[attr.data-p]': 'dataP'
+        '[attr.data-p]': 'dataP',
+        '(mousedown)': 'onMouseDown()',
+        '(click)': 'onClick($event)',
+        '(focus)': 'onFocus($event)',
+        '(keydown)': 'onKeydown($event)'
     },
     hostDirectives: [Ripple, Bind],
     providers: [AccordionStyle, { provide: ACCORDION_HEADER_INSTANCE, useExisting: AccordionHeader }, { provide: PARENT_INSTANCE, useExisting: AccordionHeader }]
@@ -181,13 +162,13 @@ export class AccordionHeader extends BaseComponent<AccordionHeaderPassThrough> {
 
     pcAccordionPanel = inject(forwardRef(() => AccordionPanel));
 
-    id = computed(() => `${this.pcAccordion.id()}_accordionheader_${this.pcAccordionPanel.value()}`);
+    id = computed(() => partId(this.pcAccordion, 'accordionheader', this.pcAccordionPanel.key()));
 
     active = computed(() => this.pcAccordionPanel.active());
 
     disabled = computed(() => this.pcAccordionPanel.disabled());
 
-    ariaControls = computed(() => `${this.pcAccordion.id()}_accordioncontent_${this.pcAccordionPanel.value()}`);
+    ariaControls = computed(() => partId(this.pcAccordion, 'accordioncontent', this.pcAccordionPanel.key()));
     /**
      * Toggle icon template.
      * @type {TemplateRef<AccordionToggleIconTemplateContext>} context - Context of the template
@@ -198,127 +179,75 @@ export class AccordionHeader extends BaseComponent<AccordionHeaderPassThrough> {
      * @see {@link AccordionToggleIconTemplateContext}
      * @group Templates
      */
-    @ContentChild('toggleicon') toggleicon: TemplateRef<AccordionToggleIconTemplateContext> | undefined;
+    toggleIconTemplate = contentChild<TemplateRef<AccordionToggleIconTemplateContext>>('toggleicon');
 
-    @HostListener('click', ['$event']) onClick(event?: MouseEvent | KeyboardEvent) {
-        if (this.disabled()) {
+    protected icon() {
+        return this.active() ? this.pcAccordion.collapseIcon() : this.pcAccordion.expandIcon();
+    }
+
+    /** With `selectOnFocus` the press opens the panel before its click comes, and the click closed it again. */
+    private openedByPress = false;
+
+    onMouseDown() {
+        this.openedByPress = this.pcAccordion.selectOnFocus() && !this.active();
+    }
+
+    onClick(event: MouseEvent) {
+        const opened = this.openedByPress && this.active();
+
+        this.openedByPress = false;
+
+        // A button or a link in the header has its own work to do.
+        if (!opened && (event.target as Element).closest('a, button, input, select, textarea, label, [role="button"], [tabindex]') === this.el.nativeElement) {
+            this.toggle(event);
+        }
+    }
+
+    onFocus(event: FocusEvent) {
+        if (this.pcAccordion.selectOnFocus() && !this.active()) {
+            this.toggle(event);
+        }
+    }
+
+    onKeydown(event: KeyboardEvent) {
+        // The key of a control in the header is that control's, and with a modifier the browser's.
+        if (event.target !== this.el.nativeElement || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
             return;
         }
 
-        const wasActive = this.active();
-
-        this.changeActiveValue();
-
-        const isActive = this.active();
-        const index = this.pcAccordionPanel.value();
-
-        if (!wasActive && isActive) {
-            this.pcAccordion.onOpen.emit({ originalEvent: event, index });
-        } else if (wasActive && !isActive) {
-            this.pcAccordion.onClose.emit({ originalEvent: event, index });
-        }
-    }
-
-    @HostListener('focus') onFocus() {
-        if (!this.disabled() && this.pcAccordion.selectOnFocus()) {
-            this.changeActiveValue();
-        }
-    }
-
-    @HostListener('keydown', ['$event']) onKeydown(event: KeyboardEvent) {
-        switch (event.code) {
+        switch (event.key) {
             case 'ArrowDown':
-                this.arrowDownKey(event);
-                break;
             case 'ArrowUp':
-                this.arrowUpKey(event);
-                break;
             case 'Home':
-                this.onHomeKey(event);
-                break;
             case 'End':
-                this.onEndKey(event);
+                this.pcAccordion.moveFocus(this.el.nativeElement, event.key);
                 break;
+
             case 'Enter':
-            case 'Space':
-            case 'NumpadEnter':
-                this.onEnterKey(event);
+            case ' ':
+                // Held down, the key opened and closed the panel for as long as it was.
+                if (!event.repeat) this.toggle(event);
                 break;
+
             default:
-                break;
+                return;
         }
+
+        event.preventDefault();
     }
 
     _componentStyle = inject(AccordionStyle);
 
-    changeActiveValue() {
-        this.pcAccordion.updateValue(this.pcAccordionPanel.value());
-    }
-
-    private findPanel(headerElement) {
-        return headerElement?.closest('[data-pc-name="accordionpanel"]');
-    }
-
-    private findHeader(panelElement) {
-        return findSingle(panelElement, '[data-pc-name="accordionheader"]');
-    }
-
-    private findNextPanel(panelElement, selfCheck = false) {
-        const element = selfCheck ? panelElement : panelElement.nextElementSibling;
-
-        return element ? (getAttribute(element, 'data-p-disabled') ? this.findNextPanel(element) : this.findHeader(element)) : null;
-    }
-
-    private findPrevPanel(panelElement, selfCheck = false) {
-        const element = selfCheck ? panelElement : panelElement.previousElementSibling;
-
-        return element ? (getAttribute(element, 'data-p-disabled') ? this.findPrevPanel(element) : this.findHeader(element)) : null;
-    }
-
-    private findFirstPanel() {
-        return this.findNextPanel(this.pcAccordion.el.nativeElement.firstElementChild, true);
-    }
-
-    private findLastPanel() {
-        return this.findPrevPanel(this.pcAccordion.el.nativeElement.lastElementChild, true);
-    }
-
-    private changeFocusedPanel(event, element) {
-        focus(element);
-    }
-
-    private arrowDownKey(event: KeyboardEvent) {
-        const nextPanel = this.findNextPanel(this.findPanel(event.currentTarget));
-        nextPanel ? this.changeFocusedPanel(event, nextPanel) : this.onHomeKey(event);
-        event.preventDefault();
-    }
-
-    private arrowUpKey(event: KeyboardEvent) {
-        const prevPanel = this.findPrevPanel(this.findPanel(event.currentTarget));
-
-        prevPanel ? this.changeFocusedPanel(event, prevPanel) : this.onEndKey(event);
-        event.preventDefault();
-    }
-
-    private onHomeKey(event: KeyboardEvent) {
-        const firstPanel = this.findFirstPanel();
-
-        this.changeFocusedPanel(event, firstPanel);
-        event.preventDefault();
-    }
-
-    private onEndKey(event: KeyboardEvent) {
-        const lastPanel = this.findLastPanel();
-
-        this.changeFocusedPanel(event, lastPanel);
-        event.preventDefault();
-    }
-
-    private onEnterKey(event: KeyboardEvent) {
-        if (!this.disabled()) {
-            this.changeActiveValue();
+    /** Opens the panel or closes it, and says so. */
+    private toggle(event: Event) {
+        if (this.disabled()) {
+            return;
         }
-        event.preventDefault();
+
+        const index = this.pcAccordionPanel.key();
+
+        this.pcAccordion.updateValue(index);
+        (this.active() ? this.pcAccordion.onOpen : this.pcAccordion.onClose).emit({ originalEvent: event, index });
     }
 
     get dataP() {
@@ -328,10 +257,13 @@ export class AccordionHeader extends BaseComponent<AccordionHeaderPassThrough> {
     }
 }
 
+/**
+ * AccordionContent is what a panel of an Accordion shows while it is open.
+ * @group Components
+ */
 @Component({
     selector: 'agl-accordion-content, agl-accordioncontent',
-    imports: [CommonModule, BindModule, MotionModule],
-    standalone: true,
+    imports: [BindModule, MotionModule],
     template: `
         <agl-motion [visible]="active()" name="p-collapsible" hideStrategy="visibility" [mountOnEnter]="false" [unmountOnLeave]="false" [options]="computedMotionOptions()">
             <div [aglBind]="ptm('contentWrapper', ptParams())" [class]="cx('contentWrapper')">
@@ -341,12 +273,11 @@ export class AccordionHeader extends BaseComponent<AccordionHeaderPassThrough> {
             </div>
         </agl-motion>
     `,
-    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
     host: {
         '[class]': 'cx("contentContainer")',
         '[attr.id]': 'id()',
-        '[attr.role]': '"region"',
+        role: 'region',
         '[attr.data-p-active]': 'active()',
         '[attr.aria-labelledby]': 'ariaLabelledby()'
     },
@@ -370,9 +301,9 @@ export class AccordionContent extends BaseComponent<AccordionContentPassThrough>
 
     active = computed(() => this.pcAccordionPanel.active());
 
-    ariaLabelledby = computed(() => `${this.pcAccordion.id()}_accordionheader_${this.pcAccordionPanel.value()}`);
+    ariaLabelledby = computed(() => partId(this.pcAccordion, 'accordionheader', this.pcAccordionPanel.key()));
 
-    id = computed(() => `${this.pcAccordion.id()}_accordioncontent_${this.pcAccordionPanel.value()}`);
+    id = computed(() => partId(this.pcAccordion, 'accordioncontent', this.pcAccordionPanel.key()));
 
     _componentStyle = inject(AccordionStyle);
 
@@ -387,19 +318,24 @@ export class AccordionContent extends BaseComponent<AccordionContentPassThrough>
 }
 
 /**
- * Accordion groups a collection of contents in tabs.
+ * Accordion stacks panels of content, each under a header that opens and closes it.
+ *
+ * Keyboard: Enter or Space on a header opens its panel and closes it. ArrowDown and ArrowUp go from
+ * one header to the next, round the ends, and Home and End to the first and the last. The keys of
+ * what is inside a panel, or of a button in a header, are left to it.
+ *
+ * A screen reader lists the headers among the headings of the page where each is in one:
+ * `<h3><agl-accordion-header>…</agl-accordion-header></h3>`. It looks the same.
  * @group Components
  */
 @Component({
     selector: 'agl-accordion',
-    standalone: true,
-    imports: [CommonModule, SharedModule, BindModule],
-    template: ` <ng-content />`,
+    template: `<ng-content />`,
+    encapsulation: ViewEncapsulation.None,
     host: {
         '[class]': "cn(cx('root'), styleClass)"
     },
     hostDirectives: [Bind],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [AccordionStyle, { provide: ACCORDION_INSTANCE, useExisting: Accordion }, { provide: PARENT_INSTANCE, useExisting: Accordion }]
 })
 export class Accordion extends BaseComponent<AccordionPassThrough> implements BlockableUI {
@@ -414,48 +350,53 @@ export class Accordion extends BaseComponent<AccordionPassThrough> implements Bl
     }
 
     /**
-     * Value of the active tab.
+     * The `value` of the open panel, or with `multiple` an array of them.
      * @defaultValue undefined
      * @group Props
      */
     value = model<undefined | null | string | number | string[] | number[]>(undefined);
     /**
-     * When enabled, multiple tabs can be activated at the same time.
+     * When enabled, more than one panel can be open at a time.
      * @defaultValue false
      * @group Props
      */
-    multiple = input(false, { transform: (v: any) => transformToBoolean(v) });
+    multiple = input(false, { transform: booleanAttribute });
     /**
      * Class of the element.
      * @deprecated since v20.0.0, use `class` instead.
+     * @defaultValue undefined
      * @group Props
      */
     @Input() styleClass: string | undefined;
     /**
-     * Icon of a collapsed tab.
+     * Class of the icon of a closed panel, in place of an arrow down.
+     * @defaultValue undefined
      * @group Props
      */
-    @Input() expandIcon: string | undefined;
+    expandIcon = input<string | undefined>();
     /**
-     * Icon of an expanded tab.
+     * Class of the icon of an open panel, in place of an arrow up.
+     * @defaultValue undefined
      * @group Props
      */
-    @Input() collapseIcon: string | undefined;
+    collapseIcon = input<string | undefined>();
     /**
-     * When enabled, the focused tab is activated.
+     * When enabled, a panel opens as its header takes focus.
      * @defaultValue false
      * @group Props
      */
-    selectOnFocus = input(false, { transform: (v: any) => transformToBoolean(v) });
+    selectOnFocus = input(false, { transform: booleanAttribute });
     /**
-     * Transition options of the animation.
-     * @group Props
+     * Transition options of the animation. They have no effect.
      * @deprecated since v21.0.0, use `motionOptions` instead.
+     * @defaultValue 400ms cubic-bezier(0.86, 0, 0.07, 1)
+     * @group Props
      */
     @Input() transitionOptions: string = '400ms cubic-bezier(0.86, 0, 0.07, 1)';
 
     /**
      * The motion options.
+     * @defaultValue undefined
      * @group Props
      */
     motionOptions = input<MotionOptions | undefined>(undefined);
@@ -468,13 +409,13 @@ export class Accordion extends BaseComponent<AccordionPassThrough> implements Bl
     });
 
     /**
-     * Callback to invoke when an active tab is collapsed by clicking on the header.
+     * Callback to invoke when a panel is closed from its header, with the pointer or a key.
      * @param {AccordionTabCloseEvent} event - Custom tab close event.
      * @group Emits
      */
     @Output() onClose: EventEmitter<AccordionTabCloseEvent> = new EventEmitter();
     /**
-     * Callback to invoke when a tab gets expanded.
+     * Callback to invoke when a panel is opened from its header, with the pointer, a key, or focus.
      * @param {AccordionTabOpenEvent} event - Custom tab open event.
      * @group Emits
      */
@@ -484,110 +425,30 @@ export class Accordion extends BaseComponent<AccordionPassThrough> implements Bl
 
     _componentStyle = inject(AccordionStyle);
 
-    @HostListener('keydown', ['$event'])
-    onKeydown(event) {
-        switch (event.code) {
-            case 'ArrowDown':
-                this.onTabArrowDownKey(event);
-                break;
+    /** Takes focus from one header to another that is not disabled, round the ends. */
+    moveFocus(from: HTMLElement, key: 'ArrowDown' | 'ArrowUp' | 'Home' | 'End') {
+        const root: HTMLElement = this.el.nativeElement;
+        const headers = Array.from(root.querySelectorAll<HTMLElement>('[data-pc-name="accordionheader"]')).filter((header) => header.tabIndex >= 0 && header.closest('[data-pc-name="accordion"]') === root);
+        const at = headers.indexOf(from);
+        const to = key === 'Home' ? 0 : key === 'End' ? -1 : key === 'ArrowDown' ? (at + 1) % headers.length : at - 1;
 
-            case 'ArrowUp':
-                this.onTabArrowUpKey(event);
-                break;
-
-            case 'Home':
-                if (!event.shiftKey) {
-                    this.onTabHomeKey(event);
-                }
-                break;
-
-            case 'End':
-                if (!event.shiftKey) {
-                    this.onTabEndKey(event);
-                }
-                break;
-        }
-    }
-
-    onTabArrowDownKey(event) {
-        const nextHeaderAction = this.findNextHeaderAction(event.target.parentElement);
-        nextHeaderAction ? this.changeFocusedTab(nextHeaderAction) : this.onTabHomeKey(event);
-
-        event.preventDefault();
-    }
-
-    onTabArrowUpKey(event) {
-        const prevHeaderAction = this.findPrevHeaderAction(event.target.parentElement);
-        prevHeaderAction ? this.changeFocusedTab(prevHeaderAction) : this.onTabEndKey(event);
-
-        event.preventDefault();
-    }
-
-    onTabHomeKey(event) {
-        const firstHeaderAction = this.findFirstHeaderAction();
-        this.changeFocusedTab(firstHeaderAction);
-        event.preventDefault();
-    }
-
-    changeFocusedTab(element) {
-        if (element) {
-            focus(element);
-        }
-    }
-
-    findNextHeaderAction(tabElement, selfCheck = false) {
-        const nextTabElement = selfCheck ? tabElement : tabElement.nextElementSibling;
-        const headerElement = findSingle(nextTabElement, '[data-pc-section="accordionheader"]');
-
-        return headerElement ? (getAttribute(headerElement, 'data-p-disabled') ? this.findNextHeaderAction(headerElement.parentElement) : findSingle(headerElement.parentElement as HTMLElement, '[data-pc-section="accordionheader"]')) : null;
-    }
-
-    findPrevHeaderAction(tabElement, selfCheck = false) {
-        const prevTabElement = selfCheck ? tabElement : tabElement.previousElementSibling;
-        const headerElement = findSingle(prevTabElement, '[data-pc-section="accordionheader"]');
-
-        return headerElement ? (getAttribute(headerElement, 'data-p-disabled') ? this.findPrevHeaderAction(headerElement.parentElement) : findSingle(headerElement.parentElement as HTMLElement, '[data-pc-section="accordionheader"]')) : null;
-    }
-
-    findFirstHeaderAction() {
-        const firstEl = this.el.nativeElement.firstElementChild;
-        return this.findNextHeaderAction(firstEl, true);
-    }
-
-    findLastHeaderAction() {
-        const lastEl = this.el.nativeElement.lastElementChild;
-        return this.findPrevHeaderAction(lastEl, true);
-    }
-
-    onTabEndKey(event) {
-        const lastHeaderAction = this.findLastHeaderAction();
-        this.changeFocusedTab(lastHeaderAction);
-        event.preventDefault();
+        headers.at(to)?.focus();
     }
 
     getBlockableElement(): HTMLElement {
-        return this.el.nativeElement.children[0];
+        return this.el.nativeElement;
     }
 
+    /** Opens the panel of a value, or closes it if it is open. */
     updateValue(value: string | number) {
-        const currentValue = this.value();
+        const current = this.value();
+
         if (this.multiple()) {
-            const newValue = Array.isArray(currentValue) ? [...currentValue] : [];
-            const index = newValue.indexOf(value);
+            const open: (string | number)[] = Array.isArray(current) ? current : (current ?? '') === '' ? [] : [current as string | number];
 
-            if (index !== -1) {
-                newValue.splice(index, 1);
-            } else {
-                newValue.push(value);
-            }
-
-            this.value.set(newValue as typeof this.value extends (...args: any) => infer R ? R : never);
+            this.value.set((open.includes(value) ? open.filter((other) => other !== value) : [...open, value]) as string[] | number[]);
         } else {
-            if (currentValue === value) {
-                this.value.set(undefined);
-            } else {
-                this.value.set(value);
-            }
+            this.value.set(current === value ? undefined : value);
         }
     }
 }

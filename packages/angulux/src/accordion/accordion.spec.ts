@@ -1,10 +1,11 @@
-import { Component, DebugElement, Input, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DebugElement, Input, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { AccordionPassThrough } from '@anguless/angulux/types/accordion';
 import { Accordion, AccordionContent, AccordionHeader, AccordionPanel, AccordionTabCloseEvent, AccordionTabOpenEvent } from './accordion';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [Accordion, AccordionPanel, AccordionHeader, AccordionContent],
     template: `
         <agl-accordion
@@ -48,7 +49,7 @@ import { Accordion, AccordionContent, AccordionHeader, AccordionPanel, Accordion
     `
 })
 class TestAccordionComponent {
-    value: undefined | null | string | number | string[] | number[] = undefined as any;
+    value: undefined | null | string | number | string[] | number[];
     multiple = false;
     selectOnFocus = false;
     expandIcon?: string;
@@ -72,7 +73,7 @@ class TestAccordionComponent {
 }
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [Accordion, AccordionPanel, AccordionHeader, AccordionContent],
     template: `
         <agl-accordion [(value)]="value" [multiple]="true">
@@ -95,7 +96,7 @@ class TestDynamicAccordionComponent {
 }
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [Accordion, AccordionPanel, AccordionHeader, AccordionContent],
     template: `
         <agl-accordion [(value)]="value">
@@ -112,11 +113,11 @@ class TestDynamicAccordionComponent {
     `
 })
 class TestCustomIconAccordionComponent {
-    value: string | undefined = undefined as any;
+    value: string | undefined;
 }
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [Accordion, AccordionPanel, AccordionHeader, AccordionContent],
     template: `
         <agl-accordion [value]="'tab1'" [pt]="pt">
@@ -132,7 +133,7 @@ class TestCustomIconAccordionComponent {
     `
 })
 class TestPTAccordionComponent {
-    @Input() pt: any;
+    @Input() pt: AccordionPassThrough<Accordion>;
 }
 
 describe('Accordion', () => {
@@ -165,8 +166,8 @@ describe('Accordion', () => {
             expect(accordion.multiple()).toBe(false);
             expect(accordion.selectOnFocus()).toBe(false);
             expect(accordion.transitionOptions).toBe('400ms cubic-bezier(0.86, 0, 0.07, 1)');
-            expect(accordion.expandIcon).toBeUndefined();
-            expect(accordion.collapseIcon).toBeUndefined();
+            expect(accordion.expandIcon()).toBeUndefined();
+            expect(accordion.collapseIcon()).toBeUndefined();
         });
 
         it('should accept custom values', async () => {
@@ -183,8 +184,8 @@ describe('Accordion', () => {
             expect(accordion.value()).toBe('tab1');
             expect(accordion.multiple()).toBe(true);
             expect(accordion.selectOnFocus()).toBe(true);
-            expect(accordion.expandIcon).toBe('pi pi-plus');
-            expect(accordion.collapseIcon).toBe('pi pi-minus');
+            expect(accordion.expandIcon()).toBe('pi pi-plus');
+            expect(accordion.collapseIcon()).toBe('pi pi-minus');
             expect(accordion.transitionOptions).toBe('200ms ease-in');
             expect(accordion.styleClass).toBe('custom-accordion');
         });
@@ -309,7 +310,7 @@ describe('Accordion', () => {
             await fixture.whenStable();
 
             expect(component.openEvent).toBeDefined();
-            expect(component.openEvent?.index).toBe('tab1' as any);
+            expect(component.openEvent?.index).toBe('tab1');
             expect(component.openEvent?.originalEvent).toBeTruthy();
         });
 
@@ -323,7 +324,7 @@ describe('Accordion', () => {
             await fixture.whenStable();
 
             expect(component.closeEvent).toBeDefined();
-            expect(component.closeEvent?.index).toBe('tab1' as any);
+            expect(component.closeEvent?.index).toBe('tab1');
             expect(component.closeEvent?.originalEvent).toBeTruthy();
         });
 
@@ -332,7 +333,7 @@ describe('Accordion', () => {
             fixture.changeDetectorRef.markForCheck();
             await fixture.whenStable();
 
-            component.openEvent = undefined as any;
+            component.openEvent = undefined;
             const headers = fixture.debugElement.queryAll(By.directive(AccordionHeader));
             headers[0].nativeElement.click();
             await fixture.whenStable();
@@ -349,7 +350,7 @@ describe('Accordion', () => {
             const secondHeader = headers[1].nativeElement;
 
             firstHeader.focus();
-            const event = new KeyboardEvent('keydown', { code: 'ArrowDown' });
+            const event = new KeyboardEvent('keydown', { key: 'ArrowDown', code: 'ArrowDown' });
             spyOn(secondHeader, 'focus');
 
             firstHeader.dispatchEvent(event);
@@ -363,7 +364,7 @@ describe('Accordion', () => {
             const secondHeader = headers[1].nativeElement;
 
             secondHeader.focus();
-            const event = new KeyboardEvent('keydown', { code: 'ArrowUp' });
+            const event = new KeyboardEvent('keydown', { key: 'ArrowUp', code: 'ArrowUp' });
             spyOn(firstHeader, 'focus');
 
             secondHeader.dispatchEvent(event);
@@ -377,7 +378,7 @@ describe('Accordion', () => {
             const lastHeader = headers[2].nativeElement;
 
             lastHeader.focus();
-            const event = new KeyboardEvent('keydown', { code: 'Home' });
+            const event = new KeyboardEvent('keydown', { key: 'Home', code: 'Home' });
             spyOn(firstHeader, 'focus');
 
             lastHeader.dispatchEvent(event);
@@ -391,7 +392,7 @@ describe('Accordion', () => {
             const lastHeader = headers[2].nativeElement;
 
             firstHeader.focus();
-            const event = new KeyboardEvent('keydown', { code: 'End' });
+            const event = new KeyboardEvent('keydown', { key: 'End', code: 'End' });
             spyOn(lastHeader, 'focus');
 
             firstHeader.dispatchEvent(event);
@@ -404,7 +405,7 @@ describe('Accordion', () => {
             const firstHeader = headers[0].nativeElement;
 
             firstHeader.focus();
-            const event = new KeyboardEvent('keydown', { code: 'Enter' });
+            const event = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' });
             firstHeader.dispatchEvent(event);
             await fixture.whenStable();
 
@@ -416,7 +417,7 @@ describe('Accordion', () => {
             const firstHeader = headers[0].nativeElement;
 
             firstHeader.focus();
-            const event = new KeyboardEvent('keydown', { code: 'Space' });
+            const event = new KeyboardEvent('keydown', { key: ' ', code: 'Space' });
             firstHeader.dispatchEvent(event);
             await fixture.whenStable();
 
@@ -433,7 +434,7 @@ describe('Accordion', () => {
             const thirdHeader = headers[2].nativeElement;
 
             firstHeader.focus();
-            const event = new KeyboardEvent('keydown', { code: 'ArrowDown' });
+            const event = new KeyboardEvent('keydown', { key: 'ArrowDown', code: 'ArrowDown' });
             spyOn(thirdHeader, 'focus');
 
             firstHeader.dispatchEvent(event);
@@ -447,7 +448,7 @@ describe('Accordion', () => {
             const lastHeader = headers[2].nativeElement;
 
             lastHeader.focus();
-            const event = new KeyboardEvent('keydown', { code: 'ArrowDown' });
+            const event = new KeyboardEvent('keydown', { key: 'ArrowDown', code: 'ArrowDown' });
             spyOn(firstHeader, 'focus');
 
             lastHeader.dispatchEvent(event);
@@ -461,7 +462,7 @@ describe('Accordion', () => {
             const lastHeader = headers[2].nativeElement;
 
             firstHeader.focus();
-            const event = new KeyboardEvent('keydown', { code: 'ArrowUp' });
+            const event = new KeyboardEvent('keydown', { key: 'ArrowUp', code: 'ArrowUp' });
             spyOn(lastHeader, 'focus');
 
             firstHeader.dispatchEvent(event);
@@ -549,7 +550,7 @@ describe('Accordion', () => {
 
         it('should handle updateValue with non-array initial value in multiple mode', async () => {
             component.multiple = true;
-            component.value = null as any;
+            component.value = null;
             fixture.changeDetectorRef.markForCheck();
             await fixture.whenStable();
 
@@ -557,9 +558,9 @@ describe('Accordion', () => {
             expect(accordion.value()).toEqual(['tab1']);
         });
 
-        it('should implement getBlockableElement', () => {
+        it('should be blocked as a whole, not its first panel', () => {
             const blockableElement = accordion.getBlockableElement();
-            expect(blockableElement).toBe(accordion.el.nativeElement.children[0]);
+            expect(blockableElement).toBe(accordion.el.nativeElement);
         });
     });
 
@@ -647,8 +648,8 @@ describe('Accordion', () => {
             const headers = fixture.debugElement.queryAll(By.directive(AccordionHeader));
 
             // Check that custom expand icon is referenced (not necessarily displayed)
-            expect(accordion.expandIcon).toBe('pi pi-plus');
-            expect(accordion.collapseIcon).toBe('pi pi-minus');
+            expect(accordion.expandIcon()).toBe('pi pi-plus');
+            expect(accordion.collapseIcon()).toBe('pi pi-minus');
 
             headers[0].nativeElement.click();
             await fixture.whenStable();
@@ -723,7 +724,7 @@ describe('Accordion', () => {
 
     describe('Edge Cases', () => {
         it('should handle null value gracefully', async () => {
-            component.value = null as any;
+            component.value = null;
             fixture.changeDetectorRef.markForCheck();
             await fixture.whenStable();
 
@@ -737,7 +738,7 @@ describe('Accordion', () => {
         });
 
         it('should handle undefined value gracefully', async () => {
-            component.value = undefined as any;
+            component.value = undefined;
             fixture.changeDetectorRef.markForCheck();
             await fixture.whenStable();
 
@@ -779,7 +780,7 @@ describe('Accordion', () => {
 
         it('should handle empty accordion', async () => {
             // Test empty accordion by clearing panels
-            component.value = undefined as any;
+            component.value = undefined;
             fixture.changeDetectorRef.markForCheck();
             await fixture.whenStable();
 
@@ -818,7 +819,7 @@ describe('Accordion', () => {
 
             // Shift + Home should not trigger navigation
             const shiftHomeEvent = new KeyboardEvent('keydown', {
-                code: 'Home',
+                key: 'Home', code: 'Home',
                 shiftKey: true
             });
             firstHeader.dispatchEvent(shiftHomeEvent);
@@ -826,7 +827,7 @@ describe('Accordion', () => {
 
             // Shift + End should not trigger navigation
             const shiftEndEvent = new KeyboardEvent('keydown', {
-                code: 'End',
+                key: 'End', code: 'End',
                 shiftKey: true
             });
             firstHeader.dispatchEvent(shiftEndEvent);
@@ -843,7 +844,7 @@ describe('Accordion', () => {
             expect(document.activeElement).toBe(headers[0].nativeElement);
 
             // Try to navigate up from first (should go to last)
-            const upEvent = new KeyboardEvent('keydown', { code: 'ArrowUp' });
+            const upEvent = new KeyboardEvent('keydown', { key: 'ArrowUp', code: 'ArrowUp' });
             headers[0].nativeElement.dispatchEvent(upEvent);
 
             // Focus last header
@@ -851,7 +852,7 @@ describe('Accordion', () => {
             expect(document.activeElement).toBe(headers[2].nativeElement);
 
             // Try to navigate down from last (should go to first)
-            const downEvent = new KeyboardEvent('keydown', { code: 'ArrowDown' });
+            const downEvent = new KeyboardEvent('keydown', { key: 'ArrowDown', code: 'ArrowDown' });
             headers[2].nativeElement.dispatchEvent(downEvent);
         });
     });
@@ -926,7 +927,7 @@ describe('Accordion', () => {
             ptFixture.changeDetectorRef.markForCheck();
             await ptFixture.whenStable();
 
-            const accordionEl = ptFixture.debugElement.query(By.css('p-accordion'));
+            const accordionEl = ptFixture.debugElement.query(By.css('agl-accordion'));
             const classList = accordionEl.nativeElement.className;
 
             expect(classList).toContain('ROOT_CLASS');
@@ -944,7 +945,7 @@ describe('Accordion', () => {
             ptFixture.changeDetectorRef.markForCheck();
             await ptFixture.whenStable();
 
-            const accordionEl = ptFixture.debugElement.query(By.css('p-accordion'));
+            const accordionEl = ptFixture.debugElement.query(By.css('agl-accordion'));
 
             expect(accordionEl.nativeElement.className).toContain('PT_ROOT_CLASS');
             expect(accordionEl.nativeElement.getAttribute('data-test')).toBe('accordion-test');
@@ -962,7 +963,7 @@ describe('Accordion', () => {
             ptFixture.changeDetectorRef.markForCheck();
             await ptFixture.whenStable();
 
-            const accordionEl = ptFixture.debugElement.query(By.css('p-accordion'));
+            const accordionEl = ptFixture.debugElement.query(By.css('agl-accordion'));
 
             expect(accordionEl.nativeElement.className).toContain('PT_ROOT_CLASS');
             expect(accordionEl.nativeElement.getAttribute('data-custom')).toBe('custom-value');
@@ -980,7 +981,7 @@ describe('Accordion', () => {
             ptFixture.changeDetectorRef.markForCheck();
             await ptFixture.whenStable();
 
-            const accordionEl = ptFixture.debugElement.query(By.css('p-accordion'));
+            const accordionEl = ptFixture.debugElement.query(By.css('agl-accordion'));
 
             expect(accordionEl.nativeElement.className).toContain('SINGLE');
             expect(accordionEl.nativeElement.getAttribute('data-select-on-focus')).toBe('false');
@@ -998,7 +999,7 @@ describe('Accordion', () => {
             ptFixture.changeDetectorRef.markForCheck();
             await ptFixture.whenStable();
 
-            const accordionEl = ptFixture.debugElement.query(By.css('p-accordion'));
+            const accordionEl = ptFixture.debugElement.query(By.css('agl-accordion'));
             accordionEl.nativeElement.click();
 
             expect(clicked).toBe(true);
@@ -1009,9 +1010,212 @@ describe('Accordion', () => {
             ptFixture.changeDetectorRef.markForCheck();
             await ptFixture.whenStable();
 
-            const accordionEl = ptFixture.debugElement.query(By.css('p-accordion'));
+            const accordionEl = ptFixture.debugElement.query(By.css('agl-accordion'));
 
             expect(accordionEl.nativeElement.className).toContain('SETINPUT_ROOT_CLASS');
         });
+    });
+});
+
+/** What a person does with it. Each of these fails on the component as it came from upstream. */
+describe('Accordion in the hands of a user', () => {
+    @Component({
+        imports: [Accordion, AccordionPanel, AccordionHeader, AccordionContent],
+        template: `
+            <agl-accordion [(value)]="value" [multiple]="multiple()" [selectOnFocus]="follows()" [expandIcon]="icon()" (onOpen)="note('open', $event)" (onClose)="note('close', $event)">
+                <agl-accordion-panel value="first one">
+                    <h3>
+                        <agl-accordion-header>First <button type="button" (click)="pressed.set(true)">Edit</button></agl-accordion-header>
+                    </h3>
+                    <agl-accordion-content>
+                        <input value="text" />
+                        <agl-accordion>
+                            <agl-accordion-panel><agl-accordion-header>Inside</agl-accordion-header><agl-accordion-content>Within</agl-accordion-content></agl-accordion-panel>
+                        </agl-accordion>
+                    </agl-accordion-content>
+                </agl-accordion-panel>
+                <p>Words between two panels</p>
+                <agl-accordion-panel value="second" [disabled]="off()"><agl-accordion-header>Second</agl-accordion-header><agl-accordion-content>Two</agl-accordion-content></agl-accordion-panel>
+                <div>
+                    <agl-accordion-panel [value]="3"><agl-accordion-header>Third</agl-accordion-header><agl-accordion-content>Three</agl-accordion-content></agl-accordion-panel>
+                </div>
+            </agl-accordion>
+            <agl-accordion id="plain">
+                <agl-accordion-panel><agl-accordion-header>One</agl-accordion-header><agl-accordion-content>1</agl-accordion-content></agl-accordion-panel>
+                <agl-accordion-panel><agl-accordion-header>Two</agl-accordion-header><agl-accordion-content>2</agl-accordion-content></agl-accordion-panel>
+            </agl-accordion>
+        `
+    })
+    class Host {
+        value = signal<undefined | null | string | number | string[] | number[]>(undefined);
+        multiple = signal(false);
+        follows = signal(false);
+        off = signal(false);
+        icon = signal<string | undefined>(undefined);
+        pressed = signal(false);
+        events: string[] = [];
+        note(name: string, event: AccordionTabOpenEvent) {
+            this.events.push(`${name} ${event.index} ${event.originalEvent.type}`);
+        }
+    }
+
+    let fixture: ComponentFixture<Host>;
+    let host: Host;
+
+    const find = <E extends HTMLElement>(selector: string) => fixture.nativeElement.querySelector(selector) as E;
+    const header = (words: string) => Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('[role="button"]')).find((el) => el.textContent!.includes(words))!;
+    const open = (words: string) => header(words).getAttribute('aria-expanded') === 'true';
+
+    async function key(target: HTMLElement, name: string, init: KeyboardEventInit = {}) {
+        const event = new KeyboardEvent('keydown', { key: name, code: name === ' ' ? 'Space' : name, bubbles: true, cancelable: true, ...init });
+        target.dispatchEvent(event);
+        await fixture.whenStable();
+        return event;
+    }
+
+    /** What the browser sends for a press of the button: the focus comes before the click. */
+    async function press(target: HTMLElement) {
+        target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        target.focus();
+        target.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true }));
+        target.click();
+        await fixture.whenStable();
+    }
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [Host], providers: [provideZonelessChangeDetection()] });
+        fixture = TestBed.createComponent(Host);
+        host = fixture.componentInstance;
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+    });
+
+    it('leaves the keys of a field in a panel to the field', async () => {
+        host.value.set('first one');
+        await fixture.whenStable();
+        for (const name of ['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', ' ']) {
+            expect((await key(find('input'), name)).defaultPrevented)
+                .withContext(name)
+                .toBeFalse();
+        }
+        expect(open('First')).toBeTrue();
+    });
+
+    it('says that a panel was opened or closed with a key, as it does for a click', async () => {
+        await key(header('Second'), 'Enter');
+        await key(header('Second'), ' ');
+        await press(header('Third'));
+        expect(host.events).toEqual(['open second keydown', 'close second keydown', 'open 3 click']);
+    });
+
+    it('opens a panel once for a key held down', async () => {
+        await key(header('Second'), 'Enter');
+        for (let i = 0; i < 3; i++) expect((await key(header('Second'), 'Enter', { repeat: true })).defaultPrevented).toBeTrue();
+        expect(open('Second')).toBeTrue();
+        expect(host.events.length).toBe(1);
+    });
+
+    it('leaves a key with a modifier to the browser', async () => {
+        header('First').focus();
+        for (const init of [{ ctrlKey: true }, { altKey: true }, { metaKey: true }, { shiftKey: true }]) {
+            expect((await key(header('First'), 'End', init)).defaultPrevented).toBeFalse();
+            expect(document.activeElement).toBe(header('First'));
+        }
+    });
+
+    it('leaves a button in a header to its own work', async () => {
+        const button = find('button');
+
+        expect((await key(button, 'Enter')).defaultPrevented)
+            .withContext('Enter presses it')
+            .toBeFalse();
+        await press(button);
+        expect(host.pressed()).toBeTrue();
+        expect(open('First')).toBeFalse();
+        expect(host.events).toEqual([]);
+    });
+
+    it('goes from header to header past what stands between the panels, and not into one within another', async () => {
+        host.value.set('first one');
+        await fixture.whenStable();
+        header('First').focus();
+        const way: string[] = [];
+        for (const name of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp', 'Home', 'End']) {
+            await key(document.activeElement as HTMLElement, name);
+            way.push(document.activeElement!.textContent!.trim().split(' ')[0]);
+        }
+        expect(way).toEqual(['Second', 'Third', 'First', 'Third', 'First', 'Third']);
+
+        host.off.set(true);
+        await fixture.whenStable();
+        header('First').focus();
+        await key(header('First'), 'ArrowDown');
+        expect(document.activeElement).withContext('past a disabled one').toBe(header('Third'));
+    });
+
+    it('opens and closes panels that were given no value, each on its own', async () => {
+        const inPlain = () => Array.from(find('#plain').querySelectorAll('[role="button"]')).map((el) => el.getAttribute('aria-expanded'));
+
+        expect(inPlain()).toEqual(['false', 'false']);
+        await press(header('One'));
+        expect(inPlain()).toEqual(['true', 'false']);
+        await press(header('Two'));
+        expect(inPlain()).toEqual(['false', 'true']);
+        await press(header('Two'));
+        expect(inPlain()).toEqual(['false', 'false']);
+    });
+
+    it('ties each header to its content, whatever the value', () => {
+        const headers = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('[role="button"]'));
+
+        expect(new Set(headers.map((el) => el.id)).size).toBe(headers.length);
+        for (const el of headers) {
+            const content = document.getElementById(el.getAttribute('aria-controls')!)!;
+            expect(content?.getAttribute('role')).withContext(el.id).toBe('region');
+            expect(content.getAttribute('aria-labelledby')).toBe(el.id);
+            expect(el.id).not.toMatch(/\s/);
+        }
+    });
+
+    it('with selectOnFocus opens a panel as its header takes focus, and only opens', async () => {
+        host.follows.set(true);
+        await fixture.whenStable();
+
+        await press(header('Second'));
+        expect(open('Second')).withContext('the click after the focus').toBeTrue();
+        header('Second').blur();
+        header('Second').focus();
+        await fixture.whenStable();
+        expect(open('Second')).withContext('focus that comes back').toBeTrue();
+        await press(header('Second'));
+        expect(open('Second')).withContext('a click on the open one').toBeFalse();
+        expect(host.events).toEqual(['open second focus', 'close second click']);
+    });
+
+    it('keeps the value it holds when multiple gets one that is not an array', async () => {
+        host.multiple.set(true);
+        host.value.set('second');
+        await fixture.whenStable();
+        expect(open('Second')).toBeTrue();
+        await press(header('Third'));
+        expect(host.value() as unknown).toEqual(['second', 3]);
+    });
+
+    it('draws the icon of a closed panel in its own class, and one that changes later', async () => {
+        const icons = () => Array.from<Element>(header('Second').querySelectorAll('[class*="toggle-icon"]')).map((el) => el.tagName);
+
+        expect(icons()).toEqual(['svg']);
+        host.icon.set('ti ti-plus');
+        await fixture.whenStable();
+        expect(icons()).toEqual(['SPAN']);
+    });
+
+    it('takes a bare attribute as true', () => {
+        @Component({ imports: [Accordion], template: '<agl-accordion multiple selectOnFocus />' })
+        class Bare {}
+        const bare = TestBed.createComponent(Bare);
+        bare.detectChanges();
+        const made = bare.debugElement.query(By.directive(Accordion)).componentInstance as Accordion;
+        expect([made.multiple(), made.selectOnFocus()]).toEqual([true, true]);
     });
 });

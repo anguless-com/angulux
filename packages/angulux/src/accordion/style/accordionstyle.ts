@@ -1,29 +1,39 @@
 import { Injectable } from '@angular/core';
-import { style as accordion_style } from '@primeuix/styles/accordion';
+import { style as accordion_style } from '@anguless/angulux-styles/accordion';
 import { BaseStyle } from '@anguless/angulux/base';
 
 const style = /*css*/ `
-${accordion_style}
+    ${accordion_style}
 
-/* For PrimeNG */
-.p-accordionheader-toggle-icon.icon-start {
-    order: -1;
-}
+    /* The element is one of its own name, which a browser lays out as a word in a line: a margin above it did nothing. */
+    .p-accordion {
+        display: block;
+    }
 
-.p-accordionheader:has(.p-accordionheader-toggle-icon.icon-start) {
-    justify-content: flex-start;
-    gap: dt('accordion.header.padding');
-}
+    .p-accordionheader-toggle-icon.icon-start {
+        order: -1;
+    }
 
-.p-accordionheader.p-ripple {
-    overflow: hidden;
-    position: relative;
-}
+    .p-accordionheader:has(.p-accordionheader-toggle-icon.icon-start) {
+        justify-content: flex-start;
+        gap: dt('accordion.header.padding');
+    }
 
-.p-accordioncontent .p-motion {
-    display: grid;
-    grid-template-rows: 1fr;
-}
+    .p-accordionheader.p-ripple {
+        overflow: hidden;
+        position: relative;
+    }
+
+    .p-accordioncontent .p-motion {
+        display: grid;
+        grid-template-rows: 1fr;
+    }
+
+    /* A header in a heading of the page looks like one on its own. */
+    .p-accordionpanel > :is(h1, h2, h3, h4, h5, h6) {
+        margin: 0;
+        font: inherit;
+    }
 `;
 
 const classes = {
@@ -53,9 +63,7 @@ export class AccordionStyle extends BaseStyle {
 
 /**
  *
- * Accordion groups a collection of contents in tabs.
- *
- * [Live Demo](https://www.primeng.org/accordion/)
+ * Accordion stacks panels of content, each under a header that opens and closes it.
  *
  * @module accordionstyle
  *

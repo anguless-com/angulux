@@ -32,17 +32,17 @@ test('every tool returns a payload its own contract accepts', () => {
 });
 
 test('list_modules covers the whole warranted closure, and can hide the empty ones', () => {
-    assert.equal(call('list_modules').modules.length, 66);
+    assert.equal(call('list_modules').modules.length, 67);
 
     const withApi = call('list_modules', { withApiOnly: true }).modules;
-    assert.ok(withApi.length > 0 && withApi.length < 66);
+    assert.ok(withApi.length > 0 && withApi.length < 67);
     assert.ok(withApi.every((m) => m.declarationCount > 0));
 });
 
 test('an attic module is an explicit miss, never an empty success', () => {
-    // `accordion` is real, popular, and NOT in the warranted closure. Answering with an empty
+    // `carousel` is real, popular, and NOT in the warranted closure. Answering with an empty
     // module record would read as "supported, declares nothing" and get it recommended.
-    const result = call('get_module', { name: 'accordion' });
+    const result = call('get_module', { name: 'carousel' });
 
     assert.equal(result.found, false);
     assert.match(result.reason, /closure|supported/i);
@@ -267,7 +267,7 @@ test('corpus_info reports the provenance a caller needs to spot a stale server',
 
     assert.equal(info.sourceHash, corpus.sourceHash);
     assert.equal(info.libraryVersion, corpus.libraryVersion);
-    assert.equal(info.closureCount, 66);
+    assert.equal(info.closureCount, 67);
 });
 
 test('corpus_info says the version trails npm on purpose, so nobody reads it as staleness', () => {

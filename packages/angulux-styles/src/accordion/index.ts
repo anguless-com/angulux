@@ -13,6 +13,7 @@ export const style = /*css*/ `
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 0.5rem;
         padding: dt('accordion.header.padding');
         color: dt('accordion.header.color');
         background: dt('accordion.header.background');
@@ -29,18 +30,21 @@ export const style = /*css*/ `
         outline-color: transparent;
     }
 
-    .p-accordionpanel:first-child > .p-accordionheader {
+    .p-accordionpanel:first-child > .p-accordionheader,
+    .p-accordionpanel:first-child > :is(h1, h2, h3, h4, h5, h6) > .p-accordionheader {
         border-width: dt('accordion.header.first.border.width');
         border-start-start-radius: dt('accordion.header.first.top.border.radius');
         border-start-end-radius: dt('accordion.header.first.top.border.radius');
     }
 
-    .p-accordionpanel:last-child > .p-accordionheader {
+    .p-accordionpanel:last-child > .p-accordionheader,
+    .p-accordionpanel:last-child > :is(h1, h2, h3, h4, h5, h6) > .p-accordionheader {
         border-end-start-radius: dt('accordion.header.last.bottom.border.radius');
         border-end-end-radius: dt('accordion.header.last.bottom.border.radius');
     }
 
-    .p-accordionpanel:last-child.p-accordionpanel-active > .p-accordionheader {
+    .p-accordionpanel:last-child.p-accordionpanel-active > .p-accordionheader,
+    .p-accordionpanel:last-child.p-accordionpanel-active > :is(h1, h2, h3, h4, h5, h6) > .p-accordionheader {
         border-end-start-radius: dt('accordion.header.last.active.bottom.border.radius');
         border-end-end-radius: dt('accordion.header.last.active.bottom.border.radius');
     }
@@ -55,30 +59,30 @@ export const style = /*css*/ `
         outline-offset: dt('accordion.header.focus.ring.offset');
     }
 
-    .p-accordionpanel:not(.p-accordionpanel-active):not(.p-disabled) > .p-accordionheader:hover {
+    .p-accordionheader[data-p-active='false'][data-p-disabled='false']:hover {
         background: dt('accordion.header.hover.background');
         color: dt('accordion.header.hover.color');
     }
 
-    .p-accordionpanel:not(.p-accordionpanel-active):not(.p-disabled) .p-accordionheader:hover .p-accordionheader-toggle-icon {
+    .p-accordionheader[data-p-active='false'][data-p-disabled='false']:hover .p-accordionheader-toggle-icon {
         color: dt('accordion.header.toggle.icon.hover.color');
     }
 
-    .p-accordionpanel:not(.p-disabled).p-accordionpanel-active > .p-accordionheader {
+    .p-accordionheader[data-p-active='true'][data-p-disabled='false'] {
         background: dt('accordion.header.active.background');
         color: dt('accordion.header.active.color');
     }
 
-    .p-accordionpanel:not(.p-disabled).p-accordionpanel-active > .p-accordionheader .p-accordionheader-toggle-icon {
+    .p-accordionheader[data-p-active='true'][data-p-disabled='false'] .p-accordionheader-toggle-icon {
         color: dt('accordion.header.toggle.icon.active.color');
     }
 
-    .p-accordionpanel:not(.p-disabled).p-accordionpanel-active > .p-accordionheader:hover {
+    .p-accordionheader[data-p-active='true'][data-p-disabled='false']:hover {
         background: dt('accordion.header.active.hover.background');
         color: dt('accordion.header.active.hover.color');
     }
 
-    .p-accordionpanel:not(.p-disabled).p-accordionpanel-active > .p-accordionheader:hover .p-accordionheader-toggle-icon {
+    .p-accordionheader[data-p-active='true'][data-p-disabled='false']:hover .p-accordionheader-toggle-icon {
         color: dt('accordion.header.toggle.icon.active.hover.color');
     }
 
