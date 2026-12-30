@@ -2,7 +2,6 @@ export const style = /*css*/ `
     .p-breadcrumb {
         background: dt('breadcrumb.background');
         padding: dt('breadcrumb.padding');
-        overflow-x: auto;
     }
 
     .p-breadcrumb-list {
@@ -11,7 +10,7 @@ export const style = /*css*/ `
         list-style-type: none;
         display: flex;
         align-items: center;
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
         gap: dt('breadcrumb.gap');
     }
 
@@ -25,13 +24,16 @@ export const style = /*css*/ `
         transform: rotate(180deg);
     }
 
-    .p-breadcrumb::-webkit-scrollbar {
-        display: none;
+    .p-breadcrumb-item,
+    .p-breadcrumb-home-item {
+        min-width: 0;
     }
 
     .p-breadcrumb-item-link {
         text-decoration: none;
         display: flex;
+        /* An icon on its own is lower than a line of words, and the page moved when words joined it. */
+        min-height: 1lh;
         align-items: center;
         gap: dt('breadcrumb.item.gap');
         transition:
@@ -50,11 +52,17 @@ export const style = /*css*/ `
         outline-offset: dt('breadcrumb.item.focus.ring.offset');
     }
 
-    .p-breadcrumb-item-link:hover .p-breadcrumb-item-label {
+    .p-breadcrumb-item-link[role='button'] {
+        cursor: pointer;
+    }
+
+    .p-breadcrumb-item-link:is([href], [role='button']):hover .p-breadcrumb-item-label {
         color: dt('breadcrumb.item.hover.color');
     }
 
     .p-breadcrumb-item-label {
+        min-width: 0;
+        overflow-wrap: anywhere;
         transition: inherit;
     }
 
@@ -63,7 +71,7 @@ export const style = /*css*/ `
         transition: inherit;
     }
 
-    .p-breadcrumb-item-link:hover .p-breadcrumb-item-icon {
+    .p-breadcrumb-item-link:is([href], [role='button']):hover .p-breadcrumb-item-icon {
         color: dt('breadcrumb.item.icon.hover.color');
     }
 `;

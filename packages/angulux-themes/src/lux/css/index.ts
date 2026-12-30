@@ -68,6 +68,11 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
         font-weight: 500;
     }
 
+    /* The page a trail ends at is the one read now: in the color of the text, where the way to it is muted. */
+    .p-breadcrumb-item-link[aria-current] .p-breadcrumb-item-label {
+        color: ${dt('text.color')};
+    }
+
     /* A tag carries a hairline of its own colour, so a pale tag still has an edge on a pale page.
        An inset ring rather than a border: the tag keeps its size. */
     .p-tag {

@@ -166,7 +166,7 @@ from a trimmed one.
   trails npm by design and says so in `libraryVersionNote`. `sourceHash` is the staleness
   signal that cannot drift: it digests the exact files that fed the corpus.
 
-It **does** know all **192 template slots** across 32 modules, which is the same number
+It **does** know all **194 template slots** across 33 modules, which is the same number
 `check-facet-single-route.mjs` counts by a completely different method — an AST walk against a
 positional regex scan. Where the two agree, the number is evidence.
 

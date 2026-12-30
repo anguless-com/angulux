@@ -1,15 +1,17 @@
-import { Component, DebugElement, NO_ERRORS_SCHEMA, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DebugElement, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
-import { Router } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MenuItem } from '@anguless/angulux/api';
+import { AnguluxConfig } from '@anguless/angulux/config';
 import { BreadcrumbItemClickEvent } from '@anguless/angulux/types/breadcrumb';
-import { Breadcrumb } from './breadcrumb';
+import { Breadcrumb, BreadcrumbModule } from './breadcrumb';
 
 @Component({
-    standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [Breadcrumb],
     template: ` <agl-breadcrumb [model]="model" [home]="home" [style]="style" [styleClass]="styleClass" [homeAriaLabel]="homeAriaLabel" (onItemClick)="onItemClick($event)"> </agl-breadcrumb> `
 })
 class TestBasicBreadcrumbComponent {
@@ -19,7 +21,7 @@ class TestBasicBreadcrumbComponent {
         { label: 'Accessories', url: '/accessories' }
     ];
     home: MenuItem | undefined = { icon: 'pi pi-home', routerLink: '/' };
-    style: { [key: string]: any } | undefined;
+    style: { [key: string]: string } | undefined;
     styleClass: string | undefined;
     homeAriaLabel: string | undefined = 'Home';
     clickedItem: BreadcrumbItemClickEvent | undefined;
@@ -30,7 +32,8 @@ class TestBasicBreadcrumbComponent {
 }
 
 @Component({
-    standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [Breadcrumb],
     selector: 'test-static-breadcrumb',
     template: ` <agl-breadcrumb [model]="model" [home]="home"> </agl-breadcrumb> `
 })
@@ -43,12 +46,15 @@ class TestStaticBreadcrumbComponent {
 }
 
 @Component({
-    standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [Breadcrumb],
     template: `
         <agl-breadcrumb [model]="model" [home]="home">
             <ng-template #item let-item>
                 <div class="custom-item">
-                    <i [class]="item.icon" *ngIf="item.icon"></i>
+                    @if (item.icon) {
+                        <i [class]="item.icon"></i>
+                    }
                     <span class="custom-label">{{ item.label }}</span>
                 </div>
             </ng-template>
@@ -64,22 +70,8 @@ class TestItemTemplateBreadcrumbComponent {
 }
 
 @Component({
-    standalone: false,
-    template: `
-        <agl-breadcrumb [model]="model" [home]="home">
-            <ng-template aglTemplate="item" let-item>
-                <span class="p-template-item">{{ item.label }}</span>
-            </ng-template>
-        </agl-breadcrumb>
-    `
-})
-class TestPTemplateItemBreadcrumbComponent {
-    model: MenuItem[] = [{ label: 'PTemplate Category' }, { label: 'PTemplate Item' }];
-    home: MenuItem = { label: 'PTemplate Home' };
-}
-
-@Component({
-    standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [Breadcrumb],
     template: `
         <agl-breadcrumb [model]="model" [home]="home">
             <ng-template #separator>
@@ -94,22 +86,8 @@ class TestSeparatorTemplateBreadcrumbComponent {
 }
 
 @Component({
-    standalone: false,
-    template: `
-        <agl-breadcrumb [model]="model" [home]="home">
-            <ng-template aglTemplate="separator">
-                <i class="p-template-separator pi pi-angle-right"></i>
-            </ng-template>
-        </agl-breadcrumb>
-    `
-})
-class TestPTemplateSeparatorBreadcrumbComponent {
-    model: MenuItem[] = [{ label: 'First' }, { label: 'Second' }];
-    home: MenuItem = { label: 'Home' };
-}
-
-@Component({
-    standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [Breadcrumb],
     selector: 'test-router-breadcrumb',
     template: ` <agl-breadcrumb [model]="routerModel" [home]="routerHome"> </agl-breadcrumb> `
 })
@@ -122,7 +100,8 @@ class TestRouterBreadcrumbComponent {
 }
 
 @Component({
-    standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [Breadcrumb],
     selector: 'test-styled-breadcrumb',
     template: ` <agl-breadcrumb [style]="customStyle" styleClass="custom-breadcrumb"> </agl-breadcrumb> `
 })
@@ -135,14 +114,16 @@ class TestStyledBreadcrumbComponent {
 }
 
 @Component({
-    standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [Breadcrumb],
     selector: 'test-minimal-breadcrumb',
     template: ` <agl-breadcrumb></agl-breadcrumb> `
 })
 class TestMinimalBreadcrumbComponent {}
 
 @Component({
-    standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [Breadcrumb],
     selector: 'test-dynamic-breadcrumb',
     template: ` <agl-breadcrumb [model]="dynamicModel" [home]="dynamicHome"> </agl-breadcrumb> `
 })
@@ -160,7 +141,7 @@ class TestDynamicBreadcrumbComponent {
 }
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager,
     selector: 'test-target-component',
     template: '<div>Target Page</div>'
 })
@@ -175,30 +156,23 @@ describe('Breadcrumb', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            declarations: [
+            imports: [
                 TestBasicBreadcrumbComponent,
                 TestStaticBreadcrumbComponent,
                 TestItemTemplateBreadcrumbComponent,
-                TestPTemplateItemBreadcrumbComponent,
                 TestSeparatorTemplateBreadcrumbComponent,
-                TestPTemplateSeparatorBreadcrumbComponent,
                 TestRouterBreadcrumbComponent,
                 TestStyledBreadcrumbComponent,
                 TestMinimalBreadcrumbComponent,
-                TestDynamicBreadcrumbComponent
-            ],
-            imports: [
-                Breadcrumb,
+                TestDynamicBreadcrumbComponent,
                 TestTargetComponent,
-
                 RouterTestingModule.withRoutes([
                     { path: '', component: TestTargetComponent },
                     { path: 'products', component: TestTargetComponent },
                     { path: 'products/category', component: TestTargetComponent }
                 ])
             ],
-            providers: [provideZonelessChangeDetection()],
-            schemas: [NO_ERRORS_SCHEMA]
+            providers: [provideZonelessChangeDetection()]
         }).compileComponents();
 
         fixture = TestBed.createComponent(TestBasicBreadcrumbComponent);
@@ -215,9 +189,7 @@ describe('Breadcrumb', () => {
         });
 
         it('should have required dependencies injected', () => {
-            expect(breadcrumbInstance.router).toBeTruthy();
             expect(breadcrumbInstance._componentStyle).toBeTruthy();
-            expect(breadcrumbInstance.constructor.name).toBe('Breadcrumb');
         });
 
         it('should have default values', () => {
@@ -249,14 +221,6 @@ describe('Breadcrumb', () => {
             expect(breadcrumbInstance.home).toBe(testHome);
             expect(breadcrumbInstance.styleClass).toBe('custom-class');
             expect(breadcrumbInstance.homeAriaLabel).toBe('Custom Home');
-        });
-
-        it('should initialize templates properties', () => {
-            expect(breadcrumbInstance.templates).toBeDefined();
-            expect(breadcrumbInstance._itemTemplate).toBeUndefined();
-            expect(breadcrumbInstance._separatorTemplate).toBeUndefined();
-            expect(breadcrumbInstance.itemTemplate).toBeUndefined();
-            expect(breadcrumbInstance.separatorTemplate).toBeUndefined();
         });
 
         it('should have onItemClick output emitter', () => {
@@ -310,11 +274,11 @@ describe('Breadcrumb', () => {
         });
 
         it('should handle undefined inputs', async () => {
-            component.model = undefined as any;
-            component.home = undefined as any;
-            component.style = undefined as any;
-            component.styleClass = undefined as any;
-            component.homeAriaLabel = undefined as any;
+            component.model = undefined;
+            component.home = undefined;
+            component.style = undefined;
+            component.styleClass = undefined;
+            component.homeAriaLabel = undefined;
             fixture.changeDetectorRef.markForCheck();
             await fixture.whenStable();
             fixture.detectChanges();
@@ -341,7 +305,7 @@ describe('Breadcrumb', () => {
         });
 
         it('should not display home item when not provided', async () => {
-            component.home = undefined as any;
+            component.home = undefined;
             fixture.changeDetectorRef.markForCheck();
 
             await fixture.whenStable();
@@ -360,13 +324,8 @@ describe('Breadcrumb', () => {
 
             fixture.detectChanges();
 
-            const homeIcon = fixture.debugElement.query(By.css('[data-pc-section="home"] .pi-home'));
-            if (homeIcon) {
-                expect(homeIcon).toBeTruthy();
-            } else {
-                // Icon might be rendered differently in test environment
-                expect(breadcrumbInstance.home?.icon).toBe('pi pi-home');
-            }
+            const homeIcon = fixture.debugElement.query(By.css('li.p-breadcrumb-home-item .pi-home'));
+            expect(homeIcon).toBeTruthy();
         });
 
         it('should display default home icon when no icon specified', async () => {
@@ -378,12 +337,7 @@ describe('Breadcrumb', () => {
             fixture.detectChanges();
 
             const defaultHomeIcon = fixture.debugElement.query(By.css('[data-p-icon="home"]'));
-            if (defaultHomeIcon) {
-                expect(defaultHomeIcon).toBeTruthy();
-            } else {
-                // Default icon might render differently in test environment
-                expect(breadcrumbInstance.home).toBeTruthy();
-            }
+            expect(defaultHomeIcon).toBeTruthy();
         });
 
         it('should handle home item with routerLink', async () => {
@@ -394,13 +348,8 @@ describe('Breadcrumb', () => {
 
             fixture.detectChanges();
 
-            const homeLink = fixture.debugElement.query(By.css('[data-pc-section="home"] a[routerLink]'));
-            if (homeLink) {
-                expect(homeLink.nativeElement.getAttribute('ng-reflect-router-link')).toBe('/');
-            } else {
-                // RouterLink might not be reflected in test environment
-                expect(breadcrumbInstance.home?.routerLink).toBe('/');
-            }
+            const homeLink = fixture.debugElement.query(By.css('li.p-breadcrumb-home-item a'));
+            expect(homeLink.nativeElement.getAttribute('href')).toBe('/');
         });
 
         it('should handle home item with url', async () => {
@@ -411,12 +360,8 @@ describe('Breadcrumb', () => {
 
             fixture.detectChanges();
 
-            const homeLink = fixture.debugElement.query(By.css('[data-pc-section="home"] a[href]'));
-            if (homeLink) {
-                expect(homeLink.nativeElement.getAttribute('href')).toBe('/home');
-            } else {
-                expect(breadcrumbInstance.home?.url).toBe('/home');
-            }
+            const homeLink = fixture.debugElement.query(By.css('li.p-breadcrumb-home-item a'));
+            expect(homeLink.nativeElement.getAttribute('href')).toBe('/home');
         });
 
         it('should handle home aria label', async () => {
@@ -428,12 +373,8 @@ describe('Breadcrumb', () => {
 
             fixture.detectChanges();
 
-            const homeLink = fixture.debugElement.query(By.css('[data-pc-section="home"] a'));
-            if (homeLink) {
-                expect(homeLink.nativeElement.getAttribute('aria-label')).toBe('Navigate to home');
-            } else {
-                expect(breadcrumbInstance.homeAriaLabel).toBe('Navigate to home');
-            }
+            const homeLink = fixture.debugElement.query(By.css('li.p-breadcrumb-home-item a'));
+            expect(homeLink.nativeElement.getAttribute('aria-label')).toBe('Navigate to home');
         });
 
         it('should handle disabled home item', async () => {
@@ -444,12 +385,8 @@ describe('Breadcrumb', () => {
 
             fixture.detectChanges();
 
-            const homeLink = fixture.debugElement.query(By.css('[data-pc-section="home"] a'));
-            if (homeLink) {
-                expect(homeLink.nativeElement.hasAttribute('tabindex')).toBe(false);
-            } else {
-                expect(breadcrumbInstance.home?.disabled).toBe(true);
-            }
+            const homeLink = fixture.debugElement.query(By.css('li.p-breadcrumb-home-item a'));
+            expect(homeLink.nativeElement.tabIndex).toBe(-1);
         });
     });
 
@@ -484,11 +421,7 @@ describe('Breadcrumb', () => {
             fixture.detectChanges();
 
             const itemIcon = fixture.debugElement.query(By.css('.pi-file'));
-            if (itemIcon) {
-                expect(itemIcon).toBeTruthy();
-            } else {
-                expect(breadcrumbInstance.model?.[0]?.icon).toBe('pi pi-file');
-            }
+            expect(itemIcon).toBeTruthy();
         });
 
         it('should handle items with routerLink', async () => {
@@ -497,7 +430,7 @@ describe('Breadcrumb', () => {
             await fixture.whenStable();
             fixture.detectChanges();
 
-            expect(breadcrumbInstance.model?.[0]?.routerLink).toBe('/router');
+            expect(fixture.nativeElement.querySelector('li.p-breadcrumb-item a').getAttribute('href')).toBe('/router');
         });
 
         it('should handle invisible items', async () => {
@@ -509,9 +442,8 @@ describe('Breadcrumb', () => {
             await fixture.whenStable();
             fixture.detectChanges();
 
-            const visibleItems = fixture.debugElement.queryAll(By.css('[data-pc-section="menuitem"]'));
-            // Only visible items should be rendered
-            expect(visibleItems.length).toBeLessThanOrEqual(2);
+            const visibleItems = fixture.debugElement.queryAll(By.css('[data-pc-section="item"]'));
+            expect(visibleItems.map((item) => item.nativeElement.textContent.trim())).toEqual(['Visible']);
         });
 
         it('should display separators between items', async () => {
@@ -522,8 +454,7 @@ describe('Breadcrumb', () => {
             fixture.detectChanges();
 
             const separators = fixture.debugElement.queryAll(By.css('[data-pc-section="separator"]'));
-            // Should have separators between home-first and first-second
-            expect(separators.length).toBeGreaterThan(0);
+            expect(separators.length).withContext('between home and First, and First and Second').toBe(2);
         });
 
         it('should handle HTML labels with escape=false', async () => {
@@ -532,8 +463,7 @@ describe('Breadcrumb', () => {
             await fixture.whenStable();
             fixture.detectChanges();
 
-            expect(breadcrumbInstance.model?.[0]?.label).toBe('<b>Bold Item</b>');
-            expect(breadcrumbInstance.model?.[0]?.escape).toBe(false);
+            expect(fixture.nativeElement.querySelector('li.p-breadcrumb-item b').textContent).toBe('Bold Item');
         });
     });
 
@@ -627,97 +557,44 @@ describe('Breadcrumb', () => {
         it('should handle #item template processing', async () => {
             const itemTemplateFixture = TestBed.createComponent(TestItemTemplateBreadcrumbComponent);
             itemTemplateFixture.detectChanges();
-            await new Promise((resolve) => setTimeout(resolve, 100));
+            await itemTemplateFixture.whenStable();
 
             const itemTemplateBreadcrumb = itemTemplateFixture.debugElement.query(By.directive(Breadcrumb)).componentInstance;
 
-            expect(() => itemTemplateBreadcrumb.ngAfterContentInit()).not.toThrow();
-            expect(itemTemplateBreadcrumb.itemTemplate).toBeDefined();
-        });
-
-        it('should handle aglTemplate item processing', async () => {
-            const pTemplateFixture = TestBed.createComponent(TestPTemplateItemBreadcrumbComponent);
-            pTemplateFixture.detectChanges();
-            await new Promise((resolve) => setTimeout(resolve, 100));
-
-            const pTemplateBreadcrumb = pTemplateFixture.debugElement.query(By.directive(Breadcrumb)).componentInstance;
-
-            expect(() => pTemplateBreadcrumb.ngAfterContentInit()).not.toThrow();
-            expect(pTemplateBreadcrumb.templates).toBeDefined();
+            expect(itemTemplateBreadcrumb.itemTemplate()).toBeDefined();
         });
 
         it('should render custom item template', async () => {
             const itemTemplateFixture = TestBed.createComponent(TestItemTemplateBreadcrumbComponent);
             itemTemplateFixture.detectChanges();
-            await new Promise((resolve) => setTimeout(resolve, 100));
+            await itemTemplateFixture.whenStable();
 
             const customItem = itemTemplateFixture.debugElement.query(By.css('.custom-item'));
-            if (customItem) {
-                expect(customItem).toBeTruthy();
-                const customLabel = customItem.query(By.css('.custom-label'));
-                expect(customLabel).toBeTruthy();
-            } else {
-                // Template processing might work differently in test environment
-                const breadcrumbComp = itemTemplateFixture.debugElement.query(By.directive(Breadcrumb)).componentInstance;
-                expect(breadcrumbComp.itemTemplate).toBeDefined();
-            }
+            expect(customItem).toBeTruthy();
+            const customLabel = customItem.query(By.css('.custom-label'));
+            expect(customLabel).toBeTruthy();
         });
 
         it('should handle #separator template processing', async () => {
             const separatorTemplateFixture = TestBed.createComponent(TestSeparatorTemplateBreadcrumbComponent);
             separatorTemplateFixture.detectChanges();
-            await new Promise((resolve) => setTimeout(resolve, 100));
+            await separatorTemplateFixture.whenStable();
 
             const separatorBreadcrumb = separatorTemplateFixture.debugElement.query(By.directive(Breadcrumb)).componentInstance;
 
-            expect(() => separatorBreadcrumb.ngAfterContentInit()).not.toThrow();
-            expect(separatorBreadcrumb.separatorTemplate).toBeDefined();
+            expect(separatorBreadcrumb.separatorTemplate()).toBeDefined();
         });
 
         it('should render custom separator template', async () => {
             const separatorTemplateFixture = TestBed.createComponent(TestSeparatorTemplateBreadcrumbComponent);
             separatorTemplateFixture.detectChanges();
-            await new Promise((resolve) => setTimeout(resolve, 100));
+            await separatorTemplateFixture.whenStable();
 
             const customSeparator = separatorTemplateFixture.debugElement.query(By.css('.custom-separator'));
-            if (customSeparator) {
-                expect(customSeparator).toBeTruthy();
-                expect(customSeparator.nativeElement.textContent.trim()).toBe('>');
-            } else {
-                // Template might not render in test environment
-                const breadcrumbComp = separatorTemplateFixture.debugElement.query(By.directive(Breadcrumb)).componentInstance;
-                expect(breadcrumbComp.separatorTemplate).toBeDefined();
-            }
+            expect(customSeparator).toBeTruthy();
+            expect(customSeparator.nativeElement.textContent.trim()).toBe('>');
         });
 
-        it('should process PrimeTemplate types correctly', async () => {
-            const pTemplateFixture = TestBed.createComponent(TestPTemplateItemBreadcrumbComponent);
-            pTemplateFixture.detectChanges();
-            await new Promise((resolve) => setTimeout(resolve, 100));
-
-            const pTemplateBreadcrumb = pTemplateFixture.debugElement.query(By.directive(Breadcrumb)).componentInstance;
-
-            pTemplateBreadcrumb.ngAfterContentInit();
-
-            expect(pTemplateBreadcrumb.templates).toBeDefined();
-        });
-
-        it('should prioritize itemTemplate over _itemTemplate', async () => {
-            const itemTemplateFixture = TestBed.createComponent(TestItemTemplateBreadcrumbComponent);
-            itemTemplateFixture.detectChanges();
-            await new Promise((resolve) => setTimeout(resolve, 100));
-
-            const breadcrumbComp = itemTemplateFixture.debugElement.query(By.directive(Breadcrumb)).componentInstance;
-
-            expect(breadcrumbComp.itemTemplate).toBeDefined();
-            expect(() => breadcrumbComp.ngAfterContentInit()).not.toThrow();
-        });
-
-        it('should handle missing templates gracefully', () => {
-            expect(() => breadcrumbInstance.ngAfterContentInit()).not.toThrow();
-            expect(breadcrumbInstance._itemTemplate).toBeUndefined();
-            expect(breadcrumbInstance._separatorTemplate).toBeUndefined();
-        });
     });
 
     describe('CSS Classes and Styling', () => {
@@ -736,28 +613,11 @@ describe('Breadcrumb', () => {
 
         it('should apply custom styles', () => {
             const styleFixture = TestBed.createComponent(TestStyledBreadcrumbComponent);
-            const styleComponent = styleFixture.componentInstance;
             styleFixture.detectChanges();
 
-            const element = styleFixture.debugElement.query(By.directive(Breadcrumb)).nativeElement;
+            const { style } = styleFixture.debugElement.query(By.css('nav')).nativeElement as HTMLElement;
 
-            expect(styleComponent.customStyle).toEqual({
-                border: '1px solid #ccc',
-                padding: '10px',
-                backgroundColor: '#f5f5f5'
-            });
-
-            // Simulate ngStyle behavior
-            if (styleComponent.customStyle) {
-                Object.keys(styleComponent.customStyle).forEach((key) => {
-                    element.style[key] = styleComponent.customStyle[key];
-                });
-            }
-
-            // Browser converts colors to rgb format in test environment
-            expect(element.style.border).toMatch(/1px solid (rgb\(204, 204, 204\)|#ccc)/);
-            expect(element.style.padding).toBe('10px');
-            expect(element.style.backgroundColor).toMatch(/rgb\(245, 245, 245\)|#f5f5f5/);
+            expect([style.border, style.padding, style.backgroundColor]).toEqual(['1px solid rgb(204, 204, 204)', '10px', 'rgb(245, 245, 245)']);
         });
 
         it('should combine multiple CSS classes correctly', async () => {
@@ -802,8 +662,9 @@ describe('Breadcrumb', () => {
 
             fixture.detectChanges();
 
-            expect(breadcrumbInstance.model?.[0]?.style).toEqual({ color: 'red', fontWeight: 'bold' });
-            expect(breadcrumbInstance.model?.[0]?.styleClass).toBe('item-class');
+            const item = fixture.nativeElement.querySelector('li.p-breadcrumb-item') as HTMLElement;
+            expect([item.style.color, item.style.fontWeight]).toEqual(['red', 'bold']);
+            expect(item.classList).toContain('item-class');
         });
     });
 
@@ -817,34 +678,8 @@ describe('Breadcrumb', () => {
 
             fixture.detectChanges();
 
-            const homeLink = fixture.debugElement.query(By.css('[data-pc-section="home"] a'));
-            if (homeLink) {
-                expect(homeLink.nativeElement.getAttribute('aria-label')).toBe('Go to homepage');
-            } else {
-                expect(breadcrumbInstance.homeAriaLabel).toBe('Go to homepage');
-            }
-        });
-
-        it('should handle tabindex for disabled items', async () => {
-            component.model = [{ label: 'Disabled Item', disabled: true }];
-            fixture.changeDetectorRef.markForCheck();
-
-            await fixture.whenStable();
-
-            fixture.detectChanges();
-
-            expect(breadcrumbInstance.model?.[0]?.disabled).toBe(true);
-        });
-
-        it('should handle tabindex for enabled items', async () => {
-            component.model = [{ label: 'Enabled Item', disabled: false }];
-            fixture.changeDetectorRef.markForCheck();
-
-            await fixture.whenStable();
-
-            fixture.detectChanges();
-
-            expect(breadcrumbInstance.model?.[0]?.disabled).toBe(false);
+            const homeLink = fixture.debugElement.query(By.css('li.p-breadcrumb-home-item a'));
+            expect(homeLink.nativeElement.getAttribute('aria-label')).toBe('Go to homepage');
         });
 
         it('should support title attributes', async () => {
@@ -856,8 +691,7 @@ describe('Breadcrumb', () => {
 
             fixture.detectChanges();
 
-            expect(breadcrumbInstance.home?.title).toBe('Home Page');
-            expect(breadcrumbInstance.model?.[0]?.title).toBe('Item Page');
+            expect(Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('a')).map((a) => a.title)).toEqual(['Home Page', 'Item Page']);
         });
 
         it('should support tooltip options', async () => {
@@ -876,7 +710,7 @@ describe('Breadcrumb', () => {
 
     describe('Edge Cases', () => {
         it('should handle null/undefined model', async () => {
-            component.model = undefined as any;
+            component.model = undefined;
             fixture.changeDetectorRef.markForCheck();
 
             await fixture.whenStable();
@@ -1088,23 +922,19 @@ describe('Breadcrumb', () => {
         it('should handle complete workflow with templates', async () => {
             const templateFixture = TestBed.createComponent(TestItemTemplateBreadcrumbComponent);
             templateFixture.detectChanges();
-            await new Promise((resolve) => setTimeout(resolve, 100));
+            await templateFixture.whenStable();
 
             const templateBreadcrumb = templateFixture.debugElement.query(By.directive(Breadcrumb)).componentInstance;
 
             expect(templateBreadcrumb.model.length).toBe(2);
             expect(templateBreadcrumb.home.label).toBe('Custom Home');
-            expect(templateBreadcrumb.itemTemplate).toBeDefined();
+            expect(templateBreadcrumb.itemTemplate()).toBeDefined();
         });
     });
 
     describe('Public Methods', () => {
         it('should have onClick method', () => {
             expect(typeof breadcrumbInstance.onClick).toBe('function');
-        });
-
-        it('should have ngAfterContentInit method', () => {
-            expect(typeof breadcrumbInstance.ngAfterContentInit).toBe('function');
         });
 
         it('should call onClick programmatically', () => {
@@ -1131,21 +961,6 @@ describe('Breadcrumb', () => {
                 originalEvent: mockEvent,
                 item: testItem
             });
-        });
-
-        it('should call ngAfterContentInit programmatically', () => {
-            expect(() => breadcrumbInstance.ngAfterContentInit()).not.toThrow();
-        });
-
-        it('should process templates in ngAfterContentInit', async () => {
-            const templateFixture = TestBed.createComponent(TestPTemplateItemBreadcrumbComponent);
-            templateFixture.detectChanges();
-            await new Promise((resolve) => setTimeout(resolve, 100));
-
-            const templateBreadcrumb = templateFixture.debugElement.query(By.directive(Breadcrumb)).componentInstance;
-
-            expect(() => templateBreadcrumb.ngAfterContentInit()).not.toThrow();
-            expect(templateBreadcrumb.templates).toBeDefined();
         });
 
         it('should handle preventDefault in onClick for disabled items', () => {
@@ -1231,14 +1046,14 @@ describe('Breadcrumb', () => {
 
         it('Case 4: should use instance variables in PT functions', () => {
             ptFixture.componentRef.setInput('pt', {
-                list: ({ instance }: any) => {
+                list: ({ instance }) => {
                     return {
                         class: {
                             HAS_MODEL: instance?.model?.length > 0
                         }
                     };
                 },
-                homeItem: ({ instance }: any) => {
+                homeItem: ({ instance }) => {
                     return {
                         style: {
                             'background-color': instance?.home ? 'yellow' : 'red'
@@ -1308,10 +1123,7 @@ describe('Breadcrumb', () => {
             ptFixture.detectChanges();
 
             // Verify getPTOptions is called with correct parameters
-            if (ptBreadcrumb.getPTOptions) {
-                const result = ptBreadcrumb.getPTOptions(testModel[0], 0, 'item');
-                expect(result).toBeDefined();
-            }
+            expect(ptBreadcrumb.getPTOptions(testModel[0], 0, 'item')).toBeDefined();
         });
 
         it('should pass item and index context to getPTOptions', () => {
@@ -1323,7 +1135,7 @@ describe('Breadcrumb', () => {
 
         it('should apply PT with context for breadcrumb items', () => {
             ptFixture.componentRef.setInput('pt', {
-                item: ({ context }: any) => {
+                item: ({ context }) => {
                     return {
                         class: {
                             HAS_ITEM: !!context?.item,
@@ -1335,10 +1147,202 @@ describe('Breadcrumb', () => {
             ptFixture.detectChanges();
 
             const itemEl = ptFixture.nativeElement.querySelector('[data-pc-section="item"]');
-            if (itemEl) {
-                expect(itemEl.classList.contains('HAS_ITEM')).toBe(true);
-                expect(itemEl.classList.contains('INDEX_ZERO')).toBe(true);
-            }
+            expect(itemEl.classList.contains('HAS_ITEM')).toBe(true);
+            expect(itemEl.classList.contains('INDEX_ZERO')).toBe(true);
         });
+    });
+});
+
+/** What a person does with it. Each of these fails on the component as it came from upstream, but for the ones marked (control). */
+describe('Breadcrumb in the hands of a user', () => {
+    @Component({
+        changeDetection: ChangeDetectionStrategy.Eager,
+        imports: [BreadcrumbModule],
+        template: `
+            <agl-breadcrumb [home]="home()" [model]="model()" [homeAriaLabel]="homeName()" [ariaLabel]="name()" />
+            <agl-breadcrumb id="picked" [model]="model()" (onItemClick)="picked.push($event.item.label!)" />
+        `
+    })
+    class Host {
+        home = signal<MenuItem | undefined>(undefined);
+        model = signal<MenuItem[] | undefined>(undefined);
+        homeName = signal<string | undefined>(undefined);
+        name = signal<string | undefined>(undefined);
+        picked: string[] = [];
+    }
+
+    @Component({
+    changeDetection: ChangeDetectionStrategy.Eager, template: '' })
+    class Page {}
+
+    let fixture: ComponentFixture<Host>;
+    let host: Host;
+    let router: Router;
+    let done: string[];
+
+    const command = (event: { item?: { label?: string } }) => done.push(event.item!.label ?? 'home');
+    const first = () => fixture.nativeElement.querySelector('agl-breadcrumb') as HTMLElement;
+    const link = (words: string, within = first()) => Array.from(within.querySelectorAll('a')).find((a) => a.textContent!.trim() === words)!;
+    const drawn = () => Array.from(first().querySelectorAll('li')).map((li) => (li.classList.contains('p-breadcrumb-separator') ? '>' : li.textContent!.trim() || 'home'));
+
+    async function show(model: MenuItem[] | undefined, home?: MenuItem) {
+        host.model.set(model);
+        host.home.set(home);
+        await fixture.whenStable();
+    }
+
+    async function press(target: HTMLElement, key: string, init: KeyboardEventInit = {}) {
+        const event = new KeyboardEvent('keydown', { key, code: key === ' ' ? 'Space' : key, bubbles: true, cancelable: true, ...init });
+        target.dispatchEvent(event);
+        await fixture.whenStable();
+        return event;
+    }
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({ imports: [Host], providers: [provideZonelessChangeDetection(), provideRouter([{ path: '**', component: Page }])] });
+        fixture = TestBed.createComponent(Host);
+        host = fixture.componentInstance;
+        router = TestBed.inject(Router);
+        done = [];
+        await router.navigateByUrl('/orders/july?page=2#top');
+        await fixture.whenStable();
+    });
+
+    it('has a name, of its own or of the translation', async () => {
+        const name = () => first().querySelector('nav')!.getAttribute('aria-label');
+
+        expect(name()).toBe('Breadcrumb');
+        TestBed.inject(AnguluxConfig).setTranslation({ aria: { breadcrumb: 'Fil d’Ariane', home: 'Accueil' } });
+        await show([{ label: 'Orders' }], { url: '/' });
+        host.name.set('Where the order is');
+        await fixture.whenStable();
+        expect(name()).toBe('Where the order is');
+        expect(first().querySelector('a')!.getAttribute('aria-label')).toBe('Accueil');
+    });
+
+    it('says which item is the page: words at the end, or a link whose address it is', async () => {
+        const current = () => Array.from(first().querySelectorAll('[aria-current="page"]')).map((a) => a.textContent!.trim());
+
+        await show([{ label: 'Orders', routerLink: '/orders' }, { label: 'July' }], { routerLink: '/' });
+        expect(current()).toEqual(['July']);
+        await show([
+            { label: 'Orders', routerLink: '/orders' },
+            { label: 'July', routerLink: '/orders/july' }
+        ]);
+        await fixture.whenStable();
+        expect(current()).withContext('whatever follows the ? and the #').toEqual(['July']);
+        await show([{ label: 'All', routerLink: '/' }, { label: 'Orders', routerLink: '/orders' }]);
+        expect(current()).withContext('a trail that ends at the page above').toEqual([]);
+        await show([{ label: 'July' }, { label: 'Orders', url: '/orders' }]);
+        expect(current()).withContext('words that are not at the end').toEqual([]);
+    });
+
+    it('draws a separator between two items that show, for the eye only', async () => {
+        const hidden = { label: 'Hidden', visible: false };
+
+        await show([hidden, { label: 'Orders' }, hidden, { label: 'July' }, hidden], { label: 'Start' });
+        expect(drawn()).toEqual(['Start', '>', 'Orders', '>', 'July']);
+        await show([{ label: 'Orders' }], { label: 'Start', visible: false });
+        expect(drawn()).withContext('the first one hidden').toEqual(['Orders']);
+        await show([], {});
+        expect(drawn()).withContext('nothing after the first one').toEqual(['home']);
+        await show(undefined, { label: 'Start' });
+        expect(drawn()).withContext('no model').toEqual(['Start']);
+        await show([{ label: 'Orders' }, { label: 'July' }]);
+        const separator = first().querySelector('li.p-breadcrumb-separator')!;
+        expect(separator.getAttribute('aria-hidden')).toBe('true');
+        expect(separator.querySelector('svg')!.classList).toContain('p-breadcrumb-separator-icon');
+    });
+
+    it('presses an item that has a command and no address, once for a key held down', async () => {
+        await show([{ label: 'Files', command }, { label: 'Photos' }]);
+        const files = link('Files');
+
+        expect(files.getAttribute('role')).toBe('button');
+        expect(files.tabIndex).toBe(0);
+        expect((await press(files, 'Enter')).defaultPrevented).toBeTrue();
+        expect((await press(files, ' ')).defaultPrevented)
+            .withContext('Space would scroll the page')
+            .toBeTrue();
+        await press(files, 'Enter', { repeat: true });
+        await press(files, 'ArrowRight');
+        expect(done).toEqual(['Files', 'Files']);
+    });
+
+    it('presses an item where only the trail listens, and leaves the last one words', async () => {
+        await show([{ label: 'Orders' }, { label: 'July' }]);
+        const picked = fixture.nativeElement.querySelector('#picked') as HTMLElement;
+
+        await press(link('Orders', picked), 'Enter');
+        expect(host.picked).toEqual(['Orders']);
+        expect(link('July', picked).getAttribute('role')).toBeNull();
+        expect(link('July', picked).tabIndex).toBe(-1);
+        expect(link('Orders').tabIndex).withContext('nobody listens to this one').toBe(-1);
+    });
+
+    it('keeps the focus on an item that its own command makes the last', async () => {
+        await show([{ label: 'Files', command: () => host.model.set([{ label: 'Files' }]) }, { label: 'Photos' }]);
+        link('Files').focus();
+        await press(link('Files'), 'Enter');
+        expect(drawn()).toEqual(['Files']);
+        expect(document.activeElement).toBe(link('Files'));
+    });
+
+    it('goes nowhere from a disabled item, and says that it is disabled', async () => {
+        const disabled = true;
+
+        await show([{ label: 'Orders', routerLink: '/orders', disabled, command }, { label: 'July', url: '#july', disabled, command }, { label: 'Files', disabled, command }, { label: 'Here' }], { routerLink: '/home', disabled, command });
+        const links = Array.from(first().querySelectorAll('a')).slice(0, 4);
+
+        for (const a of links) {
+            a.click();
+            await press(a, 'Enter');
+            expect(a.getAttribute('aria-disabled')).toBe('true');
+            expect(a.hasAttribute('href')).toBeFalse();
+            expect(a.tabIndex).toBe(-1);
+            expect(a.closest('li')!.classList).toContain('p-disabled');
+        }
+        expect(links.map((a) => a.getAttribute('role'))).toEqual(['link', 'link', 'link', 'button']);
+        expect(router.url).toBe('/orders/july?page=2#top');
+        expect(done).toEqual([]);
+    });
+
+    it('gives a link no address and no window that the item does not name', async () => {
+        await show([{ label: 'Orders', url: '/orders' }, { label: 'July' }], {});
+        const [home, orders] = Array.from(first().querySelectorAll('a'));
+
+        expect(home.getAttribute('href')).toBeNull();
+        expect(orders.getAttribute('target')).toBeNull();
+        expect(home.getAttribute('target')).toBeNull();
+    });
+
+    it('names a first item that has only an icon, and leaves one with words or a title to them', async () => {
+        const name = () => first().querySelector('a')!.getAttribute('aria-label');
+
+        await show([], { url: '/' });
+        expect(name()).toBe('Home');
+        expect(first().querySelector('a')!.getAttribute('role')).withContext('it is a link').toBeNull();
+        await show([], { url: '/', label: 'Start' });
+        expect(name()).toBeNull();
+        await show([], { url: '/', title: 'To the start' });
+        expect(name()).toBeNull();
+        host.homeName.set('Dashboard');
+        await fixture.whenStable();
+        expect(name()).toBe('Dashboard');
+
+        host.homeName.set(undefined);
+        await show([], {});
+        const home = first().querySelector('a')!;
+        expect([home.getAttribute('role'), name(), home.getAttribute('aria-current')])
+            .withContext('a name needs a role, where the first item is the page and only an icon')
+            .toEqual(['img', 'Home', 'page']);
+    });
+
+    it('follows its links, and tells the application (control)', async () => {
+        await show([{ label: 'Orders', routerLink: '/orders', queryParams: { page: 1 }, command }, { label: 'July' }]);
+        link('Orders').click();
+        await fixture.whenStable();
+        expect(router.url).toBe('/orders?page=1');
+        expect(done).toEqual(['Orders']);
     });
 });

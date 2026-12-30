@@ -172,7 +172,7 @@ test('the index states the one way a slot is filled, since the retired ways fail
     // warning, an empty slot. A reader who never learns that spends the debugging session
     // looking at the component instead of at their own markup.
     assert.match(site.get('llms.txt'), /<ng-template #name>/);
-    assert.match(site.get('llms.txt'), /192 template slots/);
+    assert.match(site.get('llms.txt'), /194 template slots/);
 });
 
 test('a type containing a pipe cannot break the table it sits in', () => {

@@ -1,8 +1,8 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "9a9266cebe455b72378df54f46496989bb77783a680fa77e521fc980bd44e389",
-        "closureCount": 67
+        "sourceHash": "ae607ed0e6011eda3b824dc12d318bf5afb073ffaf10463748c2105975f66125",
+        "closureCount": 68
     },
     "modules": [
         {
@@ -954,6 +954,116 @@
                     ],
                     "outputs": [],
                     "slots": []
+                }
+            ]
+        },
+        {
+            "name": "breadcrumb",
+            "entrypoint": "@anguless/angulux/breadcrumb",
+            "description": "",
+            "ngModules": [
+                "BreadcrumbModule"
+            ],
+            "declarations": [
+                {
+                    "name": "Breadcrumb",
+                    "kind": "component",
+                    "selector": "agl-breadcrumb",
+                    "extends": "BaseComponent",
+                    "description": "Breadcrumb says where a page stands: the pages above it, each a link, and the page itself.\n\nAn item with a `routerLink` or a `url` is a link. One with a `command` only is a button, for the\nkeyboard too. One with neither is words, and when it is the last it is the page the reader is on,\nas is a last item whose `routerLink` is the address of the page: a screen reader says so.",
+                    "inputs": [
+                        {
+                            "name": "model",
+                            "field": "model",
+                            "type": "MenuItem[] | undefined",
+                            "description": "The pages above this one, from the top, and this one last.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "style",
+                            "field": "style",
+                            "type": "{ [klass: string]: unknown } | null | undefined",
+                            "description": "Inline style of the element that holds the trail.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the element that holds the trail.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "home",
+                            "field": "home",
+                            "type": "MenuItem | undefined",
+                            "description": "The first item, drawn with a house unless it has an `icon`.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "homeAriaLabel",
+                            "field": "homeAriaLabel",
+                            "type": "string | undefined",
+                            "description": "What a screen reader calls the first item. Without it, its `label` or its `title`, or else `aria.home` of the translation, `Home`.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabel",
+                            "field": "ariaLabel",
+                            "type": "string | undefined",
+                            "description": "What a screen reader calls the trail. Without it, `aria.breadcrumb` of the translation, `Breadcrumb`.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "onItemClick",
+                            "field": "onItemClick",
+                            "type": "EventEmitter<BreadcrumbItemClickEvent>",
+                            "description": "Fired when an item that is not disabled is clicked, or pressed with a key.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "item",
+                            "field": "itemTemplate",
+                            "description": "Custom item template.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "separator",
+                            "field": "separatorTemplate",
+                            "description": "Custom separator template.",
+                            "deprecated": null
+                        }
+                    ]
                 }
             ]
         },

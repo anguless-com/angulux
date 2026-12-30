@@ -114,7 +114,7 @@ test('every named slot the text contains, the AST also found', () => {
 
     // Same two-measurement rule as the decorators above. The regex is the one
     // `check-facet-single-route.mjs` has been running against the whole library since BL-35,
-    // so agreement here is agreement with the gate that counts 192 of these.
+    // so agreement here is agreement with the gate that counts 194 of these.
     const byRegex = (text.match(/\w+\s*=\s*contentChild(?:\.required)?[^(\n]*\(\s*'[a-zA-Z]+'/g) || []).length;
     assert.equal(all.flatMap((d) => d.slots).length, byRegex, 'contentChild slot count disagrees with the AST');
 });
