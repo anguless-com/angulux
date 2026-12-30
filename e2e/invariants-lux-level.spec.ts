@@ -6,7 +6,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
  * What a sweep of the showcase measured, in 14px type on lines of 21px:
  *
  * - A message with a close button was 44px tall beside messages of 37: the button, 28px, was taller than the
- *   line and added to it.
+ *   line and added to it. A simple one, which has no padding, was 28px beside 21.
  * - The marker of a timeline stood 1.5px above the middle of the words. In a horizontal one it was 16.7px
  *   wide and 18px tall: it gave way to the line beside it.
  * - The icon of a toast stood 1.5px above the middle of its first line.
@@ -82,13 +82,20 @@ test('the cross of a message ends as far from the edge as its words start', asyn
     expect(Math.abs(message.right - (await box(closable.locator('button svg'))).right - ((await words(closable)).left - message.left))).toBeLessThanOrEqual(1);
 });
 
-test('the close button of a simple message stays inside it', async ({ page }) => {
+test('a simple message with a close button is as tall as one without, in every size', async ({ page }) => {
     await open(page);
-    const message = await box(page.locator('.simple'));
-    const button = await box(page.locator('.simple').getByRole('button'));
 
-    expect(button.top).toBeGreaterThanOrEqual(message.top);
-    expect(button.right).toBeLessThanOrEqual(message.right);
+    for (const size of ['default', 'small', 'large']) {
+        const message = await box(page.locator(`.simple-closable.${size}`));
+        const button = await box(page.locator(`.simple-closable.${size}`).getByRole('button'));
+
+        expect(Math.abs(height(message) - height(await box(page.locator(`.words-only.${size}`)))), size).toBeLessThanOrEqual(0.5);
+        // It has no padding for the button to stand in: a target of 24px reaches over and under it alike, by less than the space between two fields.
+        expect(height(button), size).toBeGreaterThanOrEqual(24);
+        expect(Math.abs(middle(button) - middle(message)), size).toBeLessThanOrEqual(0.5);
+        expect(message.top - button.top, size).toBeLessThanOrEqual(3);
+        expect(button.right, size).toBeLessThanOrEqual(message.right);
+    }
 });
 
 test('the marker of a timeline is level with the words of its event, and the line reaches the next marker', async ({ page }) => {

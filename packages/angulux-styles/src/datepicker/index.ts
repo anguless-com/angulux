@@ -1,3 +1,44 @@
+/**
+ * The months of a calendar two on a line, both arrows on the first one, where `which` matches the element
+ * around them: three on a tablet held upright, and four on a small desktop too, where an application does
+ * not say itself how many it wants there.
+ */
+const twoALine = (which: string) => /*css*/ `
+        .p-datepicker-calendar-container:where(${which}) {
+            display: grid;
+        }
+
+        .p-datepicker-calendar-container:where(${which}) > .p-datepicker-calendar:nth-child(odd) {
+            grid-column: 1;
+            border-inline-start: 0 none;
+            padding-inline: 0 dt('datepicker.group.gap');
+        }
+
+        .p-datepicker-calendar-container:where(${which}) > .p-datepicker-calendar:nth-child(even) {
+            grid-column: 2;
+            padding-inline-end: 0;
+        }
+
+        .p-datepicker-calendar-container:where(${which}) > .p-datepicker-calendar:nth-child(n + 3) {
+            border-block-start: 1px solid dt('datepicker.group.border.color');
+            margin-block-start: dt('datepicker.group.gap');
+            padding-block-start: dt('datepicker.group.gap');
+        }
+
+        .p-datepicker-calendar-container:where(${which}) > .p-datepicker-calendar:nth-child(2n + 3):last-child {
+            grid-column: 1 / 3;
+            padding-inline-end: calc(50% + dt('datepicker.group.gap'));
+        }
+
+        .p-datepicker-calendar-container:where(${which}) > .p-datepicker-calendar:nth-child(2) .p-datepicker-next-button {
+            visibility: visible !important;
+        }
+
+        .p-datepicker-calendar-container:where(${which}) > .p-datepicker-calendar:nth-child(n + 3) .p-datepicker-next-button {
+            visibility: hidden !important;
+        }
+`;
+
 // Two months side by side are wider than a phone, so there they stand one under the other, with both arrows in the head
 // of the first: Next would be in the head of the last, which can be under the end of the screen. (`!important`: which
 // arrow shows is in the style attribute of its button.) An application that wants fewer months on a narrow screen says
@@ -229,39 +270,11 @@ export const style = /*css*/ `
     }
 
     @media (min-width: 40.01rem) and (max-width: 58rem) {
-        .p-datepicker-calendar-container:has(> :nth-child(3)) {
-            display: grid;
-        }
+        ${twoALine(':has(> :nth-child(3))')}
+    }
 
-        .p-datepicker-calendar:nth-child(odd) {
-            grid-column: 1;
-            border-inline-start: 0 none;
-            padding-inline-start: 0;
-        }
-
-        .p-datepicker-calendar:nth-child(even) {
-            grid-column: 2;
-            padding-inline-end: 0;
-        }
-
-        .p-datepicker-calendar:nth-child(n + 3) {
-            border-block-start: 1px solid dt('datepicker.group.border.color');
-            margin-block-start: dt('datepicker.group.gap');
-            padding-block-start: dt('datepicker.group.gap');
-        }
-
-        .p-datepicker-calendar-container .p-datepicker-calendar:nth-child(2n + 3):last-child {
-            grid-column: 1 / 3;
-            padding-inline-end: calc(50% + dt('datepicker.group.gap'));
-        }
-
-        .p-datepicker-calendar:nth-child(2) .p-datepicker-next-button {
-            visibility: visible !important;
-        }
-
-        .p-datepicker-calendar:nth-child(n + 3) .p-datepicker-next-button {
-            visibility: hidden !important;
-        }
+    @media (min-width: 58.01rem) and (max-width: 78rem) {
+        ${twoALine("[data-p~='lines']:has(> :nth-child(4))")}
     }
 
     .p-datepicker-day-view {

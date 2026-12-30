@@ -177,7 +177,9 @@ const DATEPICKER_INSTANCE = new InjectionToken<DatePicker>('DATEPICKER_INSTANCE'
                     @if (currentView === 'date' && months?.length) {
                         <span class="p-hidden-accessible" aria-live="polite">{{ getMonthName(months[0].month) }} {{ getYear(months[0]) }}</span>
                     }
-                    <div [class]="cx('calendarContainer')" [aglBind]="ptm('calendarContainer')">
+                    <!-- "lines": four months may take two of them on a small desktop, unless responsiveOptions
+                         says how many months such a screen gets. -->
+                    <div [class]="cx('calendarContainer')" [aglBind]="ptm('calendarContainer')" [attr.data-p]="responsiveOptions ? null : 'lines'">
                         <div [class]="cx('calendar')" *ngFor="let month of months; let i = index" [aglBind]="ptm('calendar')">
                             <div [class]="cx('header')" [aglBind]="ptm('header')">
                                 <agl-button
@@ -3572,12 +3574,18 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
                 // These rules named classes of an older theme, and an attribute only an inline panel
                 // carries, so they matched nothing: every month stayed shown on a narrow screen
                 // (upstream). The panel's id is there in both modes. The Next Month button of a month
-                // that is not the last is hidden with visibility, which the last shown month undoes.
+                // that is not the last is hidden with visibility, which the last shown month undoes. Where
+                // the months shown take more than one line the stylesheet has the button on the first one:
+                // the id counts for nothing there (:where), or both would show. The last month shown ends
+                // where the panel does: the space on its end is the one between two months.
                 for (let i = 0; i < responsiveOptions.length; i++) {
                     let { breakpoint, numMonths } = responsiveOptions[i];
                     let styles = `
-                        #${this.panelId} .p-datepicker-calendar:nth-child(${numMonths}) .p-datepicker-next-button {
+                        :where(#${this.panelId}) .p-datepicker-calendar:nth-child(${numMonths}) .p-datepicker-next-button {
                             visibility: visible !important;
+                        }
+                        :where(#${this.panelId}) .p-datepicker-calendar:nth-child(${numMonths}) {
+                            padding-inline-end: 0;
                         }
                     `;
 
