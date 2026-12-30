@@ -437,7 +437,13 @@ test('22.1.5 · select · optionLabel — the label, the filter, type-ahead and 
 test('22.1.3 · select · templates — every declared template renders in its state', async ({ page }) => {
     await open(page, 'templates');
     const missing: string[] = [];
-    const check = async (cls: string) => ((await page.locator(`.${cls}`).count()) ? null : missing.push(cls));
+    // Each is drawn a frame or more after what brings it on: counted at once, `tpl-emptyfilter` was missing on a slow runner.
+    const check = async (cls: string) =>
+        page
+            .locator(`.${cls}`)
+            .first()
+            .waitFor({ state: 'attached', timeout: 5000 })
+            .catch(() => missing.push(cls));
     await check('tpl-selected');
     await check('tpl-dropdownicon');
     await check('tpl-clearicon');
@@ -453,7 +459,6 @@ test('22.1.3 · select · templates — every declared template renders in its s
     await page.keyboard.press('Escape');
     await expect(overlay(page)).toHaveCount(0);
     await openPanel(page, 'tt-loader');
-    await page.waitForTimeout(300);
     await check('tpl-loader');
     note('templates that did not render', JSON.stringify(missing));
     expect(missing).toEqual([]);
