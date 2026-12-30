@@ -112,14 +112,13 @@ export class FocusTrap extends BaseComponent {
     private passOn({ currentTarget, relatedTarget }: FocusEvent, otherEdge: HTMLElement, index: number): void {
         const controls = this.controls((currentTarget as HTMLElement).parentElement as HTMLElement);
         const trap: HTMLElement | undefined = this.el.nativeElement;
-        const entered = relatedTarget === otherEdge || !trap?.contains(relatedTarget as Node | null);
+        const from = relatedTarget as HTMLElement | null;
+        const inside = from !== otherEdge && trap?.contains(from);
 
-        if (entered && !controls.length && trap?.matches('[data-p~=modal]')) {
-            ɵfocusText(trap);
-            return;
-        }
-
-        focus((entered ? controls.at(index) : controls.length ? otherEdge : relatedTarget) as HTMLElement);
+        if (controls.length) focus(inside ? otherEdge : controls.at(index)!);
+        // Safari still says that focus comes from the button that has just been disabled.
+        else if (inside && !from!.matches(':disabled')) focus(from!);
+        else if (trap?.matches('[data-p~=modal]')) ɵfocusText(trap);
     }
 }
 

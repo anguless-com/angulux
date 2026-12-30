@@ -254,11 +254,11 @@ test('drawer (#257, 3) — focus moves into a modal drawer when it opens', async
     await page.keyboard.press('Escape');
     await expect(drawerIn(page, 'ds-bare')).toBeHidden();
 
-    // With no control at all, the drawer itself takes it.
+    // With no control at all, its content takes it. On the drawer itself, as it was, Shift+Tab went to the page behind.
     await page.locator('#ds-open-empty').focus();
     await page.keyboard.press('Enter');
     await expect(drawerIn(page, 'ds-empty')).toBeVisible();
-    await expect(drawerIn(page, 'ds-empty')).toBeFocused();
+    await expect(drawerIn(page, 'ds-empty').locator('.p-drawer-content')).toBeFocused();
 });
 
 test('drawer (#257, 4) — a modal drawer is a dialog named by its header, and its close button has a name', async ({ page }) => {

@@ -920,7 +920,10 @@ describe('FocusTrap: controls inside a hidden wrapper', () => {
     imports: [FocusTrapModule],
     template: `
         <button type="button" id="nc-before">Before</button>
-        <div aglFocusTrap [attr.data-p]="modal() ? 'modal' : null"><p id="nc-text" tabindex="-1">Saving, please wait.</p></div>
+        <div aglFocusTrap [attr.data-p]="modal() ? 'modal' : null">
+            <p id="nc-text" tabindex="-1">Saving, please wait.</p>
+            <button type="button" id="nc-save" disabled>Save</button>
+        </div>
     `
 })
 class NoControlTrapHost {
@@ -962,6 +965,11 @@ describe('FocusTrap: without a control', () => {
         for (const edge of [trap.lastHiddenFocusableElement, trap.firstHiddenFocusableElement]) {
             (document.activeElement as HTMLElement).blur();
             edge.focus();
+            expect(document.activeElement).toBe(byId('nc-text'));
+
+            // Safari names the disabled button as the place focus comes from.
+            byId('nc-before').focus();
+            edge.dispatchEvent(new FocusEvent('focus', { relatedTarget: byId('nc-save') }));
             expect(document.activeElement).toBe(byId('nc-text'));
         }
     });

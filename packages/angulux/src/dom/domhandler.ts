@@ -229,15 +229,7 @@ export function ɵfocusedOrPressed(doc: Document): HTMLElement | null {
 }
 
 export function ɵgetFocusableSelectorString(selector = ''): string {
-    return `button:not([tabindex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector},
-    :is(a, area)[href]:not([tabindex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector},
-    input:not([tabindex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector},
-    select:not([tabindex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector},
-    textarea:not([tabindex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector},
-    [tabIndex]:not([tabIndex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector},
-    [contenteditable]:not([tabIndex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector},
-    .p-inputtext:not([tabindex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector},
-    .p-button:not([tabindex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector}`;
+    return `:is(button, a[href], area[href], input, select, textarea, [tabindex], [contenteditable], .p-inputtext, .p-button):not([tabindex = "-1"]):not([disabled]):not([style*="display:none"]):not([hidden])${selector}`;
 }
 
 export function ɵgetFocusableElements(element: ParentNode | null, selector = ''): HTMLElement[] {

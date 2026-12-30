@@ -34,6 +34,12 @@ for (const { name, layer } of LAYERS) {
             await page.locator('#named').fill(`#${id}`);
             await openWithKey(page, `#${name}`);
             await holdsFocus(page, `${layer} #${id}`);
+            if (id === 'datepicker') {
+                // It opens its calendar on focus, and the first Escape is for the calendar.
+                await expect(page.locator('.p-datepicker-panel')).toBeVisible();
+                await page.keyboard.press('Escape');
+                await expect(page.locator('.p-datepicker-panel')).toHaveCount(0);
+            }
             await page.keyboard.press('Escape');
             await expect(page.locator(layer), id).toHaveCount(0);
             await expect(page.locator(`#${name}`), id).toBeFocused();
