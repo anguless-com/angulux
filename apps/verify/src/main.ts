@@ -138,6 +138,15 @@ if (path.startsWith('/upstream-zone')) {
             })
         )
         .catch((err) => console.error(err));
+} else if (path.startsWith('/layer-focus')) {
+    /* Where focus goes in a dialog, a drawer and a popover (layer-focus.ts, e2e/probe-layer-focus.spec.ts). */
+    import('./layer-focus')
+        .then(({ LayerFocus }) =>
+            bootstrapApplication(LayerFocus, {
+                providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideAngulux({ theme: { preset: Aura } })]
+            })
+        )
+        .catch((err) => console.error(err));
 } else if (path.startsWith('/cell-edit')) {
     /* Cell editing in Table and TreeTable (cell-edit.ts, e2e/probe-cell-edit-escape.spec.ts). */
     import('./cell-edit')
