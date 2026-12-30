@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { style } from '@primeuix/styles/breadcrumb';
-import { BaseStyle } from 'primeng/base';
+import { BaseStyle } from '@anguless/angulux/base';
 
 const classes = {
     root: () => ['p-breadcrumb p-component'],

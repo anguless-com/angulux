@@ -1,8 +1,8 @@
 {
     "_comment": "GENERATED — do not edit by hand. Source: tools/scope/gen-closure.mjs",
     "generatedFrom": "packages/angulux/src",
-    "seedCount": 46,
-    "closureCount": 67,
+    "seedCount": 47,
+    "closureCount": 68,
     "outOfScopeCount": 0,
     "seeds": [
         "api",
@@ -49,6 +49,7 @@
         "tooltip",
         "treetable",
         "accordion",
+        "breadcrumb",
         "iftalabel",
         "slider"
     ],
@@ -88,6 +89,7 @@
         "baseinput",
         "basemodelholder",
         "bind",
+        "breadcrumb",
         "button",
         "card",
         "chart",

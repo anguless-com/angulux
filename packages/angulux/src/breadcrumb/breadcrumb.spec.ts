@@ -4,13 +4,13 @@ import { By } from '@angular/platform-browser';
 
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MenuItem } from 'primeng/api';
-import { BreadcrumbItemClickEvent } from 'primeng/types/breadcrumb';
+import { MenuItem } from '@anguless/angulux/api';
+import { BreadcrumbItemClickEvent } from '@anguless/angulux/types/breadcrumb';
 import { Breadcrumb } from './breadcrumb';
 
 @Component({
     standalone: false,
-    template: ` <p-breadcrumb [model]="model" [home]="home" [style]="style" [styleClass]="styleClass" [homeAriaLabel]="homeAriaLabel" (onItemClick)="onItemClick($event)"> </p-breadcrumb> `
+    template: ` <agl-breadcrumb [model]="model" [home]="home" [style]="style" [styleClass]="styleClass" [homeAriaLabel]="homeAriaLabel" (onItemClick)="onItemClick($event)"> </agl-breadcrumb> `
 })
 class TestBasicBreadcrumbComponent {
     model: MenuItem[] | undefined = [
@@ -32,7 +32,7 @@ class TestBasicBreadcrumbComponent {
 @Component({
     standalone: false,
     selector: 'test-static-breadcrumb',
-    template: ` <p-breadcrumb [model]="model" [home]="home"> </p-breadcrumb> `
+    template: ` <agl-breadcrumb [model]="model" [home]="home"> </agl-breadcrumb> `
 })
 class TestStaticBreadcrumbComponent {
     model: MenuItem[] = [
@@ -45,14 +45,14 @@ class TestStaticBreadcrumbComponent {
 @Component({
     standalone: false,
     template: `
-        <p-breadcrumb [model]="model" [home]="home">
+        <agl-breadcrumb [model]="model" [home]="home">
             <ng-template #item let-item>
                 <div class="custom-item">
                     <i [class]="item.icon" *ngIf="item.icon"></i>
                     <span class="custom-label">{{ item.label }}</span>
                 </div>
             </ng-template>
-        </p-breadcrumb>
+        </agl-breadcrumb>
     `
 })
 class TestItemTemplateBreadcrumbComponent {
@@ -66,11 +66,11 @@ class TestItemTemplateBreadcrumbComponent {
 @Component({
     standalone: false,
     template: `
-        <p-breadcrumb [model]="model" [home]="home">
-            <ng-template pTemplate="item" let-item>
+        <agl-breadcrumb [model]="model" [home]="home">
+            <ng-template aglTemplate="item" let-item>
                 <span class="p-template-item">{{ item.label }}</span>
             </ng-template>
-        </p-breadcrumb>
+        </agl-breadcrumb>
     `
 })
 class TestPTemplateItemBreadcrumbComponent {
@@ -81,11 +81,11 @@ class TestPTemplateItemBreadcrumbComponent {
 @Component({
     standalone: false,
     template: `
-        <p-breadcrumb [model]="model" [home]="home">
+        <agl-breadcrumb [model]="model" [home]="home">
             <ng-template #separator>
                 <span class="custom-separator"> > </span>
             </ng-template>
-        </p-breadcrumb>
+        </agl-breadcrumb>
     `
 })
 class TestSeparatorTemplateBreadcrumbComponent {
@@ -96,11 +96,11 @@ class TestSeparatorTemplateBreadcrumbComponent {
 @Component({
     standalone: false,
     template: `
-        <p-breadcrumb [model]="model" [home]="home">
-            <ng-template pTemplate="separator">
+        <agl-breadcrumb [model]="model" [home]="home">
+            <ng-template aglTemplate="separator">
                 <i class="p-template-separator pi pi-angle-right"></i>
             </ng-template>
-        </p-breadcrumb>
+        </agl-breadcrumb>
     `
 })
 class TestPTemplateSeparatorBreadcrumbComponent {
@@ -111,7 +111,7 @@ class TestPTemplateSeparatorBreadcrumbComponent {
 @Component({
     standalone: false,
     selector: 'test-router-breadcrumb',
-    template: ` <p-breadcrumb [model]="routerModel" [home]="routerHome"> </p-breadcrumb> `
+    template: ` <agl-breadcrumb [model]="routerModel" [home]="routerHome"> </agl-breadcrumb> `
 })
 class TestRouterBreadcrumbComponent {
     routerModel: MenuItem[] = [
@@ -124,7 +124,7 @@ class TestRouterBreadcrumbComponent {
 @Component({
     standalone: false,
     selector: 'test-styled-breadcrumb',
-    template: ` <p-breadcrumb [style]="customStyle" styleClass="custom-breadcrumb"> </p-breadcrumb> `
+    template: ` <agl-breadcrumb [style]="customStyle" styleClass="custom-breadcrumb"> </agl-breadcrumb> `
 })
 class TestStyledBreadcrumbComponent {
     customStyle = {
@@ -137,14 +137,14 @@ class TestStyledBreadcrumbComponent {
 @Component({
     standalone: false,
     selector: 'test-minimal-breadcrumb',
-    template: ` <p-breadcrumb></p-breadcrumb> `
+    template: ` <agl-breadcrumb></agl-breadcrumb> `
 })
 class TestMinimalBreadcrumbComponent {}
 
 @Component({
     standalone: false,
     selector: 'test-dynamic-breadcrumb',
-    template: ` <p-breadcrumb [model]="dynamicModel" [home]="dynamicHome"> </p-breadcrumb> `
+    template: ` <agl-breadcrumb [model]="dynamicModel" [home]="dynamicHome"> </agl-breadcrumb> `
 })
 class TestDynamicBreadcrumbComponent {
     dynamicModel: MenuItem[] = [];
@@ -635,7 +635,7 @@ describe('Breadcrumb', () => {
             expect(itemTemplateBreadcrumb.itemTemplate).toBeDefined();
         });
 
-        it('should handle pTemplate item processing', async () => {
+        it('should handle aglTemplate item processing', async () => {
             const pTemplateFixture = TestBed.createComponent(TestPTemplateItemBreadcrumbComponent);
             pTemplateFixture.detectChanges();
             await new Promise((resolve) => setTimeout(resolve, 100));
