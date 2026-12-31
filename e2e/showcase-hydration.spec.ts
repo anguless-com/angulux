@@ -97,3 +97,20 @@ test('/accordion: a panel that the server rendered closed opens', async ({ page 
     await demo.getByRole('button', { name: 'How do I send something back?' }).click();
     await expect(words).toBeHidden();
 });
+
+/** The other way in, `[aglMotion]`, did not hide on the server: a closed panel was drawn open until the page was hydrated. */
+test('/panel: a panel that begins closed is closed in the HTML, and opens', async ({ page, request }) => {
+    const html = await (await request.get('/panel')).text();
+    expect(html).toMatch(/<div[^>]*data-p-ssr-hidden[^>]*style="[^"]*display: ?none/);
+
+    await page.goto('/panel');
+    await hydrated(page, PAGE_READY_MS);
+    const demo = page.locator('agl-panel-toggleable-doc');
+    const words = demo.locator('agl-panel').getByText('The same as the shipping address.');
+    await expect(words).toBeHidden();
+
+    await demo.getByRole('button', { name: 'Billing address' }).click();
+    await expect(words).toBeVisible();
+    await demo.getByRole('button', { name: 'Billing address' }).click();
+    await expect(words).toBeHidden();
+});

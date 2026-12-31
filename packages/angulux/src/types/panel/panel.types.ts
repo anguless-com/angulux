@@ -32,7 +32,7 @@ export interface PanelPassThroughOptions<I = unknown> {
      */
     headerActions?: PassThroughOption<HTMLDivElement, I>;
     /**
-     * Used to pass attributes to the toggle button button's DOM element.
+     * Used to pass attributes to the toggle button's DOM element.
      * @see {@link ButtonPassThroughOptions}
      */
     pcToggleButton?: ButtonPassThrough;
@@ -85,10 +85,18 @@ export interface PanelBeforeToggleEvent {
 /**
  * Custom panel toggle event, emits after panel toggle.
  * @see {@link onAfterToggle}
- * @extends {PanelBeforeToggleEvent}
  * @group Interface
  */
-export interface PanelAfterToggleEvent extends PanelBeforeToggleEvent {}
+export interface PanelAfterToggleEvent {
+    /**
+     * Browser event. Undefined when the application moved the panel without one.
+     */
+    originalEvent: Event | undefined;
+    /**
+     * Collapsed state of the panel.
+     */
+    collapsed: boolean | undefined;
+}
 
 /**
  * Toggle icon template context.

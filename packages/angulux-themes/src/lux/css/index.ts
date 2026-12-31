@@ -73,6 +73,12 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
         color: ${dt('text.color')};
     }
 
+    /* The header of a panel is as high with a button in it as without one, for two panels side by side. */
+    .p-panel-header-actions {
+        min-height: calc(1em + 1.5rem);
+        margin-block: -0.75rem;
+    }
+
     /* A tag carries a hairline of its own colour, so a pale tag still has an edge on a pale page.
        An inset ring rather than a border: the tag keeps its size. */
     .p-tag {

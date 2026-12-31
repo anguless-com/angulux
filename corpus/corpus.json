@@ -1,8 +1,8 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "2eb1f9f37e59338d4b5cf8a18721d634416e12091b109a677d3588c987466143",
-        "closureCount": 68
+        "sourceHash": "a365bae96b4f55672a1e6a40d9c53acfc4343a854e02918719a3a6d3e9d1cb29",
+        "closureCount": 69
     },
     "modules": [
         {
@@ -9810,6 +9810,207 @@
                             "name": "nextpagelinkicon",
                             "field": "nextPageLinkIconTemplate",
                             "description": "Template for the next page link icon.",
+                            "deprecated": null
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "panel",
+            "entrypoint": "@anguless/angulux/panel",
+            "description": "",
+            "ngModules": [
+                "PanelModule"
+            ],
+            "declarations": [
+                {
+                    "name": "Panel",
+                    "kind": "component",
+                    "selector": "agl-panel",
+                    "extends": "BaseComponent",
+                    "description": "Panel is a box of content under a header, which a button in it can close and open again.\n\nWhat is written in the header, with `header` or the `#header` template, names the content and the\nbutton for a screen reader.",
+                    "inputs": [
+                        {
+                            "name": "id",
+                            "field": "id",
+                            "type": "string | undefined",
+                            "description": "Id of the element. The ids of the parts of the panel begin with it.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "toggleable",
+                            "field": "toggleable",
+                            "type": "boolean | undefined",
+                            "description": "Whether the header has a button that closes the content and opens it.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "header",
+                            "field": "_header",
+                            "type": "string | undefined",
+                            "description": "Text of the header.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "collapsed",
+                            "field": "collapsed",
+                            "type": "boolean | undefined",
+                            "description": "Whether the content is closed. It has no effect on a panel that is not `toggleable`.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the element.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": "since v20.0.0, use `class` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "iconPos",
+                            "field": "iconPos",
+                            "type": "'start' | 'end' | 'center'",
+                            "description": "Where the button and the `#icons` template stand in the header.",
+                            "group": "Props",
+                            "default": "end",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "showHeader",
+                            "field": "showHeader",
+                            "type": "boolean",
+                            "description": "Whether the panel has a header.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "toggler",
+                            "field": "toggler",
+                            "type": "'icon' | 'header'",
+                            "description": "What closes and opens the content: the button, or the whole header with it. The button, the link or the field that\na template puts in the header keeps its own work.",
+                            "group": "Props",
+                            "default": "icon",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "transitionOptions",
+                            "field": "transitionOptions",
+                            "type": "string",
+                            "description": "Transition options of the animation. They have no effect.",
+                            "group": "Props",
+                            "default": "400ms cubic-bezier(0.86, 0, 0.07, 1)",
+                            "defaultDeclared": true,
+                            "deprecated": "since v21.0.0, use `motionOptions` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "toggleButtonProps",
+                            "field": "toggleButtonProps",
+                            "type": "ButtonProps | undefined",
+                            "description": "Properties of the button that closes and opens the content. Its `ariaLabel` names a button whose header says nothing.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "motionOptions",
+                            "field": "motionOptions",
+                            "type": "MotionOptions | undefined",
+                            "description": "The motion options.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "collapsedChange",
+                            "field": "collapsedChange",
+                            "type": "EventEmitter<boolean | undefined>",
+                            "description": "Emitted when the content is closed or opened from the panel.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onBeforeToggle",
+                            "field": "onBeforeToggle",
+                            "type": "EventEmitter<PanelBeforeToggleEvent>",
+                            "description": "Callback to invoke before the content closes or opens, with the state it still has.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onAfterToggle",
+                            "field": "onAfterToggle",
+                            "type": "EventEmitter<PanelAfterToggleEvent>",
+                            "description": "Callback to invoke when the content has closed or opened, after its motion.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "header",
+                            "field": "headerTemplate",
+                            "description": "Content of the header, beside its text or in place of it.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "icons",
+                            "field": "iconsTemplate",
+                            "description": "What stands in the header before the button.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "content",
+                            "field": "contentTemplate",
+                            "description": "Content of the panel.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "footer",
+                            "field": "footerTemplate",
+                            "description": "What stands under the content, and is closed with it.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "headericons",
+                            "field": "headerIconsTemplate",
+                            "description": "Icon of the button that closes and opens the content.",
                             "deprecated": null
                         }
                     ]
