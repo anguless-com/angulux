@@ -268,12 +268,12 @@ export class Motion extends BaseComponent<MotionPassThrough> {
             const hideStrategy = this.hideStrategy();
 
             if (this.isInitialMount) {
-                // The server hides only content it renders while hidden (`mountOnEnter` off). It has no
-                // frame to enter in, and a `display: none` written there reaches the browser with the
-                // HTML. Hydration keeps the element, the hide then records `none` as the element's own
-                // display, and every enter restores it: a hydrated inline DatePicker stayed hidden and
-                // a popup one never opened.
-                if (!isPlatformServer(this.platformId) || (!this.visible() && !this.mountOnEnter())) applyHiddenStyles(this.$el, hideStrategy);
+                const onServer = isPlatformServer(this.platformId);
+
+                // The server hides only content it renders while hidden (`mountOnEnter` off): it has no
+                // frame to enter in. It says so on the element, or the browser would take the style in
+                // the HTML for the element's own and put it back on every enter.
+                if (!onServer || (!this.visible() && !this.mountOnEnter())) applyHiddenStyles(this.$el, hideStrategy, onServer);
                 this.rendered.set((this.visible() && this.mountOnEnter()) || !this.mountOnEnter());
             } else if (this.visible() && !this.rendered()) {
                 applyHiddenStyles(this.$el, hideStrategy);

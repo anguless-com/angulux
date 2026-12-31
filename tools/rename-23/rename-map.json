@@ -1261,6 +1261,7 @@
         "data-p-selected": "data-agl-selected",
         "data-p-severity": "data-agl-severity",
         "data-p-sliding": "data-agl-sliding",
+        "data-p-ssr-hidden": "data-agl-ssr-hidden",
         "data-p-unselectable-text": "data-agl-unselectable-text",
         "data-p-virtualscroll": "data-agl-virtualscroll",
         "data-pc-column-resizer": "data-agl-column-resizer",
