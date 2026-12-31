@@ -10,7 +10,7 @@ import { InputTextModule } from '@anguless/angulux/inputtext';
     selector: 'agl-inputgroupaddon-control-doc',
     imports: [ButtonModule, CheckboxModule, FormsModule, InputGroupModule, InputGroupAddonModule, InputTextModule],
     template: `
-        <div class="card card-block">
+        <div class="card">
             <agl-inputgroup>
                 <agl-inputgroup-addon><agl-checkbox [(ngModel)]="limited" [binary]="true" ariaLabel="Use a limit" /></agl-inputgroup-addon>
                 <input type="text" inputmode="numeric" aglInputText aria-label="Limit" value="500" [disabled]="!limited()" />

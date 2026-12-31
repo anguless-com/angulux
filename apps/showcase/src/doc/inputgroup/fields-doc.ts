@@ -10,7 +10,7 @@ import { SelectModule } from '@anguless/angulux/select';
     selector: 'agl-inputgroup-fields-doc',
     imports: [DatePickerModule, FormsModule, InputGroupModule, InputGroupAddonModule, InputNumberModule, SelectModule],
     template: `
-        <div class="card card-block">
+        <div class="card">
             <agl-inputgroup>
                 <agl-inputnumber [(ngModel)]="amount" ariaLabel="Amount" />
                 <agl-select [options]="currencies" [(ngModel)]="currency" ariaLabel="Currency" />

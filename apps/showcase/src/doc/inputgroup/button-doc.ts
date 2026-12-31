@@ -7,7 +7,7 @@ import { InputTextModule } from '@anguless/angulux/inputtext';
     selector: 'agl-inputgroup-button-doc',
     imports: [ButtonModule, InputGroupModule, InputTextModule],
     template: `
-        <div class="card card-block">
+        <div class="card">
             <agl-inputgroup>
                 <input type="text" aglInputText aria-label="Search the orders" placeholder="Order or customer" />
                 <agl-button label="Search" />

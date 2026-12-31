@@ -7,7 +7,7 @@ import { InputTextModule } from '@anguless/angulux/inputtext';
     selector: 'agl-inputgroupaddon-basic-doc',
     imports: [InputGroupModule, InputGroupAddonModule, InputTextModule],
     template: `
-        <div class="card card-block">
+        <div class="card">
             <agl-inputgroup>
                 <agl-inputgroup-addon><i class="pi pi-user"></i></agl-inputgroup-addon>
                 <input type="text" aglInputText aria-label="User name" placeholder="User name" />

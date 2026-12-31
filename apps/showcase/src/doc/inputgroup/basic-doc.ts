@@ -7,7 +7,7 @@ import { InputTextModule } from '@anguless/angulux/inputtext';
     selector: 'agl-inputgroup-basic-doc',
     imports: [InputGroupModule, InputGroupAddonModule, InputTextModule],
     template: `
-        <div class="card card-block">
+        <div class="card">
             <agl-inputgroup>
                 <agl-inputgroup-addon>$</agl-inputgroup-addon>
                 <input type="text" inputmode="numeric" aglInputText aria-label="Price in whole dollars" value="120" />
