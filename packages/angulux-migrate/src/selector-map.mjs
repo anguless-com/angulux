@@ -11,7 +11,7 @@
  * and a project's own `p-something` component would be renamed out from under it.
  */
 
-/** Element selectors: `p-button` -> `agl-button` (115). */
+/** Element selectors: `p-button` -> `agl-button` (163). */
 export const ELEMENTS = {
     'p-accordion': 'agl-accordion',
     'p-accordion-content': 'agl-accordion-content',
@@ -25,8 +25,14 @@ export const ELEMENTS = {
     'p-avatarGroup': 'agl-avatarGroup',
     'p-avatargroup': 'agl-avatargroup',
     'p-badge': 'agl-badge',
+    'p-block-ui': 'agl-block-ui',
+    'p-blockUI': 'agl-blockUI',
+    'p-blockui': 'agl-blockui',
     'p-breadcrumb': 'agl-breadcrumb',
     'p-button': 'agl-button',
+    'p-button-group': 'agl-button-group',
+    'p-buttonGroup': 'agl-buttonGroup',
+    'p-buttongroup': 'agl-buttongroup',
     'p-card': 'agl-card',
     'p-cellEditor': 'agl-cellEditor',
     'p-chart': 'agl-chart',
@@ -50,8 +56,12 @@ export const ELEMENTS = {
     'p-dialog': 'agl-dialog',
     'p-divider': 'agl-divider',
     'p-drawer': 'agl-drawer',
+    'p-fieldset': 'agl-fieldset',
     'p-fileUpload': 'agl-fileUpload',
     'p-fileupload': 'agl-fileupload',
+    'p-float-label': 'agl-float-label',
+    'p-floatLabel': 'agl-floatLabel',
+    'p-floatlabel': 'agl-floatlabel',
     'p-fluid': 'agl-fluid',
     'p-footer': 'agl-footer',
     'p-header': 'agl-header',
@@ -61,6 +71,11 @@ export const ELEMENTS = {
     'p-ifta-label': 'agl-ifta-label',
     'p-iftaLabel': 'agl-iftaLabel',
     'p-iftalabel': 'agl-iftalabel',
+    'p-inplace': 'agl-inplace',
+    'p-inplaceContent': 'agl-inplaceContent',
+    'p-inplaceDisplay': 'agl-inplaceDisplay',
+    'p-inplacecontent': 'agl-inplacecontent',
+    'p-inplacedisplay': 'agl-inplacedisplay',
     'p-input-group': 'agl-input-group',
     'p-input-number': 'agl-input-number',
     'p-inputGroup': 'agl-inputGroup',
@@ -78,6 +93,9 @@ export const ELEMENTS = {
     'p-multiSelect': 'agl-multiSelect',
     'p-multiselect': 'agl-multiselect',
     'p-overlay': 'agl-overlay',
+    'p-overlay-badge': 'agl-overlay-badge',
+    'p-overlayBadge': 'agl-overlayBadge',
+    'p-overlaybadge': 'agl-overlaybadge',
     'p-paginator': 'agl-paginator',
     'p-panel': 'agl-panel',
     'p-password': 'agl-password',
@@ -91,7 +109,11 @@ export const ELEMENTS = {
     'p-radio-button': 'agl-radio-button',
     'p-radioButton': 'agl-radioButton',
     'p-radiobutton': 'agl-radiobutton',
+    'p-rating': 'agl-rating',
+    'p-scroll-top': 'agl-scroll-top',
+    'p-scrollTop': 'agl-scrollTop',
     'p-scroller': 'agl-scroller',
+    'p-scrolltop': 'agl-scrolltop',
     'p-select': 'agl-select',
     'p-select-button': 'agl-select-button',
     'p-selectButton': 'agl-selectButton',
@@ -134,6 +156,7 @@ export const ELEMENTS = {
     'p-toggleSwitch': 'agl-toggleSwitch',
     'p-togglebutton': 'agl-togglebutton',
     'p-toggleswitch': 'agl-toggleswitch',
+    'p-toolbar': 'agl-toolbar',
     'p-tree-table': 'agl-tree-table',
     'p-tree-table-checkbox': 'agl-tree-table-checkbox',
     'p-tree-table-sort-icon': 'agl-tree-table-sort-icon',
@@ -155,7 +178,7 @@ export const ELEMENTS = {
     'p-virtualscroller': 'agl-virtualscroller'
 };
 
-/** Attribute selectors / directives: `pButton` -> `aglButton` (35). */
+/** Attribute selectors / directives: `pButton` -> `aglButton` (36). */
 export const ATTRIBUTES = {
     'pAutoFocus': 'aglAutoFocus',
     'pBadge': 'aglBadge',
@@ -173,6 +196,7 @@ export const ATTRIBUTES = {
     'pInitEditableRow': 'aglInitEditableRow',
     'pInputText': 'aglInputText',
     'pInputTextarea': 'aglInputTextarea',
+    'pKeyFilter': 'aglKeyFilter',
     'pMenuItemContent': 'aglMenuItemContent',
     'pMotion': 'aglMotion',
     'pPassword': 'aglPassword',
