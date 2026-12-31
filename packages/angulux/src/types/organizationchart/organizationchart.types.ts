@@ -117,6 +117,28 @@ export interface OrganizationChartNodeExpandEvent extends OrganizationChartNodeS
  */
 export interface OrganizationChartNodeCollapseEvent extends OrganizationChartNodeSelectEvent {}
 /**
+ * What the template of a node gets.
+ * @group Interface
+ */
+export interface OrganizationChartNodeTemplateContext {
+    /**
+     * The node.
+     */
+    $implicit: TreeNode;
+}
+
+/**
+ * What the template for the icon of the button that folds a node gets.
+ * @group Interface
+ */
+export interface OrganizationChartTogglerIconTemplateContext {
+    /**
+     * Whether the node shows what belongs to it.
+     */
+    $implicit: boolean;
+}
+
+/**
  * Defines valid templates in OrganizationChart.
  * @group Templates
  */
@@ -125,6 +147,7 @@ export interface OrganizationChartTemplates {
      * Custom toggler icon template.
      * @param {Object} context - item data.
      */
+    node(context: OrganizationChartNodeTemplateContext): TemplateRef<OrganizationChartNodeTemplateContext>;
     togglericon(context: {
         /**
          * Expanded state of the node.

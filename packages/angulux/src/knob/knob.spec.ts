@@ -104,7 +104,7 @@ describe('Knob', () => {
             host.max.set(50);
             host.value.set(0);
         });
-        const path = () => dial.querySelector('.p-knob-value')?.getAttribute('d') ?? '';
+        const path = () => dial.querySelector('path.p-knob-value')?.getAttribute('d') ?? '';
 
         expect(path()).toMatch(/^M 50 10 A 40 40 0 0 1 50 10$/);
         host.value.set(-50);

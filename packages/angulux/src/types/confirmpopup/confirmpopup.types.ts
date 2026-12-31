@@ -68,6 +68,14 @@ export interface ConfirmPopupHeadlessTemplateContext {
      * Confirmation instance.
      */
     $implicit: Confirmation | null | undefined;
+    /**
+     * Accepts, and closes the popup.
+     */
+    onAccept: () => void;
+    /**
+     * Rejects, and closes the popup.
+     */
+    onReject: () => void;
 }
 
 /**

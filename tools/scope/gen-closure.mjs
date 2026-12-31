@@ -42,10 +42,11 @@ const SEEDS = [
     // imports like the rest: they are here because the library now ships them, and the closure
     // is what the library warrants.
     'accordion', 'animateonscroll', 'blockui', 'breadcrumb', 'buttongroup', 'classnames',
-    'fieldset', 'floatlabel', 'iftalabel', 'imagecompare', 'inplace', 'inputgroup',
-    'inputgroupaddon', 'inputotp', 'keyfilter', 'knob', 'metergroup', 'overlaybadge', 'panel',
-    'rating', 'scrollpanel', 'scrolltop', 'slider', 'splitter', 'stepper', 'styleclass',
-    'terminal', 'toolbar'
+    'confirmpopup', 'dataview', 'dock', 'dragdrop', 'dynamicdialog', 'fieldset', 'floatlabel',
+    'iftalabel', 'image', 'imagecompare', 'inplace', 'inputgroup', 'inputgroupaddon',
+    'inputotp', 'keyfilter', 'knob', 'metergroup', 'organizationchart', 'overlaybadge', 'panel',
+    'passthrough', 'rating', 'scrollpanel', 'scrolltop', 'slider', 'speeddial', 'splitter',
+    'stepper', 'steps', 'styleclass', 'terminal', 'toolbar'
 ];
 
 function resolveSrc() {
