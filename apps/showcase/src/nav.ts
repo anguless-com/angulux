@@ -31,15 +31,15 @@ export interface NavGroup {
 export const NAV_GROUPS: readonly NavGroup[] = [
     {
         label: 'Form controls',
-        modules: ['checkbox', 'colorpicker', 'datepicker', 'fileupload', 'inputnumber', 'inputtext', 'multiselect', 'password', 'radiobutton', 'select', 'selectbutton', 'slider', 'textarea', 'togglebutton', 'toggleswitch', 'rating', 'inputotp', 'knob']
+        modules: ['checkbox', 'colorpicker', 'datepicker', 'fileupload', 'inputnumber', 'inputtext', 'multiselect', 'password', 'radiobutton', 'select', 'selectbutton', 'slider', 'textarea', 'togglebutton', 'toggleswitch', 'rating', 'inputotp', 'knob', 'autocomplete', 'cascadeselect', 'inputmask', 'treeselect']
     },
     { label: 'Form layout', modules: ['fluid', 'iconfield', 'iftalabel', 'inputgroup', 'inputgroupaddon', 'inputicon', 'floatlabel', 'fieldset'] },
-    { label: 'Buttons and menus', modules: ['button', 'splitbutton', 'menu', 'tieredmenu', 'breadcrumb', 'buttongroup', 'toolbar', 'speeddial', 'dock', 'steps'] },
-    { label: 'Data', modules: ['table', 'treetable', 'paginator', 'scroller', 'timeline', 'chart', 'dataview', 'organizationchart'] },
+    { label: 'Buttons and menus', modules: ['button', 'splitbutton', 'menu', 'tieredmenu', 'breadcrumb', 'buttongroup', 'toolbar', 'speeddial', 'dock', 'steps', 'menubar', 'megamenu', 'panelmenu', 'contextmenu'] },
+    { label: 'Data', modules: ['table', 'treetable', 'paginator', 'scroller', 'timeline', 'chart', 'dataview', 'organizationchart', 'tree'] },
     { label: 'Overlays', modules: ['dialog', 'confirmdialog', 'drawer', 'popover', 'tooltip', 'overlay', 'blockui', 'confirmpopup', 'dynamicdialog'] },
     { label: 'Feedback', modules: ['message', 'toast', 'progressbar', 'progressspinner', 'skeleton', 'metergroup'] },
     { label: 'Layout', modules: ['accordion', 'card', 'divider', 'panel', 'stepper', 'tabs', 'scrollpanel', 'splitter'] },
-    { label: 'Display', modules: ['avatar', 'avatargroup', 'badge', 'chip', 'tag', 'icons', 'overlaybadge', 'inplace', 'image', 'imagecompare', 'terminal'] },
+    { label: 'Display', modules: ['avatar', 'avatargroup', 'badge', 'chip', 'tag', 'icons', 'overlaybadge', 'inplace', 'image', 'imagecompare', 'terminal', 'carousel', 'galleria'] },
     { label: 'Behaviour', modules: ['autofocus', 'focustrap', 'ripple', 'bind', 'motion', 'keyfilter', 'scrolltop', 'animateonscroll', 'classnames', 'dragdrop', 'styleclass'] },
     { label: 'Core', modules: ['api', 'config', 'usestyle', 'base', 'basecomponent', 'baseeditableholder', 'baseinput', 'basemodelholder', 'dom', 'utils', 'types', 'ts-helpers', 'passthrough'] }
 ];

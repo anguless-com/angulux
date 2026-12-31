@@ -1651,5 +1651,183 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             description: 'DialogService opens a component of the application in a dialog. It gets its data from DynamicDialogConfig, and closes the dialog with an answer through DynamicDialogRef.',
             load: () => import('./dynamicdialog/basic-doc').then((m) => m.BasicDoc)
         }
+    ],
+    autocomplete: [
+        {
+            id: 'autocomplete-basic',
+            label: 'Basic',
+            description: 'completeMethod asks for suggestions as somebody types, and they are shown once suggestions is another array. Text that is no suggestion is a value too.',
+            load: () => import('./autocomplete/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'autocomplete-dropdown',
+            label: 'With a button',
+            description: 'dropdown shows all suggestions at a click, and forceSelection takes nothing but one of them.',
+            load: () => import('./autocomplete/dropdown-doc').then((m) => m.DropdownDoc)
+        },
+        {
+            id: 'autocomplete-multiple',
+            label: 'Several values',
+            description: 'With multiple each value is a chip in the field. The arrow keys go to the chips, and Backspace takes one out.',
+            load: () => import('./autocomplete/multiple-doc').then((m) => m.MultipleDoc)
+        },
+        {
+            id: 'autocomplete-words',
+            label: 'Words of your own',
+            description: 'Without typeahead there are no suggestions: Enter adds what was typed, and so does the separator.',
+            load: () => import('./autocomplete/words-doc').then((m) => m.WordsDoc)
+        }
+    ],
+    carousel: [
+        {
+            id: 'carousel-basic',
+            label: 'Basic',
+            description: 'Items a few at a time. numVisible says how many are seen, numScroll how many a button goes on by, and responsiveOptions gives other numbers for smaller screens.',
+            load: () => import('./carousel/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'carousel-circular',
+            label: 'Round and round',
+            description: 'circular goes on from the last item to the first. autoplayInterval turns it by itself; it stops while somebody points at it, and for those who asked their system for less motion.',
+            load: () => import('./carousel/circular-doc').then((m) => m.CircularDoc)
+        }
+    ],
+    cascadeselect: [
+        {
+            id: 'cascadeselect-basic',
+            label: 'Basic',
+            description: 'Options in groups, each list beside the one before it. optionGroupChildren names the field of each level with what belongs to it.',
+            load: () => import('./cascadeselect/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'cascadeselect-template',
+            label: 'Your own options',
+            description: 'The template option draws an option or a group, and value what is chosen.',
+            load: () => import('./cascadeselect/template-doc').then((m) => m.TemplateDoc)
+        }
+    ],
+    contextmenu: [
+        {
+            id: 'contextmenu-basic',
+            label: 'Basic',
+            description: 'A menu at the pointer, over the element of target: with the right button, with the menu key, or with a finger that stays.',
+            load: () => import('./contextmenu/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'contextmenu-table',
+            label: 'On the rows of a table',
+            description: 'A table shows the menu of its contextMenu for the row under the pointer, and contextMenuSelection is that row.',
+            load: () => import('./contextmenu/table-doc').then((m) => m.TableDoc)
+        }
+    ],
+    galleria: [
+        {
+            id: 'galleria-basic',
+            label: 'Basic',
+            description: 'One picture at a time, with small ones to choose from. The template item draws the large one and thumbnail the small ones.',
+            load: () => import('./galleria/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'galleria-full',
+            label: 'Over the page',
+            description: 'fullScreen lies over the page while visible is set. Escape closes it, and the focus goes back to where it was.',
+            load: () => import('./galleria/full-doc').then((m) => m.FullDoc)
+        }
+    ],
+    inputmask: [
+        {
+            id: 'inputmask-basic',
+            label: 'Basic',
+            description: 'mask says what goes where: 9 is a digit, a is a letter and * is either. The rest stands there by itself.',
+            load: () => import('./inputmask/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'inputmask-optional',
+            label: 'What need not be there',
+            description: 'What stands after a question mark can be left out, and slotChar is seen in an empty place.',
+            load: () => import('./inputmask/optional-doc').then((m) => m.OptionalDoc)
+        },
+        {
+            id: 'inputmask-directive',
+            label: 'In a field of your own',
+            description: 'The directive aglInputMask does the same in any text field.',
+            load: () => import('./inputmask/directive-doc').then((m) => m.DirectiveDoc)
+        }
+    ],
+    megamenu: [
+        {
+            id: 'megamenu-basic',
+            label: 'Basic',
+            description: 'A bar whose menus have columns. items of an entry is a list of columns, and each column a list of groups.',
+            load: () => import('./megamenu/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'megamenu-vertical',
+            label: 'Beside the page',
+            description: 'With orientation vertical the entries are under one another, and the columns open beside them.',
+            load: () => import('./megamenu/vertical-doc').then((m) => m.VerticalDoc)
+        }
+    ],
+    menubar: [
+        {
+            id: 'menubar-basic',
+            label: 'Basic',
+            description: 'The menu of an application, across its top. On a small screen it is a button that opens the whole menu.',
+            load: () => import('./menubar/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'menubar-ends',
+            label: 'What stands beside the items',
+            description: 'The templates start and end put something before and after them.',
+            load: () => import('./menubar/ends-doc').then((m) => m.EndsDoc)
+        }
+    ],
+    panelmenu: [
+        {
+            id: 'panelmenu-basic',
+            label: 'Basic',
+            description: 'A menu at the side of a page, whose panels open under their names. With multiple more than one can be open.',
+            load: () => import('./panelmenu/basic-doc').then((m) => m.BasicDoc)
+        }
+    ],
+    tree: [
+        {
+            id: 'tree-basic',
+            label: 'Basic',
+            description: 'Nodes with nodes in them. A click on the arrow opens one, and so does the right arrow key.',
+            load: () => import('./tree/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'tree-checkbox',
+            label: 'Selection',
+            description: 'selectionMode is single, multiple or checkbox. With checkbox a node takes those in it along, and shows when only some of them are chosen.',
+            load: () => import('./tree/checkbox-doc').then((m) => m.CheckboxDoc)
+        },
+        {
+            id: 'tree-filter',
+            label: 'Search',
+            description: 'filter puts a search field over the nodes. What is found stays in its place, under the nodes that lead to it.',
+            load: () => import('./tree/filter-doc').then((m) => m.FilterDoc)
+        },
+        {
+            id: 'tree-drag',
+            label: 'Drag and drop',
+            description: 'Nodes can be put into others, or between them. The provider TreeDragDropService is what trees use to give them to one another.',
+            load: () => import('./tree/drag-doc').then((m) => m.DragDoc)
+        }
+    ],
+    treeselect: [
+        {
+            id: 'treeselect-basic',
+            label: 'Basic',
+            description: 'A field with a tree in its panel.',
+            load: () => import('./treeselect/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'treeselect-checkbox',
+            label: 'Several folders',
+            description: 'With selectionMode checkbox more than one can be chosen, and display chip shows each in the field.',
+            load: () => import('./treeselect/checkbox-doc').then((m) => m.CheckboxDoc)
+        }
     ]
 };
