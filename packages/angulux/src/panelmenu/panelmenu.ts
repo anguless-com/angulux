@@ -107,9 +107,6 @@ import { PanelMenuStyle } from './style/panelmenustyle';
                         role="none"
                         [attr.data-p-focused]="menu.active() === node"
                         [attr.data-p-disabled]="!!node.item.disabled"
-                        [aglTooltip]="node.item.tooltip"
-                        [tooltipOptions]="node.item.tooltipOptions"
-                        [pTooltipUnstyled]="unstyled()"
                         [aglBind]="getPTOptions(node, 'item')"
                     >
                         <div
@@ -122,6 +119,9 @@ import { PanelMenuStyle } from './style/panelmenustyle';
                             [attr.aria-selected]="menu.active() === node"
                             [attr.aria-expanded]="node.children.length ? !!node.item.expanded : null"
                             [attr.aria-owns]="node.children.length ? node.id + '_group' : null"
+                            [aglTooltip]="node.item.tooltip"
+                            [tooltipOptions]="node.item.tooltipOptions"
+                            [pTooltipUnstyled]="unstyled()"
                             [aglBind]="getPTOptions(node, 'itemContent')"
                         >
                             <ng-container *ngTemplateOutlet="link; context: { $implicit: node }" />

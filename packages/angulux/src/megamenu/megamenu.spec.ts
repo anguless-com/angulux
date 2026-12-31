@@ -55,7 +55,7 @@ describe('MegaMenu', () => {
             element!.dispatchEvent(new PointerEvent('pointermove', { pointerType, bubbles: true }));
             await fixture.whenStable();
         };
-        const item = (name: string) => document.querySelector(`[role=menuitem][aria-label="${name}"] > div`);
+        const item = (name: string) => document.querySelector(`[role=menuitem][aria-label="${name}"]`);
         const focus = async (selector: string) => {
             focusComesFrom('keyboard');
             find(selector).focus();
@@ -68,11 +68,11 @@ describe('MegaMenu', () => {
     it('opens a panel with columns, groups and their labels', async () => {
         const { find, click, item, names } = await setup();
 
-        expect(names('[role=menubar] > [role=menuitem]')).toEqual(['Garden', 'Kitchen', 'Contact']);
+        expect(names('[role=menubar] > li > [role=menuitem]')).toEqual(['Garden', 'Kitchen', 'Contact']);
         await click(item('Garden'));
         expect(names('[role=menu] [role=group]')).toEqual(['Tools', 'Pots', 'Seeds']);
         expect(names('[role=menu] [role=menuitem]')).toEqual(['Rake', 'Spade', 'Clay', 'Peas']);
-        expect([...find('[role=group]').children].map((child) => [child.getAttribute('role'), child.textContent?.trim()])).toEqual([
+        expect([...find('[role=group]').children].map((child) => [child.firstElementChild?.getAttribute('role') ?? child.getAttribute('role'), child.textContent?.trim()])).toEqual([
             ['none', 'Tools'],
             ['menuitem', 'Rake'],
             ['menuitem', 'Spade']

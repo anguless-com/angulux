@@ -47,14 +47,13 @@ interface Place {
                                 role="treeitem"
                                 [attr.tabindex]="path === current ? 0 : -1"
                                 [attr.aria-level]="level"
-                                [attr.aria-labelledby]="id + path + '_label'"
                                 [attr.aria-expanded]="collapsible && !isLeaf(node) ? !!node.expanded : null"
                                 [attr.aria-selected]="selectionMode && node.selectable !== false ? isSelected(node) : null"
                                 [attr.aria-owns]="node.expanded && node.children?.length ? id + path + '_group' : null"
                                 (focus)="focused.set(path)"
                                 [aglBind]="getPTOptions(node, 'node')"
                             >
-                                <div [attr.id]="id + path + '_label'">
+                                <div>
                                     @if (nodeTemplate(); as template) {
                                         <ng-container *ngTemplateOutlet="template; context: { $implicit: node }" />
                                     } @else {

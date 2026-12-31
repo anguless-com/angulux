@@ -4428,7 +4428,7 @@ describe('Scroller: the focus of its root shows', () => {
                 return [];
             }
         });
-        const ring = rules.find((rule) => rule.selectorText?.includes(':focus-visible') && root.matches(rule.selectorText.replace(/:focus-visible/g, '')) && /outline:\s*[^0n]/.test(rule.cssText));
+        const ring = rules.find((rule) => rule.selectorText?.includes(':focus-visible') && root.matches(rule.selectorText.replace(/:focus-visible/g, ':not(#none)')) && /outline:\s*[^0n]/.test(rule.cssText));
         expect(ring).withContext('a :focus-visible rule with an outline that matches the root').toBeDefined();
         fixture.destroy();
     });

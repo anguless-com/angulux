@@ -59,7 +59,7 @@ describe('ContextMenu', () => {
             element!.dispatchEvent(new PointerEvent('pointermove', { pointerType, bubbles: true }));
             await fixture.whenStable();
         };
-        const item = (name: string) => document.querySelector(`[role=menuitem][aria-label="${name}"] > div`);
+        const item = (name: string) => document.querySelector(`[role=menuitem][aria-label="${name}"]`);
         const focus = async (selector: string) => {
             focusComesFrom('keyboard');
             find(selector).focus();
@@ -72,7 +72,7 @@ describe('ContextMenu', () => {
     const menu = () => document.querySelector<HTMLElement>('agl-contextmenu + div, body > div[data-phase], ul[aria-label=Picture]')?.closest<HTMLElement>('div');
 
     async function open(context: Awaited<ReturnType<typeof setup>>, init: PointerEventInit = { clientX: 150, clientY: 120, button: 2 }) {
-        const event = new PointerEvent('contextmenu', { bubbles: true, cancelable: true, ...init });
+        const event = new PointerEvent('contextmenu', { bubbles: true, cancelable: true, view: window, ...init });
 
         context.find('button.target').dispatchEvent(event);
         await context.fixture.whenStable();
@@ -91,7 +91,7 @@ describe('ContextMenu', () => {
 
         expect([Math.round(left), Math.round(top)]).toEqual([151, 121]);
         expect([document.activeElement?.getAttribute('aria-label'), context.marked(), context.host.log]).toEqual(['Picture', undefined, ['show']]);
-        expect(context.names('[role=menu] > [role=menuitem]')).toEqual(['Home', 'File', 'Edit', 'Help']);
+        expect(context.names('[role=menu] > li > [role=menuitem]')).toEqual(['Home', 'File', 'Edit', 'Help']);
         // At another place, without closing.
         await open(context, { clientX: 200, clientY: 220, button: 2 });
         expect([Math.round(menu()!.getBoundingClientRect().left), Math.round(menu()!.getBoundingClientRect().top)]).toEqual([201, 221]);

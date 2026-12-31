@@ -66,12 +66,9 @@ export class ɵMenuNavigation {
         return this.byItem.get(item);
     }
 
-    /** The item an event is about: one in its submenu, or beside its content, is not about it. */
+    /** The item an event is about: its line, for what it opens is not in it. */
     at(target: EventTarget | null): ɵMenuNode | undefined {
-        const element = (target as Element | null)?.closest('[role=menuitem], [role=treeitem]');
-
-        // An item of a menu holds the menu it opens; one of a tree is only its line.
-        return (element?.matches('[role=treeitem]') ? element : element?.firstElementChild)?.contains(target as Node) ? this.byId.get(element!.id) : undefined;
+        return this.byId.get((target as Element | null)?.closest('[role=menuitem], [role=treeitem]')?.id ?? '');
     }
 
     isOpen(node: ɵMenuNode): boolean {

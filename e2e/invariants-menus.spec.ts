@@ -15,7 +15,7 @@ async function open(page: Page, query = ''): Promise<string[]> {
 
 const box = async (locator: Locator) => (await locator.boundingBox()) ?? { x: NaN, y: NaN, width: NaN, height: NaN };
 const events = (page: Page): Locator => page.locator('#model');
-const item = (scope: Page | Locator, name: string): Locator => scope.getByRole('menuitem', { name, exact: true }).locator('> div');
+const item = (scope: Page | Locator, name: string): Locator => scope.getByRole('menuitem', { name, exact: true });
 const menu = (page: Page, name: string): Locator => page.getByRole('menu', { name, exact: true });
 
 /** The item that has the ring, and is named to a screen reader. */

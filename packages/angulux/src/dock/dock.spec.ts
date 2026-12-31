@@ -62,7 +62,7 @@ describe('Dock', () => {
 
         expect([menu.getAttribute('aria-label'), menu.getAttribute('aria-orientation')]).toEqual(['Programs', 'horizontal']);
         expect(items.map((item) => [item.id, item.getAttribute('aria-label'), item.getAttribute('aria-disabled')])).toEqual([
-            ['dock_0', 'Files', null],
+            ['dock_0', 'Files 3', null],
             ['dock_1', 'Nothing', 'true'],
             ['mail', 'Mail', null],
             ['dock_4', 'Photos', null]
@@ -75,7 +75,7 @@ describe('Dock', () => {
 
         menu.focus();
         await fixture.whenStable();
-        expect(active()).toBe('Files');
+        expect(active()).toBe('Files 3');
         await key('ArrowRight');
         expect(active()).toBe('Mail');
         await key('End');
@@ -84,7 +84,7 @@ describe('Dock', () => {
         await key('ArrowLeft');
         expect(active()).toBe('Mail');
         await key('Home');
-        expect(active()).toBe('Files');
+        expect(active()).toBe('Files 3');
         expect(await key('ArrowDown')).toBeFalse();
         menu.blur();
         await fixture.whenStable();

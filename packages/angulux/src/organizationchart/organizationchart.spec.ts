@@ -48,7 +48,7 @@ describe('OrganizationChart', () => {
         start(fixture.componentInstance);
         await fixture.whenStable();
         const tree: HTMLElement = fixture.nativeElement.querySelector('[role=tree]');
-        const name = (item: Element | null | undefined) => document.getElementById(item?.getAttribute('aria-labelledby') ?? '')?.textContent?.trim();
+        const name = (item: Element | null | undefined) => item?.textContent?.trim();
         const nodes = () => [...tree.querySelectorAll<HTMLElement>('[role=treeitem]')].filter((item) => item.checkVisibility({ checkVisibilityCSS: true }));
         const node = (label: string) => nodes().find((item) => name(item) === label) as HTMLElement;
         const box = (label: string) => node(label);

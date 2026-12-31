@@ -51,24 +51,29 @@ const PRESS_TOLERANCE = 10;
                 } @else if (node.item.separator) {
                     <li [attr.id]="node.id" [class]="cn(cx('separator'), node.item.styleClass)" [style]="node.item.style" role="separator" [aglBind]="ptm('separator')"></li>
                 } @else {
+                    <!-- The item is its line: the menu it opens is not part of its name. -->
                     <li
-                        [attr.id]="node.id"
                         [class]="cn(cx('item', { node }), node.item.styleClass)"
                         [style]="node.item.style"
-                        role="menuitem"
-                        [attr.aria-label]="node.name"
-                        [attr.aria-disabled]="node.item.disabled || null"
-                        [attr.aria-haspopup]="node.children.length ? 'menu' : null"
-                        [attr.aria-expanded]="node.children.length ? menu.isOpen(node) : null"
+                        role="none"
                         [attr.data-p-highlight]="menu.isOpen(node)"
                         [attr.data-p-focused]="menu.active() === node"
                         [attr.data-p-disabled]="!!node.item.disabled"
-                        [aglTooltip]="node.item.tooltip"
-                        [tooltipOptions]="node.item.tooltipOptions"
-                        [pTooltipUnstyled]="unstyled()"
                         [aglBind]="getPTOptions(node, 'item')"
                     >
-                        <div [class]="cx('itemContent')" [aglBind]="getPTOptions(node, 'itemContent')">
+                        <div
+                            [attr.id]="node.id"
+                            [class]="cx('itemContent')"
+                            role="menuitem"
+                            [attr.aria-label]="node.name"
+                            [attr.aria-disabled]="node.item.disabled || null"
+                            [attr.aria-haspopup]="node.children.length ? 'menu' : null"
+                            [attr.aria-expanded]="node.children.length ? menu.isOpen(node) : null"
+                            [aglTooltip]="node.item.tooltip"
+                            [tooltipOptions]="node.item.tooltipOptions"
+                            [pTooltipUnstyled]="unstyled()"
+                            [aglBind]="getPTOptions(node, 'itemContent')"
+                        >
                             @if (itemTemplate(); as template) {
                                 <ng-container *ngTemplateOutlet="template; context: { $implicit: node.item }" />
                             } @else if (node.item.routerLink && !node.item.disabled) {

@@ -66,7 +66,7 @@ describe('Menubar', () => {
             element!.dispatchEvent(new PointerEvent('pointermove', { pointerType, bubbles: true }));
             await fixture.whenStable();
         };
-        const item = (name: string) => document.querySelector(`[role=menuitem][aria-label="${name}"] > div`);
+        const item = (name: string) => document.querySelector(`[role=menuitem][aria-label="${name}"]`);
         const focus = async (selector: string) => {
             focusComesFrom('keyboard');
             find(selector).focus();
@@ -81,10 +81,10 @@ describe('Menubar', () => {
         const list = find('[role=menubar]');
 
         expect([list.tabIndex, list.getAttribute('aria-label')]).toEqual([0, 'Main']);
-        expect(names('[role=menubar] > [role=menuitem]')).toEqual(['Home', 'File', 'Edit', 'Help']);
+        expect(names('[role=menubar] > li > [role=menuitem]')).toEqual(['Home', 'File', 'Edit', 'Help']);
         expect(item('Home')?.querySelector('a')?.getAttribute('href')).toBe('/home');
         expect(item('Help')?.querySelector('a')?.target).toBe('_blank');
-        expect(['aria-haspopup', 'aria-expanded'].map((name) => item('File')?.parentElement?.getAttribute(name))).toEqual(['menu', 'false']);
+        expect(['aria-haspopup', 'aria-expanded'].map((name) => item('File')?.getAttribute(name))).toEqual(['menu', 'false']);
         expect(document.querySelectorAll('[role=menubar] a:not([tabindex="-1"])').length).toBe(0);
         expect(find('button.end')).not.toBeNull();
     });
@@ -95,9 +95,9 @@ describe('Menubar', () => {
         await focus('[role=menubar]');
         expect([marked(), host.log]).toEqual(['Home', ['focus']]);
         expect(await press('ArrowRight')).toBe('File');
-        expect(names('[role=menu] > [role=menuitem]')).toEqual([]);
+        expect(names('[role=menu] > li > [role=menuitem]')).toEqual([]);
         expect(await press('ArrowDown')).toBe('New');
-        expect(names('[role=menu] > [role=menuitem]')).toEqual(['New', 'Print', 'Quit 3']);
+        expect(names('[role=menu] > li > [role=menuitem]')).toEqual(['New', 'Print', 'Quit 3']);
         // Past the separator and what is out of use.
         expect(await press('ArrowDown')).toBe('Quit 3');
         expect(await press('Home', 'ArrowRight')).toBe('Folder');
