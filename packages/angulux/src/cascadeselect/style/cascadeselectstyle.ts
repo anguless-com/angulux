@@ -1,37 +1,20 @@
 import { Injectable } from '@angular/core';
-import { style as cascadeselect_style } from '@primeuix/styles/cascadeselect';
-import { BaseStyle } from 'primeng/base';
-
-const style = /*css*/ `
-    ${cascadeselect_style}
-
-    /* For PrimeNG */
-    .p-cascadeselect.ng-invalid.ng-dirty:not(.ng-untouched):not(.ng-pristine) {
-        border-color: dt('cascadeselect.invalid.border.color');
-    }
-
-    .p-cascadeselect.ng-invalid.ng-dirty:not(.ng-untouched):not(.ng-pristine) .p-cascadeselect-label.p-placeholder {
-        color: dt('cascadeselect.invalid.placeholder.color');
-    }
-`;
-const inlineStyles = {
-    root: ({ instance }) => ({ position: instance.$appendTo() === 'self' ? 'relative' : undefined })
-};
+import { style } from '@anguless/angulux-styles/cascadeselect';
+import { BaseStyle } from '@anguless/angulux/base';
 
 const classes = {
     root: ({ instance }) => [
         'p-cascadeselect p-component p-inputwrapper',
         {
-            'p-cascadeselect p-component p-inputwrapper': true,
             'p-cascadeselect-clearable': instance.showClear && !instance.$disabled(),
-            'p-cascadeselect-mobile': instance.queryMatches(),
+            'p-cascadeselect-mobile': instance.inList(),
             'p-disabled': instance.$disabled(),
-            'p-invalid': instance.invalid(),
-            'p-focus': instance.focused,
-            'p-inputwrapper-filled': instance.modelValue(),
+            'p-invalid': instance.$invalid(),
+            'p-focus': instance.focused(),
+            'p-inputwrapper-filled': instance.$filled(),
             'p-variant-filled': instance.$variant() === 'filled',
-            'p-inputwrapper-focus': instance.focused || instance.overlayVisible,
-            'p-cascadeselect-open': instance.overlayVisible,
+            'p-inputwrapper-focus': instance.focused() || instance.open(),
+            'p-cascadeselect-open': instance.open(),
             'p-cascadeselect-fluid': instance.hasFluid,
             'p-cascadeselect-sm p-inputfield-sm': instance.size() === 'small',
             'p-cascadeselect-lg p-inputfield-lg': instance.size() === 'large'
@@ -40,30 +23,26 @@ const classes = {
     label: ({ instance }) => [
         'p-cascadeselect-label',
         {
-            'p-placeholder': instance.label() === instance.placeholder,
-            'p-cascadeselect-label-empty': !instance.value && (instance.label() === 'p-emptylabel' || instance.label().length === 0)
+            'p-placeholder': !instance.label() && instance.placeholder,
+            'p-cascadeselect-label-empty': !instance.label() && !instance.placeholder && !instance.valueTemplate()
         }
     ],
     clearIcon: 'p-cascadeselect-clear-icon',
     dropdown: 'p-cascadeselect-dropdown',
     loadingIcon: 'p-cascadeselect-loading-icon',
     dropdownIcon: 'p-cascadeselect-dropdown-icon',
-    overlay: ({ instance }) => [
-        'p-cascadeselect-overlay p-component-overlay p-component',
-        {
-            'p-cascadeselect-mobile-active': instance.queryMatches()
-        }
-    ],
+    overlay: ({ instance }) => ['p-cascadeselect-overlay p-component-overlay p-component', { 'p-cascadeselect-mobile-active': instance.inList() }],
     listContainer: 'p-cascadeselect-list-container',
     list: 'p-cascadeselect-list',
-    option: ({ instance, processedOption }) => [
+    emptyMessage: 'p-cascadeselect-empty-message',
+    option: ({ instance, node }) => [
         'p-cascadeselect-option',
         {
-            'p-cascadeselect-option-group': instance.isOptionGroup(processedOption),
-            'p-cascadeselect-option-active': instance.isOptionActive(processedOption),
-            'p-cascadeselect-option-selected': instance.isOptionSelected(processedOption),
-            'p-focus': instance.isOptionFocused(processedOption),
-            'p-disabled': instance.isOptionDisabled(processedOption)
+            'p-cascadeselect-option-group': node.children.length,
+            'p-cascadeselect-option-active': instance.menu.isOpen(node),
+            'p-cascadeselect-option-selected': instance.selected() === node,
+            'p-focus': instance.menu.active() === node,
+            'p-disabled': node.item.disabled
         }
     ],
     optionContent: 'p-cascadeselect-option-content',
@@ -79,15 +58,11 @@ export class CascadeSelectStyle extends BaseStyle {
     style = style;
 
     classes = classes;
-
-    inlineStyles = inlineStyles;
 }
 
 /**
  *
  * CascadeSelect is a form component to select a value from a nested structure of options.
- *
- * [Live Demo](https://www.primeng.org/cascadeselect/)
  *
  * @module cascadeselectstyle
  *

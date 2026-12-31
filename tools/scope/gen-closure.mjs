@@ -42,12 +42,13 @@ const SEEDS = [
     // imports like the rest: they are here because the library now ships them, and the closure
     // is what the library warrants.
     'accordion', 'animateonscroll', 'blockui', 'breadcrumb', 'buttongroup', 'carousel',
-    'classnames', 'confirmpopup', 'contextmenu', 'dataview', 'dock', 'dragdrop',
-    'dynamicdialog', 'fieldset', 'floatlabel', 'iftalabel', 'image', 'imagecompare', 'inplace',
-    'inputgroup', 'inputgroupaddon', 'inputotp', 'keyfilter', 'knob', 'megamenu', 'menubar',
-    'metergroup', 'organizationchart', 'overlaybadge', 'panel', 'panelmenu', 'passthrough',
-    'rating', 'scrollpanel', 'scrolltop', 'slider', 'speeddial', 'splitter', 'stepper', 'steps',
-    'styleclass', 'terminal', 'toolbar'
+    'cascadeselect', 'classnames', 'confirmpopup', 'contextmenu', 'dataview', 'dock',
+    'dragdrop', 'dynamicdialog', 'fieldset', 'floatlabel', 'galleria', 'iftalabel', 'image',
+    'imagecompare', 'inplace', 'inputgroup', 'inputgroupaddon', 'inputmask', 'inputotp',
+    'keyfilter', 'knob', 'megamenu', 'menubar', 'metergroup', 'organizationchart',
+    'overlaybadge', 'panel', 'panelmenu', 'passthrough', 'rating', 'scrollpanel', 'scrolltop',
+    'slider', 'speeddial', 'splitter', 'stepper', 'steps', 'styleclass', 'terminal', 'toolbar',
+    'tree'
 ];
 
 function resolveSrc() {

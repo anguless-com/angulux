@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import type { MenuItem } from './menuitem';
+import { ɵTypeahead } from './typeahead';
 
 /** An item in its place in a menu. */
 export interface ɵMenuNode {
@@ -36,9 +37,7 @@ export class ɵMenuNavigation {
 
     private readonly byItem = new Map<MenuItem, ɵMenuNode>();
 
-    private typed = '';
-
-    private typing: ReturnType<typeof setTimeout> | undefined;
+    private readonly typeahead = new ɵTypeahead();
 
     /** Takes the items, and stays where it was when their place is still there. */
     load(model: MenuItem[] | null | undefined, id: string | undefined, children: (item: MenuItem) => MenuItem[] | null | undefined = (item) => item.items): void {
@@ -93,7 +92,7 @@ export class ɵMenuNavigation {
         const at = items.indexOf(this.active()!);
         const to = at < 0 && by < 0 ? items.length + by : at + by;
 
-        this.typed = '';
+        this.typeahead.clear();
         if (items.length) this.active.set(items[Math.min(items.length - 1, Math.max(0, to))]);
     }
 
@@ -120,21 +119,12 @@ export class ɵMenuNavigation {
     close(): void {
         this.active.set(null);
         this.open.set(null);
-        this.typed = '';
+        this.typeahead.clear();
     }
 
     /** Marks the next item that begins with what has been typed. */
-    search(key: string, among = this.siblings): void {
-        clearTimeout(this.typing);
-        this.typing = setTimeout(() => (this.typed = ''), 500);
-        this.typed += key.toLocaleLowerCase();
-
-        const items = among.filter(ɵisUsable);
-        const at = items.indexOf(this.active()!);
-        const find = (text: string, from: number) => [...items.slice(from), ...items].find(({ item }) => item.label?.toLocaleLowerCase().startsWith(text));
-        const [first, ...others] = this.typed;
-        // The first letter goes on to the next item, and so does the same one again. Others narrow it down.
-        const found = (others.length ? find(this.typed, Math.max(0, at)) : undefined) ?? (others.every((letter) => letter === first) ? find(first, at + 1) : undefined);
+    search(key: string, among = this.siblings, locale?: string): void {
+        const found = this.typeahead.find(key, among.filter(ɵisUsable), this.active(), ({ item }) => item.label, locale);
 
         if (found) this.active.set(found);
     }
@@ -147,6 +137,6 @@ export class ɵMenuNavigation {
     }
 
     destroy(): void {
-        clearTimeout(this.typing);
+        this.typeahead.destroy();
     }
 }

@@ -68,23 +68,16 @@ export const style = /*css*/ `
 
     .p-galleria-prev-button {
         border-radius: dt('galleria.nav.button.prev.border.radius');
-        left: 0;
+        inset-inline-start: 0;
     }
 
     .p-galleria-next-button {
         border-radius: dt('galleria.nav.button.next.border.radius');
-        right: 0;
+        inset-inline-end: 0;
     }
 
-    .p-galleria-prev-button:dir(rtl) {
-        left: auto;
-        right: 0;
-        transform: rotate(180deg);
-    }
-
-    .p-galleria-next-button:dir(rtl) {
-        right: auto;
-        left: 0;
+    .p-galleria-prev-icon:dir(rtl),
+    .p-galleria-next-icon:dir(rtl) {
         transform: rotate(180deg);
     }
 
@@ -102,7 +95,7 @@ export const style = /*css*/ `
         transition: opacity dt('galleria.transition.duration') ease-in-out;
     }
 
-    .p-galleria-hover-navigators .p-galleria-items-container:hover .p-galleria-nav-button {
+    .p-galleria-hover-navigators .p-galleria-items-container:is(:hover, :has(.p-galleria-nav-button:focus-visible)) .p-galleria-nav-button {
         pointer-events: all;
         opacity: 1;
     }
@@ -124,7 +117,6 @@ export const style = /*css*/ `
     .p-galleria-thumbnails {
         display: flex;
         flex-direction: column;
-        overflow: auto;
         flex-shrink: 0;
     }
 
@@ -179,8 +171,14 @@ export const style = /*css*/ `
     }
 
     .p-galleria-thumbnails-viewport {
+        flex: 1 1 0;
+        min-width: 0;
         overflow: hidden;
-        width: 100%;
+        touch-action: pan-y pinch-zoom;
+    }
+
+    .p-galleria-items {
+        touch-action: pan-y pinch-zoom;
     }
 
     .p-galleria:not(.p-galleria-thumbnails-right):not(.p-galleria-thumbnails-left) .p-galleria-thumbnail-prev-button:dir(rtl),
@@ -190,14 +188,17 @@ export const style = /*css*/ `
 
     .p-galleria-thumbnail-items {
         display: flex;
+        transition: transform 0.4s ease;
     }
 
     .p-galleria-thumbnail-items:dir(rtl) {
-        flex-direction: row-reverse;
+        --p-galleria-direction: 1;
     }
 
     .p-galleria-thumbnail-item {
-        overflow: auto;
+        flex: 0 0 auto;
+        min-width: 0;
+        min-height: 0;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -205,8 +206,23 @@ export const style = /*css*/ `
         opacity: 0.5;
     }
 
-    .p-galleria-thumbnail {
+    .p-galleria-thumbnail,
+    .p-galleria-indicator > button:not(.p-galleria-indicator-button) {
+        max-width: 100%;
+        max-height: 100%;
+        padding: 0;
+        border: 0 none;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
         outline-color: transparent;
+    }
+
+    .p-galleria-thumbnail:focus-visible,
+    .p-galleria-indicator > button:not(.p-galleria-indicator-button):focus-visible {
+        outline: dt('galleria.indicator.button.focus.ring.width') dt('galleria.indicator.button.focus.ring.style') dt('galleria.indicator.button.focus.ring.color');
+        outline-offset: calc(-1 * dt('galleria.indicator.button.focus.ring.width'));
     }
 
     .p-galleria-thumbnail-item:hover {
@@ -242,6 +258,12 @@ export const style = /*css*/ `
     .p-galleria-thumbnails-right .p-galleria-thumbnails-content {
         flex-direction: column;
         flex-grow: 1;
+    }
+
+    .p-galleria-thumbnails-left .p-galleria-thumbnails-viewport,
+    .p-galleria-thumbnails-right .p-galleria-thumbnails-viewport {
+        flex: 0 0 auto;
+        touch-action: pan-x pinch-zoom;
     }
 
     .p-galleria-thumbnails-left .p-galleria-thumbnail-items,
@@ -375,8 +397,9 @@ export const style = /*css*/ `
 
     .p-galleria-close-button {
         position: absolute !important;
+        z-index: 1;
         top: 0;
-        right: 0;
+        inset-inline-end: 0;
         display: flex;
         justify-content: center;
         align-items: center;
@@ -415,19 +438,6 @@ export const style = /*css*/ `
         outline-offset: dt('galleria.close.button.focus.ring.offset');
     }
 
-    .p-galleria-mask .p-galleria-nav-button {
-        position: fixed;
-        top: 50%;
-    }
-
-       .p-items-hidden .p-galleria-thumbnail-item {
-        visibility: hidden;
-    }
-
-    .p-items-hidden .p-galleria-thumbnail-item.p-galleria-thumbnail-item-active {
-        visibility: visible;
-    }
-
     .p-galleria-enter-active {
         animation: p-animate-galleria-enter 300ms cubic-bezier(.19,1,.22,1);
     }
@@ -455,6 +465,12 @@ export const style = /*css*/ `
         to {
             opacity: 0;
             transform: scale(0.93);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .p-galleria-thumbnail-items {
+            transition: none;
         }
     }
 `;

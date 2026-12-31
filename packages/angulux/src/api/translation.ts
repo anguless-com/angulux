@@ -124,6 +124,8 @@ export interface Aria {
     listView?: string;
     gridView?: string;
     slide?: string;
+    /** What Galleria is called over the page, when it has no `aria-label`. Without it: 'Gallery'. */
+    gallery?: string;
     slideNumber?: string;
     zoomImage?: string;
     zoomIn?: string;

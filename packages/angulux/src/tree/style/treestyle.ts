@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { style } from '@primeuix/styles/tree';
-import { BaseStyle } from 'primeng/base';
+import { style } from '@anguless/angulux-styles/tree';
+import { BaseStyle } from '@anguless/angulux/base';
 
 const classes = {
     root: ({ instance }) => [
@@ -9,22 +9,26 @@ const classes = {
             'p-tree-selectable': instance.selectionMode != null,
             'p-tree-loading': instance.loading,
             'p-tree-flex-scrollable': instance.scrollHeight === 'flex',
-            'p-tree-node-dragover': instance.dragHover
+            'p-tree-node-dragover': instance.isOver(undefined, 0)
         }
     ],
     mask: 'p-tree-mask p-overlay-mask',
     loadingIcon: 'p-tree-loading-icon',
+    pcFilterContainer: 'p-tree-filter',
     pcFilterInput: 'p-tree-filter-input',
+    filterIcon: 'p-tree-filter-icon',
     wrapper: 'p-tree-root',
     rootChildren: 'p-tree-root-children',
-    node: ({ instance }) => ({ 'p-tree-node': true, 'p-tree-node-leaf': instance.isLeaf() }),
-    nodeContent: ({ instance }) => ({
-        'p-tree-node-content': true,
-        'p-tree-node-selectable': instance.selectable,
-        'p-tree-node-dragover': instance.isNodeDropActive(),
-        'p-tree-node-selected': instance.selectionMode === 'checkbox' && instance.tree.highlightOnSelect ? instance.checked : instance.selected,
-        'p-tree-node-contextmenu-selected': instance.isContextMenuSelected()
-    }),
+    node: ({ instance, node }) => ['p-tree-node', { 'p-tree-node-leaf': instance.isLeaf(node) }],
+    nodeContent: ({ instance, node, path }) => [
+        'p-tree-node-content',
+        {
+            'p-tree-node-selectable': instance.selectionMode != null && node.selectable !== false,
+            'p-tree-node-dragover': instance.isOver(path, 0),
+            'p-tree-node-selected': (instance.picks || instance.highlightOnSelect) && instance.isSelected(node),
+            'p-tree-node-contextmenu-selected': instance.isMarked(node)
+        }
+    ],
     nodeToggleButton: 'p-tree-node-toggle-button',
     nodeToggleIcon: 'p-tree-node-toggle-icon',
     nodeCheckbox: 'p-tree-node-checkbox',
@@ -47,8 +51,6 @@ export class TreeStyle extends BaseStyle {
 /**
  *
  * Tree is used to display hierarchical data.
- *
- * [Live Demo](https://www.primeng.org/tree/)
  *
  * @module treestyle
  *

@@ -1,43 +1,37 @@
 import { Injectable } from '@angular/core';
-import { BaseStyle } from 'primeng/base';
+import { BaseStyle } from '@anguless/angulux/base';
 
 const style = /*css*/ `
-    /* For PrimeNG */
-    p-inputmask {
+    .p-inputwrapper.p-inputmask {
         position: relative;
     }
 
     .p-inputmask-clear-icon {
         position: absolute;
         top: 50%;
-        margin-top: -0.5rem;
-        cursor: pointer;
         inset-inline-end: dt('form.field.padding.x');
+        display: flex;
+        padding: 0;
+        border: 0 none;
+        background: transparent;
         color: dt('form.field.icon.color');
+        font: inherit;
+        transform: translateY(-50%);
+        cursor: pointer;
     }
 
-    p-inputMask:has(.p-inputtext-fluid),
-    p-input-mask:has(.p-inputtext-fluid),
-    p-inputmask:has(.p-inputtext-fluid) {
+    .p-inputmask-clear-icon::before {
+        content: '';
+        position: absolute;
+        inset: -0.5rem;
+    }
+
+    .p-inputmask:has(> .p-inputmask-clear-icon) > .p-inputtext {
+        padding-inline-end: calc(dt('form.field.padding.x') * 2 + dt('icon.size', '1rem'));
+    }
+
+    .p-inputmask:has(> .p-inputtext-fluid) {
         width: 100%;
-    }
-
-    p-inputMask.ng-invalid.ng-dirty > .p-inputtext,
-    p-input-mask.ng-invalid.ng-dirty > .p-inputtext,
-    p-inputmask.ng-invalid.ng-dirty > .p-inputtext {
-        border-color: dt('inputtext.invalid.border.color');
-    }
-
-    p-inputMask.ng-invalid.ng-dirty > .p-inputtext:enabled:focus,
-    p-input-mask.ng-invalid.ng-dirty > .p-inputtext:enabled:focus,
-    p-inputmask.ng-invalid.ng-dirty > .p-inputtext:enabled:focus {
-        border-color: dt('inputtext.focus.border.color');
-    }
-
-    p-inputMask.ng-invalid.ng-dirty > .p-inputtext::placeholder,
-    p-input-mask.ng-invalid.ng-dirty > .p-inputtext::placeholder,
-    p-inputmask.ng-invalid.ng-dirty > .p-inputtext::placeholder {
-        color: dt('inputtext.invalid.placeholder.color');
     }
 `;
 
@@ -63,8 +57,6 @@ export class InputMaskStyle extends BaseStyle {
 /**
  *
  * InputMask component is used to enter input in a certain format such as numeric, date, currency, email and phone.
- *
- * [Live Demo](https://www.primeng.org/inputmask/)
  *
  * @module inputmaskstyle
  *

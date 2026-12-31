@@ -1,24 +1,21 @@
 import { Injectable } from '@angular/core';
-import { style } from '@primeuix/styles/galleria';
-import { BaseStyle } from 'primeng/base';
+import { style } from '@anguless/angulux-styles/galleria';
+import { BaseStyle } from '@anguless/angulux/base';
+
+const SIDES = ['top', 'left', 'bottom', 'right'];
 
 const classes = {
     mask: 'p-galleria-mask p-overlay-mask',
-    root: ({ instance }) => {
-        const thumbnailsPosClass = instance.galleria.showThumbnails && instance.getPositionClass('p-galleria-thumbnails', instance.galleria.thumbnailsPosition);
-        const indicatorPosClass = instance.galleria.showIndicators && instance.getPositionClass('p-galleria-indicators', instance.galleria.indicatorsPosition);
-
-        return [
-            'p-galleria p-component',
-            {
-                'p-galleria-fullscreen': instance.galleria.fullScreen,
-                'p-galleria-inset-indicators': instance.galleria.showIndicatorsOnItem,
-                'p-galleria-hover-navigators': instance.galleria.showItemNavigatorsOnHover && !instance.galleria.fullScreen
-            },
-            thumbnailsPosClass,
-            indicatorPosClass
-        ];
-    },
+    root: ({ instance }) => [
+        'p-galleria p-component',
+        {
+            'p-galleria-fullscreen': instance.fullScreen,
+            'p-galleria-inset-indicators': instance.showIndicatorsOnItem,
+            'p-galleria-hover-navigators': instance.showItemNavigatorsOnHover && !instance.fullScreen
+        },
+        instance.showThumbnails && SIDES.includes(instance.thumbnailsPosition) && 'p-galleria-thumbnails-' + instance.thumbnailsPosition,
+        instance.showIndicators && SIDES.includes(instance.indicatorsPosition) && 'p-galleria-indicators-' + instance.indicatorsPosition
+    ],
     closeButton: 'p-galleria-close-button',
     closeIcon: 'p-galleria-close-icon',
     header: 'p-galleria-header',
@@ -26,57 +23,32 @@ const classes = {
     footer: 'p-galleria-footer',
     itemsContainer: 'p-galleria-items-container',
     items: 'p-galleria-items',
-    prevButton: ({ instance }) => [
-        'p-galleria-prev-button p-galleria-nav-button',
-        {
-            'p-disabled': instance.isNavBackwardDisabled()
-        }
-    ],
+    prevButton: ({ instance }) => ['p-galleria-prev-button p-galleria-nav-button', { 'p-disabled': !instance.canGoBack() }],
     prevIcon: 'p-galleria-prev-icon',
     item: 'p-galleria-item',
-    nextButton: ({ instance }) => [
-        'p-galleria-next-button p-galleria-nav-button',
-        {
-            'p-disabled': instance.isNavForwardDisabled()
-        }
-    ],
+    nextButton: ({ instance }) => ['p-galleria-next-button p-galleria-nav-button', { 'p-disabled': !instance.canGoOn() }],
     nextIcon: 'p-galleria-next-icon',
     caption: 'p-galleria-caption',
     indicatorList: 'p-galleria-indicator-list',
-    indicator: ({ instance, index }) => [
-        'p-galleria-indicator',
-        {
-            'p-galleria-indicator-active': instance.isIndicatorItemActive(index)
-        }
-    ],
+    indicator: ({ instance, index }) => ['p-galleria-indicator', { 'p-galleria-indicator-active': index === instance.current() }],
     indicatorButton: 'p-galleria-indicator-button',
     thumbnails: 'p-galleria-thumbnails',
     thumbnailContent: 'p-galleria-thumbnails-content',
-    thumbnailPrevButton: ({ instance }) => [
-        'p-galleria-thumbnail-prev-button p-galleria-thumbnail-nav-button',
-        {
-            'p-disabled': instance.isNavBackwardDisabled()
-        }
-    ],
+    thumbnailPrevButton: ({ instance }) => ['p-galleria-thumbnail-prev-button p-galleria-thumbnail-nav-button', { 'p-disabled': !instance.canGoBack() }],
     thumbnailPrevIcon: 'p-galleria-thumbnail-prev-icon',
     thumbnailsViewport: 'p-galleria-thumbnails-viewport',
     thumbnailItems: 'p-galleria-thumbnail-items',
-    thumbnailItem: ({ instance, index, activeIndex }) => [
+    thumbnailItem: ({ instance, index }) => [
         'p-galleria-thumbnail-item',
         {
-            'p-galleria-thumbnail-item-current': activeIndex === index,
-            'p-galleria-thumbnail-item-active': instance.isItemActive(index),
-            'p-galleria-thumbnail-item-start': instance.firstItemAciveIndex() === index,
-            'p-galleria-thumbnail-item-end': instance.lastItemActiveIndex() === index
+            'p-galleria-thumbnail-item-current': index === instance.current(),
+            'p-galleria-thumbnail-item-active': index >= instance.first() && index < instance.first() + instance.visibleThumbnails(),
+            'p-galleria-thumbnail-item-start': index === instance.first(),
+            'p-galleria-thumbnail-item-end': index === instance.first() + instance.visibleThumbnails() - 1
         }
     ],
     thumbnail: 'p-galleria-thumbnail',
-    thumbnailNextButton: ({ instance }) => [
-        'p-galleria-thumbnail-next-button  p-galleria-thumbnail-nav-button',
-        {
-            'p-disabled': instance.isNavForwardDisabled()
-        }
-    ],
+    thumbnailNextButton: ({ instance }) => ['p-galleria-thumbnail-next-button p-galleria-thumbnail-nav-button', { 'p-disabled': !instance.canGoOn() }],
     thumbnailNextIcon: 'p-galleria-thumbnail-next-icon'
 };
 
@@ -92,8 +64,6 @@ export class GalleriaStyle extends BaseStyle {
 /**
  *
  * Galleria is an advanced content gallery component.
- *
- * [Live Demo](https://www.primeng.org/galleria/)
  *
  * @module galleriastyle
  *
