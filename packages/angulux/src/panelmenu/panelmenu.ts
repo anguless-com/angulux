@@ -44,7 +44,7 @@ import { PanelMenuStyle } from './style/panelmenustyle';
                 <span [class]="cn(cx(part(node, 'Label')), node.item.labelClass)" [style]="node.item.labelStyle" [innerHTML]="node.item.label" [aglBind]="getPTOptions(node, part(node, 'Label'))"></span>
             }
             @if (node.item.badge) {
-                <span [class]="cn(cx('badge'), node.item.badgeStyleClass)">{{ node.item.badge }}</span>
+                &ngsp;<span [class]="cn(cx('badge'), node.item.badgeStyleClass)">{{ node.item.badge }}</span>
             }
         </ng-template>
         <ng-template #link let-node>

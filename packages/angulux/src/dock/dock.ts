@@ -54,7 +54,7 @@ import { DockStyle } from './style/dockstyle';
                             [class]="cn(cx('item', { item, id: itemId(item, i) }), item.styleClass)"
                             [style]="item.style"
                             role="menuitem"
-                            [attr.aria-label]="item.label"
+                            [attr.aria-label]="nameOf(item)"
                             [attr.aria-disabled]="item.disabled || null"
                             [aglBind]="getPTOptions(item, i, 'item')"
                             [attr.data-p-focused]="isItemActive(itemId(item, i))"
@@ -224,6 +224,11 @@ export class Dock extends BaseComponent<DockPassThrough> {
 
     isItemActive(id: string): boolean {
         return id === this.focusedId();
+    }
+
+    /** Its badge is read with it. */
+    protected nameOf({ label, badge }: MenuItem): string | null {
+        return [label, badge].filter(Boolean).join(' ') || null;
     }
 
     protected onListClick(event: Event): void {

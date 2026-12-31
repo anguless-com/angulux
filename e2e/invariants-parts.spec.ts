@@ -25,10 +25,13 @@ for (const preset of ['aura', 'lux', 'compact']) {
                 const label = page.locator(`#label-${variant} label[for="${variant}-${name}"]`);
                 const field = label.locator('xpath=..');
                 const value = field.locator('.p-inputtext, .p-textarea, .p-select-label, .p-multiselect-label').first();
-                const [words, control] = [await box(label), await box(value)];
                 const top = await value.evaluate((el) => parseFloat(getComputedStyle(el).paddingTop) + parseFloat(getComputedStyle(el).borderTopWidth));
 
-                expect(words.y + words.height, `${variant} ${name}`).toBeLessThanOrEqual(control.y + top + 2.5);
+                // It goes there as the value comes in.
+                await expect.poll(async () => (await box(label)).y + (await box(label)).height - (await box(value)).y - top, `${variant} ${name}`).toBeLessThanOrEqual(2.5);
+
+                const [words, control] = [await box(label), await box(value)];
+
                 expect(words.y, `${variant} ${name}: not over the one above`).toBeGreaterThan(control.y - 24);
             }
         }

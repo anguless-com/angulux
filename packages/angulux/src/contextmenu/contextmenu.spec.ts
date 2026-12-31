@@ -1,5 +1,6 @@
 import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { MenuItem } from '@anguless/angulux/api';
 import { focusComesFrom, settled } from '../spec-helpers';
@@ -141,6 +142,22 @@ describe('ContextMenu', () => {
         expect(host.log).toEqual(['show']);
         await click(item('Quit 3'));
         expect(host.log).toEqual(['show', 'hide', 'quit']);
+    });
+
+    it('says that it closed only once what was chosen is done, for a table that knows the row till then', async () => {
+        const context = await setup();
+        const { fixture, host, over, item, click } = context;
+        const menu: ContextMenu = fixture.debugElement.query(By.directive(ContextMenu)).componentInstance;
+
+        menu.hideCallback = () => host.log.push('forgotten');
+        await open(context);
+        await over(item('File'));
+        await click(item('Quit 3'));
+        expect(host.log).toEqual(['show', 'hide', 'quit', 'forgotten']);
+        await open(context);
+        menu.hide();
+        menu.hide();
+        expect(host.log.slice(4)).toEqual(['show', 'hide', 'forgotten']);
     });
 
     it('opens submenus as the pointer goes over them, and with a touch of the item', async () => {
