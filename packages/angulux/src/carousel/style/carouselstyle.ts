@@ -1,55 +1,26 @@
 import { Injectable } from '@angular/core';
-import { style } from '@primeuix/styles/carousel';
-import { BaseStyle } from 'primeng/base';
+import { style } from '@anguless/angulux-styles/carousel';
+import { BaseStyle } from '@anguless/angulux/base';
+
+const shown = (instance, index: number) => ({
+    'p-carousel-item-active': instance.isShown(index),
+    'p-carousel-item-start': index === instance.position(),
+    'p-carousel-item-end': index === instance.position() + instance.visible() - 1
+});
 
 const classes = {
-    root: ({ instance }) => [
-        'p-carousel p-component',
-        {
-            'p-carousel-vertical': instance.isVertical(),
-            'p-carousel-horizontal': !instance.isVertical()
-        }
-    ],
+    root: ({ instance }) => ['p-carousel p-component', instance.vertical ? 'p-carousel-vertical' : 'p-carousel-horizontal'],
     header: 'p-carousel-header',
     contentContainer: 'p-carousel-content-container',
     content: 'p-carousel-content',
-    pcPrevButton: ({ instance }) => [
-        'p-carousel-prev-button',
-        {
-            'p-disabled': instance.isBackwardNavDisabled()
-        }
-    ],
+    pcPrevButton: ({ instance }) => ['p-carousel-prev-button', { 'p-disabled': !instance.canGoBack() }],
     viewport: 'p-carousel-viewport',
     itemList: 'p-carousel-item-list',
-    itemClone: ({ instance, index }) => [
-        'p-carousel-item p-carousel-item-clone',
-        {
-            'p-carousel-item-active': instance.totalShiftedItems * -1 === instance.value.length,
-            'p-carousel-item-start': 0 === index,
-            'p-carousel-item-end': instance.clonedItemsForStarting.length - 1 === index
-        }
-    ],
-    item: ({ instance, index }) => [
-        'p-carousel-item',
-        {
-            'p-carousel-item-active': instance.firstIndex() <= index && instance.lastIndex() >= index,
-            'p-carousel-item-start': instance.firstIndex() === index,
-            'p-carousel-item-end': instance.lastIndex() === index
-        }
-    ],
-    pcNextButton: ({ instance }) => [
-        'p-carousel-next-button',
-        {
-            'p-disabled': instance.isForwardNavDisabled()
-        }
-    ],
+    itemClone: ({ instance, index }) => ['p-carousel-item p-carousel-item-clone', shown(instance, index)],
+    item: ({ instance, index }) => ['p-carousel-item', shown(instance, index)],
+    pcNextButton: ({ instance }) => ['p-carousel-next-button', { 'p-disabled': !instance.canGoOn() }],
     indicatorList: ({ instance }) => ['p-carousel-indicator-list', instance.indicatorsContentClass],
-    indicator: ({ instance, index }) => [
-        'p-carousel-indicator',
-        {
-            'p-carousel-indicator-active': instance._page === index
-        }
-    ],
+    indicator: ({ instance, index }) => ['p-carousel-indicator', { 'p-carousel-indicator-active': instance.current() === index }],
     indicatorButton: ({ instance }) => ['p-carousel-indicator-button', instance.indicatorStyleClass],
     footer: 'p-carousel-footer'
 };
@@ -66,8 +37,6 @@ export class CarouselStyle extends BaseStyle {
 /**
  *
  * Carousel is a content slider featuring various customization options.
- *
- * [Live Demo](https://www.primeng.org/carousel/)
  *
  * @module carouselstyle
  *

@@ -41,12 +41,13 @@ const SEEDS = [
     // panel, inputgroup, inputgroupaddon and stepper on 2026-12-31). Not measured app
     // imports like the rest: they are here because the library now ships them, and the closure
     // is what the library warrants.
-    'accordion', 'animateonscroll', 'blockui', 'breadcrumb', 'buttongroup', 'classnames',
-    'confirmpopup', 'dataview', 'dock', 'dragdrop', 'dynamicdialog', 'fieldset', 'floatlabel',
-    'iftalabel', 'image', 'imagecompare', 'inplace', 'inputgroup', 'inputgroupaddon',
-    'inputotp', 'keyfilter', 'knob', 'metergroup', 'organizationchart', 'overlaybadge', 'panel',
-    'passthrough', 'rating', 'scrollpanel', 'scrolltop', 'slider', 'speeddial', 'splitter',
-    'stepper', 'steps', 'styleclass', 'terminal', 'toolbar'
+    'accordion', 'animateonscroll', 'blockui', 'breadcrumb', 'buttongroup', 'carousel',
+    'classnames', 'confirmpopup', 'contextmenu', 'dataview', 'dock', 'dragdrop',
+    'dynamicdialog', 'fieldset', 'floatlabel', 'iftalabel', 'image', 'imagecompare', 'inplace',
+    'inputgroup', 'inputgroupaddon', 'inputotp', 'keyfilter', 'knob', 'megamenu', 'menubar',
+    'metergroup', 'organizationchart', 'overlaybadge', 'panel', 'panelmenu', 'passthrough',
+    'rating', 'scrollpanel', 'scrolltop', 'slider', 'speeddial', 'splitter', 'stepper', 'steps',
+    'styleclass', 'terminal', 'toolbar'
 ];
 
 function resolveSrc() {

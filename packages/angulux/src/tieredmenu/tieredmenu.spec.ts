@@ -8,7 +8,7 @@ import { MenuItem } from '@anguless/angulux/api';
 import { provideAngulux } from '@anguless/angulux/config';
 import { Tooltip } from '@anguless/angulux/tooltip';
 import { TieredMenu } from './tieredmenu';
-import { nestedPosition } from './tieredmenu.utils';
+import { ɵnestedPosition } from '@anguless/angulux/dom';
 import { focusComesFrom, waitUntil } from '../spec-helpers';
 
 @Component({
@@ -1606,7 +1606,7 @@ describe('nestedPosition: the side a submenu opens on', () => {
         root.dir = dir;
         root.innerHTML = `<ul style="position: fixed; top: ${itemTop}px; ${edge}: 0; width: 100px; margin: 0; padding: 0; list-style: none"><li style="position: relative"><div style="height: 20px"></div><agl-tieredmenusub><ul id="sub" style="position: absolute; width: ${width}px; height: ${height}px; margin: 0; padding: 0"></ul></agl-tieredmenusub></li></ul>`;
         const sub = root.querySelector('#sub') as HTMLElement;
-        return { tooTall: nestedPosition(sub, 1), sub, box: sub.getBoundingClientRect() };
+        return { tooTall: ɵnestedPosition(sub, 1), sub, box: sub.getBoundingClientRect() };
     };
     const submenuOf = (dir: 'ltr' | 'rtl', edge: 'left' | 'right') => placed(dir, edge).sub.style.insetInlineStart;
 

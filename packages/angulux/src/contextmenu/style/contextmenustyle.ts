@@ -1,21 +1,16 @@
 import { Injectable } from '@angular/core';
-import { style } from '@primeuix/styles/contextmenu';
-import { BaseStyle } from 'primeng/base';
-
-const inlineStyles = {
-    root: { position: 'absolute' }
-};
+import { style } from '@anguless/angulux-styles/contextmenu';
+import { BaseStyle } from '@anguless/angulux/base';
 
 const classes = {
-    root: () => ['p-contextmenu p-component'],
+    root: ({ instance }) => ['p-contextmenu p-component', { 'p-contextmenu-mobile': instance.inList() }],
     rootList: 'p-contextmenu-root-list',
-    item: ({ instance, processedItem }) => [
+    item: ({ instance, node }) => [
         'p-contextmenu-item',
         {
-            'p-contextmenu-item-active': instance.isItemActive(processedItem),
-            'p-focus': instance.isItemFocused(processedItem),
-            'p-disabled': instance.isItemDisabled(processedItem),
-            'p-contextmenu-mobile': instance.queryMatches
+            'p-contextmenu-item-active': instance.menu.isOpen(node),
+            'p-focus': instance.menu.active() === node,
+            'p-disabled': node.item.disabled
         }
     ],
     itemContent: 'p-contextmenu-item-content',
@@ -34,16 +29,12 @@ export class ContextMenuStyle extends BaseStyle {
     style = style;
 
     classes = classes;
-
-    inlineStyles = inlineStyles;
 }
 
 /**
  *
  * ContextMenu displays an overlay menu on right click of its target. Note that components like DataTable has special integration with ContextMenu.
  * Refer to documentation of the individual documentation of the with context menu support.
- *
- * [Live Demo](https://www.primeng.org/contextmenu/)
  *
  * @module contextmenustyle
  *

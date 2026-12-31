@@ -1,28 +1,24 @@
 import { Injectable } from '@angular/core';
-import { style } from '@primeuix/styles/menubar';
-import { BaseStyle } from 'primeng/base';
-
-const inlineStyles = {
-    submenu: ({ instance, processedItem }) => ({ display: instance.isItemActive(processedItem) ? 'flex' : 'none' })
-};
+import { style } from '@anguless/angulux-styles/menubar';
+import { BaseStyle } from '@anguless/angulux/base';
 
 const classes = {
     root: ({ instance }) => [
         'p-menubar p-component',
         {
-            'p-menubar-mobile': instance.queryMatches(),
-            'p-menubar-mobile-active': instance.mobileActive
+            'p-menubar-mobile': instance.mobile(),
+            'p-menubar-mobile-active': instance.mobileActive()
         }
     ],
     start: 'p-menubar-start',
     button: 'p-menubar-button',
     rootList: 'p-menubar-root-list',
-    item: ({ instance, processedItem }) => [
+    item: ({ instance, node }) => [
         'p-menubar-item',
         {
-            'p-menubar-item-active': instance.isItemActive(processedItem),
-            'p-focus': instance.isItemFocused(processedItem),
-            'p-disabled': instance.isItemDisabled(processedItem)
+            'p-menubar-item-active': instance.menu.isOpen(node),
+            'p-focus': instance.menu.active() === node,
+            'p-disabled': node.item.disabled
         }
     ],
     itemContent: 'p-menubar-item-content',
@@ -42,15 +38,11 @@ export class MenuBarStyle extends BaseStyle {
     style = style;
 
     classes = classes;
-
-    inlineStyles = inlineStyles;
 }
 
 /**
  *
  * Menubar is a horizontal menu component.
- *
- * [Live Demo](https://www.primeng.org/menubar/)
  *
  * @module menubarstyle
  *

@@ -1,17 +1,13 @@
 import { Injectable } from '@angular/core';
-import { style } from '@primeuix/styles/megamenu';
-import { BaseStyle } from 'primeng/base';
-
-const inlineStyles = {
-    rootList: ({ instance }) => ({ 'max-height': instance.scrollHeight, overflow: 'auto' })
-};
+import { style } from '@anguless/angulux-styles/megamenu';
+import { BaseStyle } from '@anguless/angulux/base';
 
 const classes = {
     root: ({ instance }) => [
         'p-megamenu p-component',
         {
-            'p-megamenu-mobile': instance.queryMatches(),
-            'p-megamenu-mobile-active': instance.mobileActive,
+            'p-megamenu-mobile': instance.mobile(),
+            'p-megamenu-mobile-active': instance.mobileActive(),
             'p-megamenu-horizontal': instance.orientation === 'horizontal',
             'p-megamenu-vertical': instance.orientation === 'vertical'
         }
@@ -19,20 +15,13 @@ const classes = {
     start: 'p-megamenu-start',
     button: 'p-megamenu-button',
     rootList: 'p-megamenu-root-list',
-    submenuLabel: ({ instance, processedItem }) => [
-        'p-megamenu-submenu-label',
-        {
-            'p-disabled': instance.isItemDisabled(processedItem)
-        }
-    ],
-    item: ({ instance, processedItem }) => [
+    submenuLabel: ({ group }) => ['p-megamenu-submenu-label', { 'p-disabled': group.disabled }],
+    item: ({ instance, node }) => [
         'p-megamenu-item',
-        instance.getItemProp(processedItem, 'styleClass'),
-        instance.getItemProp(processedItem, 'class'),
         {
-            'p-megamenu-item-active': instance.isItemActive(processedItem),
-            'p-focus': instance.isItemFocused(processedItem),
-            'p-disabled': instance.isItemDisabled(processedItem)
+            'p-megamenu-item-active': instance.menu.isOpen(node),
+            'p-focus': instance.menu.active() === node,
+            'p-disabled': node.item.disabled
         }
     ],
     itemContent: 'p-megamenu-item-content',
@@ -42,37 +31,8 @@ const classes = {
     submenuIcon: 'p-megamenu-submenu-icon',
     overlay: 'p-megamenu-overlay',
     grid: 'p-megamenu-grid',
-    column: ({ instance, processedItem }) => {
-        let length = instance.isItemGroup(processedItem) ? processedItem.items.length : 0;
-        let columnClass;
-
-        if (instance.megaMenu.queryMatches()) columnClass = 'p-megamenu-col-12';
-        else {
-            switch (length) {
-                case 2:
-                    columnClass = 'p-megamenu-col-6';
-                    break;
-
-                case 3:
-                    columnClass = 'p-megamenu-col-4';
-                    break;
-
-                case 4:
-                    columnClass = 'p-megamenu-col-3';
-                    break;
-
-                case 6:
-                    columnClass = 'p-megamenu-col-2';
-                    break;
-
-                default:
-                    columnClass = 'p-megamenu-col-12';
-                    break;
-            }
-        }
-
-        return columnClass;
-    },
+    // Columns share the width; one with another number of them has no class of its own.
+    column: ({ instance, node }) => (instance.mobile() ? 'p-megamenu-col-12' : ({ 1: 'p-megamenu-col-12', 2: 'p-megamenu-col-6', 3: 'p-megamenu-col-4', 4: 'p-megamenu-col-3', 6: 'p-megamenu-col-2' }[node.item.items.length as number] ?? '')),
     submenu: 'p-megamenu-submenu',
     separator: 'p-megamenu-separator',
     end: 'p-megamenu-end'
@@ -85,15 +45,11 @@ export class MegaMenuStyle extends BaseStyle {
     style = style;
 
     classes = classes;
-
-    inlineStyles = inlineStyles;
 }
 
 /**
  *
  * MegaMenu is navigation component that displays submenus together.
- *
- * [Live Demo](https://www.primeng.org/megamenu/)
  *
  * @module megamenustyle
  *

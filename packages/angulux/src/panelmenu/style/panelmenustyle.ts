@@ -1,42 +1,30 @@
 import { Injectable } from '@angular/core';
-import { style as panelmenu_style } from '@primeuix/styles/panelmenu';
-import { BaseStyle } from 'primeng/base';
-
-const style = /*css*/ `
-    ${panelmenu_style}
-    /*For PrimeNG*/
-
-
-    .p-panelmenu-root-list,
-    .p-panelmenu-submenu,
-    .p-panelmenu-item-link {
-        outline: 0 none;
-    }
-`;
+import { style } from '@anguless/angulux-styles/panelmenu';
+import { BaseStyle } from '@anguless/angulux/base';
 
 const classes = {
     root: () => ['p-panelmenu p-component'],
     panel: 'p-panelmenu-panel',
-    header: ({ instance, item }) => [
+    header: ({ node }) => [
         'p-panelmenu-header',
         {
-            'p-panelmenu-header-active': instance.isItemActive(item) && !!item.items,
-            'p-disabled': instance.isItemDisabled(item)
+            'p-panelmenu-header-active': node.item.expanded && node.children.length,
+            'p-disabled': node.item.disabled
         }
     ],
     headerContent: 'p-panelmenu-header-content',
     headerLink: 'p-panelmenu-header-link',
     headerIcon: 'p-panelmenu-header-icon',
     headerLabel: 'p-panelmenu-header-label',
-    contentContainer: ({ instance, processedItem }) => ['p-panelmenu-content-container', { 'p-panelmenu-expanded': instance.isItemActive(processedItem) }],
+    contentContainer: 'p-panelmenu-content-container',
     contentWrapper: 'p-panelmenu-content-wrapper',
     content: 'p-panelmenu-content',
     rootList: 'p-panelmenu-root-list',
-    item: ({ instance, processedItem }) => [
+    item: ({ instance, node }) => [
         'p-panelmenu-item',
         {
-            'p-focus': instance.isItemFocused(processedItem) && !instance.isItemDisabled(processedItem),
-            'p-disabled': instance.isItemDisabled(processedItem)
+            'p-focus': instance.menu.active() === node,
+            'p-disabled': node.item.disabled
         }
     ],
     itemContent: 'p-panelmenu-item-content',
@@ -61,8 +49,6 @@ export class PanelMenuStyle extends BaseStyle {
 /**
  *
  * PanelMenu is a hybrid of Accordion and Tree components.
- *
- * [Live Demo](https://www.primeng.org/panelmenu/)
  *
  * @module panelmenustyle
  *

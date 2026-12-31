@@ -30,7 +30,7 @@ import { absolutePosition, addStyle, appendChild, findLastIndex, findSingle, foc
 import { MenuItem, OverlayService, SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
-import { ConnectedOverlayScrollHandler, ɵisKeyboardFocus } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler, ɵisKeyboardFocus, ɵnestedPosition } from '@anguless/angulux/dom';
 import { AngleRightIcon } from '@anguless/angulux/icons';
 import { MotionModule } from '@anguless/angulux/motion';
 import { Ripple } from '@anguless/angulux/ripple';
@@ -39,7 +39,6 @@ import { Nullable, VoidListener } from '@anguless/angulux/ts-helpers';
 import { TieredMenuItemTemplateContext, TieredMenuPassThrough } from '@anguless/angulux/types/tieredmenu';
 import { ZIndexUtils } from '@anguless/angulux/utils';
 import { TieredMenuStyle } from './style/tieredmenustyle';
-import { nestedPosition } from './tieredmenu.utils';
 
 const TIEREDMENU_INSTANCE = new InjectionToken<TieredMenu>('TIEREDMENU_INSTANCE');
 const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_INSTANCE');
@@ -335,7 +334,7 @@ export class TieredMenuSub extends BaseComponent<TieredMenuPassThrough> {
 
     positionSubmenu(sublist) {
         if (isPlatformBrowser(this.tieredMenu.platformId)) {
-            if (sublist && !this.root && nestedPosition(sublist, this.level)) {
+            if (sublist && !this.root && ɵnestedPosition(sublist, this.level)) {
                 this.tieredMenu.openInList();
             }
         }

@@ -1,7 +1,7 @@
 import { calculateScrollbarWidth, getHiddenElementOuterHeight, getHiddenElementOuterWidth, getOffset, getOuterWidth, getViewport, isRTL } from '@anguless/angulux-utils';
 
 /**
- * Places a TieredMenu submenu beside its item: after it, or before it when there is no room after.
+ * Places a submenu of a menu beside its item: after it, or before it when there is no room after.
  * Right to left, after is on the left. Returns whether the submenu is taller than the screen.
  *
  * The upstream helper, `nestedPosition` in angulux-utils, measured the room on the right in any page,
@@ -10,7 +10,7 @@ import { calculateScrollbarWidth, getHiddenElementOuterHeight, getHiddenElementO
  * around the list: it measured the submenu itself. So one low on the screen went on below it, and one
  * wider than its item, opened before it, covered the menu.
  */
-export function nestedPosition(element: HTMLElement, level: number): boolean {
+export function ɵnestedPosition(element: HTMLElement, level: number): boolean {
     const item = element.closest('li') as HTMLElement;
     const { width, height } = getViewport();
     const viewportWidth = width - calculateScrollbarWidth();

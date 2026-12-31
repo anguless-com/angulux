@@ -7,7 +7,6 @@ export const style = /*css*/ `
     .p-carousel-content-container {
         display: flex;
         flex-direction: column;
-        overflow: auto;
     }
 
     .p-carousel-content {
@@ -16,22 +15,31 @@ export const style = /*css*/ `
         gap: dt('carousel.content.gap');
     }
 
-    .p-carousel-content:dir(rtl) {
-        flex-direction: row-reverse;
-    }
-
     .p-carousel-viewport {
+        flex: 1 1 0;
+        min-width: 0;
         overflow: hidden;
-        width: 100%;
+        touch-action: pan-y pinch-zoom;
     }
 
     .p-carousel-item-list {
         display: flex;
         flex-direction: row;
+        transition: transform 0.5s ease;
     }
 
-    .p-carousel-item-list:dir(rtl) {
-        flex-direction: row-reverse;
+    .p-carousel-horizontal .p-carousel-item-list:dir(rtl) {
+        --p-carousel-direction: 1;
+    }
+
+    .p-carousel-item {
+        flex: 1 0 100%;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .p-carousel-horizontal :is(.p-carousel-prev-button, .p-carousel-next-button):dir(rtl) .p-icon {
+        transform: rotate(180deg);
     }
 
     .p-carousel-prev-button,
@@ -68,8 +76,16 @@ export const style = /*css*/ `
         border-radius: dt('carousel.indicator.border.radius');
         padding: 0;
         margin: 0;
+        position: relative;
         user-select: none;
         cursor: pointer;
+    }
+
+    .p-carousel-indicator-button::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        height: 1.5rem;
     }
 
     .p-carousel-indicator-button:focus-visible {
@@ -90,16 +106,19 @@ export const style = /*css*/ `
         flex-direction: column;
     }
 
+    .p-carousel-vertical .p-carousel-viewport {
+        flex: 0 0 auto;
+        touch-action: pan-x pinch-zoom;
+    }
+
     .p-carousel-vertical .p-carousel-item-list {
         flex-direction: column;
         height: 100%;
     }
 
-    .p-items-hidden .p-carousel-item {
-        visibility: hidden;
-    }
-
-    .p-items-hidden .p-carousel-item.p-carousel-item-active {
-        visibility: visible;
+    @media (prefers-reduced-motion: reduce) {
+        .p-carousel-item-list {
+            transition: none;
+        }
     }
 `;

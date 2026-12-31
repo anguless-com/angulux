@@ -12,6 +12,7 @@ export * from './lazyloadmeta';
 export * from './lifecycle';
 export * from './megamenuitem';
 export * from './menuitem';
+export * from './menunavigation';
 export * from './messageservice';
 export * from './overlayoptions';
 export * from './overlayservice';
