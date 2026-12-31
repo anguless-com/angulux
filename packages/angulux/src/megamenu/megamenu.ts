@@ -6,7 +6,7 @@ import { MegaMenuItem, MenuItem, SharedModule, ɵisUsable, ɵMenuNavigation, ɵM
 import { Badge } from '@anguless/angulux/badge';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
-import { ɵisKeyboardFocus } from '@anguless/angulux/dom';
+import { ɵisKeyboardFocus, ɵwhenPointerMoves } from '@anguless/angulux/dom';
 import { AngleDownIcon } from '@anguless/angulux/icons/angledown';
 import { AngleRightIcon } from '@anguless/angulux/icons/angleright';
 import { BarsIcon } from '@anguless/angulux/icons/bars';
@@ -175,7 +175,7 @@ import { MegaMenuStyle } from './style/megamenustyle';
                 [class]="cx('rootList')"
                 (click)="onClick($event)"
                 (keydown)="onKeyDown($event)"
-                (pointermove)="onPointerMove($event)"
+                (pointerover)="onPointerOver($event)"
                 (focusin)="onFocusIn($event)"
                 (focusout)="onFocusOut($event)"
                 [aglBind]="ptm('rootList')"
@@ -451,12 +451,15 @@ export class MegaMenu extends BaseComponent<MegaMenuPassThrough> {
         node.item.command?.({ originalEvent: event, item: node.item });
     }
 
-    protected onPointerMove({ target, pointerType }: PointerEvent): void {
-        const node = this.menu.at(target);
+    protected onPointerOver(event: PointerEvent): void {
+        const node = this.menu.at(event.target);
 
-        if (!node || pointerType === 'touch' || !ɵisUsable(node) || !this.opened || this.mobile() || this.menu.active() === node) return;
-        this.menu.active.set(node);
-        this.menu.open.set(node.children.length ? node : node.parent);
+        if (!node || !ɵisUsable(node)) return;
+        ɵwhenPointerMoves(event, () => {
+            if (!this.opened || this.mobile() || this.menu.active() === node) return;
+            this.menu.active.set(node);
+            this.menu.open.set(node.children.length ? node : node.parent);
+        });
     }
 
     protected onFocusIn(event: FocusEvent): void {

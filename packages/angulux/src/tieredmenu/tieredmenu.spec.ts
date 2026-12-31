@@ -358,7 +358,8 @@ describe('TieredMenu', () => {
             const mouseEnterSpy = spyOn(tieredMenu, 'onItemMouseEnter').and.callThrough();
             const menuItem = fixture.debugElement.query(By.css('li[role="menuitem"] .p-tieredmenu-item-content'));
 
-            menuItem.triggerEventHandler('pointermove', { target: menuItem.nativeElement });
+            menuItem.triggerEventHandler('pointerenter', { target: menuItem.nativeElement });
+            menuItem.nativeElement.dispatchEvent(new PointerEvent('pointermove'));
             await fixture.whenStable();
 
             expect(mouseEnterSpy).toHaveBeenCalled();

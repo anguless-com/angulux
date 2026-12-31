@@ -8,7 +8,7 @@ import { AutoFocus } from '@anguless/angulux/autofocus';
 import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseEditableHolder } from '@anguless/angulux/baseeditableholder';
 import { Bind } from '@anguless/angulux/bind';
-import { ɵnestedPosition } from '@anguless/angulux/dom';
+import { ɵnestedPosition, ɵwhenPointerMoves } from '@anguless/angulux/dom';
 import { Fluid } from '@anguless/angulux/fluid';
 import { AngleRightIcon } from '@anguless/angulux/icons/angleright';
 import { ChevronDownIcon } from '@anguless/angulux/icons/chevrondown';
@@ -173,7 +173,7 @@ export const CASCADESELECT_VALUE_ACCESSOR = {
                                 (mousedown)="$event.preventDefault()"
                                 (click)="onListClick($event)"
                                 (keydown)="onKeyDown($event)"
-                                (pointermove)="onPointerMove($event)"
+                                (pointerover)="onPointerOver($event)"
                                 [aglBind]="ptm('list')"
                             >
                                 <ng-container *ngTemplateOutlet="options; context: { $implicit: menu.roots() }" />
@@ -704,12 +704,15 @@ export class CascadeSelect extends BaseEditableHolder<CascadeSelectPassThrough> 
         }
     }
 
-    protected onPointerMove({ target, pointerType }: PointerEvent): void {
-        const node = this.menu.at(target);
+    protected onPointerOver(event: PointerEvent): void {
+        const node = this.menu.at(event.target);
 
-        if (!node || pointerType === 'touch' || !this.focusOnHover || !ɵisUsable(node) || this.menu.active() === node) return;
-        this.menu.active.set(node);
-        if (!this.inList()) this.menu.open.set(node.children.length ? node : node.parent);
+        if (!node || !this.focusOnHover || !ɵisUsable(node)) return;
+        ɵwhenPointerMoves(event, () => {
+            if (this.menu.active() === node) return;
+            this.menu.active.set(node);
+            if (!this.inList()) this.menu.open.set(node.children.length ? node : node.parent);
+        });
     }
 
     protected onKeyDown(event: KeyboardEvent): void {

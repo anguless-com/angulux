@@ -9,6 +9,7 @@ import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseInput } from '@anguless/angulux/baseinput';
 import { Bind } from '@anguless/angulux/bind';
 import { Chip } from '@anguless/angulux/chip';
+import { ɵwhenPointerMoves } from '@anguless/angulux/dom';
 import { ChevronDownIcon } from '@anguless/angulux/icons/chevrondown';
 import { SpinnerIcon } from '@anguless/angulux/icons/spinner';
 import { TimesIcon } from '@anguless/angulux/icons/times';
@@ -117,7 +118,7 @@ interface AutoCompleteRow {
                 (mousedown)="$event.preventDefault()"
                 (click)="onListClick($event)"
                 (keydown)="onKeyDown($event)"
-                (pointermove)="onPointerMove($event)"
+                (pointerover)="onPointerOver($event)"
                 [aglBind]="ptm('list')"
             >
                 @for (row of rows; track row.at) {
@@ -1146,11 +1147,14 @@ export class AutoComplete extends BaseInput<AutoCompletePassThrough> {
         this.hide(true);
     }
 
-    /** Not `pointerover`: a list that comes, or scrolls, under a pointer at rest would take the mark from the keyboard. */
-    protected onPointerMove({ target, pointerType }: PointerEvent): void {
-        const row = this.rowAt(target);
+    protected onPointerOver(event: PointerEvent): void {
+        if (!this.focusOnHover) return;
 
-        if (row && this.focusOnHover && pointerType !== 'touch' && !this.isDisabled(row.option)) this.marked.set(row.at);
+        ɵwhenPointerMoves(event, () => {
+            const row = this.rowAt(event.target);
+
+            if (row && !this.isDisabled(row.option)) this.marked.set(row.at);
+        });
     }
 
     protected selectedAt(): number {
