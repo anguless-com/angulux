@@ -93,6 +93,12 @@ export const style = /*css*/ `
         color: dt('panelmenu.submenu.icon.focus.color');
     }
 
+    .p-panelmenu-root-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
     .p-panelmenu-submenu {
         margin: 0;
         padding: 0 0 0 dt('panelmenu.submenu.indent');

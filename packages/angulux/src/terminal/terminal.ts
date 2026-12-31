@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, Input, NgModule, signal, viewChild, ViewEncapsulation } from '@angular/core';
+import { afterRenderEffect, Component, ElementRef, inject, Input, NgModule, signal, viewChild, ViewEncapsulation } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
@@ -95,21 +95,17 @@ export class Terminal extends BaseComponent<TerminalPassThrough> {
 
     private field = viewChild.required<ElementRef<HTMLInputElement>>('in');
 
-    /** Whether something was written at the end, for the reader to see. */
-    private written = false;
-
     constructor() {
         super();
         this.terminalService.responseHandler.pipe(takeUntilDestroyed()).subscribe((response) => this.answer(response));
+        // What was written at the end is there to be read.
+        afterRenderEffect(() => {
+            if (this.commands().length) this.el.nativeElement.scrollTop = this.el.nativeElement.scrollHeight;
+        });
     }
 
     onAfterViewChecked() {
         this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
-
-        if (this.written) {
-            this.written = false;
-            this.el.nativeElement.scrollTop = this.el.nativeElement.scrollHeight;
-        }
     }
 
     protected onEnter(event: Event) {
@@ -120,7 +116,7 @@ export class Terminal extends BaseComponent<TerminalPassThrough> {
             const text = field.value;
 
             field.value = '';
-            this.write([...this.commands(), { text }]);
+            this.commands.set([...this.commands(), { text }]);
             this.terminalService.sendCommand(text);
         }
     }
@@ -129,13 +125,8 @@ export class Terminal extends BaseComponent<TerminalPassThrough> {
         const commands = this.commands();
 
         if (commands.length) {
-            this.write([...commands.slice(0, -1), { ...commands[commands.length - 1], response }]);
+            this.commands.set([...commands.slice(0, -1), { ...commands[commands.length - 1], response }]);
         }
-    }
-
-    private write(commands: { text: string; response?: string }[]) {
-        this.commands.set(commands);
-        this.written = true;
     }
 
     protected onHostClick() {

@@ -177,7 +177,7 @@ export class LuxMenus {
             ]
         },
         { label: 'Kitchen', items: [[{ label: 'Pans', items: [this.item('Wok'), this.item('Grill')] }]] },
-        this.item('Contact')
+        { label: 'Contact', command: () => this.note('Contact') }
     ];
 
     readonly panels: MenuItem[] = [

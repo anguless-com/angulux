@@ -73,6 +73,7 @@ const picture = (color: string, name: string) => `data:image/svg+xml,${encodeURI
         }
         main .menu {
             position: absolute;
+            inset: 100% auto auto 0;
             z-index: 3;
             padding: 8px;
             border: 1px solid var(--p-content-border-color);

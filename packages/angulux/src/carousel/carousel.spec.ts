@@ -164,7 +164,11 @@ describe('Carousel', () => {
         expect(host.log.slice(0, 3)).toEqual([1, 2, 0]);
         next.focus();
         const paused = host.log.length;
-        await new Promise((resolve) => setTimeout(resolve, 90));
+        // As long as four pages take.
+        let ticks = 0;
+        const clock = setInterval(() => ticks++, 20);
+        await waitUntil(() => ticks > 4, fixture);
+        clearInterval(clock);
         expect(host.log.length).toBe(paused);
         await click(next);
         expect([live(), all('button.stop')[0].textContent]).toEqual(['polite', 'Stop false']);

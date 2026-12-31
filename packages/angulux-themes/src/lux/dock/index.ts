@@ -1,8 +1,8 @@
 import type { DockDesignTokens, DockTokenSections } from '@anguless/angulux-themes/types/dock';
 
 export const root: DockTokenSections.Root = {
-    background: 'rgba(255, 255, 255, 0.1)',
-    borderColor: 'rgba(255, 255, 255, 0.2)',
+    background: '{content.background}',
+    borderColor: '{content.border.color}',
     padding: '0.5rem',
     borderRadius: '{border.radius.xl}'
 };

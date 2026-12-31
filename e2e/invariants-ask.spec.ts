@@ -178,7 +178,7 @@ test('ask — people are chosen and folded with the keys', async ({ page }) => {
     await expect(events(page)).toContainText('person An');
     await expect(chart.getByRole('treeitem', { name: 'An', exact: true })).toHaveAttribute('aria-selected', 'true');
     for (const key of ['ArrowUp', 'ArrowUp']) await page.keyboard.press(key);
-    await expect(chart.getByText('Hoa')).toBeHidden();
+    await expect(chart.getByText('Hoa', { exact: true })).toBeHidden();
     // The ring is around the person, not around everybody below.
     await expect(chart.getByRole('treeitem', { name: 'Minh' })).toBeFocused();
 });
@@ -192,8 +192,8 @@ test('ask — records are turned over, and keep their place in the other layout'
     await expect(records).toHaveText(['Desk', 'Egg', 'Flower']);
     await page.locator('#records').getByRole('button', { name: 'Grid' }).click();
     await expect(records).toHaveText(['Desk', 'Egg', 'Flower']);
-    const [first, second] = [await box(records.nth(0)), await box(records.nth(1))];
-    expect(second.y).toBe(first.y);
+    // Beside one another.
+    await expect.poll(async () => (await box(records.nth(1))).y - (await box(records.nth(0))).y).toBe(0);
 });
 
 test('ask — a file is dragged to the folder, and nowhere else', async ({ page }) => {

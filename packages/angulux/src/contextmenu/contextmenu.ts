@@ -418,13 +418,19 @@ export class ContextMenu extends BaseComponent<ContextMenuPassThrough> {
      * @group Method
      */
     hide(): void {
-        if (!this.visible()) return;
+        if (this.close()) this.hideCallback?.();
+    }
+
+    /** Whether it was open. */
+    private close(): boolean {
+        if (!this.visible()) return false;
         if (this.container?.contains(this.document.activeElement)) this.opener?.focus({ preventScroll: true });
         this.unlisten();
         this.visible.set(false);
         this.menu.close();
         this.onHide.emit(null);
-        this.hideCallback?.();
+
+        return true;
     }
 
     /**
@@ -522,8 +528,10 @@ export class ContextMenu extends BaseComponent<ContextMenuPassThrough> {
             node.item.command?.({ originalEvent: event, item: node.item });
         } else {
             // Closed before it is done: the command may open a dialog, or move the focus.
-            this.hide();
+            this.close();
             node.item.command?.({ originalEvent: event, item: node.item });
+            // A table forgets which row the menu was about.
+            this.hideCallback?.();
         }
     }
 
