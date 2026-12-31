@@ -1,8 +1,8 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "be7ab0d86edbfc6e64581d53b6cbd2468c3753a38888fc823f315e124f2db850",
-        "closureCount": 71
+        "sourceHash": "f8c051cd2f8322608b3128d79ef73e2c08562a8a3092ceae9098a0383acc39c3",
+        "closureCount": 72
     },
     "modules": [
         {
@@ -13379,6 +13379,232 @@
                             "deprecated": null
                         }
                     ]
+                }
+            ]
+        },
+        {
+            "name": "stepper",
+            "entrypoint": "@anguless/angulux/stepper",
+            "description": "",
+            "ngModules": [
+                "StepperModule"
+            ],
+            "declarations": [
+                {
+                    "name": "StepList",
+                    "kind": "component",
+                    "selector": "agl-step-list",
+                    "extends": "BaseComponent",
+                    "description": "StepList is the row of steps of a Stepper.",
+                    "inputs": [],
+                    "outputs": [],
+                    "slots": []
+                },
+                {
+                    "name": "StepperSeparator",
+                    "kind": "component",
+                    "selector": "agl-stepper-separator",
+                    "extends": "BaseComponent",
+                    "description": "StepperSeparator is the line from one step to the next.",
+                    "inputs": [],
+                    "outputs": [],
+                    "slots": []
+                },
+                {
+                    "name": "StepItem",
+                    "kind": "component",
+                    "selector": "agl-step-item",
+                    "extends": "BaseComponent",
+                    "description": "StepItem holds a step and its panel in a Stepper that goes down the page.",
+                    "inputs": [
+                        {
+                            "name": "value",
+                            "field": "value",
+                            "type": "number | undefined",
+                            "description": "The value of the step and of the panel in this item.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "valueChange",
+                            "field": "value",
+                            "type": "number | undefined",
+                            "description": "The value of the step and of the panel in this item.",
+                            "group": "Props",
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
+                    "slots": []
+                },
+                {
+                    "name": "Step",
+                    "kind": "component",
+                    "selector": "agl-step",
+                    "extends": "BaseComponent",
+                    "description": "Step is one step of a Stepper: a button with its number and its name.",
+                    "inputs": [
+                        {
+                            "name": "value",
+                            "field": "value",
+                            "type": "number | undefined",
+                            "description": "The value of the step, drawn as its number. In an `agl-step-item` the value of the item is used.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "disabled",
+                            "field": "disabled",
+                            "type": "",
+                            "description": "Whether the step cannot be chosen. The step the reader is on is never disabled.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "valueChange",
+                            "field": "value",
+                            "type": "number | undefined",
+                            "description": "The value of the step, drawn as its number. In an `agl-step-item` the value of the item is used.",
+                            "group": "Props",
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "content",
+                            "field": "contentTemplate",
+                            "description": "What to draw in place of the button with the number and the name.",
+                            "deprecated": null
+                        }
+                    ]
+                },
+                {
+                    "name": "StepPanel",
+                    "kind": "component",
+                    "selector": "agl-step-panel",
+                    "extends": "BaseComponent",
+                    "description": "StepPanel is what a Stepper shows while the reader is on its step.",
+                    "inputs": [
+                        {
+                            "name": "value",
+                            "field": "value",
+                            "type": "number | undefined",
+                            "description": "The value of the step it belongs to. In an `agl-step-item` the value of the item is used.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "valueChange",
+                            "field": "value",
+                            "type": "number | undefined",
+                            "description": "The value of the step it belongs to. In an `agl-step-item` the value of the item is used.",
+                            "group": "Props",
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "content",
+                            "field": "contentTemplate",
+                            "description": "The content of the panel, with a function to go to another step. Content without a template is shown too.",
+                            "deprecated": null
+                        }
+                    ]
+                },
+                {
+                    "name": "StepPanels",
+                    "kind": "component",
+                    "selector": "agl-step-panels",
+                    "extends": "BaseComponent",
+                    "description": "StepPanels holds the panels of a Stepper whose steps stand in a row.",
+                    "inputs": [],
+                    "outputs": [],
+                    "slots": []
+                },
+                {
+                    "name": "Stepper",
+                    "kind": "component",
+                    "selector": "agl-stepper",
+                    "extends": "BaseComponent",
+                    "description": "Stepper takes the reader through a task one step at a time: a row of steps over their panels, or\nwith `agl-step-item` each step over its own panel, down the page.\n\nKeyboard: a step is a button, reached with Tab and pressed with Enter or Space. A button inside a\npanel that goes to another step takes focus with it, to the panel of that step.\n\nA screen reader is told how many steps there are and which one is the current one. A panel is a\nregion with the name of its step.",
+                    "inputs": [
+                        {
+                            "name": "value",
+                            "field": "value",
+                            "type": "number | undefined",
+                            "description": "The value of the step the reader is on.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "linear",
+                            "field": "linear",
+                            "type": "",
+                            "description": "When enabled, the steps cannot be chosen from the list: only a button of the page, or of a panel, goes on.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "transitionOptions",
+                            "field": "transitionOptions",
+                            "type": "",
+                            "description": "Transition options of the animation. They have no effect.",
+                            "group": "Props",
+                            "default": "400ms cubic-bezier(0.86, 0, 0.07, 1)",
+                            "defaultDeclared": true,
+                            "deprecated": "since v21.0.0, use `motionOptions` instead.",
+                            "signal": true
+                        },
+                        {
+                            "name": "motionOptions",
+                            "field": "motionOptions",
+                            "type": "MotionOptions | undefined",
+                            "description": "The motion options.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "valueChange",
+                            "field": "value",
+                            "type": "number | undefined",
+                            "description": "The value of the step the reader is on.",
+                            "group": "Props",
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
+                    "slots": []
                 }
             ]
         },

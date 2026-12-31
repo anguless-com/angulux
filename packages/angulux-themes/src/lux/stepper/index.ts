@@ -56,7 +56,7 @@ export const steppanels: StepperTokenSections.Steppanels = {
 export const steppanel: StepperTokenSections.Steppanel = {
     background: '{content.background}',
     color: '{content.color}',
-    padding: '0',
+    padding: '0 0 0.75rem 0',
     indent: '1rem'
 };
 
