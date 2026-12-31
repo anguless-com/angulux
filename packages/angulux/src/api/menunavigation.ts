@@ -45,7 +45,7 @@ export class ɵMenuNavigation {
         const add = (items: MenuItem[] | null | undefined, parent: ɵMenuNode | null, prefix: string | undefined): ɵMenuNode[] =>
             (items ?? []).map((item, index) => {
                 const key = `${prefix}_${index}`;
-                const name = [item.escape === false ? item.label?.replace(/<[^>]*>/g, '') : item.label, item.badge].filter(Boolean).join(' ') || undefined;
+                const name = [item.escape === false ? item.label?.split(/<[^>]*>/).join('') : item.label, item.badge].filter(Boolean).join(' ') || undefined;
                 const node: ɵMenuNode = { item, id: item.id ?? key, name, index, level: parent ? parent.level + 1 : 0, parent, children: [] };
 
                 node.children = add(children(item), node, key);

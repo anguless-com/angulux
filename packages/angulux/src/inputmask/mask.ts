@@ -114,7 +114,7 @@ export class Mask {
             if (own >= 0 && (whole || !fits)) {
                 at += own + 1;
             } else if (fits) {
-                this.filled[to] = char;
+                this.filled.splice(to, 1, char);
                 at = to + 1;
             }
         }
@@ -124,7 +124,7 @@ export class Mask {
 
     private refill(at: number, rest: string[]): void {
         for (let to = this.next(at); to < this.places.length && rest.length; to = this.next(to + 1)) {
-            if (this.places[to].fits!.test(rest[0])) this.filled[to] = rest.shift()!;
+            if (this.places[to].fits!.test(rest[0])) this.filled.splice(to, 1, rest.shift()!);
         }
     }
 
