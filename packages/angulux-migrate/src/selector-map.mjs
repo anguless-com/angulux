@@ -25,6 +25,7 @@ export const ELEMENTS = {
     'p-avatarGroup': 'agl-avatarGroup',
     'p-avatargroup': 'agl-avatargroup',
     'p-badge': 'agl-badge',
+    'p-breadcrumb': 'agl-breadcrumb',
     'p-button': 'agl-button',
     'p-card': 'agl-card',
     'p-cellEditor': 'agl-cellEditor',

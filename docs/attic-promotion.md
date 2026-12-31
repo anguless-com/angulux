@@ -1,6 +1,6 @@
 # Promoting a module out of `attic/`
 
-This library ships **67** of PrimeNG's 117 modules. The other **50** are inherited verbatim
+This library ships **68** of PrimeNG's 117 modules. The other **49** are inherited verbatim
 from PrimeNG 21.1.9 and live in [`packages/angulux/attic/`](../packages/angulux/attic/):
 the source is kept, the build excludes them. That is documented behaviour rather than a gap —
 the warranted set is the transitive closure of what a real application actually imported, and
@@ -40,7 +40,7 @@ And the module's stylesheet still selects its hosts as `p-*` elements, which the
 not rewrite: `check:names` fails on each one, and the replacement lists every spelling the
 component's `selector:` declares, because `style-host-selectors` in `npm run test:tools` checks that.
 
-## All 50, cheapest first
+## All 49, cheapest first
 
 | Module | Drags in | Cost notes | LOC | Spec | Risky |
 |---|---|---|---:|---:|---:|
@@ -57,7 +57,6 @@ component's `selector:` declares, because `style-host-selectors` in `npm run tes
 | `keyfilter` | — | — | 294 | 740 | — |
 | `scrolltop` | — | — | 305 | 1429 | — |
 | `styleclass` | — | — | 338 | 1100 | — |
-| `breadcrumb` | — | — | 365 | 1345 | — |
 | `rating` | — | — | 381 | 1474 | — |
 | `fieldset` | — | — | 400 | 1249 | — |
 | `metergroup` | — | — | 415 | 923 | — |
@@ -97,7 +96,7 @@ component's `selector:` declares, because `style-host-selectors` in `npm run tes
 
 ## Summary
 
-- **39 of 50** drag nothing, need no external dependency, and arrive with an
+- **38 of 49** drag nothing, need no external dependency, and arrive with an
   inherited spec suite. Those are move-rename-regenerate jobs.
 - **5** have no inherited spec — `passthrough`, `buttongroup`, `overlaybadge`, `dragdrop`, `steps`. Budget for writing tests.
 - **3** need `@angular/cdk`, a peer this project dropped deliberately (`listbox`, `orderlist`, `picklist`). Reinstating it is a scope decision,

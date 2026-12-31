@@ -128,7 +128,7 @@ should take and what silence means.
 ## What to work on
 
 **Promoting a module out of the attic is the most useful contribution**, and the most
-well-defined. The 50 unported modules sit verbatim in
+well-defined. The 49 unported modules sit verbatim in
 [`packages/angulux/attic/`](packages/angulux/attic/) — MIT source, not built, not published.
 Every one of them has an issue labelled `attic-promotion`, sized, with the ones that are
 genuinely beginner-friendly labelled `good first issue`:
@@ -137,7 +137,7 @@ genuinely beginner-friendly labelled `good first issue`:
 node tools/community/seed-attic-issues.mjs      # see the list and the sizes locally
 ```
 
-[`docs/attic-promotion.md`](docs/attic-promotion.md) is the same 50 sorted by what a
+[`docs/attic-promotion.md`](docs/attic-promotion.md) is the same 49 sorted by what a
 promotion actually costs — what each one drags in, whether it arrives with an inherited
 spec suite, and the costs that are invisible until you are halfway through. Two of those
 are worth knowing before you pick: `editor` reaches its engine through a dynamic

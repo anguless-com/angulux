@@ -1,12 +1,22 @@
 import { Injectable } from '@angular/core';
-import { style } from '@primeuix/styles/breadcrumb';
-import { BaseStyle } from 'primeng/base';
+import { style as breadcrumb_style } from '@anguless/angulux-styles/breadcrumb';
+import { BaseStyle } from '@anguless/angulux/base';
+
+const style = /*css*/ `
+    ${breadcrumb_style}
+
+    /* The element is one of its own name, which a browser lays out as a word in a line: a margin above it did nothing. */
+    agl-breadcrumb {
+        display: block;
+    }
+`;
 
 const classes = {
     root: () => ['p-breadcrumb p-component'],
     list: 'p-breadcrumb-list',
-    homeItem: 'p-breadcrumb-home-item',
+    homeItem: ({ menuitem }) => ['p-breadcrumb-home-item', { 'p-disabled': menuitem?.disabled }],
     separator: 'p-breadcrumb-separator',
+    separatorIcon: 'p-breadcrumb-separator-icon',
     item: ({ menuitem }) => ['p-breadcrumb-item', { 'p-disabled': menuitem.disabled }],
     itemLink: 'p-breadcrumb-item-link',
     itemIcon: 'p-breadcrumb-item-icon',
@@ -24,9 +34,7 @@ export class BreadCrumbStyle extends BaseStyle {
 
 /**
  *
- * Breadcrumb provides contextual information about page hierarchy.
- *
- * [Live Demo](https://www.primeng.org/breadcrumb/)
+ * Breadcrumb says where a page stands: the pages above it, each a link, and the page itself.
  *
  * @module breadcrumbstyle
  *
@@ -48,6 +56,10 @@ export enum BreadcrumbClasses {
      * Class name of the separator element
      */
     separator = 'p-breadcrumb-separator',
+    /**
+     * Class name of the separator icon element
+     */
+    separatorIcon = 'p-breadcrumb-separator-icon',
     /**
      * Class name of the item element
      */
