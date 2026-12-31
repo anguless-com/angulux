@@ -1,16 +1,19 @@
 const originalStyles = new WeakMap<HTMLElement, { display?: string; visibility?: string; maxHeight?: string; overflow?: string }>();
 
-export function applyHiddenStyles(element: HTMLElement, strategy: 'display' | 'visibility') {
+/** On an element that the server hid. That style reaches the browser with the HTML, and is not the element's own. */
+const HIDDEN_BY_SERVER = 'data-p-ssr-hidden';
+
+export function applyHiddenStyles(element: HTMLElement, strategy: 'display' | 'visibility', onServer?: boolean) {
     if (!element) return;
 
     if (!originalStyles.has(element)) {
-        originalStyles.set(element, {
-            display: element.style.display,
-            visibility: element.style.visibility,
-            maxHeight: element.style.maxHeight,
-            overflow: element.style.overflow
-        });
+        // Kept as the element's own, what the server wrote came back with every enter.
+        const { display, visibility, maxHeight, overflow }: Partial<CSSStyleDeclaration> = element.hasAttribute(HIDDEN_BY_SERVER) ? {} : element.style;
+
+        originalStyles.set(element, { display, visibility, maxHeight, overflow });
     }
+
+    element.toggleAttribute(HIDDEN_BY_SERVER, !!onServer);
 
     switch (strategy) {
         case 'display':
