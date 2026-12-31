@@ -125,7 +125,7 @@ export function useJsonReader(reader: JsonReader): void {
 
 // Cached per path: the nav and the page both want the index, and a reader clicking through
 // modules should not re-download what has not changed between routes. During prerendering the
-// same cache spans all 113 routes, so each payload is read from disk once.
+// same cache spans all 116 routes, so each payload is read from disk once.
 const cache = new Map<string, Promise<unknown>>();
 
 function loadJson<T>(path: string): Promise<T> {

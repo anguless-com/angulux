@@ -1,8 +1,8 @@
 # Promoting a module out of `attic/`
 
-This library ships **113** of PrimeNG's 117 modules. The other **4** are inherited verbatim
-from PrimeNG 21.1.9 and live in [`packages/angulux/attic/`](../packages/angulux/attic/):
-the source is kept, the build excludes them. That is documented behaviour rather than a gap —
+This library ships **116** of PrimeNG's 117 modules. The other **1** is inherited verbatim
+from PrimeNG 21.1.9 and lives in [`packages/angulux/attic/`](../packages/angulux/attic/):
+the source is kept, the build leaves it out. That is documented behaviour rather than a gap —
 the warranted set is the transitive closure of what a real application actually imported, and
 everything outside it was cut so that the guarantee could mean something.
 
@@ -40,21 +40,16 @@ And the module's stylesheet still selects its hosts as `p-*` elements, which the
 not rewrite: `check:names` fails on each one, and the replacement lists every spelling the
 component's `selector:` declares, because `style-host-selectors` in `npm run test:tools` checks that.
 
-## All 4, cheapest first
+## All 1, cheapest first
 
 | Module | Drags in | Cost notes | LOC | Spec | Risky |
 |---|---|---|---:|---:|---:|
 | `editor` | — | runtime `quill` via dynamic import, undeclared | 465 | 1308 | — |
-| `listbox` | — | needs `@angular/cdk` | 1910 | 2809 | — |
-| `orderlist` | `listbox` | needs `@angular/cdk` | 2919 | 4711 | — |
-| `picklist` | `listbox` | needs `@angular/cdk` | 3810 | 4667 | — |
 
 ## Summary
 
-- **0 of 4** drag nothing, need no external dependency, and arrive with an
+- **0 of 1** drag nothing, need no external dependency, and arrive with an
   inherited spec suite. Those are move-rename-regenerate jobs.
-- **3** need `@angular/cdk`, a peer this project dropped deliberately (`listbox`, `orderlist`, `picklist`). Reinstating it is a scope decision,
-  not a promotion.
 - **1** carry a runtime dependency loaded by dynamic `import()`, which
   no static scan and no manifest declares. `editor` is the case: it does `import('quill')`,
   and nothing in this workspace mentions Quill — promoting it without adding a peer dependency

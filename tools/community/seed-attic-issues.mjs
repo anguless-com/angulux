@@ -5,7 +5,7 @@
  * WHY THIS EXISTS: the README, CONTRIBUTING and the issue templates all say "promoting a
  * module out of attic/ is the most useful contribution you can make". On a repository with
  * an empty issue tracker that sentence does nothing: nobody browses a source tree looking
- * for work. The 4 modules only become contributable when each one is an issue with a
+ * for work. The 1 module left only becomes contributable when it is an issue with a
  * title, a scope, and a `good first issue` label.
  *
  * It reads the attic directly rather than a hand-maintained list, so it cannot drift: a
@@ -54,9 +54,6 @@ const HARD = {
     tree: 'large surface, and treeselect/treetable interact with it',
     treeselect: 'depends on tree being promoted first',
     organizationchart: 'complex SVG/layout code with little test coverage upstream',
-    picklist: 'needs listbox first, and upstream used @angular/cdk drag-drop',
-    orderlist: 'needs listbox first, and upstream used @angular/cdk drag-drop',
-    listbox: 'large selection and keyboard-navigation surface',
     dragdrop: 'upstream leaned on @angular/cdk, which this project deliberately dropped as a peer',
     galleria: 'large, and overlaps with image/imagecompare',
     carousel: 'touch/gesture behaviour that the browser gate must be extended to cover',
@@ -66,7 +63,6 @@ const HARD = {
 
 /** Modules that unblock others. Worth saying out loud so effort lands where it multiplies. */
 const UNBLOCKS = {
-    listbox: ['picklist', 'orderlist'],
     tree: ['treeselect']
 };
 

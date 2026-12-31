@@ -31,11 +31,11 @@ export interface NavGroup {
 export const NAV_GROUPS: readonly NavGroup[] = [
     {
         label: 'Form controls',
-        modules: ['checkbox', 'colorpicker', 'datepicker', 'fileupload', 'inputnumber', 'inputtext', 'multiselect', 'password', 'radiobutton', 'select', 'selectbutton', 'slider', 'textarea', 'togglebutton', 'toggleswitch', 'rating', 'inputotp', 'knob', 'autocomplete', 'cascadeselect', 'inputmask', 'treeselect']
+        modules: ['checkbox', 'colorpicker', 'datepicker', 'fileupload', 'inputnumber', 'inputtext', 'multiselect', 'password', 'radiobutton', 'select', 'selectbutton', 'slider', 'textarea', 'togglebutton', 'toggleswitch', 'rating', 'inputotp', 'knob', 'autocomplete', 'cascadeselect', 'inputmask', 'treeselect', 'listbox']
     },
     { label: 'Form layout', modules: ['fluid', 'iconfield', 'iftalabel', 'inputgroup', 'inputgroupaddon', 'inputicon', 'floatlabel', 'fieldset'] },
     { label: 'Buttons and menus', modules: ['button', 'splitbutton', 'menu', 'tieredmenu', 'breadcrumb', 'buttongroup', 'toolbar', 'speeddial', 'dock', 'steps', 'menubar', 'megamenu', 'panelmenu', 'contextmenu'] },
-    { label: 'Data', modules: ['table', 'treetable', 'paginator', 'scroller', 'timeline', 'chart', 'dataview', 'organizationchart', 'tree'] },
+    { label: 'Data', modules: ['table', 'treetable', 'paginator', 'scroller', 'timeline', 'chart', 'dataview', 'organizationchart', 'tree', 'orderlist', 'picklist'] },
     { label: 'Overlays', modules: ['dialog', 'confirmdialog', 'drawer', 'popover', 'tooltip', 'overlay', 'blockui', 'confirmpopup', 'dynamicdialog'] },
     { label: 'Feedback', modules: ['message', 'toast', 'progressbar', 'progressspinner', 'skeleton', 'metergroup'] },
     { label: 'Layout', modules: ['accordion', 'card', 'divider', 'panel', 'stepper', 'tabs', 'scrollpanel', 'splitter'] },

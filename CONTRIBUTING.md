@@ -127,24 +127,24 @@ should take and what silence means.
 
 ## What to work on
 
-**Promoting a module out of the attic is the most useful contribution**, and the most
-well-defined. The 4 unported modules sit verbatim in
+**A report of something that does not work is the most useful contribution**, with the page and
+the browser it was seen in, and a fix with a test that fails without it the next one.
+
+One module can still be promoted. The 1 unported module sits verbatim in
 [`packages/angulux/attic/`](packages/angulux/attic/) — MIT source, not built, not published.
-Every one of them has an issue labelled `attic-promotion`, sized:
+It has an issue labelled `attic-promotion`, sized:
 
 ```bash
 node tools/community/seed-attic-issues.mjs      # see the list and the sizes locally
 ```
 
-[`docs/attic-promotion.md`](docs/attic-promotion.md) is the same 4 sorted by what a
-promotion actually costs — what each one drags in, whether it arrives with an inherited
-spec suite, and the costs that are invisible until you are halfway through.
+[`docs/attic-promotion.md`](docs/attic-promotion.md) is the same 1 with what a promotion
+actually costs — what it drags in, whether it arrives with an inherited spec suite, and the
+costs that are invisible until you are halfway through.
 
-What is left is not a beginner's task, and each of the 4 waits for a decision about the scope
-of the library: `editor` wraps a third-party engine, which it reaches through a dynamic
-`import()` that no manifest declares, and `listbox`, `orderlist` and `picklist` lean on
-`@angular/cdk`, which this project deliberately dropped as a peer. `picklist` and `orderlist`
-need `listbox` first. Say in the issue which way you would go before you write the code.
+It is not a beginner's task, and waits for a decision about the scope of the library: `editor`
+wraps a third-party engine, which it reaches through a dynamic `import()` that no manifest
+declares. Say in the issue which way you would go before you write the code.
 
 A promotion is complete when:
 

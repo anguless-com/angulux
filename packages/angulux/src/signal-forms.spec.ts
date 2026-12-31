@@ -16,6 +16,7 @@ import { InputNumber } from '@anguless/angulux/inputnumber';
 import { InputOtp } from '@anguless/angulux/inputotp';
 import { InputText } from '@anguless/angulux/inputtext';
 import { Knob } from '@anguless/angulux/knob';
+import { Listbox } from '@anguless/angulux/listbox';
 import { MultiSelect } from '@anguless/angulux/multiselect';
 import { Password, PasswordDirective } from '@anguless/angulux/password';
 import { RadioButton } from '@anguless/angulux/radiobutton';
@@ -388,6 +389,21 @@ class SliderHost implements FieldHost {
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [FormField, Listbox],
+    template: `<agl-listbox [formField]="f.answer" [options]="options" />`
+})
+class ListboxHost implements FieldHost {
+    options = OPTIONS;
+    off = signal(false);
+    model = signal({ answer: null as string | null });
+    f = form(this.model, (p) => {
+        required(p.answer);
+        disabled(p.answer, { when: () => this.off() });
+    });
+}
+
+@Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormField, TreeSelect],
     template: `<agl-treeselect [formField]="f.answer" [options]="options" />`
 })
@@ -494,7 +510,7 @@ interface Case {
      * How a user touches the control. `form` is for controls with no touch gesture of their own
      * that leaves the value alone — a toggle button is touched by the click that changes it.
      */
-    touch: 'blur' | 'focus' | 'form';
+    touch: 'blur' | 'focus' | 'form' | 'leave';
     /** A value that satisfies the field, written from the model side. */
     valid: unknown;
     /** Asserts that the control shows `valid`. */
@@ -874,6 +890,21 @@ const CASES: Case[] = [
             plans()!.click();
             return FOLDERS[0].children![0];
         }
+    },
+    {
+        name: 'Listbox',
+        host: ListboxHost,
+        styled: (root) => el(root, 'agl-listbox'),
+        focusable: (root) => el(root, 'agl-listbox [role=listbox]'),
+        renders: { name: false, required: false, disabled: false },
+        showsDisabled: (root) => el(root, 'agl-listbox [role=listbox]').getAttribute('aria-disabled') === 'true',
+        touch: 'leave',
+        valid: OPTIONS[0],
+        shows: (root) => expect(root.querySelector('[role=option][aria-selected=true]')?.textContent?.trim()).toBe(OPTIONS[0]),
+        commit: async (root) => {
+            root.querySelectorAll<HTMLElement>('agl-listbox [role=option]')[1].click();
+            return OPTIONS[1];
+        }
     }
 ];
 
@@ -889,6 +920,8 @@ async function touch(fixture: Fixture, row: Case): Promise<void> {
 
     if (row.touch === 'blur') {
         target.dispatchEvent(new Event('blur'));
+    } else if (row.touch === 'leave') {
+        target.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
     } else if (row.touch === 'focus') {
         target.dispatchEvent(new Event('focus'));
     } else {

@@ -45,10 +45,10 @@ const SEEDS = [
     'carousel', 'cascadeselect', 'classnames', 'confirmpopup', 'contextmenu', 'dataview',
     'dock', 'dragdrop', 'dynamicdialog', 'fieldset', 'floatlabel', 'galleria', 'iftalabel',
     'image', 'imagecompare', 'inplace', 'inputgroup', 'inputgroupaddon', 'inputmask',
-    'inputotp', 'keyfilter', 'knob', 'megamenu', 'menubar', 'metergroup', 'organizationchart',
-    'overlaybadge', 'panel', 'panelmenu', 'passthrough', 'rating', 'scrollpanel', 'scrolltop',
-    'slider', 'speeddial', 'splitter', 'stepper', 'steps', 'styleclass', 'terminal', 'toolbar',
-    'tree', 'treeselect'
+    'inputotp', 'keyfilter', 'knob', 'listbox', 'megamenu', 'menubar', 'metergroup',
+    'orderlist', 'organizationchart', 'overlaybadge', 'panel', 'panelmenu', 'passthrough',
+    'picklist', 'rating', 'scrollpanel', 'scrolltop', 'slider', 'speeddial', 'splitter',
+    'stepper', 'steps', 'styleclass', 'terminal', 'toolbar', 'tree', 'treeselect'
 ];
 
 function resolveSrc() {

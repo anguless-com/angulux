@@ -73,9 +73,9 @@
             "note": "REPRODUCED 2026-12-31 on our rewrite before it shipped: the tokens stayed with the wrapper. FIXED in the same pull request: `dt` goes to the badge (unit)."
         },
         "22.1.7 · PickList · a25fb2aecf23": {
-            "verdict": "attic",
+            "verdict": "follow",
             "module": "picklist",
-            "note": "Parked in attic/; matters only if PickList is promoted."
+            "note": "Shipped since 2027-01-01, written anew, and does not reproduce: a finger that moves at once scrolls the list, one that rests drags the item (e2e/invariants-lists.spec.ts, with real touches in Chromium)."
         },
         "22.1.7 · Tree · e7d3e5be1d0f": {
             "verdict": "follow",

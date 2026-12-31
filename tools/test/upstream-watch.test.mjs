@@ -171,9 +171,9 @@ test('the command reads a saved page, triages it against the real module tree, a
     for (const entry of out.entries) byVerdict[entry.verdict] = (byVerdict[entry.verdict] ?? 0) + 1;
 
     // Read against the live closure and attic, so this also fails if `table` leaves the
-    // shipped set or `listbox` leaves the attic without anyone revisiting the watch.
+    // shipped set or `editor` leaves the attic without anyone revisiting the watch.
     assert.equal(byVerdict[VERDICTS.follow], 2, 'Table and FilterService');
-    assert.equal(byVerdict[VERDICTS.attic], 1, 'Listbox');
+    assert.equal(byVerdict[VERDICTS.attic], 1, 'Editor');
     assert.equal(byVerdict[VERDICTS.outOfReach], 1, 'Widgetron');
     assert.equal(byVerdict[VERDICTS.upstreamOnly], 1, 'Docs');
 });

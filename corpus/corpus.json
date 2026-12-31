@@ -1,8 +1,8 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "af451eb0868b3fc0b1447636b7361d218d455208652125e85f1df5c7060d811e",
-        "closureCount": 113
+        "sourceHash": "b5073a8b6456db51af459d03326dce5a58dd825e6d99768c04b97bba1e022fd7",
+        "closureCount": 116
     },
     "modules": [
         {
@@ -11982,6 +11982,759 @@
             ]
         },
         {
+            "name": "listbox",
+            "entrypoint": "@anguless/angulux/listbox",
+            "description": "",
+            "ngModules": [
+                "ListboxModule"
+            ],
+            "declarations": [
+                {
+                    "name": "Listbox",
+                    "kind": "component",
+                    "selector": "agl-listbox, agl-listBox, agl-list-box",
+                    "extends": "BaseEditableHolder",
+                    "description": "Listbox shows a list of options in the page, to choose one of them or several.\n\nIt is one stop for Tab. The arrow keys go from option to option, Space and Enter choose, Shift\nwith them chooses all on the way, and a letter goes to the next option that begins with it. With\n`dragdrop`, Alt and an arrow key move the option, for those who do not drag.",
+                    "inputs": [
+                        {
+                            "name": "id",
+                            "field": "id",
+                            "type": "string | undefined",
+                            "description": "Id of the component. Those of the options start with it.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "searchMessage",
+                            "field": "searchMessage",
+                            "type": "string | undefined",
+                            "description": "What a screen reader is told of the options that a text is found in; `{0}` is how many there are. `filterMessage` is the same.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "emptySelectionMessage",
+                            "field": "emptySelectionMessage",
+                            "type": "string | undefined",
+                            "description": "What a screen reader is told when nothing is chosen.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "selectionMessage",
+                            "field": "selectionMessage",
+                            "type": "string | undefined",
+                            "description": "What a screen reader is told of what is chosen, with `multiple`; `{0}` is how many there are.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "autoOptionFocus",
+                            "field": "autoOptionFocus",
+                            "type": "boolean | undefined",
+                            "description": "Whether an option is marked as soon as the list gets the focus, though none is chosen.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabel",
+                            "field": "ariaLabel",
+                            "type": "string | undefined",
+                            "description": "What the list is called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabelledBy",
+                            "field": "ariaLabelledBy",
+                            "type": "string | undefined",
+                            "description": "Id of the element that names the list for a screen reader. Without it, or `ariaLabel`, that is the `header` template.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "selectOnFocus",
+                            "field": "selectOnFocus",
+                            "type": "boolean | undefined",
+                            "description": "Whether an option is chosen as soon as the arrow keys come to it. Not with `multiple`.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "searchLocale",
+                            "field": "searchLocale",
+                            "type": "string | undefined",
+                            "description": "Language of the options, for finding one by its first letters. Without it that is `filterLocale`.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "focusOnHover",
+                            "field": "focusOnHover",
+                            "type": "boolean | undefined",
+                            "description": "Whether an option is marked as the pointer goes over it, while the list has the focus.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "filterMessage",
+                            "field": "filterMessage",
+                            "type": "string | undefined",
+                            "description": "What a screen reader is told of the options that a text is found in; `{0}` is how many there are.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "filterFields",
+                            "field": "filterFields",
+                            "type": "string[] | undefined",
+                            "description": "Fields of an option that are searched. `filterBy` comes before it.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "lazy",
+                            "field": "lazy",
+                            "type": "boolean",
+                            "description": "Whether options are loaded as they are scrolled to, with `virtualScroll`.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "virtualScroll",
+                            "field": "virtualScroll",
+                            "type": "boolean | undefined",
+                            "description": "Whether only the options that are seen are in the page.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "virtualScrollItemSize",
+                            "field": "virtualScrollItemSize",
+                            "type": "number | undefined",
+                            "description": "Height of an option, in pixels, with `virtualScroll`.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "virtualScrollOptions",
+                            "field": "virtualScrollOptions",
+                            "type": "ScrollerOptions | undefined",
+                            "description": "Options of the scroller, with `virtualScroll`.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "scrollHeight",
+                            "field": "scrollHeight",
+                            "type": "string",
+                            "description": "Height past which the options scroll.",
+                            "group": "Props",
+                            "default": "14rem",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "tabindex",
+                            "field": "tabindex",
+                            "type": "number | undefined",
+                            "description": "Place of the list in the order of Tab.",
+                            "group": "Props",
+                            "default": "0",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "multiple",
+                            "field": "multiple",
+                            "type": "boolean | undefined",
+                            "description": "Whether several options can be chosen.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the component.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v20.0.0, use `class` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "listStyle",
+                            "field": "listStyle",
+                            "type": "{ [klass: string]: unknown } | null | undefined",
+                            "description": "Inline style of the element that scrolls the options.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "listStyleClass",
+                            "field": "listStyleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the element that scrolls the options.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "readonly",
+                            "field": "readonly",
+                            "type": "boolean | undefined",
+                            "description": "Whether what is chosen is shown and cannot be changed.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "checkbox",
+                            "field": "checkbox",
+                            "type": "boolean",
+                            "description": "Whether each option has a checkbox, with `multiple`.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "filter",
+                            "field": "filter",
+                            "type": "boolean",
+                            "description": "Whether there is a field that narrows the options down.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "filterBy",
+                            "field": "filterBy",
+                            "type": "string | undefined",
+                            "description": "Fields of an option that are searched, with commas between them. Without it that is its text.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "filterMatchMode",
+                            "field": "filterMatchMode",
+                            "type": "string",
+                            "description": "How the text of that field is looked for: a name of a rule of `FilterService`.",
+                            "group": "Props",
+                            "default": "contains",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "filterLocale",
+                            "field": "filterLocale",
+                            "type": "string | undefined",
+                            "description": "Language of the options, for finding a text in them.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "metaKeySelection",
+                            "field": "metaKeySelection",
+                            "type": "boolean",
+                            "description": "Whether a click takes the place of what was chosen, unless the Command or the Control key is held. On a touch screen it never does.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "dataKey",
+                            "field": "dataKey",
+                            "type": "string | undefined",
+                            "description": "Field that tells options apart, when the values are objects.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "showToggleAll",
+                            "field": "showToggleAll",
+                            "type": "boolean",
+                            "description": "Whether a checkbox over the options chooses all of them, with `checkbox` and `multiple`.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "optionLabel",
+                            "field": "optionLabel",
+                            "type": "string | undefined",
+                            "description": "Field of an option with its text. Without it that is `label` of the option, or the option.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "optionValue",
+                            "field": "optionValue",
+                            "type": "string | undefined",
+                            "description": "Field of an option with its value. Without it, and without `optionLabel`, that is `value` of the option, or the option.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "optionGroupChildren",
+                            "field": "optionGroupChildren",
+                            "type": "string | undefined",
+                            "description": "Field of a group with its options.",
+                            "group": "Props",
+                            "default": "items",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "optionGroupLabel",
+                            "field": "optionGroupLabel",
+                            "type": "string | undefined",
+                            "description": "Field of a group with its name.",
+                            "group": "Props",
+                            "default": "label",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "optionDisabled",
+                            "field": "optionDisabled",
+                            "type": "string | ((item: never) => boolean) | undefined",
+                            "description": "Field of an option that says whether it is out of use, or a function that does.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaFilterLabel",
+                            "field": "ariaFilterLabel",
+                            "type": "string | undefined",
+                            "description": "What the field that narrows the options down is called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "filterPlaceHolder",
+                            "field": "filterPlaceHolder",
+                            "type": "string | undefined",
+                            "description": "Text in that field while it is empty.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "emptyFilterMessage",
+                            "field": "emptyFilterMessage",
+                            "type": "string | undefined",
+                            "description": "Text in place of the options when what was typed is in none of them.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "emptyMessage",
+                            "field": "emptyMessage",
+                            "type": "string | undefined",
+                            "description": "Text in place of the options when there are none.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "group",
+                            "field": "group",
+                            "type": "boolean | undefined",
+                            "description": "Whether the options are groups, with options in each.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "options",
+                            "field": "options",
+                            "type": "readonly T[] | null | undefined",
+                            "description": "The options.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "filterValue",
+                            "field": "filterValue",
+                            "type": "string | null | undefined",
+                            "description": "Text that the options are narrowed down by.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "selectAll",
+                            "field": "selectAll",
+                            "type": "boolean | null | undefined",
+                            "description": "Whether all options are chosen, when the application answers `onSelectAllChange` itself, as it does with `lazy`.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "striped",
+                            "field": "striped",
+                            "type": "boolean | undefined",
+                            "description": "Whether every other option has another background.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "highlightOnSelect",
+                            "field": "highlightOnSelect",
+                            "type": "boolean",
+                            "description": "Whether an option that is chosen has another background.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "checkmark",
+                            "field": "checkmark",
+                            "type": "boolean",
+                            "description": "Whether an option that is chosen has a tick.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "dragdrop",
+                            "field": "dragdrop",
+                            "type": "boolean",
+                            "description": "Whether options can be dragged to another place in the list. Not with `group`.\n\nThe list shows the new order, and `onDrop` tells the application, which keeps it.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "dropScope",
+                            "field": "dropScope",
+                            "type": "string | undefined",
+                            "description": "Lists with the same one take options of one another, with `dragdrop`. `onDrop` of the list they are dropped on tells\nthe application, which moves them.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "dragSelection",
+                            "field": "dragSelection",
+                            "type": "boolean",
+                            "description": "Whether all that is chosen goes along with an option that is dragged, when that one is chosen too.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "dropListData",
+                            "field": "dropListData",
+                            "type": "T[] | undefined",
+                            "description": "What `data` of the list is in the event of `onDrop`. Without it that is `options`.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "trackBy",
+                            "field": "trackBy",
+                            "type": "Function | undefined",
+                            "description": "What tells options apart from one time to the next, so that those that stay are not drawn again.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "fluid",
+                            "field": "fluid",
+                            "type": "",
+                            "description": "Whether the list takes the whole width of what it is in.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "onChange",
+                            "field": "onChange",
+                            "type": "EventEmitter<ListboxChangeEvent>",
+                            "description": "Emits when what is chosen changes.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onClick",
+                            "field": "onClick",
+                            "type": "EventEmitter<ListboxClickEvent>",
+                            "description": "Emits when an option is pressed, with the value from before that.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onDblClick",
+                            "field": "onDblClick",
+                            "type": "EventEmitter<ListboxDoubleClickEvent>",
+                            "description": "Emits on a double click on an option.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onFilter",
+                            "field": "onFilter",
+                            "type": "EventEmitter<ListboxFilterEvent>",
+                            "description": "Emits when the options are narrowed down.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onFocus",
+                            "field": "onFocus",
+                            "type": "EventEmitter<FocusEvent>",
+                            "description": "Emits when the list gets the focus.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onBlur",
+                            "field": "onBlur",
+                            "type": "EventEmitter<FocusEvent>",
+                            "description": "Emits when it loses the focus.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onSelectAllChange",
+                            "field": "onSelectAllChange",
+                            "type": "EventEmitter<ListboxSelectAllChangeEvent>",
+                            "description": "Emits when the checkbox over the options is pressed, with `selectAll`.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onLazyLoad",
+                            "field": "onLazyLoad",
+                            "type": "EventEmitter<ScrollerLazyLoadEvent>",
+                            "description": "Emits when more options are to be loaded, with `lazy`.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onDrop",
+                            "field": "onDrop",
+                            "type": "EventEmitter<ListboxDropEvent<T>>",
+                            "description": "Emits when an option is moved to another place, or comes from another list.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "item",
+                            "field": "itemTemplate",
+                            "description": "Content of an option.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "group",
+                            "field": "groupTemplate",
+                            "description": "Name of a group.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "header",
+                            "field": "headerTemplate",
+                            "description": "Content over the options.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "filter",
+                            "field": "filterTemplate",
+                            "description": "The field that narrows the options down.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "footer",
+                            "field": "footerTemplate",
+                            "description": "Content under the options.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "emptyfilter",
+                            "field": "emptyFilterTemplate",
+                            "description": "Content in place of the options when what was typed is in none of them.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "empty",
+                            "field": "emptyTemplate",
+                            "description": "Content in place of the options when there are none.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "filtericon",
+                            "field": "filterIconTemplate",
+                            "description": "Icon in the field that narrows them down.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "checkicon",
+                            "field": "checkIconTemplate",
+                            "description": "Icon in the checkbox of an option.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "checkmark",
+                            "field": "checkmarkTemplate",
+                            "description": "Tick of an option, with `checkmark`.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "loader",
+                            "field": "loaderTemplate",
+                            "description": "What is shown in place of options that are still to come, with `virtualScroll`.",
+                            "deprecated": null
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "megamenu",
             "entrypoint": "@anguless/angulux/megamenu",
             "description": "",
@@ -14691,6 +15444,482 @@
             ]
         },
         {
+            "name": "orderlist",
+            "entrypoint": "@anguless/angulux/orderlist",
+            "description": "",
+            "ngModules": [
+                "OrderListModule"
+            ],
+            "declarations": [
+                {
+                    "name": "OrderList",
+                    "kind": "component",
+                    "selector": "agl-orderList, agl-orderlist, agl-order-list",
+                    "extends": "BaseComponent",
+                    "description": "OrderList is used to put the items of a list in an order: with buttons that move what is chosen, and, with\n`dragdrop`, by dragging or with Alt and an arrow key.\n\nOn a phone, and with `responsive` on any screen narrower than `breakpoint`, the buttons are in a row over the list.",
+                    "inputs": [
+                        {
+                            "name": "header",
+                            "field": "header",
+                            "type": "string | undefined",
+                            "description": "Text over the list.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the component.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v20.0.0, use `class` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "tabindex",
+                            "field": "tabindex",
+                            "type": "number | undefined",
+                            "description": "Place of the list in the order of Tab.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabel",
+                            "field": "ariaLabel",
+                            "type": "string | undefined",
+                            "description": "What the list is called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabelledBy",
+                            "field": "ariaLabelledBy",
+                            "type": "string | undefined",
+                            "description": "Id of the element that names the list for a screen reader. Without it, or `ariaLabel`, that is what is over the list.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "listStyle",
+                            "field": "listStyle",
+                            "type": "{ [klass: string]: unknown } | null | undefined",
+                            "description": "Inline style of the element that scrolls the items.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "responsive",
+                            "field": "responsive",
+                            "type": "boolean | undefined",
+                            "description": "Whether the buttons are over the list on a screen that is narrower than `breakpoint`. On a phone they always are.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "filterBy",
+                            "field": "filterBy",
+                            "type": "string | undefined",
+                            "description": "Fields of an item that are searched, with commas between them. With it there is a field that narrows the items down.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "filterPlaceholder",
+                            "field": "filterPlaceholder",
+                            "type": "string | undefined",
+                            "description": "Text in that field while it is empty.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "filterLocale",
+                            "field": "filterLocale",
+                            "type": "string | undefined",
+                            "description": "Language of the items, for finding a text in them.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "metaKeySelection",
+                            "field": "metaKeySelection",
+                            "type": "boolean",
+                            "description": "Whether a click takes the place of what was chosen, unless the Command or the Control key is held. On a touch screen it never does.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "dragdrop",
+                            "field": "dragdrop",
+                            "type": "boolean",
+                            "description": "Whether items can be dragged, or moved with Alt and an arrow key. What is chosen goes along with an item that is chosen.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "controlsPosition",
+                            "field": "controlsPosition",
+                            "type": "'left' | 'right'",
+                            "description": "Side of the list that the buttons are on.",
+                            "group": "Props",
+                            "default": "left",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaFilterLabel",
+                            "field": "ariaFilterLabel",
+                            "type": "string | undefined",
+                            "description": "What the field that narrows the items down is called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "filterMatchMode",
+                            "field": "filterMatchMode",
+                            "type": "'contains' | 'startsWith' | 'endsWith' | 'equals' | 'notEquals' | 'in' | 'lt' | 'lte' | 'gt' | 'gte'",
+                            "description": "How the text of that field is looked for.",
+                            "group": "Props",
+                            "default": "contains",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "breakpoint",
+                            "field": "breakpoint",
+                            "type": "string",
+                            "description": "Width of the screen under which the buttons are over the list, with `responsive`.",
+                            "group": "Props",
+                            "default": "960px",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "stripedRows",
+                            "field": "stripedRows",
+                            "type": "boolean | undefined",
+                            "description": "Whether every other item has another background.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "disabled",
+                            "field": "disabled",
+                            "type": "boolean",
+                            "description": "Whether it is out of use.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "trackBy",
+                            "field": "trackBy",
+                            "type": "Function | undefined",
+                            "description": "What tells items apart from one time to the next, so that those that stay are not drawn again.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "scrollHeight",
+                            "field": "scrollHeight",
+                            "type": "string",
+                            "description": "Height past which the items scroll.",
+                            "group": "Props",
+                            "default": "14rem",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "autoOptionFocus",
+                            "field": "autoOptionFocus",
+                            "type": "boolean",
+                            "description": "Whether an item is marked as soon as the list gets the focus, though none is chosen.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "dataKey",
+                            "field": "dataKey",
+                            "type": "string | undefined",
+                            "description": "Field that tells items apart. Without `optionLabel` it is the text of an item too.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "optionLabel",
+                            "field": "optionLabel",
+                            "type": "string | undefined",
+                            "description": "Field of an item with its text, which is shown, found by its first letters, and told to a screen reader when the\nitem is moved. Without it that is `dataKey`, or `name`.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "selection",
+                            "field": "selection",
+                            "type": "T[] | null | undefined",
+                            "description": "The items that are chosen.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "value",
+                            "field": "value",
+                            "type": "T[] | null | undefined",
+                            "description": "The items. A move changes this array, and `valueChange` gives a new one.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "buttonProps",
+                            "field": "buttonProps",
+                            "type": "ButtonProps | undefined",
+                            "description": "Properties of all buttons.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "moveUpButtonProps",
+                            "field": "moveUpButtonProps",
+                            "type": "ButtonProps | undefined",
+                            "description": "Properties of the button that moves one place up.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "moveTopButtonProps",
+                            "field": "moveTopButtonProps",
+                            "type": "ButtonProps | undefined",
+                            "description": "Properties of the button that moves to the top.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "moveDownButtonProps",
+                            "field": "moveDownButtonProps",
+                            "type": "ButtonProps | undefined",
+                            "description": "Properties of the button that moves one place down.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "moveBottomButtonProps",
+                            "field": "moveBottomButtonProps",
+                            "type": "ButtonProps | undefined",
+                            "description": "Properties of the button that moves to the bottom.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "valueChange",
+                            "field": "valueChange",
+                            "type": "EventEmitter<T[]>",
+                            "description": "Emits when the order changes, with a new array.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "selectionChange",
+                            "field": "selectionChange",
+                            "type": "EventEmitter<T[]>",
+                            "description": "Emits when what is chosen changes.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onReorder",
+                            "field": "onReorder",
+                            "type": "EventEmitter<T[]>",
+                            "description": "Emits when items are moved.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onSelectionChange",
+                            "field": "onSelectionChange",
+                            "type": "EventEmitter<OrderListSelectionChangeEvent>",
+                            "description": "Emits when what is chosen changes, with the event of the browser.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onFilterEvent",
+                            "field": "onFilterEvent",
+                            "type": "EventEmitter<OrderListFilterEvent>",
+                            "description": "Emits when the items are narrowed down.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onFocus",
+                            "field": "onFocus",
+                            "type": "EventEmitter<Event>",
+                            "description": "Emits when the list gets the focus.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onBlur",
+                            "field": "onBlur",
+                            "type": "EventEmitter<Event>",
+                            "description": "Emits when it loses the focus.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "item",
+                            "field": "itemTemplate",
+                            "description": "Content of an item.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "empty",
+                            "field": "emptyMessageTemplate",
+                            "description": "Content in place of the items when there are none.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "emptyfilter",
+                            "field": "emptyFilterMessageTemplate",
+                            "description": "Content in place of the items when what was typed is in none of them.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "filter",
+                            "field": "filterTemplate",
+                            "description": "The field that narrows the items down.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "header",
+                            "field": "headerTemplate",
+                            "description": "Content over the items.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "moveupicon",
+                            "field": "moveUpIconTemplate",
+                            "description": "Icon of the button that moves one place up.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "movetopicon",
+                            "field": "moveTopIconTemplate",
+                            "description": "Icon of the button that moves to the top.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "movedownicon",
+                            "field": "moveDownIconTemplate",
+                            "description": "Icon of the button that moves one place down.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "movebottomicon",
+                            "field": "moveBottomIconTemplate",
+                            "description": "Icon of the button that moves to the bottom.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "filtericon",
+                            "field": "filterIconTemplate",
+                            "description": "Icon in the field that narrows the items down.",
+                            "deprecated": null
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "organizationchart",
             "entrypoint": "@anguless/angulux/organizationchart",
             "description": "",
@@ -16438,6 +17667,863 @@
                             "name": "showicon",
                             "field": "showIconTemplate",
                             "description": "Custom template of show icon.",
+                            "deprecated": null
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "picklist",
+            "entrypoint": "@anguless/angulux/picklist",
+            "description": "",
+            "ngModules": [
+                "PickListModule"
+            ],
+            "declarations": [
+                {
+                    "name": "PickList",
+                    "kind": "component",
+                    "selector": "agl-pickList, agl-picklist, agl-pick-list",
+                    "extends": "BaseComponent",
+                    "description": "PickList moves items between two lists, and puts them in an order: with buttons that move what is chosen, with a\ndouble click on an item, and, with `dragdrop`, by dragging. Alt and an arrow key move an item within its list then.\n\nOn a phone, and with `responsive` on any screen narrower than `breakpoint`, the lists are under one another.",
+                    "inputs": [
+                        {
+                            "name": "source",
+                            "field": "source",
+                            "type": "T[]",
+                            "description": "Items of the first list. A move changes this array, and `sourceChange` gives a new one.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "target",
+                            "field": "target",
+                            "type": "T[]",
+                            "description": "Items of the second list. A move changes this array, and `targetChange` gives a new one.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "dataKey",
+                            "field": "dataKey",
+                            "type": "string | undefined",
+                            "description": "Field that tells items apart. Without `optionLabel` it is the text of an item too.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "optionLabel",
+                            "field": "optionLabel",
+                            "type": "string | undefined",
+                            "description": "Field of an item with its text, which is shown, found by its first letters, and told to a screen reader when the\nitem is moved. Without it that is `dataKey`, or `name`.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "sourceHeader",
+                            "field": "sourceHeader",
+                            "type": "string | undefined",
+                            "description": "Text over the first list.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "tabindex",
+                            "field": "tabindex",
+                            "type": "number | undefined",
+                            "description": "Place of the lists in the order of Tab.",
+                            "group": "Props",
+                            "default": "0",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "rightButtonAriaLabel",
+                            "field": "rightButtonAriaLabel",
+                            "type": "string | undefined",
+                            "description": "What the button that moves what is chosen to the second list is called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "leftButtonAriaLabel",
+                            "field": "leftButtonAriaLabel",
+                            "type": "string | undefined",
+                            "description": "What the button that moves what is chosen to the first list is called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "allRightButtonAriaLabel",
+                            "field": "allRightButtonAriaLabel",
+                            "type": "string | undefined",
+                            "description": "What the button that moves all to the second list is called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "allLeftButtonAriaLabel",
+                            "field": "allLeftButtonAriaLabel",
+                            "type": "string | undefined",
+                            "description": "What the button that moves all to the first list is called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "upButtonAriaLabel",
+                            "field": "upButtonAriaLabel",
+                            "type": "string | undefined",
+                            "description": "What the button that moves one place up is called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "downButtonAriaLabel",
+                            "field": "downButtonAriaLabel",
+                            "type": "string | undefined",
+                            "description": "What the button that moves one place down is called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "topButtonAriaLabel",
+                            "field": "topButtonAriaLabel",
+                            "type": "string | undefined",
+                            "description": "What the button that moves to the top is called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "bottomButtonAriaLabel",
+                            "field": "bottomButtonAriaLabel",
+                            "type": "string | undefined",
+                            "description": "What the button that moves to the bottom is called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "sourceAriaLabel",
+                            "field": "sourceAriaLabel",
+                            "type": "string | undefined",
+                            "description": "What the first list is called for a screen reader. Without it that is what is over it.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "targetAriaLabel",
+                            "field": "targetAriaLabel",
+                            "type": "string | undefined",
+                            "description": "What the second list is called for a screen reader. Without it that is what is over it.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "targetHeader",
+                            "field": "targetHeader",
+                            "type": "string | undefined",
+                            "description": "Text over the second list.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "responsive",
+                            "field": "responsive",
+                            "type": "boolean | undefined",
+                            "description": "Whether the lists are under one another on a screen that is narrower than `breakpoint`. On a phone they always are.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "filterBy",
+                            "field": "filterBy",
+                            "type": "string | undefined",
+                            "description": "Fields of an item that are searched, with commas between them. With it there are fields that narrow the lists down.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "filterLocale",
+                            "field": "filterLocale",
+                            "type": "string | undefined",
+                            "description": "Language of the items, for finding a text in them.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "trackBy",
+                            "field": "trackBy",
+                            "type": "Function | undefined",
+                            "description": "What tells items apart from one time to the next, so that those that stay are not drawn again.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "sourceTrackBy",
+                            "field": "sourceTrackBy",
+                            "type": "Function | undefined",
+                            "description": "The same, for the first list.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "targetTrackBy",
+                            "field": "targetTrackBy",
+                            "type": "Function | undefined",
+                            "description": "The same, for the second list.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "showSourceFilter",
+                            "field": "showSourceFilter",
+                            "type": "boolean",
+                            "description": "Whether the first list has a field that narrows it down, with `filterBy`.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "showTargetFilter",
+                            "field": "showTargetFilter",
+                            "type": "boolean",
+                            "description": "Whether the second list has one.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "metaKeySelection",
+                            "field": "metaKeySelection",
+                            "type": "boolean",
+                            "description": "Whether a click takes the place of what was chosen, unless the Command or the Control key is held. On a touch screen it never does.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "dragdrop",
+                            "field": "dragdrop",
+                            "type": "boolean",
+                            "description": "Whether items can be dragged, in a list and to the other one. What is chosen goes along with an item that is chosen.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the component.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v20.0.0, use `class` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "sourceStyle",
+                            "field": "sourceStyle",
+                            "type": "{ [klass: string]: unknown } | null | undefined",
+                            "description": "Inline style of the element that scrolls the items of the first list.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "targetStyle",
+                            "field": "targetStyle",
+                            "type": "{ [klass: string]: unknown } | null | undefined",
+                            "description": "Inline style of the element that scrolls the items of the second list.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "showSourceControls",
+                            "field": "showSourceControls",
+                            "type": "boolean",
+                            "description": "Whether there are buttons for the order of the first list.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "showTargetControls",
+                            "field": "showTargetControls",
+                            "type": "boolean",
+                            "description": "Whether there are buttons for the order of the second list.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "sourceFilterPlaceholder",
+                            "field": "sourceFilterPlaceholder",
+                            "type": "string | undefined",
+                            "description": "Text in the field of the first list while it is empty.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "targetFilterPlaceholder",
+                            "field": "targetFilterPlaceholder",
+                            "type": "string | undefined",
+                            "description": "Text in the field of the second list while it is empty.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "disabled",
+                            "field": "disabled",
+                            "type": "boolean",
+                            "description": "Whether it is out of use.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "sourceOptionDisabled",
+                            "field": "sourceOptionDisabled",
+                            "type": "string | ((item: T) => boolean) | undefined",
+                            "description": "Field of an item in the first list that says whether it is out of use, or a function that does.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "targetOptionDisabled",
+                            "field": "targetOptionDisabled",
+                            "type": "string | ((item: T) => boolean) | undefined",
+                            "description": "Field of an item in the second list that says whether it is out of use, or a function that does.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaSourceFilterLabel",
+                            "field": "ariaSourceFilterLabel",
+                            "type": "string | undefined",
+                            "description": "What the field that narrows the first list down is called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaTargetFilterLabel",
+                            "field": "ariaTargetFilterLabel",
+                            "type": "string | undefined",
+                            "description": "What the field that narrows the second list down is called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "filterMatchMode",
+                            "field": "filterMatchMode",
+                            "type": "string",
+                            "description": "How the text of those fields is looked for: a name of a rule of `FilterService`.",
+                            "group": "Props",
+                            "default": "contains",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "stripedRows",
+                            "field": "stripedRows",
+                            "type": "boolean | undefined",
+                            "description": "Whether every other item has another background.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "keepSelection",
+                            "field": "keepSelection",
+                            "type": "boolean",
+                            "description": "Whether items are still chosen after they were moved to the other list.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "scrollHeight",
+                            "field": "scrollHeight",
+                            "type": "string",
+                            "description": "Height past which the items scroll.",
+                            "group": "Props",
+                            "default": "14rem",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "autoOptionFocus",
+                            "field": "autoOptionFocus",
+                            "type": "boolean",
+                            "description": "Whether an item is marked as soon as a list gets the focus, though none is chosen.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "buttonProps",
+                            "field": "buttonProps",
+                            "type": "ButtonProps | undefined",
+                            "description": "Properties of all buttons.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "moveUpButtonProps",
+                            "field": "moveUpButtonProps",
+                            "type": "ButtonProps | undefined",
+                            "description": "Properties of the buttons that move one place up.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "moveTopButtonProps",
+                            "field": "moveTopButtonProps",
+                            "type": "ButtonProps | undefined",
+                            "description": "Properties of the buttons that move to the top.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "moveDownButtonProps",
+                            "field": "moveDownButtonProps",
+                            "type": "ButtonProps | undefined",
+                            "description": "Properties of the buttons that move one place down.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "moveBottomButtonProps",
+                            "field": "moveBottomButtonProps",
+                            "type": "ButtonProps | undefined",
+                            "description": "Properties of the buttons that move to the bottom.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "moveToTargetProps",
+                            "field": "moveToTargetProps",
+                            "type": "ButtonProps | undefined",
+                            "description": "Properties of the button that moves what is chosen to the second list.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "moveAllToTargetProps",
+                            "field": "moveAllToTargetProps",
+                            "type": "ButtonProps | undefined",
+                            "description": "Properties of the button that moves all to the second list.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "moveToSourceProps",
+                            "field": "moveToSourceProps",
+                            "type": "ButtonProps | undefined",
+                            "description": "Properties of the button that moves what is chosen to the first list.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "moveAllToSourceProps",
+                            "field": "moveAllToSourceProps",
+                            "type": "ButtonProps | undefined",
+                            "description": "Properties of the button that moves all to the first list.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "breakpoint",
+                            "field": "breakpoint",
+                            "type": "string",
+                            "description": "Width of the screen under which the lists are under one another, with `responsive`.",
+                            "group": "Props",
+                            "default": "960px",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "sourceChange",
+                            "field": "source",
+                            "type": "T[]",
+                            "description": "Items of the first list. A move changes this array, and `sourceChange` gives a new one.",
+                            "group": "Props",
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "targetChange",
+                            "field": "target",
+                            "type": "T[]",
+                            "description": "Items of the second list. A move changes this array, and `targetChange` gives a new one.",
+                            "group": "Props",
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "onMoveToSource",
+                            "field": "onMoveToSource",
+                            "type": "EventEmitter<PickListMoveToSourceEvent>",
+                            "description": "Emits when items are moved to the first list.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onMoveAllToSource",
+                            "field": "onMoveAllToSource",
+                            "type": "EventEmitter<PickListMoveAllToSourceEvent>",
+                            "description": "Emits when all items are moved to the first list.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onMoveAllToTarget",
+                            "field": "onMoveAllToTarget",
+                            "type": "EventEmitter<PickListMoveAllToTargetEvent>",
+                            "description": "Emits when all items are moved to the second list.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onMoveToTarget",
+                            "field": "onMoveToTarget",
+                            "type": "EventEmitter<PickListMoveToTargetEvent>",
+                            "description": "Emits when items are moved to the second list.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onSourceReorder",
+                            "field": "onSourceReorder",
+                            "type": "EventEmitter<PickListSourceReorderEvent>",
+                            "description": "Emits when items get another place in the first list.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onTargetReorder",
+                            "field": "onTargetReorder",
+                            "type": "EventEmitter<PickListTargetReorderEvent>",
+                            "description": "Emits when items get another place in the second list.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onSourceSelect",
+                            "field": "onSourceSelect",
+                            "type": "EventEmitter<PickListSourceSelectEvent>",
+                            "description": "Emits when what is chosen in the first list changes.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onTargetSelect",
+                            "field": "onTargetSelect",
+                            "type": "EventEmitter<PickListTargetSelectEvent>",
+                            "description": "Emits when what is chosen in the second list changes.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onSourceFilter",
+                            "field": "onSourceFilter",
+                            "type": "EventEmitter<PickListSourceFilterEvent>",
+                            "description": "Emits when the first list is narrowed down.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onTargetFilter",
+                            "field": "onTargetFilter",
+                            "type": "EventEmitter<PickListTargetFilterEvent>",
+                            "description": "Emits when the second list is narrowed down.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onFocus",
+                            "field": "onFocus",
+                            "type": "EventEmitter<Event>",
+                            "description": "Emits when a list gets the focus.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onBlur",
+                            "field": "onBlur",
+                            "type": "EventEmitter<Event>",
+                            "description": "Emits when a list loses the focus.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "item",
+                            "field": "itemTemplate",
+                            "description": "Content of an item.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "sourceHeader",
+                            "field": "sourceHeaderTemplate",
+                            "description": "Content over the first list.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "targetHeader",
+                            "field": "targetHeaderTemplate",
+                            "description": "Content over the second list.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "sourceFilter",
+                            "field": "sourceFilterTemplate",
+                            "description": "The field that narrows the first list down.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "targetFilter",
+                            "field": "targetFilterTemplate",
+                            "description": "The field that narrows the second list down.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "emptymessagesource",
+                            "field": "emptyMessageSourceTemplate",
+                            "description": "Content in place of the items of the first list when there are none.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "emptyfiltermessagesource",
+                            "field": "emptyFilterMessageSourceTemplate",
+                            "description": "Content in place of the items of the first list when what was typed is in none of them.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "emptymessagetarget",
+                            "field": "emptyMessageTargetTemplate",
+                            "description": "Content in place of the items of the second list when there are none.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "emptyfiltermessagetarget",
+                            "field": "emptyFilterMessageTargetTemplate",
+                            "description": "Content in place of the items of the second list when what was typed is in none of them.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "moveupicon",
+                            "field": "moveUpIconTemplate",
+                            "description": "Icon of the buttons that move one place up.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "movetopicon",
+                            "field": "moveTopIconTemplate",
+                            "description": "Icon of the buttons that move to the top.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "movedownicon",
+                            "field": "moveDownIconTemplate",
+                            "description": "Icon of the buttons that move one place down.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "movebottomicon",
+                            "field": "moveBottomIconTemplate",
+                            "description": "Icon of the buttons that move to the bottom.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "movetotargeticon",
+                            "field": "moveToTargetIconTemplate",
+                            "description": "Icon of the button that moves what is chosen to the second list.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "movealltotargeticon",
+                            "field": "moveAllToTargetIconTemplate",
+                            "description": "Icon of the button that moves all to the second list.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "movetosourceicon",
+                            "field": "moveToSourceIconTemplate",
+                            "description": "Icon of the button that moves what is chosen to the first list.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "movealltosourceicon",
+                            "field": "moveAllToSourceIconTemplate",
+                            "description": "Icon of the button that moves all to the first list.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "targetfiltericon",
+                            "field": "targetFilterIconTemplate",
+                            "description": "Icon in the field of the second list.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "sourcefiltericon",
+                            "field": "sourceFilterIconTemplate",
+                            "description": "Icon in the field of the first list.",
                             "deprecated": null
                         }
                     ]

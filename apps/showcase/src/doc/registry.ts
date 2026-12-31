@@ -1829,5 +1829,59 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             description: 'With selectionMode checkbox more than one can be chosen, and display chip shows each in the field.',
             load: () => import('./treeselect/checkbox-doc').then((m) => m.CheckboxDoc)
         }
+    ],
+    listbox: [
+        {
+            id: 'listbox-basic',
+            label: 'Basic',
+            description: 'Options that are all in the page, to choose one of. It is one stop for Tab, and the arrow keys go through the options.',
+            load: () => import('./listbox/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'listbox-multiple',
+            label: 'Several',
+            description: 'With multiple more than one can be chosen, and Shift with an arrow key takes all on the way. checkbox shows a box in each, and filter a field that narrows them down.',
+            load: () => import('./listbox/multiple-doc').then((m) => m.MultipleDoc)
+        },
+        {
+            id: 'listbox-group',
+            label: 'Groups',
+            description: 'With group the options are in groups, with a name over each. optionDisabled names the field that puts one out of use.',
+            load: () => import('./listbox/group-doc').then((m) => m.GroupDoc)
+        },
+        {
+            id: 'listbox-drag',
+            label: 'Drag and drop',
+            description: 'With dragdrop an option goes to another place, by dragging or with Alt and an arrow key. Lists with the same dropScope give them to one another, and onDrop has the options of both.',
+            load: () => import('./listbox/drag-doc').then((m) => m.DragDoc)
+        }
+    ],
+    orderlist: [
+        {
+            id: 'orderlist-basic',
+            label: 'Basic',
+            description: 'Items to put in an order, with the buttons for what is chosen, or by dragging.',
+            load: () => import('./orderlist/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'orderlist-template',
+            label: 'Search and content',
+            description: 'filterBy names the fields that are searched: a move goes past what is seen then. The template item draws an item, and optionLabel names it for a screen reader.',
+            load: () => import('./orderlist/template-doc').then((m) => m.TemplateDoc)
+        }
+    ],
+    picklist: [
+        {
+            id: 'picklist-basic',
+            label: 'Basic',
+            description: 'Items that go from one list to the other: with the buttons, with a double click, or by dragging.',
+            load: () => import('./picklist/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'picklist-filter',
+            label: 'Search and order',
+            description: 'Each list has a field with filterBy, and buttons for its order. sourceOptionDisabled names the field that keeps an item where it is.',
+            load: () => import('./picklist/filter-doc').then((m) => m.FilterDoc)
+        }
     ]
 };

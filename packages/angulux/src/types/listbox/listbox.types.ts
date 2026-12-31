@@ -37,10 +37,6 @@ export interface ListBoxPassThroughOptions<I = unknown> {
      */
     filterIcon?: PassThroughOption<SVGElement, I>;
     /**
-     * Used to pass attributes to the hidden filter result's DOM element.
-     */
-    hiddenFilterResult?: PassThroughOption<HTMLSpanElement, I>;
-    /**
      * Used to pass attributes to the list container's DOM element.
      */
     listContainer?: PassThroughOption<HTMLDivElement, I>;
@@ -73,21 +69,9 @@ export interface ListBoxPassThroughOptions<I = unknown> {
      */
     emptyMessage?: PassThroughOption<HTMLLIElement, I>;
     /**
-     * Used to pass attributes to the hidden empty message's DOM element.
-     */
-    hiddenEmptyMessage?: PassThroughOption<HTMLSpanElement, I>;
-    /**
-     * Used to pass attributes to the hidden selected message's DOM element.
+     * Used to pass attributes to the DOM element of what a screen reader is told: how many options were found, and are chosen.
      */
     hiddenSelectedMessage?: PassThroughOption<HTMLSpanElement, I>;
-    /**
-     * Used to pass attributes to the first hidden focusable element.
-     */
-    hiddenFirstFocusableEl?: PassThroughOption<HTMLSpanElement, I>;
-    /**
-     * Used to pass attributes to the last hidden focusable element.
-     */
-    hiddenLastFocusableEl?: PassThroughOption<HTMLSpanElement, I>;
 }
 
 /**
@@ -179,6 +163,49 @@ export interface ListboxClickEvent {
  */
 export interface ListboxDoubleClickEvent extends ListboxClickEvent {}
 /**
+ * Custom drop event.
+ * @template T Type of an option.
+ * @group Events
+ */
+export interface ListboxDropEvent<T = unknown> {
+    /**
+     * Browser event: a pointer that lets go, or a key.
+     */
+    originalEvent: Event;
+    /**
+     * Place that the option had among the options of its list.
+     */
+    previousIndex: number;
+    /**
+     * Place that it has now, or, when it comes from another list, the place it is to have.
+     */
+    currentIndex: number;
+    /**
+     * The option that was dragged.
+     */
+    item: { data: T };
+    /**
+     * It and those that went along with it, in their order. The first of them has the place `currentIndex`.
+     */
+    items: T[];
+    /**
+     * The options of the list it was dropped on, with it in its new place.
+     */
+    value: T[];
+    /**
+     * The options that are left in the list it comes from. The same as `value` when it was only moved.
+     */
+    previousValue: T[];
+    /**
+     * The list it was dropped on, with its options.
+     */
+    container: { data: T[] };
+    /**
+     * The list it comes from, with its options. The same object as `container` when it was only moved.
+     */
+    previousContainer: { data: T[] };
+}
+/**
  * Custom item template context.
  * @group Interface
  */
@@ -266,10 +293,13 @@ export interface ListboxCheckIconTemplateContext {
 
 /**
  * Custom checkmark template context.
- * Note: Uses 'implicit' property instead of '$implicit'.
  * @group Interface
  */
 export interface ListboxCheckmarkTemplateContext {
+    /**
+     * Whether the item is selected.
+     */
+    $implicit: boolean;
     /**
      * Whether the item is selected.
      */
