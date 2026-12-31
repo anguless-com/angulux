@@ -70,7 +70,8 @@ export class ɵMenuNavigation {
     at(target: EventTarget | null): ɵMenuNode | undefined {
         const element = (target as Element | null)?.closest('[role=menuitem], [role=treeitem]');
 
-        return element?.firstElementChild?.contains(target as Node) ? this.byId.get(element.id) : undefined;
+        // An item of a menu holds the menu it opens; one of a tree is only its line.
+        return (element?.matches('[role=treeitem]') ? element : element?.firstElementChild)?.contains(target as Node) ? this.byId.get(element!.id) : undefined;
     }
 
     isOpen(node: ɵMenuNode): boolean {

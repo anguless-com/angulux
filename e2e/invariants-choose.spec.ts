@@ -132,12 +132,12 @@ test('cascade select — each list beside the one before it, whole on the screen
     const place = field(page, 'Place').first();
 
     await place.locator('xpath=ancestor::agl-cascadeselect').click();
-    await node(page, 'Vietnam').locator('> div').hover();
-    await node(page, 'North').locator('> div').hover();
+    await node(page, 'Vietnam').hover();
+    await node(page, 'North').hover();
     await expect(node(page, 'Hanoi')).toBeVisible();
-    const [first, second] = [await box(node(page, 'Vietnam').locator('> div')), await still(node(page, 'North').locator('> div'))];
+    const [first, second] = [await box(node(page, 'Vietnam')), await still(node(page, 'North'))];
     expect(second.x >= first.x + first.width - 4 || second.x + second.width <= first.x + 4).toBe(true);
-    await node(page, 'Hanoi').locator('> div').click();
+    await node(page, 'Hanoi').click();
     await expect(page.locator('.p-cascadeselect-overlay')).toHaveCount(0);
     await expect.poll(async () => (await model(page)).place).toBe('HAN');
     // Again, without the mouse.
@@ -186,15 +186,15 @@ test('tree select — several folders, with their children', async ({ page }) =>
 
     await folders.click();
     const panel = page.getByRole('tree', { name: 'Several folders' });
-    const inside = (name: string): Locator => panel.getByRole('treeitem', { name, exact: true }).locator('> div');
+    const inside = (name: string): Locator => panel.getByRole('treeitem', { name, exact: true });
 
     await inside('Work').getByRole('button').click();
     // The box is for the eye: the node is what is ticked.
     await inside('Work').click();
-    await expect(inside('Notes').locator('..')).toHaveAttribute('aria-checked', 'true');
+    await expect(inside('Notes')).toHaveAttribute('aria-checked', 'true');
     await expect.poll(async () => (await model(page)).chosen).toEqual(expect.arrayContaining(['s-work', 's-plans', 's-spring', 's-autumn', 's-notes']));
     await inside('Notes').click();
-    await expect(inside('Work').locator('..')).toHaveAttribute('aria-checked', 'mixed');
+    await expect(inside('Work')).toHaveAttribute('aria-checked', 'mixed');
     await page.keyboard.press('Escape');
     await expect(page.getByRole('tree', { name: 'Several folders' })).toHaveCount(0);
     const [outer, chips] = [await box(folders), await folders.locator('agl-chip').all()];
@@ -279,7 +279,7 @@ test('fields in a dialog — Escape closes the panel first', async ({ page }) =>
 test('tree — opened, ticked and searched, and a node is dropped on another', async ({ page }) => {
     const errors = await open(page);
     const files = page.locator('#files');
-    const row = (name: string): Locator => files.getByRole('treeitem', { name, exact: true }).locator('> div');
+    const row = (name: string): Locator => files.getByRole('treeitem', { name, exact: true });
 
     await row('Work').getByRole('button').click();
     await row('Notes').click();
@@ -300,7 +300,7 @@ test('tree — a menu about a node, from the keyboard too', async ({ page }) => 
     const home = page.locator('#files').getByRole('treeitem', { name: 'Home', exact: true });
     const menu = page.getByRole('menu', { name: 'File' });
 
-    await home.locator('> div').click({ button: 'right' });
+    await home.click({ button: 'right' });
     await expect(menu).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(menu).toHaveCount(0);
@@ -379,7 +379,7 @@ test('at the bottom of the screen — a panel over its field stays off it as it 
 
     await expect(panel).toBeVisible();
     await over(panel, 'as it opens');
-    await node(page, 'Work').locator('> div').getByRole('button').click();
+    await node(page, 'Work').getByRole('button').click();
     await expect(node(page, 'Notes')).toBeVisible();
     await expect(async () => over(panel, 'with a node open')).toPass({ timeout: 2000 });
     await panel.getByRole('searchbox').fill('mus');
@@ -406,10 +406,10 @@ test('on a phone — nothing is wider than the screen, and the panels are whole 
     await inside(page.getByRole('listbox'), 'suggestions');
     await page.keyboard.press('Escape');
     await field(page, 'Place').first().locator('xpath=ancestor::agl-cascadeselect').click();
-    await node(page, 'Vietnam').locator('> div').click();
-    await node(page, 'North').locator('> div').click();
-    await inside(node(page, 'Hanoi').locator('> div'), 'cities');
-    await node(page, 'Hanoi').locator('> div').click();
+    await node(page, 'Vietnam').click();
+    await node(page, 'North').click();
+    await inside(node(page, 'Hanoi'), 'cities');
+    await node(page, 'Hanoi').click();
     await expect.poll(async () => (await model(page)).place).toBe('HAN');
     await field(page, 'Folder').first().locator('xpath=ancestor::agl-treeselect').click();
     await inside(page.locator('.p-treeselect-overlay'), 'folders');
@@ -430,7 +430,7 @@ test('from right to left — the button, the lists and the arrows are turned rou
     await expect.poll(() => marked(page)).toBe('Vietnam');
     await page.keyboard.press('ArrowLeft');
     await expect.poll(() => marked(page)).toBe('North');
-    const [first, second] = [await box(node(page, 'Vietnam').locator('> div')), await still(node(page, 'North').locator('> div'))];
+    const [first, second] = [await box(node(page, 'Vietnam')), await still(node(page, 'North'))];
     expect(second.x + second.width).toBeLessThanOrEqual(first.x + 4);
     await page.keyboard.press('Escape');
     await field(page, 'Several cities').focus();

@@ -89,7 +89,7 @@ describe('Tree', () => {
         const host = fixture.componentInstance;
         const root = fixture.nativeElement.querySelector('agl-tree') as HTMLElement;
         const node = (name: string, scope: HTMLElement = root) => scope.querySelector(`[role=treeitem][aria-label="${name}"]`) as HTMLElement;
-        const content = (name: string, scope: HTMLElement = root) => node(name, scope).querySelector(':scope > div') as HTMLElement;
+        const content = (name: string, scope: HTMLElement = root) => node(name, scope);
         const shown = (scope: HTMLElement = root) => [...scope.querySelectorAll('[role=treeitem]')].map((item) => item.getAttribute('aria-label'));
         const click = async (element: HTMLElement, init: MouseEventInit = {}) => {
             element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...init }));

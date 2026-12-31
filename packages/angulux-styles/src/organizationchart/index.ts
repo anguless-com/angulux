@@ -47,11 +47,11 @@ export const style = /*css*/ `
         color: dt('organizationchart.node.selected.color');
     }
 
-    .p-organizationchart-table > tbody:focus {
+    .p-organizationchart-node:focus {
         outline: 0 none;
     }
 
-    .p-organizationchart-table > tbody:focus-visible > tr:first-child > td > .p-organizationchart-node {
+    .p-organizationchart-node:focus-visible {
         box-shadow: dt('organizationchart.node.toggle.button.focus.ring.shadow');
         outline: dt('organizationchart.node.toggle.button.focus.ring.width') dt('organizationchart.node.toggle.button.focus.ring.style') dt('organizationchart.node.toggle.button.focus.ring.color');
         outline-offset: dt('organizationchart.node.toggle.button.focus.ring.offset');

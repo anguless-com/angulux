@@ -45,20 +45,23 @@ export const CASCADESELECT_VALUE_ACCESSOR = {
     template: `
         <ng-template #options let-nodes>
             @for (node of nodes; track node.id) {
-                <li
-                    [attr.id]="node.id"
-                    [class]="cx('option', { node })"
-                    role="treeitem"
-                    [attr.aria-label]="node.name"
-                    [attr.aria-level]="node.level + 1"
-                    [attr.aria-setsize]="nodes.length"
-                    [attr.aria-posinset]="node.index + 1"
-                    [attr.aria-selected]="node.children.length ? null : node === selected()"
-                    [attr.aria-expanded]="node.children.length ? menu.isOpen(node) : null"
-                    [attr.aria-disabled]="node.item.disabled || null"
-                    [aglBind]="getPTOptions(node, 'option')"
-                >
-                    <div aglRipple [class]="cx('optionContent')" [aglBind]="getPTOptions(node, 'optionContent')">
+                <!-- The option is its line: the list it opens is not part of its name. -->
+                <li role="none" [class]="cx('option', { node })" [aglBind]="getPTOptions(node, 'option')">
+                    <div
+                        aglRipple
+                        [attr.id]="node.id"
+                        [class]="cx('optionContent')"
+                        role="treeitem"
+                        [attr.aria-label]="node.name"
+                        [attr.aria-level]="node.level + 1"
+                        [attr.aria-setsize]="nodes.length"
+                        [attr.aria-posinset]="node.index + 1"
+                        [attr.aria-selected]="node.children.length ? null : node === selected()"
+                        [attr.aria-expanded]="node.children.length ? menu.isOpen(node) : null"
+                        [attr.aria-owns]="node.children.length && menu.isOpen(node) ? node.id + '_group' : null"
+                        [attr.aria-disabled]="node.item.disabled || null"
+                        [aglBind]="getPTOptions(node, 'optionContent')"
+                    >
                         @if (optionTemplate(); as template) {
                             <ng-container *ngTemplateOutlet="template; context: { $implicit: node.item['option'], level: node.level }" />
                         } @else {
@@ -75,7 +78,7 @@ export const CASCADESELECT_VALUE_ACCESSOR = {
                         }
                     </div>
                     @if (node.children.length && menu.isOpen(node)) {
-                        <ul #submenu role="group" [class]="cx('optionList')" [attr.data-level]="node.level + 1" [aglBind]="ptm('optionList')">
+                        <ul #submenu [attr.id]="node.id + '_group'" role="group" [class]="cx('optionList')" [attr.data-level]="node.level + 1" [aglBind]="ptm('optionList')">
                             <ng-container *ngTemplateOutlet="options; context: { $implicit: node.children }" />
                         </ul>
                     }
@@ -553,7 +556,7 @@ export class CascadeSelect extends BaseEditableHolder<CascadeSelectPassThrough> 
                 // Taller than the screen, it can only be scrolled to in the list.
                 else if (ɵnestedPosition(submenu, Number(submenu.dataset['level']))) this.tooTall.set(true);
             }
-            this.document.getElementById((this.open() && this.menu.active()?.id) || '')?.firstElementChild?.scrollIntoView({ block: 'nearest' });
+            this.document.getElementById((this.open() && this.menu.active()?.id) || '')?.scrollIntoView({ block: 'nearest' });
         });
     }
 

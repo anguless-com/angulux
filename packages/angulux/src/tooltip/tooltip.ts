@@ -823,9 +823,10 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
      */
     /** What the tooltip is placed at: the host, or what is in one that takes no room itself, as agl-scrolltop, whose button is fixed to the window. */
     private get anchor(): HTMLElement {
+        const empty = ({ width, height }: DOMRect) => !width || !height;
         let element: Element = this.el.nativeElement;
 
-        while (!element.getBoundingClientRect().width && element.firstElementChild) element = element.firstElementChild;
+        while (empty(element.getBoundingClientRect()) && element.firstElementChild) element = element.firstElementChild;
 
         return element as HTMLElement;
     }

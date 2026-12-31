@@ -776,7 +776,7 @@ const CASES: Case[] = [
         valid: 'Paris',
         shows: (root) => expect((el(root, 'agl-cascadeselect input') as HTMLInputElement).value).toBe('Paris'),
         commit: async (root, fixture) => {
-            const option = (name: string) => root.querySelector<HTMLElement>(`[role=treeitem][aria-label="${name}"] > div`);
+            const option = (name: string) => root.querySelector<HTMLElement>(`[role=treeitem][aria-label="${name}"]`);
             el(root, 'agl-cascadeselect').click();
             await waitUntil(() => !!option('Italy'), fixture);
             option('Italy')!.click();
@@ -868,7 +868,7 @@ const CASES: Case[] = [
         valid: FOLDERS[0],
         shows: (root) => expect((el(root, 'agl-treeselect input') as HTMLInputElement).value).toBe('Work'),
         commit: async (root, fixture) => {
-            const plans = () => root.querySelector<HTMLElement>('[role=treeitem][aria-label="Plans"] > div');
+            const plans = () => root.querySelector<HTMLElement>('[role=treeitem][aria-label="Plans"]');
             el(root, 'agl-treeselect').click();
             await waitUntil(() => !!plans(), fixture);
             plans()!.click();

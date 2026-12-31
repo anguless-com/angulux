@@ -29,7 +29,6 @@ export const style = /*css*/ `
 
     .p-tree-node {
         padding: 0;
-        outline: 0 none;
     }
 
     .p-tree-node-content {
@@ -50,12 +49,6 @@ export const style = /*css*/ `
     .p-tree-node-content[data-p-dragging] {
         outline: 1px dashed dt('primary.color');
         outline-offset: -1px;
-    }
-
-    .p-tree-node:focus-visible > .p-tree-node-content {
-        box-shadow: dt('tree.node.focus.ring.shadow');
-        outline: dt('tree.node.focus.ring.width') dt('tree.node.focus.ring.style') dt('tree.node.focus.ring.color');
-        outline-offset: dt('tree.node.focus.ring.offset');
     }
 
     .p-tree-node-content.p-tree-node-selectable:not(.p-tree-node-selected):hover {

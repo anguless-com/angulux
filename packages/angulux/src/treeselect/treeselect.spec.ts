@@ -118,7 +118,7 @@ describe('TreeSelect', () => {
         expect(shown()).toEqual(['Documents', 'Work', 'Bills', 'Letter', 'Home', 'Pictures', 'Music']);
         expect([at(), input.getAttribute('aria-expanded')]).toEqual(['Letter', 'true']);
         expect(document.getElementById(input.getAttribute('aria-controls')!)).not.toBeNull();
-        await click(node('Home').querySelector('div'));
+        await click(node('Home'));
         expect([host.control.value, text(), document.activeElement]).toEqual([host.options()![0].children![1], 'Home', input]);
         expect(host.log).toEqual(['show', '+home', 'hide']);
     });
@@ -215,8 +215,8 @@ describe('TreeSelect', () => {
         });
 
         await open();
-        await click(node('Music').querySelector('div'));
-        await click(node('Pictures').querySelector('div'));
+        await click(node('Music'));
+        await click(node('Pictures'));
         expect([...root.querySelectorAll('agl-chip')].map((chip) => chip.textContent!.trim())).toEqual(['Music', 'Pictures']);
         expect(host.select().open()).toBeTrue();
         await click(root.querySelector('button[aria-label]'));

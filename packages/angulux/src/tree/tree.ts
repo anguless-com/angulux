@@ -79,31 +79,34 @@ const shares = (one: string | string[] | undefined, other: string | string[] | u
     imports: [NgTemplateOutlet, FormsModule, AutoFocus, Bind, Checkbox, ChevronDownIcon, ChevronRightIcon, IconField, InputIcon, InputText, Ripple, Scroller, SearchIcon, SpinnerIcon],
     template: `
         <ng-template #item let-node let-path="path" let-level="level" let-index="index" let-size="size" let-stop="stop">
+            <!-- The node is its line: what is under it has names of its own, and is not part of its name. -->
             <li
-                [attr.id]="id + path"
+                role="none"
                 [class]="cn(cx('node', { node }), node.styleClass)"
                 [style]="node.style"
                 [style.height.px]="virtualScroll ? virtualScrollItemSize : undefined"
                 [style.padding-inline-start.rem]="virtualScroll && level ? level * indentation : undefined"
-                role="treeitem"
-                [attr.tabindex]="path === stop ? 0 : -1"
                 [attr.data-id]="node.key"
-                [attr.aria-label]="node.label"
-                [attr.aria-level]="level + 1"
-                [attr.aria-setsize]="size"
-                [attr.aria-posinset]="index + 1"
-                [attr.aria-selected]="picks && node.selectable !== false ? isSelected(node) : null"
-                [attr.aria-checked]="checks ? (isPartial(node) ? 'mixed' : isSelected(node)) : null"
-                [attr.aria-disabled]="(checks && node.selectable === false) || null"
-                [attr.aria-expanded]="isLeaf(node) ? null : !!node.expanded"
-                [attr.aria-busy]="node.loading || null"
                 [aglBind]="getPTOptions('node', node, index)"
             >
                 @if (isOver(path, -1)) {
                     <div [class]="cx('dropPoint')" [aglBind]="getPTOptions('dropPoint', node, index)"></div>
                 }
                 <div
+                    [attr.id]="id + path"
                     [class]="cx('nodeContent', { node, path })"
+                    role="treeitem"
+                    [attr.tabindex]="path === stop ? 0 : -1"
+                    [attr.aria-label]="node.label"
+                    [attr.aria-level]="level + 1"
+                    [attr.aria-setsize]="size"
+                    [attr.aria-posinset]="index + 1"
+                    [attr.aria-selected]="picks && node.selectable !== false ? isSelected(node) : null"
+                    [attr.aria-checked]="checks ? (isPartial(node) ? 'mixed' : isSelected(node)) : null"
+                    [attr.aria-disabled]="(checks && node.selectable === false) || null"
+                    [attr.aria-expanded]="isLeaf(node) ? null : !!node.expanded"
+                    [attr.aria-owns]="!virtualScroll && node.expanded && node.children?.length ? id + path + '_group' : null"
+                    [attr.aria-busy]="node.loading || null"
                     [attr.draggable]="draggableNodes && node.draggable !== false ? true : null"
                     [attr.data-p-dragging]="dragged() === node || null"
                     [aglBind]="getPTOptions('nodeContent', node, index)"
@@ -157,7 +160,7 @@ const shares = (one: string | string[] | undefined, other: string | string[] | u
                     </span>
                 </div>
                 @if (!virtualScroll && node.expanded && node.children?.length) {
-                    <ul role="group" [class]="cx('nodeChildren')" [aglBind]="ptm('nodeChildren')">
+                    <ul [attr.id]="id + path + '_group'" role="group" [class]="cx('nodeChildren')" [aglBind]="ptm('nodeChildren')">
                         <ng-container *ngTemplateOutlet="branch; context: { $implicit: node.children, path, level: level + 1, stop }" />
                     </ul>
                 }
@@ -771,7 +774,7 @@ export class Tree extends BaseComponent<TreePassThrough> implements BlockableUI 
 
     /** The content of a node that an event is on: not what lies between nodes. */
     private contentAt({ target }: Event): HTMLElement | null {
-        return (target as Element).closest<HTMLElement>('[role=treeitem] > div');
+        return (target as Element).closest<HTMLElement>(NODE);
     }
 
     // A method, for a listener that ends in `false` cancels its event, and nothing could be dragged.
@@ -781,30 +784,28 @@ export class Tree extends BaseComponent<TreePassThrough> implements BlockableUI 
 
     protected onClick(event: MouseEvent): void {
         const content = this.contentAt(event);
-        const row = this.rowOf(content?.parentElement);
+        const row = this.rowOf(content);
 
         if (!row) return;
         // The first child that is a button is the one that opens the node.
         if (content!.querySelector(':scope > button')?.contains(event.target as Node)) {
             this.toggle(row, event);
             // Not the button: the keys are for the node.
-            content!.parentElement!.focus({ preventScroll: true });
+            content!.focus({ preventScroll: true });
         } else {
             this.choose(row, event);
         }
     }
 
     protected onDoubleClick(event: MouseEvent): void {
-        const row = this.rowOf(this.contentAt(event)?.parentElement);
+        const row = this.rowOf(this.contentAt(event));
 
         if (row) this.onNodeDoubleClick.emit({ originalEvent: event, node: this.original(row.node) });
     }
 
     protected onContextMenu(event: MouseEvent): void {
         const { contextMenu: menu } = this;
-        const target = event.target as Element;
-        // From the keyboard it is on the node itself.
-        const row = menu && this.rowOf(target.matches(NODE) ? target : this.contentAt(event)?.parentElement);
+        const row = menu && this.rowOf(this.contentAt(event));
 
         if (!row) return;
 
@@ -818,8 +819,8 @@ export class Tree extends BaseComponent<TreePassThrough> implements BlockableUI 
         this.onNodeContextMenuSelect.emit({ originalEvent: event, node });
     }
 
-    protected onFocusIn({ target }: FocusEvent): void {
-        const row = this.rowOf((target as Element).closest(NODE));
+    protected onFocusIn(event: FocusEvent): void {
+        const row = this.rowOf(this.contentAt(event));
 
         if (row) this.current.set(this.original(row.node));
     }
@@ -947,7 +948,7 @@ export class Tree extends BaseComponent<TreePassThrough> implements BlockableUI 
 
     protected onDragStart(event: DragEvent): void {
         const content = event.target as HTMLElement;
-        const row = content.draggable && content === this.contentAt(event) ? this.rowOf(content.parentElement) : undefined;
+        const row = content.draggable && content === this.contentAt(event) ? this.rowOf(content) : undefined;
 
         if (!row) return;
 
@@ -972,7 +973,7 @@ export class Tree extends BaseComponent<TreePassThrough> implements BlockableUI 
         }
 
         const content = this.contentAt(event);
-        const row = this.rowOf(content?.parentElement);
+        const row = this.rowOf(content);
         const node = row ? this.original(row.node) : null;
         let position: TreeDropPlace['position'] = 0;
 

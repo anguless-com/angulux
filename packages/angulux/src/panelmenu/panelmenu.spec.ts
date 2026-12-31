@@ -51,7 +51,7 @@ describe('PanelMenu', () => {
             element!.dispatchEvent(new PointerEvent('pointerover', { pointerType, bubbles: true }));
             await fixture.whenStable();
         };
-        const item = (name: string) => document.querySelector(`[role=treeitem][aria-label="${name}"] > div`);
+        const item = (name: string) => document.querySelector(`[role=treeitem][aria-label="${name}"]`);
         const focus = async (selector: string) => {
             focusComesFrom('keyboard');
             find(selector).focus();

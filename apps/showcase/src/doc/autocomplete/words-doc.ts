@@ -7,8 +7,8 @@ import { AutoCompleteModule } from '@anguless/angulux/autocomplete';
     imports: [AutoCompleteModule, FormsModule],
     template: `
         <div class="card card-block">
-            <label for="autocomplete-words">Labels, with a comma between them</label>
-            <agl-autocomplete inputId="autocomplete-words" [(ngModel)]="labels" [multiple]="true" [typeahead]="false" separator="," [addOnBlur]="true" [fluid]="true" />
+            <label for="autocomplete-labels">Labels, with a comma between them</label>
+            <agl-autocomplete inputId="autocomplete-labels" [(ngModel)]="labels" [multiple]="true" [typeahead]="false" separator="," [addOnBlur]="true" [fluid]="true" />
         </div>
     `
 })

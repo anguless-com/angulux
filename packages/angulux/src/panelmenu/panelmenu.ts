@@ -100,15 +100,11 @@ import { PanelMenuStyle } from './style/panelmenustyle';
                 } @else if (node.item.separator) {
                     <li [class]="cn(cx('separator'), node.item.styleClass)" [style]="node.item.style" role="none" [aglBind]="ptm('separator')"></li>
                 } @else {
+                    <!-- The item is its line: the list it opens is not part of its name. -->
                     <li
-                        [attr.id]="node.id"
                         [class]="cn(cx('item', { node }), node.item.styleClass)"
                         [style]="node.item.style"
-                        role="treeitem"
-                        [attr.aria-label]="node.name"
-                        [attr.aria-disabled]="node.item.disabled || null"
-                        [attr.aria-selected]="menu.active() === node"
-                        [attr.aria-expanded]="node.children.length ? !!node.item.expanded : null"
+                        role="none"
                         [attr.data-p-focused]="menu.active() === node"
                         [attr.data-p-disabled]="!!node.item.disabled"
                         [aglTooltip]="node.item.tooltip"
@@ -116,13 +112,24 @@ import { PanelMenuStyle } from './style/panelmenustyle';
                         [pTooltipUnstyled]="unstyled()"
                         [aglBind]="getPTOptions(node, 'item')"
                     >
-                        <div [class]="cx('itemContent')" [aglBind]="getPTOptions(node, 'itemContent')">
+                        <div
+                            [attr.id]="node.id"
+                            [class]="cx('itemContent')"
+                            role="treeitem"
+                            [attr.aria-label]="node.name"
+                            [attr.aria-level]="node.level"
+                            [attr.aria-disabled]="node.item.disabled || null"
+                            [attr.aria-selected]="menu.active() === node"
+                            [attr.aria-expanded]="node.children.length ? !!node.item.expanded : null"
+                            [attr.aria-owns]="node.children.length ? node.id + '_group' : null"
+                            [aglBind]="getPTOptions(node, 'itemContent')"
+                        >
                             <ng-container *ngTemplateOutlet="link; context: { $implicit: node }" />
                         </div>
                         @if (node.children.length) {
                             <div [class]="cx('contentContainer')" [aglMotion]="!!node.item.expanded" aglMotionName="p-collapsible" [aglMotionOptions]="computedMotionOptions()" [aglBind]="ptm('contentContainer')">
                                 <div [class]="cx('contentWrapper')" [aglBind]="ptm('contentWrapper')">
-                                    <ul role="group" [class]="cx('submenu')" [aglBind]="ptm('submenu')">
+                                    <ul [attr.id]="node.id + '_group'" role="group" [class]="cx('submenu')" [aglBind]="ptm('submenu')">
                                         <ng-container *ngTemplateOutlet="items; context: { $implicit: node.children }" />
                                     </ul>
                                 </div>
@@ -270,7 +277,7 @@ export class PanelMenu extends BaseComponent<PanelMenuPassThrough> {
 
     constructor() {
         super();
-        afterRenderEffect(() => this.document.getElementById(this.menu.active()?.id ?? '')?.firstElementChild?.scrollIntoView({ block: 'nearest' }));
+        afterRenderEffect(() => this.document.getElementById(this.menu.active()?.id ?? '')?.scrollIntoView({ block: 'nearest' }));
     }
 
     onInit(): void {

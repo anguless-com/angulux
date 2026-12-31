@@ -51,7 +51,7 @@ describe('OrganizationChart', () => {
         const name = (item: Element | null | undefined) => document.getElementById(item?.getAttribute('aria-labelledby') ?? '')?.textContent?.trim();
         const nodes = () => [...tree.querySelectorAll<HTMLElement>('[role=treeitem]')].filter((item) => item.checkVisibility({ checkVisibilityCSS: true }));
         const node = (label: string) => nodes().find((item) => name(item) === label) as HTMLElement;
-        const box = (label: string) => node(label).querySelector('div.p-organizationchart-node') as HTMLElement;
+        const box = (label: string) => node(label);
         const key = async (key: string) => {
             document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
             await fixture.whenStable();

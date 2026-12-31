@@ -36,20 +36,24 @@ interface Place {
     template: `
         <ng-template #tree let-node let-path="path" let-level="level">
             <table [class]="cx('table')" [aglBind]="ptm('table')" role="none">
-                <tbody
-                    [aglBind]="ptm('body')"
-                    [attr.id]="id + path"
-                    role="treeitem"
-                    [attr.tabindex]="path === current ? 0 : -1"
-                    [attr.aria-level]="level"
-                    [attr.aria-labelledby]="id + path + '_label'"
-                    [attr.aria-expanded]="collapsible && !isLeaf(node) ? !!node.expanded : null"
-                    [attr.aria-selected]="selectionMode && node.selectable !== false ? isSelected(node) : null"
-                    (focus)="focused.set(path)"
-                >
+                <tbody [aglBind]="ptm('body')" role="none">
                     <tr [aglBind]="ptm('row')" role="none">
                         <td [attr.colspan]="colspan(node)" [aglBind]="ptm('cell')" role="none">
-                            <div [class]="cn(cx('node', { node }), node.styleClass)" [style]="node.style" [aglBind]="getPTOptions(node, 'node')">
+                            <!-- The node is its box: what is under it has names of its own, and is not part of its name. -->
+                            <div
+                                [attr.id]="id + path"
+                                [class]="cn(cx('node', { node }), node.styleClass)"
+                                [style]="node.style"
+                                role="treeitem"
+                                [attr.tabindex]="path === current ? 0 : -1"
+                                [attr.aria-level]="level"
+                                [attr.aria-labelledby]="id + path + '_label'"
+                                [attr.aria-expanded]="collapsible && !isLeaf(node) ? !!node.expanded : null"
+                                [attr.aria-selected]="selectionMode && node.selectable !== false ? isSelected(node) : null"
+                                [attr.aria-owns]="node.expanded && node.children?.length ? id + path + '_group' : null"
+                                (focus)="focused.set(path)"
+                                [aglBind]="getPTOptions(node, 'node')"
+                            >
                                 <div [attr.id]="id + path + '_label'">
                                     @if (nodeTemplate(); as template) {
                                         <ng-container *ngTemplateOutlet="template; context: { $implicit: node }" />
@@ -91,7 +95,7 @@ interface Place {
                                 }
                             }
                         </tr>
-                        <tr role="group" [style.visibility]="node.expanded ? null : 'hidden'" [class]="cx('nodeChildren')" [aglBind]="ptm('nodeChildren')">
+                        <tr [attr.id]="id + path + '_group'" role="group" [style.visibility]="node.expanded ? null : 'hidden'" [class]="cx('nodeChildren')" [aglBind]="ptm('nodeChildren')">
                             @for (child of node.children; track child) {
                                 <td colspan="2" [aglBind]="ptm('nodeCell')" role="none">
                                     <ng-container *ngTemplateOutlet="tree; context: { $implicit: child, path: path + '_' + $index, level: level + 1 }" />
@@ -265,10 +269,9 @@ export class OrganizationChart<Selection extends TreeNode | TreeNode[] | null = 
     protected onClick(event: Event): void {
         const id = (event.target as Element).closest('[role=treeitem]')?.id;
         const place = this.places.find(({ path }) => this.id + path === id);
-        const box = this.document.getElementById(id + '_label')?.parentElement;
 
         // The button that folds, or a link in the node, has answered it when it is prevented.
-        if (place && box?.contains(event.target as Node) && !event.defaultPrevented) this.select(event, place.node);
+        if (place && !event.defaultPrevented) this.select(event, place.node);
     }
 
     private select(event: Event, node: TreeNode): void {

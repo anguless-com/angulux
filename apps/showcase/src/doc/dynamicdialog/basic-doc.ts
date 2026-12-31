@@ -35,6 +35,6 @@ export class BasicDoc {
     name = signal('Lan');
 
     change() {
-        this.dialogs.open(NameForm, { header: 'Name', width: '20rem', closable: true, data: { name: this.name() } })?.onClose.subscribe((name) => name && this.name.set(name));
+        this.dialogs.open(NameForm, { header: 'Name', width: '20rem', closable: true, data: { name: this.name() } })?.onClose.subscribe((name: string) => name && this.name.set(name));
     }
 }
