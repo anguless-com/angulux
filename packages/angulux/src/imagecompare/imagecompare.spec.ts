@@ -5,7 +5,7 @@ import { ImageCompare } from './imagecompare';
 @Component({
     imports: [ImageCompare],
     template: `
-        <agl-imagecompare class="mine" ariaLabel="Before and after" tabindex="2" [pt]="{ root: { 'data-test': 'root' }, slider: 'my-slider' }">
+        <agl-imagecompare class="mine" ariaLabel="Before and after" tabindex="-1" [pt]="{ root: { 'data-test': 'root' }, slider: 'my-slider' }">
             <ng-template #left><img class="under" alt="Before" /></ng-template>
             <ng-template #right><img class="over" alt="After" /></ng-template>
         </agl-imagecompare>
@@ -50,7 +50,7 @@ describe('ImageCompare', () => {
         const { element, slider, move } = await setup();
 
         await move('30');
-        expect([slider.type, slider.getAttribute('aria-label'), slider.getAttribute('aria-valuetext'), slider.tabIndex]).toEqual(['range', 'Before and after', '30%', 2]);
+        expect([slider.type, slider.getAttribute('aria-label'), slider.getAttribute('aria-valuetext'), slider.tabIndex]).toEqual(['range', 'Before and after', '30%', -1]);
         expect(element.hasAttribute('aria-label')).toBeFalse();
         expect(element.hasAttribute('tabindex')).toBeTrue();
     });

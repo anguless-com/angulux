@@ -143,7 +143,7 @@ export class DataView extends BaseComponent<DataViewPassThrough> implements Bloc
      * Numbers of records on a page that a user can choose from.
      * @group Props
      */
-    @Input() rowsPerPageOptions: any[] | undefined;
+    @Input() rowsPerPageOptions: unknown[] | undefined;
     /**
      * Whether the paginator comes before the records, after them or both.
      * @defaultValue bottom
@@ -165,7 +165,7 @@ export class DataView extends BaseComponent<DataViewPassThrough> implements Bloc
      * Element that the lists of the paginator are appended to.
      * @group Props
      */
-    @Input() paginatorDropdownAppendTo: HTMLElement | ElementRef | TemplateRef<any> | string | null | undefined | any;
+    @Input() paginatorDropdownAppendTo: HTMLElement | ElementRef | TemplateRef<unknown> | string | null | undefined;
     /**
      * Greatest height of the lists of the paginator.
      * @defaultValue 200px
@@ -262,7 +262,7 @@ export class DataView extends BaseComponent<DataViewPassThrough> implements Bloc
      * The records.
      * @group Props
      */
-    @Input() value: any[] | undefined;
+    @Input() value: unknown[] | undefined;
     /**
      * Whether the `list` template draws the records or the `grid` one.
      * @defaultValue list
@@ -340,10 +340,10 @@ export class DataView extends BaseComponent<DataViewPassThrough> implements Bloc
     loadingIconTemplate = contentChild<TemplateRef<void>>('loadingicon', { descendants: false });
 
     /** All records there are, sorted and filtered. */
-    protected records: any[] = [];
+    protected records: unknown[] = [];
 
     /** The ones on the page. */
-    protected shown: any[] = [];
+    protected shown: unknown[] = [];
 
     private query = '';
 
@@ -399,7 +399,7 @@ export class DataView extends BaseComponent<DataViewPassThrough> implements Bloc
         this.turn();
     }
 
-    private compare(a: any, b: any): number {
+    private compare(a: unknown, b: unknown): number {
         if (a == null || b == null) return a == b ? 0 : a == null ? -1 : 1;
         if (typeof a === 'string' && typeof b === 'string') return a.localeCompare(b, this.filterLocale);
 

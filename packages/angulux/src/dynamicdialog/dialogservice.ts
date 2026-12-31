@@ -12,7 +12,7 @@ import { DynamicDialogRef } from './dynamicdialog-ref';
 @Injectable()
 export class DialogService {
     /** The dialogs that are open. */
-    readonly dialogComponentRefMap = new Map<DynamicDialogRef<any>, ComponentRef<DynamicDialog>>();
+    readonly dialogComponentRefMap = new Map<DynamicDialogRef<unknown>, ComponentRef<DynamicDialog>>();
 
     private readonly appRef = inject(ApplicationRef);
 
@@ -28,7 +28,7 @@ export class DialogService {
      * @returns {DynamicDialogRef} Its reference, which closes it and says when it was closed.
      * @group Method
      */
-    open<T, DataType = any, InputValuesType extends Record<string, any> = {}>(componentType: Type<T>, config: DynamicDialogConfig<DataType, InputValuesType>): DynamicDialogRef<T> | null {
+    open<T, DataType = unknown, InputValuesType extends Record<string, unknown> = {}>(componentType: Type<T>, config: DynamicDialogConfig<DataType, InputValuesType>): DynamicDialogRef<T> | null {
         if (!config.duplicate && [...this.dialogComponentRefMap.values()].some(({ instance }) => instance.childComponentType === componentType)) return null;
 
         const dialogRef = new DynamicDialogRef<T>();
@@ -63,7 +63,7 @@ export class DialogService {
      * @param {DynamicDialogRef} ref - Reference that `open` returned.
      * @group Method
      */
-    getInstance(ref: DynamicDialogRef<any>): DynamicDialog | undefined {
+    getInstance(ref: DynamicDialogRef<unknown>): DynamicDialog | undefined {
         return this.dialogComponentRefMap.get(ref)?.instance;
     }
 }

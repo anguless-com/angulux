@@ -20,7 +20,7 @@ import { SpeedDialStyle } from './style/speeddialstyle';
     selector: 'agl-speeddial, agl-speedDial, agl-speed-dial',
     imports: [NgTemplateOutlet, Bind, ButtonDirective, ButtonIcon, PlusIcon, Ripple, TooltipModule],
     template: `
-        <div #container [aglBind]="ptm('root')" [class]="cn(cx('root'), className)" [style]="style" (keydown)="onKeyDown($event)">
+        <div #container [aglBind]="ptm('root')" [class]="cn(cx('root'), className)" [style]="style">
             @if (buttonTemplate(); as template) {
                 <ng-container *ngTemplateOutlet="template; context: { toggleCallback: toggle }" />
             } @else {
@@ -49,7 +49,7 @@ import { SpeedDialStyle } from './style/speeddialstyle';
                     }
                 </button>
             }
-            <ul #list [aglBind]="ptm('list')" [class]="cx('list')" role="menu" [attr.id]="listId" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledBy" (focusin)="onFocusIn($event)">
+            <ul #list [aglBind]="ptm('list')" [class]="cx('list')" role="menu" [attr.id]="listId" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledBy">
                 @for (item of items; track item; let i = $index) {
                     <li
                         [aglBind]="getPTOptions(i, 'item')"
@@ -96,6 +96,10 @@ import { SpeedDialStyle } from './style/speeddialstyle';
     `,
     encapsulation: ViewEncapsulation.None,
     providers: [SpeedDialStyle, { provide: PARENT_INSTANCE, useExisting: SpeedDial }],
+    host: {
+        '(keydown)': 'onKeyDown($event)',
+        '(focusin)': 'onFocusIn($event)'
+    },
     hostDirectives: [Bind]
 })
 export class SpeedDial extends BaseComponent<SpeedDialPassThrough> {
@@ -129,7 +133,7 @@ export class SpeedDial extends BaseComponent<SpeedDialPassThrough> {
      * Inline style of the button with its actions.
      * @group Props
      */
-    @Input() style: { [klass: string]: any } | null | undefined;
+    @Input() style: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the button with its actions.
      * @group Props
@@ -181,7 +185,7 @@ export class SpeedDial extends BaseComponent<SpeedDialPassThrough> {
      * Inline style of the button.
      * @group Props
      */
-    @Input() buttonStyle: { [klass: string]: any } | null | undefined;
+    @Input() buttonStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the button.
      * @group Props
@@ -191,7 +195,7 @@ export class SpeedDial extends BaseComponent<SpeedDialPassThrough> {
      * Inline style of the layer.
      * @group Props
      */
-    @Input() maskStyle: { [klass: string]: any } | null | undefined;
+    @Input() maskStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the layer.
      * @group Props

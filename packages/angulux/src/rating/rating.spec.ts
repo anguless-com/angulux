@@ -191,7 +191,7 @@ describe('Rating', () => {
         await fixture.whenStable();
         expect(control.touched).toBeTrue();
         expect(rating.getAttribute('aria-invalid')).toBe('true');
-        expect(rating.querySelectorAll('.p-invalid').length).toBe(5);
+        expect(rating.querySelectorAll('[class~=p-invalid]').length).toBe(5);
 
         rating.querySelectorAll('label')[1].click();
         await fixture.whenStable();

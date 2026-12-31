@@ -39,7 +39,6 @@ import { ConfirmPopupStyle } from './style/confirmpopupstyle';
                 [attr.data-p-confirmpopup-flipped]="flipped() || null"
                 role="alertdialog"
                 [attr.aria-labelledby]="headlessTemplate() ? null : contentId"
-                (click)="onOverlayClick($event)"
             >
                 @if (headlessTemplate(); as template) {
                     <ng-container *ngTemplateOutlet="template; context: { $implicit: confirmation(), onAccept: accept, onReject: reject }" />
@@ -152,7 +151,7 @@ export class ConfirmPopup extends BaseComponent<ConfirmPopupPassThrough> {
      * Inline style of the popup.
      * @group Props
      */
-    @Input() style: { [klass: string]: any } | null | undefined;
+    @Input() style: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the popup.
      * @group Props
@@ -173,7 +172,7 @@ export class ConfirmPopup extends BaseComponent<ConfirmPopupPassThrough> {
      * @defaultValue body
      * @group Props
      */
-    appendTo = input<HTMLElement | ElementRef | TemplateRef<any> | 'self' | 'body' | null | undefined | any>('body');
+    appendTo = input<HTMLElement | ElementRef | TemplateRef<unknown> | string | null | undefined>('body');
     /**
      * Content in place of the icon and the message.
      * @group Templates
@@ -310,6 +309,8 @@ export class ConfirmPopup extends BaseComponent<ConfirmPopupPassThrough> {
         this.scrollHandler = new ConnectedOverlayScrollHandler(this.target, () => this.hide());
         this.scrollHandler.bindScrollListener();
         this.listeners = [
+            // A layer around this one takes the click for one on itself.
+            this.renderer.listen(this.container, 'click', (originalEvent: Event) => this.overlayService.add({ originalEvent, target: this.el.nativeElement })),
             this.renderer.listen(this.document, isIOS() ? 'touchstart' : 'click', ({ target }: Event) => {
                 if (this.confirmation()?.dismissableMask !== false && !this.container?.contains(target as Node) && !this.target?.contains(target as Node)) this.hide();
             }),
@@ -373,10 +374,6 @@ export class ConfirmPopup extends BaseComponent<ConfirmPopupPassThrough> {
 
     protected onEscapeKeydown(): void {
         if (this.container && this.computedVisible() && this.confirmation()?.closeOnEscape !== false) this.onReject();
-    }
-
-    protected onOverlayClick(event: MouseEvent): void {
-        this.overlayService.add({ originalEvent: event, target: this.el.nativeElement });
     }
 
     onDestroy(): void {

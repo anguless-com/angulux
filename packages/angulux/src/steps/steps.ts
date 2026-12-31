@@ -101,7 +101,7 @@ export class Steps extends BaseComponent {
      * Inline style of the component.
      * @group Props
      */
-    @Input() style: { [klass: string]: any } | null | undefined;
+    @Input() style: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the component.
      * @group Props

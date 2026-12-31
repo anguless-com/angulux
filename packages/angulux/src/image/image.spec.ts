@@ -10,7 +10,7 @@ const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAA
     template: `
         <agl-image [src]="src()" alt="Sunset" width="200" height="100" imageClass="mine" [preview]="preview()" (onShow)="log.push('show')" (onHide)="log.push('hide')" (onImageError)="log.push('error')">
             @if (template()) {
-                <ng-template #preview let-class="class" let-style="style" let-previewCallback="previewCallback"><img class="own" alt="Own" [class]="class" [style]="style" [src]="src()" (click)="previewCallback()" (keydown.enter)="previewCallback()" /></ng-template>
+                <ng-template #preview let-class="class" let-style="style" let-previewCallback="previewCallback"><button type="button" class="own" [class]="class" [style]="style" (click)="previewCallback()">Own</button></ng-template>
             }
         </agl-image>
     `
@@ -118,7 +118,7 @@ describe('Image', () => {
         const { host, layer, open } = await setup((host) => host.template.set(true));
 
         await open();
-        const own = layer().querySelector('img.own') as HTMLElement;
+        const own = layer().querySelector('.own') as HTMLElement;
         own.click();
         expect(own.style.transform).toBe('rotate(0deg) scale(1)');
         expect(own.classList).toContain('p-image-original');

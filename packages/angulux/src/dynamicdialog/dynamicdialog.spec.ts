@@ -5,10 +5,10 @@ import { DialogService } from './dialogservice';
 import { DynamicDialogConfig } from './dynamicdialog-config';
 import { DynamicDialogRef } from './dynamicdialog-ref';
 
-@Component({ selector: 'spec-form', template: `<button type="button" class="save" (click)="ref.close(config.data.id + 1)">Save {{ name() }}</button>` })
+@Component({ selector: 'spec-form', template: `<button type="button" class="save" (click)="ref.close(config.data!.id + 1)">Save {{ name() }}</button>` })
 class Form {
     ref = inject(DynamicDialogRef);
-    config: DynamicDialogConfig<{ id: number }> = inject(DynamicDialogConfig);
+    config = inject<DynamicDialogConfig<{ id: number }>>(DynamicDialogConfig);
     name = input('nothing');
 }
 

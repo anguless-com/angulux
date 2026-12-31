@@ -1391,5 +1391,265 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             description: 'Without a target it covers the whole page.',
             load: () => import('./blockui/page-doc').then((m) => m.PageDoc)
         }
+    ],
+    classnames: [
+        {
+            id: 'classnames-basic',
+            label: 'Basic',
+            description: 'Takes classes as text, as a list and as an object that says which of them are on.',
+            load: () => import('./classnames/basic-doc').then((m) => m.BasicDoc)
+        }
+    ],
+    styleclass: [
+        {
+            id: 'styleclass-menu',
+            label: 'Show and hide',
+            description: 'aglStyleClass names an element, @next for the one after this, and a click takes a class off it and puts it on again. With hideOnOutsideClick and hideOnEscape it closes like a menu.',
+            load: () => import('./styleclass/menu-doc').then((m) => m.MenuDoc)
+        },
+        {
+            id: 'styleclass-toggle',
+            label: 'One class',
+            description: 'toggleClass puts a class on the element and takes it off with the next click.',
+            load: () => import('./styleclass/toggle-doc').then((m) => m.ToggleDoc)
+        }
+    ],
+    animateonscroll: [
+        {
+            id: 'animateonscroll-basic',
+            label: 'Basic',
+            description: 'The element comes with the animation of enterClass when it is scrolled into sight. With reduced motion in the system it is simply there.',
+            load: () => import('./animateonscroll/basic-doc').then((m) => m.BasicDoc)
+        }
+    ],
+    imagecompare: [
+        {
+            id: 'imagecompare-basic',
+            label: 'Basic',
+            description: 'Two images of the same size in the templates left and right. The handle is a slider: drag it, or use the arrow keys.',
+            load: () => import('./imagecompare/basic-doc').then((m) => m.BasicDoc)
+        }
+    ],
+    metergroup: [
+        {
+            id: 'metergroup-basic',
+            label: 'Basic',
+            description: 'The parts of a whole on one bar, with a list of them under it. The whole goes from min to max, 0 to 100 by default.',
+            load: () => import('./metergroup/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'metergroup-list',
+            label: 'The list',
+            description: 'labelPosition puts it over the bar, labelOrientation one part under the other, and an icon takes the place of the dot.',
+            load: () => import('./metergroup/list-doc').then((m) => m.ListDoc)
+        },
+        {
+            id: 'metergroup-vertical',
+            label: 'Upright',
+            description: 'With orientation vertical the bar is as high as the component.',
+            load: () => import('./metergroup/vertical-doc').then((m) => m.VerticalDoc)
+        }
+    ],
+    inputotp: [
+        {
+            id: 'inputotp-basic',
+            label: 'Basic',
+            description: 'One field for each character of a code. It can be typed, pasted into any of them, and taken over from a message by a phone.',
+            load: () => import('./inputotp/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'inputotp-mask',
+            label: 'Hidden',
+            description: 'mask hides the characters.',
+            load: () => import('./inputotp/mask-doc').then((m) => m.MaskDoc)
+        },
+        {
+            id: 'inputotp-sizes',
+            label: 'Sizes',
+            description: 'small and large, like the text field.',
+            load: () => import('./inputotp/sizes-doc').then((m) => m.SizesDoc)
+        }
+    ],
+    knob: [
+        {
+            id: 'knob-basic',
+            label: 'Basic',
+            description: 'A number on a dial. Turn it with the mouse or a finger, or use the arrow keys.',
+            load: () => import('./knob/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'knob-range',
+            label: 'Range and step',
+            description: 'min, max and step say which numbers there are, and valueTemplate how the number is written. The colored part begins at zero.',
+            load: () => import('./knob/range-doc').then((m) => m.RangeDoc)
+        },
+        {
+            id: 'knob-state',
+            label: 'Only to be read',
+            description: 'readonly shows the number without a way to change it, disabled takes the dial out of use.',
+            load: () => import('./knob/state-doc').then((m) => m.StateDoc)
+        }
+    ],
+    terminal: [
+        {
+            id: 'terminal-basic',
+            label: 'Basic',
+            description: 'Each command goes through TerminalService to the application, which sends the answer back. Type date or hello.',
+            load: () => import('./terminal/basic-doc').then((m) => m.BasicDoc)
+        }
+    ],
+    scrollpanel: [
+        {
+            id: 'scrollpanel-basic',
+            label: 'Basic',
+            description: 'Scrolls with narrow bars that lie over the content and show themselves when they are needed. Wheel, touch and keys work as in every element that scrolls.',
+            load: () => import('./scrollpanel/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'scrollpanel-max',
+            label: 'As high as its content',
+            description: 'With maxHeight it grows with the content and scrolls from there on.',
+            load: () => import('./scrollpanel/max-doc').then((m) => m.MaxDoc)
+        }
+    ],
+    splitter: [
+        {
+            id: 'splitter-basic',
+            label: 'Basic',
+            description: 'A panel for each template with the name panel, and a line between two of them that can be dragged, or moved with the arrow keys. panelSizes are percentages, minSizes says how small a panel may get.',
+            load: () => import('./splitter/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'splitter-nested',
+            label: 'One in another',
+            description: 'A splitter in a panel divides it again. layout vertical puts its panels one under the other.',
+            load: () => import('./splitter/nested-doc').then((m) => m.NestedDoc)
+        },
+        {
+            id: 'splitter-state',
+            label: 'Remembered',
+            description: 'With a stateKey the sizes are kept for the session, or with stateStorage local for the next visit.',
+            load: () => import('./splitter/state-doc').then((m) => m.StateDoc)
+        }
+    ],
+    organizationchart: [
+        {
+            id: 'organizationchart-basic',
+            label: 'Basic',
+            description: 'The first node, with what belongs to it as children. expanded says which nodes show them.',
+            load: () => import('./organizationchart/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'organizationchart-selection',
+            label: 'Selection',
+            description: 'With selectionMode a click, or Enter, selects a node. The arrow keys go from one to the next.',
+            load: () => import('./organizationchart/selection-doc').then((m) => m.SelectionDoc)
+        },
+        {
+            id: 'organizationchart-template',
+            label: 'Your own nodes',
+            description: 'The template node draws each of them.',
+            load: () => import('./organizationchart/template-doc').then((m) => m.TemplateDoc)
+        }
+    ],
+    dock: [
+        {
+            id: 'dock-basic',
+            label: 'Basic',
+            description: 'Items with a picture at an edge of their container. The label of an item is what a screen reader says; tooltipOptions shows it too.',
+            load: () => import('./dock/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'dock-position',
+            label: 'At a side',
+            description: 'position puts it at the top, the bottom, the left or the right.',
+            load: () => import('./dock/position-doc').then((m) => m.PositionDoc)
+        }
+    ],
+    dataview: [
+        {
+            id: 'dataview-basic',
+            label: 'List and grid',
+            description: 'The template list or grid gets the records of the page and draws them. layout says which of the two.',
+            load: () => import('./dataview/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'dataview-pages',
+            label: 'Pages, order and search',
+            description: 'paginator and rows turn the list into pages, sortField and sortOrder put it in order, and filter finds a text in the filterBy fields.',
+            load: () => import('./dataview/pages-doc').then((m) => m.PagesDoc)
+        }
+    ],
+    confirmpopup: [
+        {
+            id: 'confirmpopup-basic',
+            label: 'Basic',
+            description: 'ConfirmationService asks the question beside the element it is about. The button that accepts has the focus, Escape rejects, and a click outside leaves it open to another time.',
+            load: () => import('./confirmpopup/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'confirmpopup-headless',
+            label: 'Your own content',
+            description: 'The template headless replaces everything in the popup. onAccept and onReject answer and close it.',
+            load: () => import('./confirmpopup/headless-doc').then((m) => m.HeadlessDoc)
+        }
+    ],
+    image: [
+        {
+            id: 'image-preview',
+            label: 'Preview',
+            description: 'With preview the image opens over the page, where it can be turned and made larger. alt names the image, the button on it and the layer.',
+            load: () => import('./image/preview-doc').then((m) => m.PreviewDoc)
+        },
+        {
+            id: 'image-indicator',
+            label: 'What lies on it',
+            description: 'The template indicator takes the place of the eye.',
+            load: () => import('./image/indicator-doc').then((m) => m.IndicatorDoc)
+        }
+    ],
+    speeddial: [
+        {
+            id: 'speeddial-basic',
+            label: 'Basic',
+            description: 'A round button that opens a few actions. direction says to which side. Put it where it belongs with style, and give it an ariaLabel.',
+            load: () => import('./speeddial/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'speeddial-shapes',
+            label: 'Circles',
+            description: 'type lays the actions on a circle, on half of one or on a quarter, with radius in pixels.',
+            load: () => import('./speeddial/shapes-doc').then((m) => m.ShapesDoc)
+        }
+    ],
+    steps: [
+        {
+            id: 'steps-basic',
+            label: 'Where one is',
+            description: 'By default the steps only show how far somebody is. Stepper also holds the content of the steps.',
+            load: () => import('./steps/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'steps-interactive',
+            label: 'Leading there',
+            description: 'With readonly off a step can be chosen. It can also have a routerLink, a url or a command.',
+            load: () => import('./steps/interactive-doc').then((m) => m.InteractiveDoc)
+        }
+    ],
+    dragdrop: [
+        {
+            id: 'dragdrop-basic',
+            label: 'Basic',
+            description: 'What has aglDraggable can be dropped on an aglDroppable with the same scope. Not everybody can drag: here a button does the same.',
+            load: () => import('./dragdrop/basic-doc').then((m) => m.BasicDoc)
+        }
+    ],
+    dynamicdialog: [
+        {
+            id: 'dynamicdialog-basic',
+            label: 'Basic',
+            description: 'DialogService opens a component of the application in a dialog. It gets its data from DynamicDialogConfig, and closes the dialog with an answer through DynamicDialogRef.',
+            load: () => import('./dynamicdialog/basic-doc').then((m) => m.BasicDoc)
+        }
     ]
 };

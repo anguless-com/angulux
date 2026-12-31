@@ -93,14 +93,14 @@ export class DynamicDialog extends BaseComponent<DialogPassThrough> implements A
     protected readonly dialogRef = inject(DynamicDialogRef);
 
     /** The component in the dialog. */
-    childComponentType: Type<any> | null = null;
+    childComponentType: Type<unknown> | null = null;
 
     /** Its inputs. */
-    inputValues: Record<string, any> | undefined;
+    inputValues: Record<string, unknown> | undefined;
 
     protected readonly visible = signal(true);
 
-    private readonly child = viewChild.required<NgComponentOutlet<any>>('child');
+    private readonly child = viewChild.required<NgComponentOutlet<unknown>>('child');
 
     onAfterViewChecked(): void {
         this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
@@ -112,7 +112,7 @@ export class DynamicDialog extends BaseComponent<DialogPassThrough> implements A
         if (componentInstance) this.dialogRef.onChildComponentLoaded.next(componentInstance);
     }
 
-    protected get style(): { [name: string]: any } {
+    protected get style(): { [name: string]: unknown } {
         const { style, width, height } = this.ddconfig;
 
         return { ...style, ...(width && { width }), ...(height && { height }) };

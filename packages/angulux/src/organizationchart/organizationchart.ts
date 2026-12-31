@@ -49,7 +49,7 @@ interface Place {
                 >
                     <tr [aglBind]="ptm('row')" role="none">
                         <td [attr.colspan]="colspan(node)" [aglBind]="ptm('cell')" role="none">
-                            <div [class]="cn(cx('node', { node }), node.styleClass)" [style]="node.style" (click)="onNodeClick($event, node)" [aglBind]="getPTOptions(node, 'node')">
+                            <div [class]="cn(cx('node', { node }), node.styleClass)" [style]="node.style" [aglBind]="getPTOptions(node, 'node')">
                                 <div [attr.id]="id + path + '_label'">
                                     @if (nodeTemplate(); as template) {
                                         <ng-container *ngTemplateOutlet="template; context: { $implicit: node }" />
@@ -115,11 +115,12 @@ interface Place {
         '[attr.aria-label]': 'ariaLabel',
         '[attr.aria-labelledby]': 'ariaLabelledBy',
         '[attr.aria-multiselectable]': "selectionMode === 'multiple' || null",
+        '(click)': 'onClick($event)',
         '(keydown)': 'onKeydown($event)'
     },
     hostDirectives: [Bind]
 })
-export class OrganizationChart extends BaseComponent<OrganizationChartPassThrough> {
+export class OrganizationChart<Selection extends TreeNode | TreeNode[] | null = TreeNode | TreeNode[] | null> extends BaseComponent<OrganizationChartPassThrough> {
     componentName = 'OrganizationChart';
 
     _componentStyle = inject(OrganizationChartStyle);
@@ -161,7 +162,7 @@ export class OrganizationChart extends BaseComponent<OrganizationChartPassThroug
      * The node that is selected, or the list of them.
      * @group Props
      */
-    @Input() selection: any;
+    @Input() selection: Selection | null | undefined;
     /**
      * What the chart is called for a screen reader.
      * @group Props
@@ -177,7 +178,7 @@ export class OrganizationChart extends BaseComponent<OrganizationChartPassThroug
      * @param {*} value - The node that is selected, or the list of them.
      * @group Emits
      */
-    @Output() selectionChange: EventEmitter<any> = new EventEmitter<any>();
+    @Output() selectionChange: EventEmitter<Selection> = new EventEmitter<Selection>();
     /**
      * Emits when a node is selected.
      * @param {OrganizationChartNodeSelectEvent} event - Node select event.
@@ -253,13 +254,21 @@ export class OrganizationChart extends BaseComponent<OrganizationChartPassThroug
         return node.children?.length ? node.children.length * 2 : null;
     }
 
-    isSelected(node: TreeNode): boolean {
-        return this.selectionMode === 'multiple' ? !!this.selection?.includes(node) : !!this.selectionMode && this.selection === node;
+    private get chosen(): TreeNode[] {
+        return this.selection ? [this.selection as TreeNode | TreeNode[]].flat() : [];
     }
 
-    protected onNodeClick(event: Event, node: TreeNode): void {
-        // The button that folds, or a link in the node, has answered it.
-        if (!event.defaultPrevented) this.select(event, node);
+    isSelected(node: TreeNode): boolean {
+        return !!this.selectionMode && this.chosen.includes(node);
+    }
+
+    protected onClick(event: Event): void {
+        const id = (event.target as Element).closest('[role=treeitem]')?.id;
+        const place = this.places.find(({ path }) => this.id + path === id);
+        const box = this.document.getElementById(id + '_label')?.parentElement;
+
+        // The button that folds, or a link in the node, has answered it when it is prevented.
+        if (place && box?.contains(event.target as Node) && !event.defaultPrevented) this.select(event, place.node);
     }
 
     private select(event: Event, node: TreeNode): void {
@@ -267,9 +276,10 @@ export class OrganizationChart extends BaseComponent<OrganizationChartPassThroug
 
         const selected = this.isSelected(node);
 
-        if (this.selectionMode === 'multiple') this.selection = selected ? this.selection.filter((other: TreeNode) => other !== node) : [...(this.selection ?? []), node];
-        else this.selection = selected ? null : node;
+        const next = this.selectionMode === 'single' ? (selected ? null : node) : selected ? this.chosen.filter((other) => other !== node) : [...this.chosen, node];
 
+        // The type follows from the mode, which is known only here.
+        this.selection = next as Selection;
         this.selectionChange.emit(this.selection);
         (selected ? this.onNodeUnselect : this.onNodeSelect).emit({ originalEvent: event, node });
     }

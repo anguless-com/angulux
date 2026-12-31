@@ -1,8 +1,8 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "f8c051cd2f8322608b3128d79ef73e2c08562a8a3092ceae9098a0383acc39c3",
-        "closureCount": 72
+        "sourceHash": "b0844d9fde02aaeb33ff413b699cf7240907b4cd10c9e5b53bfc34c5dd7950d6",
+        "closureCount": 102
     },
     "modules": [
         {
@@ -208,6 +208,93 @@
                             "signal": false
                         }
                     ],
+                    "slots": []
+                }
+            ]
+        },
+        {
+            "name": "animateonscroll",
+            "entrypoint": "@anguless/angulux/animateonscroll",
+            "description": "",
+            "ngModules": [
+                "AnimateOnScrollModule"
+            ],
+            "declarations": [
+                {
+                    "name": "AnimateOnScroll",
+                    "kind": "directive",
+                    "selector": "[aglAnimateOnScroll]",
+                    "extends": "BaseComponent",
+                    "description": "AnimateOnScroll plays an animation on an element when it comes into sight, and another when it\ngoes. Until it comes into sight for the first time the element is not seen.\n\nA reader whose system asks for reduced motion sees the element at once, and no animation.",
+                    "inputs": [
+                        {
+                            "name": "enterClass",
+                            "field": "enterClass",
+                            "type": "string | undefined",
+                            "description": "Class of the animation for coming into sight.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "leaveClass",
+                            "field": "leaveClass",
+                            "type": "string | undefined",
+                            "description": "Class of the animation for going out of sight.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "root",
+                            "field": "root",
+                            "type": "HTMLElement | undefined | null",
+                            "description": "The `root` of the IntersectionObserver: the element that scrolls.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "rootMargin",
+                            "field": "rootMargin",
+                            "type": "string | undefined",
+                            "description": "The `rootMargin` of the IntersectionObserver.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "threshold",
+                            "field": "threshold",
+                            "type": "number | undefined",
+                            "description": "How much of the element has to be in sight, from 0 to 1. For an element that is taller than\nthe screen it is this much of the screen.",
+                            "group": "Props",
+                            "default": "0.5",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "once",
+                            "field": "once",
+                            "type": "boolean",
+                            "description": "Whether it plays only the first time.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [],
                     "slots": []
                 }
             ]
@@ -954,6 +1041,89 @@
                     ],
                     "outputs": [],
                     "slots": []
+                }
+            ]
+        },
+        {
+            "name": "blockui",
+            "entrypoint": "@anguless/angulux/blockui",
+            "description": "",
+            "ngModules": [
+                "BlockUIModule"
+            ],
+            "declarations": [
+                {
+                    "name": "BlockUI",
+                    "kind": "component",
+                    "selector": "agl-blockUI, agl-blockui, agl-block-ui",
+                    "extends": "BaseComponent",
+                    "description": "BlockUI lays a mask over a component, or over the page, while it cannot be used.\n\nWhat is under the mask takes neither the pointer nor the keyboard. Focus goes back to where it\nwas when the mask is gone.",
+                    "inputs": [
+                        {
+                            "name": "target",
+                            "field": "target",
+                            "type": "BlockableUI | null | undefined",
+                            "description": "The component to cover, by the name of its template variable. Without one the page is covered.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "autoZIndex",
+                            "field": "autoZIndex",
+                            "type": "boolean",
+                            "description": "Whether to automatically manage layering.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "baseZIndex",
+                            "field": "baseZIndex",
+                            "type": "number",
+                            "description": "Base zIndex value to use in layering.",
+                            "group": "Props",
+                            "default": "0",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Class of the element.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v20.0.0, use `class` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "blocked",
+                            "field": "blocked",
+                            "type": "boolean",
+                            "description": "Whether the mask is there.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [],
+                    "slots": [
+                        {
+                            "name": "content",
+                            "field": "contentTemplate",
+                            "description": "What stands on the mask, in its center.",
+                            "deprecated": null
+                        }
+                    ]
                 }
             ]
         },
@@ -1730,6 +1900,26 @@
             ]
         },
         {
+            "name": "buttongroup",
+            "entrypoint": "@anguless/angulux/buttongroup",
+            "description": "",
+            "ngModules": [
+                "ButtonGroupModule"
+            ],
+            "declarations": [
+                {
+                    "name": "ButtonGroup",
+                    "kind": "component",
+                    "selector": "agl-buttonGroup, agl-buttongroup, agl-button-group",
+                    "extends": "BaseComponent",
+                    "description": "ButtonGroup joins buttons that belong together into one. An `aria-label` on it says what they\nare for.",
+                    "inputs": [],
+                    "outputs": [],
+                    "slots": []
+                }
+            ]
+        },
+        {
             "name": "card",
             "entrypoint": "@anguless/angulux/card",
             "description": "",
@@ -2363,6 +2553,38 @@
                             "deprecated": null
                         }
                     ]
+                }
+            ]
+        },
+        {
+            "name": "classnames",
+            "entrypoint": "@anguless/angulux/classnames",
+            "description": "",
+            "ngModules": [
+                "ClassNamesModule"
+            ],
+            "declarations": [
+                {
+                    "name": "ClassNames",
+                    "kind": "directive",
+                    "selector": "[aglClass]",
+                    "extends": null,
+                    "description": "ClassNames puts classes on an element from strings, arrays and objects, mixed.",
+                    "inputs": [
+                        {
+                            "name": "aglClass",
+                            "field": "classNames",
+                            "type": "PClassValue",
+                            "description": "The classes.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
+                    "outputs": [],
+                    "slots": []
                 }
             ]
         },
@@ -3018,6 +3240,572 @@
                             "name": "headless",
                             "field": "headlessTemplate",
                             "description": "Custom headless template.",
+                            "deprecated": null
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "confirmpopup",
+            "entrypoint": "@anguless/angulux/confirmpopup",
+            "description": "",
+            "ngModules": [
+                "ConfirmPopupModule"
+            ],
+            "declarations": [
+                {
+                    "name": "ConfirmPopup",
+                    "kind": "component",
+                    "selector": "agl-confirmpopup",
+                    "extends": "BaseComponent",
+                    "description": "ConfirmPopup asks a question beside the element it is about. `ConfirmationService.confirm` opens\nit, with that element as the `target`.",
+                    "inputs": [
+                        {
+                            "name": "key",
+                            "field": "key",
+                            "type": "string | undefined",
+                            "description": "Only confirmations with this key are asked here, where a page has more than one popup.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "defaultFocus",
+                            "field": "defaultFocus",
+                            "type": "string",
+                            "description": "Button that has the focus when the popup opens. A confirmation can name its own.",
+                            "group": "Props",
+                            "default": "accept",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "autoZIndex",
+                            "field": "autoZIndex",
+                            "type": "boolean",
+                            "description": "Whether the popup finds its own place in the order of the layers.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "baseZIndex",
+                            "field": "baseZIndex",
+                            "type": "number",
+                            "description": "Number that the place in the order of the layers begins from.",
+                            "group": "Props",
+                            "default": "0",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "style",
+                            "field": "style",
+                            "type": "{ [klass: string]: unknown } | null | undefined",
+                            "description": "Inline style of the popup.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the popup.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "visible",
+                            "field": "visible",
+                            "type": "boolean",
+                            "description": "Shows or hides the popup in place of the service.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "motionOptions",
+                            "field": "motionOptions",
+                            "type": "MotionOptions | undefined",
+                            "description": "Options of the animation.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "appendTo",
+                            "field": "appendTo",
+                            "type": "HTMLElement | ElementRef | TemplateRef<unknown> | string | null | undefined",
+                            "description": "Element that the popup is appended to.",
+                            "group": "Props",
+                            "default": "body",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
+                    "outputs": [],
+                    "slots": [
+                        {
+                            "name": "content",
+                            "field": "contentTemplate",
+                            "description": "Content in place of the icon and the message.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "accepticon",
+                            "field": "acceptIconTemplate",
+                            "description": "Icon of the button that accepts.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "rejecticon",
+                            "field": "rejectIconTemplate",
+                            "description": "Icon of the button that rejects.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "headless",
+                            "field": "headlessTemplate",
+                            "description": "Content in place of everything in the popup.",
+                            "deprecated": null
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "dataview",
+            "entrypoint": "@anguless/angulux/dataview",
+            "description": "",
+            "ngModules": [
+                "DataViewModule"
+            ],
+            "declarations": [
+                {
+                    "name": "DataView",
+                    "kind": "component",
+                    "selector": "agl-dataView, agl-dataview, agl-data-view",
+                    "extends": "BaseComponent",
+                    "description": "DataView draws a list of records the way the application writes it, as a list or as a grid, and\npages, sorts and filters them.",
+                    "inputs": [
+                        {
+                            "name": "paginator",
+                            "field": "paginator",
+                            "type": "boolean | undefined",
+                            "description": "Whether the records come in pages.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "rows",
+                            "field": "rows",
+                            "type": "number | undefined",
+                            "description": "Number of records on a page.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "totalRecords",
+                            "field": "totalRecords",
+                            "type": "number | undefined",
+                            "description": "Number of all records, where `lazy` loads only some of them.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "pageLinks",
+                            "field": "pageLinks",
+                            "type": "number",
+                            "description": "Number of pages that the paginator shows links to.",
+                            "group": "Props",
+                            "default": "5",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "rowsPerPageOptions",
+                            "field": "rowsPerPageOptions",
+                            "type": "unknown[] | undefined",
+                            "description": "Numbers of records on a page that a user can choose from.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "paginatorPosition",
+                            "field": "paginatorPosition",
+                            "type": "'top' | 'bottom' | 'both'",
+                            "description": "Whether the paginator comes before the records, after them or both.",
+                            "group": "Props",
+                            "default": "bottom",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "paginatorStyleClass",
+                            "field": "paginatorStyleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the paginator.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "alwaysShowPaginator",
+                            "field": "alwaysShowPaginator",
+                            "type": "boolean",
+                            "description": "Whether the paginator is there also when all records are on one page.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "paginatorDropdownAppendTo",
+                            "field": "paginatorDropdownAppendTo",
+                            "type": "HTMLElement | ElementRef | TemplateRef<unknown> | string | null | undefined",
+                            "description": "Element that the lists of the paginator are appended to.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "paginatorDropdownScrollHeight",
+                            "field": "paginatorDropdownScrollHeight",
+                            "type": "string",
+                            "description": "Greatest height of the lists of the paginator.",
+                            "group": "Props",
+                            "default": "200px",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "currentPageReportTemplate",
+                            "field": "currentPageReportTemplate",
+                            "type": "string",
+                            "description": "Text about the page, with `{currentPage}`, `{totalPages}`, `{rows}`, `{first}`, `{last}` and `{totalRecords}`.",
+                            "group": "Props",
+                            "default": "{currentPage} of {totalPages}",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "showCurrentPageReport",
+                            "field": "showCurrentPageReport",
+                            "type": "boolean | undefined",
+                            "description": "Whether the paginator has that text.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "showJumpToPageDropdown",
+                            "field": "showJumpToPageDropdown",
+                            "type": "boolean | undefined",
+                            "description": "Whether the paginator has a list of all pages.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "showFirstLastIcon",
+                            "field": "showFirstLastIcon",
+                            "type": "boolean",
+                            "description": "Whether the paginator has buttons for the first and the last page.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "showPageLinks",
+                            "field": "showPageLinks",
+                            "type": "boolean",
+                            "description": "Whether the paginator has links to pages.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "lazy",
+                            "field": "lazy",
+                            "type": "boolean | undefined",
+                            "description": "Whether the application loads each page, on `onLazyLoad`.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "lazyLoadOnInit",
+                            "field": "lazyLoadOnInit",
+                            "type": "boolean",
+                            "description": "Whether `onLazyLoad` asks for the first page too.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "emptyMessage",
+                            "field": "emptyMessage",
+                            "type": "string",
+                            "description": "Text when there are no records.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the element.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v20.0.0, use `class` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "filterBy",
+                            "field": "filterBy",
+                            "type": "string | undefined",
+                            "description": "Fields that `filter` looks in, with commas between them.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "filterLocale",
+                            "field": "filterLocale",
+                            "type": "string | undefined",
+                            "description": "Language that `filter` compares in.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "loading",
+                            "field": "loading",
+                            "type": "boolean | undefined",
+                            "description": "Whether a spinner says that the records are on their way.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "loadingIcon",
+                            "field": "loadingIcon",
+                            "type": "string | undefined",
+                            "description": "Class of the icon that turns in place of the spinner.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "first",
+                            "field": "first",
+                            "type": "number | undefined",
+                            "description": "Index of the first record on the page.",
+                            "group": "Props",
+                            "default": "0",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "sortField",
+                            "field": "sortField",
+                            "type": "string | undefined",
+                            "description": "Field that the records are sorted by.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "sortOrder",
+                            "field": "sortOrder",
+                            "type": "number | undefined",
+                            "description": "1 for from the smallest up, -1 for from the greatest down.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "value",
+                            "field": "value",
+                            "type": "unknown[] | undefined",
+                            "description": "The records.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "layout",
+                            "field": "layout",
+                            "type": "'list' | 'grid'",
+                            "description": "Whether the `list` template draws the records or the `grid` one.",
+                            "group": "Props",
+                            "default": "list",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "onLazyLoad",
+                            "field": "onLazyLoad",
+                            "type": "EventEmitter<DataViewLazyLoadEvent>",
+                            "description": "Emits when `lazy` needs other records.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onPage",
+                            "field": "onPage",
+                            "type": "EventEmitter<DataViewPageEvent>",
+                            "description": "Emits when another page is shown.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onSort",
+                            "field": "onSort",
+                            "type": "EventEmitter<DataViewSortEvent>",
+                            "description": "Emits when the records are sorted.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onChangeLayout",
+                            "field": "onChangeLayout",
+                            "type": "EventEmitter<DataViewLayoutChangeEvent>",
+                            "description": "Emits when `layout` changes.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "list",
+                            "field": "listTemplate",
+                            "description": "Draws the records of the page as a list.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "grid",
+                            "field": "gridTemplate",
+                            "description": "Draws the records of the page as a grid.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "header",
+                            "field": "headerTemplate",
+                            "description": "Content over the records.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "emptymessage",
+                            "field": "emptyMessageTemplate",
+                            "description": "Content when there are no records.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "footer",
+                            "field": "footerTemplate",
+                            "description": "Content under the records.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "paginatorleft",
+                            "field": "paginatorLeftTemplate",
+                            "description": "Content at the start of the paginator.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "paginatorright",
+                            "field": "paginatorRightTemplate",
+                            "description": "Content at the end of the paginator.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "paginatordropdownitem",
+                            "field": "paginatorDropdownItemTemplate",
+                            "description": "An item of the lists of the paginator.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "loadingicon",
+                            "field": "loadingIconTemplate",
+                            "description": "Icon in place of the spinner.",
                             "deprecated": null
                         }
                     ]
@@ -4626,11 +5414,300 @@
             ]
         },
         {
+            "name": "dock",
+            "entrypoint": "@anguless/angulux/dock",
+            "description": "",
+            "ngModules": [
+                "DockModule"
+            ],
+            "declarations": [
+                {
+                    "name": "Dock",
+                    "kind": "component",
+                    "selector": "agl-dock",
+                    "extends": "BaseComponent",
+                    "description": "Dock is a menu of pictures at an edge of its container. Each item needs a `label`: it is what a\nscreen reader says, and what `tooltipOptions` can show.",
+                    "inputs": [
+                        {
+                            "name": "id",
+                            "field": "id",
+                            "type": "string | undefined",
+                            "description": "Id of the element. The ids of its list and of its items begin with it.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the element.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v20.0.0, use `class` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "model",
+                            "field": "model",
+                            "type": "MenuItem[] | undefined | null",
+                            "description": "The items.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "position",
+                            "field": "position",
+                            "type": "'bottom' | 'top' | 'left' | 'right'",
+                            "description": "Edge of the container that the dock stands at.",
+                            "group": "Props",
+                            "default": "bottom",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabel",
+                            "field": "ariaLabel",
+                            "type": "string | undefined",
+                            "description": "What the menu is called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "breakpoint",
+                            "field": "breakpoint",
+                            "type": "string | undefined",
+                            "description": "Width of the screen from which down the dock scrolls when its items do not fit.",
+                            "group": "Props",
+                            "default": "960px",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabelledBy",
+                            "field": "ariaLabelledBy",
+                            "type": "string | undefined",
+                            "description": "Id of the element that names the menu for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "onFocus",
+                            "field": "onFocus",
+                            "type": "EventEmitter<FocusEvent>",
+                            "description": "Emits when the menu gets the focus.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onBlur",
+                            "field": "onBlur",
+                            "type": "EventEmitter<FocusEvent>",
+                            "description": "Emits when the menu loses the focus.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "item",
+                            "field": "itemTemplate",
+                            "description": "Content of an item, in place of its icon.",
+                            "deprecated": null
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "dom",
             "entrypoint": "@anguless/angulux/dom",
             "description": "",
             "ngModules": [],
             "declarations": []
+        },
+        {
+            "name": "dragdrop",
+            "entrypoint": "@anguless/angulux/dragdrop",
+            "description": "",
+            "ngModules": [
+                "DragDropModule"
+            ],
+            "declarations": [
+                {
+                    "name": "Draggable",
+                    "kind": "directive",
+                    "selector": "[aglDraggable]",
+                    "extends": null,
+                    "description": "The element can be dragged with a mouse, and with a long press on most phones, onto an\n`aglDroppable` with the same scope. Dragging is not for everybody: give the same action a button\nor a menu too.",
+                    "inputs": [
+                        {
+                            "name": "aglDraggable",
+                            "field": "scope",
+                            "type": "string | undefined",
+                            "description": "Name that says where the element can be dropped.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "dragEffect",
+                            "field": "dragEffect",
+                            "type": "'none' | 'copy' | 'copyLink' | 'copyMove' | 'link' | 'linkMove' | 'move' | 'all' | 'uninitialized' | undefined",
+                            "description": "What the drop may do, as the browser shows it at the pointer.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "dragHandle",
+                            "field": "dragHandle",
+                            "type": "string | undefined",
+                            "description": "Selector of the part of the element that it is dragged by.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "aglDraggableDisabled",
+                            "field": "aglDraggableDisabled",
+                            "type": "boolean",
+                            "description": "Whether the element stays where it is.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "onDragStart",
+                            "field": "onDragStart",
+                            "type": "EventEmitter<DragEvent>",
+                            "description": "Emits when the drag begins.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onDragEnd",
+                            "field": "onDragEnd",
+                            "type": "EventEmitter<DragEvent>",
+                            "description": "Emits when the drag ends, on something or not.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onDrag",
+                            "field": "onDrag",
+                            "type": "EventEmitter<DragEvent>",
+                            "description": "Emits all the time while the element is dragged.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "slots": []
+                },
+                {
+                    "name": "Droppable",
+                    "kind": "directive",
+                    "selector": "[aglDroppable]",
+                    "extends": null,
+                    "description": "What is dragged can be dropped on the element, when it has the same scope.",
+                    "inputs": [
+                        {
+                            "name": "aglDroppable",
+                            "field": "scope",
+                            "type": "string | string[] | undefined",
+                            "description": "Scope, or scopes, of what can be dropped here.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "aglDroppableDisabled",
+                            "field": "aglDroppableDisabled",
+                            "type": "boolean",
+                            "description": "Whether nothing can be dropped here.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "dropEffect",
+                            "field": "dropEffect",
+                            "type": "'none' | 'copy' | 'link' | 'move' | undefined",
+                            "description": "What the drop does, as the browser shows it at the pointer.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "onDragEnter",
+                            "field": "onDragEnter",
+                            "type": "EventEmitter<DragEvent>",
+                            "description": "Emits when something that can be dropped here comes over the element.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onDragLeave",
+                            "field": "onDragLeave",
+                            "type": "EventEmitter<DragEvent>",
+                            "description": "Emits when it goes away again.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onDrop",
+                            "field": "onDrop",
+                            "type": "EventEmitter<DragEvent>",
+                            "description": "Emits when it is dropped.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "slots": []
+                }
+            ]
         },
         {
             "name": "drawer",
@@ -4981,6 +6058,177 @@
                             "name": "headless",
                             "field": "headlessTemplate",
                             "description": "Custom headless template to replace the entire drawer content.",
+                            "deprecated": null
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "dynamicdialog",
+            "entrypoint": "@anguless/angulux/dynamicdialog",
+            "description": "",
+            "ngModules": [
+                "DynamicDialogModule"
+            ],
+            "declarations": [
+                {
+                    "name": "DynamicDialog",
+                    "kind": "component",
+                    "selector": "agl-dynamicDialog, agl-dynamicdialog, agl-dynamic-dialog",
+                    "extends": "BaseComponent",
+                    "description": "The dialog that `DialogService.open` puts on the page. An application does not write it itself.",
+                    "inputs": [],
+                    "outputs": [],
+                    "slots": []
+                }
+            ]
+        },
+        {
+            "name": "fieldset",
+            "entrypoint": "@anguless/angulux/fieldset",
+            "description": "",
+            "ngModules": [
+                "FieldsetModule"
+            ],
+            "declarations": [
+                {
+                    "name": "Fieldset",
+                    "kind": "component",
+                    "selector": "agl-fieldset",
+                    "extends": "BaseComponent",
+                    "description": "Fieldset is a group of fields under a legend, which can close the group and open it again.\n\nIt is a `fieldset` of the browser: a screen reader says the legend with the fields in it.",
+                    "inputs": [
+                        {
+                            "name": "legend",
+                            "field": "legend",
+                            "type": "string | undefined",
+                            "description": "Text of the legend.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "toggleable",
+                            "field": "toggleable",
+                            "type": "boolean | undefined",
+                            "description": "Whether the legend is a button that closes the content and opens it.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "style",
+                            "field": "style",
+                            "type": "{ [klass: string]: unknown } | null | undefined",
+                            "description": "Inline style of the `fieldset`.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the `fieldset`.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "transitionOptions",
+                            "field": "transitionOptions",
+                            "type": "string",
+                            "description": "Transition options of the animation. They have no effect.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v21.0.0, use `motionOptions` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "motionOptions",
+                            "field": "motionOptions",
+                            "type": "MotionOptions | undefined",
+                            "description": "The motion options.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "collapsed",
+                            "field": "collapsed",
+                            "type": "boolean | undefined",
+                            "description": "Whether the content is closed. It has no effect on a fieldset that is not `toggleable`.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "collapsedChange",
+                            "field": "collapsedChange",
+                            "type": "EventEmitter<boolean>",
+                            "description": "Emitted when the content is closed or opened from the fieldset.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onBeforeToggle",
+                            "field": "onBeforeToggle",
+                            "type": "EventEmitter<FieldsetBeforeToggleEvent>",
+                            "description": "Callback to invoke before the content closes or opens, with the state it still has.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onAfterToggle",
+                            "field": "onAfterToggle",
+                            "type": "EventEmitter<FieldsetAfterToggleEvent>",
+                            "description": "Callback to invoke when the content has closed or opened, after its motion.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "header",
+                            "field": "headerTemplate",
+                            "description": "Content of the legend, beside its text or in place of it.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "expandicon",
+                            "field": "expandIconTemplate",
+                            "description": "Icon of the button while the content is closed.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "collapseicon",
+                            "field": "collapseIconTemplate",
+                            "description": "Icon of the button while the content is open.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "content",
+                            "field": "contentTemplate",
+                            "description": "Content of the fieldset.",
                             "deprecated": null
                         }
                     ]
@@ -5654,6 +6902,38 @@
                             "deprecated": null
                         }
                     ]
+                }
+            ]
+        },
+        {
+            "name": "floatlabel",
+            "entrypoint": "@anguless/angulux/floatlabel",
+            "description": "",
+            "ngModules": [
+                "FloatLabelModule"
+            ],
+            "declarations": [
+                {
+                    "name": "FloatLabel",
+                    "kind": "component",
+                    "selector": "agl-floatlabel, agl-floatLabel, agl-float-label",
+                    "extends": "BaseComponent",
+                    "description": "FloatLabel draws the label of a field inside the field while it is empty, and out of the way of\nits value once it has one or is in use.\n\nThe field and its `label` are written in it, the label with the `for` of the field.",
+                    "inputs": [
+                        {
+                            "name": "variant",
+                            "field": "variant",
+                            "type": "'in' | 'over' | 'on'",
+                            "description": "Where the label goes: over the field, on its border, or inside it above the value.",
+                            "group": "Props",
+                            "default": "over",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [],
+                    "slots": []
                 }
             ]
         },
@@ -6354,6 +7634,534 @@
             ]
         },
         {
+            "name": "image",
+            "entrypoint": "@anguless/angulux/image",
+            "description": "",
+            "ngModules": [
+                "ImageModule"
+            ],
+            "declarations": [
+                {
+                    "name": "Image",
+                    "kind": "component",
+                    "selector": "agl-image",
+                    "extends": "BaseComponent",
+                    "description": "Image draws an image, and with `preview` opens it over the page, where it can be turned and\nmade larger. For several images see Galleria.",
+                    "inputs": [
+                        {
+                            "name": "imageClass",
+                            "field": "imageClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the image.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "imageStyle",
+                            "field": "imageStyle",
+                            "type": "{ [klass: string]: unknown } | null | undefined",
+                            "description": "Inline style of the image.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the element.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v20.0.0, use `class` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "src",
+                            "field": "src",
+                            "type": "string | SafeUrl | undefined",
+                            "description": "Address of the image.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "srcSet",
+                            "field": "srcSet",
+                            "type": "string | SafeUrl | undefined",
+                            "description": "`srcset` of the image.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "sizes",
+                            "field": "sizes",
+                            "type": "string | undefined",
+                            "description": "`sizes` of the image.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "previewImageSrc",
+                            "field": "previewImageSrc",
+                            "type": "string | SafeUrl | undefined",
+                            "description": "Address of the image that is opened, where it is another one.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "previewImageSrcSet",
+                            "field": "previewImageSrcSet",
+                            "type": "string | SafeUrl | undefined",
+                            "description": "`srcset` of the image that is opened.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "previewImageSizes",
+                            "field": "previewImageSizes",
+                            "type": "string | undefined",
+                            "description": "`sizes` of the image that is opened.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "alt",
+                            "field": "alt",
+                            "type": "string | undefined",
+                            "description": "What the image shows, in words.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "width",
+                            "field": "width",
+                            "type": "string | undefined",
+                            "description": "Width of the image.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "height",
+                            "field": "height",
+                            "type": "string | undefined",
+                            "description": "Height of the image.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "loading",
+                            "field": "loading",
+                            "type": "'lazy' | 'eager' | undefined",
+                            "description": "When the browser loads the image.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "preview",
+                            "field": "preview",
+                            "type": "boolean",
+                            "description": "Whether the image can be opened over the page.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "appendTo",
+                            "field": "appendTo",
+                            "type": "HTMLElement | ElementRef | TemplateRef<unknown> | string | null | undefined",
+                            "description": "Element that the layer is appended to.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "maskMotionOptions",
+                            "field": "maskMotionOptions",
+                            "type": "MotionOptions | undefined",
+                            "description": "Options of the animation of the layer.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "motionOptions",
+                            "field": "motionOptions",
+                            "type": "MotionOptions | undefined",
+                            "description": "Options of the animation of the image in it.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "onShow",
+                            "field": "onShow",
+                            "type": "EventEmitter<unknown>",
+                            "description": "Emits when the image is opened.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onHide",
+                            "field": "onHide",
+                            "type": "EventEmitter<unknown>",
+                            "description": "Emits when it is closed.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onImageError",
+                            "field": "onImageError",
+                            "type": "EventEmitter<Event>",
+                            "description": "Emits when the image cannot be loaded.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "indicator",
+                            "field": "indicatorTemplate",
+                            "description": "What lies on the image and says that it can be opened.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "rotaterighticon",
+                            "field": "rotateRightIconTemplate",
+                            "description": "Icon of the button that turns the image to the right.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "rotatelefticon",
+                            "field": "rotateLeftIconTemplate",
+                            "description": "Icon of the button that turns the image to the left.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "zoomouticon",
+                            "field": "zoomOutIconTemplate",
+                            "description": "Icon of the button that makes the image smaller.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "zoominicon",
+                            "field": "zoomInIconTemplate",
+                            "description": "Icon of the button that makes the image larger.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "closeicon",
+                            "field": "closeIconTemplate",
+                            "description": "Icon of the button that closes.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "preview",
+                            "field": "previewTemplate",
+                            "description": "The image that is opened.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "image",
+                            "field": "imageTemplate",
+                            "description": "The image.",
+                            "deprecated": null
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "imagecompare",
+            "entrypoint": "@anguless/angulux/imagecompare",
+            "description": "",
+            "ngModules": [
+                "ImageCompareModule"
+            ],
+            "declarations": [
+                {
+                    "name": "ImageCompare",
+                    "kind": "component",
+                    "selector": "agl-imageCompare, agl-imagecompare, agl-image-compare",
+                    "extends": "BaseComponent",
+                    "description": "ImageCompare lays one image over another and shows as much of it as its handle says. The handle\nis a slider: the arrow keys move it too.",
+                    "inputs": [
+                        {
+                            "name": "tabindex",
+                            "field": "tabindex",
+                            "type": "number | undefined",
+                            "description": "Place of the handle in the order of Tab.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabelledby",
+                            "field": "ariaLabelledby",
+                            "type": "string | undefined",
+                            "description": "Id of the element that names the handle.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabel",
+                            "field": "ariaLabel",
+                            "type": "string | undefined",
+                            "description": "What the handle is called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "disabled",
+                            "field": "disabled",
+                            "type": "boolean",
+                            "description": "Whether the handle stays where it is.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [],
+                    "slots": [
+                        {
+                            "name": "left",
+                            "field": "leftTemplate",
+                            "description": "The image underneath.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "right",
+                            "field": "rightTemplate",
+                            "description": "The image on top, which is shown from its start to the handle.",
+                            "deprecated": null
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "inplace",
+            "entrypoint": "@anguless/angulux/inplace",
+            "description": "",
+            "ngModules": [
+                "InplaceModule"
+            ],
+            "declarations": [
+                {
+                    "name": "InplaceDisplay",
+                    "kind": "component",
+                    "selector": "agl-inplacedisplay, agl-inplaceDisplay",
+                    "extends": null,
+                    "description": "What an Inplace shows until it is pressed.",
+                    "inputs": [],
+                    "outputs": [],
+                    "slots": []
+                },
+                {
+                    "name": "InplaceContent",
+                    "kind": "component",
+                    "selector": "agl-inplacecontent, agl-inplaceContent",
+                    "extends": null,
+                    "description": "What an Inplace shows once it was pressed.",
+                    "inputs": [],
+                    "outputs": [],
+                    "slots": []
+                },
+                {
+                    "name": "Inplace",
+                    "kind": "component",
+                    "selector": "agl-inplace",
+                    "extends": "BaseComponent",
+                    "description": "Inplace shows a value that turns into its field when it is pressed, in the same place.\n\nIt is a button for the keyboard, pressed with Enter or Space. Focus goes to the first control of\nthe content, and back to the value when the content is closed.",
+                    "inputs": [
+                        {
+                            "name": "active",
+                            "field": "active",
+                            "type": "boolean | undefined",
+                            "description": "Whether the content is shown, and not the value.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "closable",
+                            "field": "closable",
+                            "type": "boolean | undefined",
+                            "description": "Whether the content has a button that closes it.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": "since v20.0.0, use `closeCallback` within content template.",
+                            "signal": false
+                        },
+                        {
+                            "name": "disabled",
+                            "field": "disabled",
+                            "type": "boolean | undefined",
+                            "description": "Whether it stays as it is.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "preventClick",
+                            "field": "preventClick",
+                            "type": "boolean | undefined",
+                            "description": "Whether only the application opens it and closes it, with `active`.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Class of the element.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v20.0.0, use `class` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "closeIcon",
+                            "field": "closeIcon",
+                            "type": "string | undefined",
+                            "description": "Class of the icon of the button that closes the content.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v20.0.0, use `closeCallback` within content template.",
+                            "signal": false
+                        },
+                        {
+                            "name": "closeAriaLabel",
+                            "field": "closeAriaLabel",
+                            "type": "string | undefined",
+                            "description": "What the button that closes the content is called for a screen reader. Without it, the word of the locale.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "activeChange",
+                            "field": "activeChange",
+                            "type": "EventEmitter<boolean>",
+                            "description": "Emitted when the content is opened or closed from here.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onActivate",
+                            "field": "onActivate",
+                            "type": "EventEmitter<Event>",
+                            "description": "Callback to invoke when the content is opened.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onDeactivate",
+                            "field": "onDeactivate",
+                            "type": "EventEmitter<Event>",
+                            "description": "Callback to invoke when the content is closed.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "display",
+                            "field": "displayTemplate",
+                            "description": "The value, as it is shown until it is pressed.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "content",
+                            "field": "contentTemplate",
+                            "description": "What is shown once the value was pressed, with a function that closes it.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "closeicon",
+                            "field": "closeIconTemplate",
+                            "description": "Icon of the button that closes the content.",
+                            "deprecated": null
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "inputgroup",
             "entrypoint": "@anguless/angulux/inputgroup",
             "description": "",
@@ -6921,6 +8729,161 @@
             ]
         },
         {
+            "name": "inputotp",
+            "entrypoint": "@anguless/angulux/inputotp",
+            "description": "",
+            "ngModules": [
+                "InputOtpModule"
+            ],
+            "declarations": [
+                {
+                    "name": "InputOtp",
+                    "kind": "component",
+                    "selector": "agl-inputOtp, agl-inputotp, agl-input-otp",
+                    "extends": "BaseEditableHolder",
+                    "description": "InputOtp takes a code that is sent to the reader, one character in each field. The whole code can\nbe pasted into any of them, and a phone that finds it in a message offers it.\n\nAn `aria-label` or an `aria-labelledby` on it says what the code is for.",
+                    "inputs": [
+                        {
+                            "name": "readonly",
+                            "field": "readonly",
+                            "type": "boolean | undefined",
+                            "description": "Whether the code is shown and cannot be changed.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "tabindex",
+                            "field": "tabindex",
+                            "type": "number | null",
+                            "description": "Place of the fields in the order of Tab.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "length",
+                            "field": "length",
+                            "type": "number",
+                            "description": "Number of characters.",
+                            "group": "Props",
+                            "default": "4",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of each field.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "mask",
+                            "field": "mask",
+                            "type": "boolean",
+                            "description": "Whether the characters are hidden.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "integerOnly",
+                            "field": "integerOnly",
+                            "type": "boolean",
+                            "description": "Whether only digits are let in.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "autofocus",
+                            "field": "autofocus",
+                            "type": "boolean | undefined",
+                            "description": "Whether the first field gets focus when it is drawn.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "variant",
+                            "field": "variant",
+                            "type": "'filled' | 'outlined' | undefined",
+                            "description": "Variant of the fields.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "size",
+                            "field": "size",
+                            "type": "'large' | 'small' | undefined",
+                            "description": "Size of the fields.",
+                            "group": "Props",
+                            "default": "undefined",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": true
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "onChange",
+                            "field": "onChange",
+                            "type": "EventEmitter<InputOtpChangeEvent>",
+                            "description": "Emitted when the reader changes the code.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onFocus",
+                            "field": "onFocus",
+                            "type": "EventEmitter<Event>",
+                            "description": "Emitted when a field receives focus.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onBlur",
+                            "field": "onBlur",
+                            "type": "EventEmitter<Event>",
+                            "description": "Emitted when a field loses focus.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "input",
+                            "field": "inputTemplate",
+                            "description": "In place of a field.",
+                            "deprecated": null
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "inputtext",
             "entrypoint": "@anguless/angulux/inputtext",
             "description": "",
@@ -7047,6 +9010,245 @@
                         }
                     ],
                     "outputs": [],
+                    "slots": []
+                }
+            ]
+        },
+        {
+            "name": "keyfilter",
+            "entrypoint": "@anguless/angulux/keyfilter",
+            "description": "",
+            "ngModules": [
+                "KeyFilterModule"
+            ],
+            "declarations": [
+                {
+                    "name": "KeyFilter",
+                    "kind": "directive",
+                    "selector": "[aglKeyFilter]",
+                    "extends": null,
+                    "description": "KeyFilter keeps out of a field what does not fit a pattern, whether it is typed, pasted or\ndropped, and wherever in the text it is put.\n\nA pattern with `^` or `$` is held against the whole text, so it has to fit a text that is only\nbegun. Any other pattern is held against each character.",
+                    "inputs": [
+                        {
+                            "name": "aglValidateOnly",
+                            "field": "aglValidateOnly",
+                            "type": "boolean | undefined",
+                            "description": "Lets everything in and makes the control invalid instead, with the error `validatePattern`.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "aglKeyFilter",
+                            "field": "pattern",
+                            "type": "",
+                            "description": "The pattern: a regular expression, or the name of one that is ready.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [],
+                    "slots": []
+                }
+            ]
+        },
+        {
+            "name": "knob",
+            "entrypoint": "@anguless/angulux/knob",
+            "description": "",
+            "ngModules": [
+                "KnobModule"
+            ],
+            "declarations": [
+                {
+                    "name": "Knob",
+                    "kind": "component",
+                    "selector": "agl-knob",
+                    "extends": "BaseEditableHolder",
+                    "description": "Knob takes a number on a dial. It is a slider for the keyboard and for a screen reader: the arrow\nkeys go one step, Page Up and Page Down ten, Home and End to the ends.",
+                    "inputs": [
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the component.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v20.0.0, use `class` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabel",
+                            "field": "ariaLabel",
+                            "type": "string | undefined",
+                            "description": "What it is called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabelledBy",
+                            "field": "ariaLabelledBy",
+                            "type": "string | undefined",
+                            "description": "Id of the element that names it for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "tabindex",
+                            "field": "tabindex",
+                            "type": "number",
+                            "description": "Place in the order of Tab.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "valueColor",
+                            "field": "valueColor",
+                            "type": "string",
+                            "description": "Color of the value.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "rangeColor",
+                            "field": "rangeColor",
+                            "type": "string",
+                            "description": "Color of the dial under it.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "textColor",
+                            "field": "textColor",
+                            "type": "string",
+                            "description": "Color of the text of the value.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "valueTemplate",
+                            "field": "valueTemplate",
+                            "type": "string",
+                            "description": "How the value is written: `{value}` stands for the number.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "size",
+                            "field": "size",
+                            "type": "number",
+                            "description": "Size in pixels.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "min",
+                            "field": "min",
+                            "type": "number",
+                            "description": "The lowest value.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "max",
+                            "field": "max",
+                            "type": "number",
+                            "description": "The highest value.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "step",
+                            "field": "step",
+                            "type": "number",
+                            "description": "How far one step goes.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "strokeWidth",
+                            "field": "strokeWidth",
+                            "type": "number",
+                            "description": "Width of the line of the dial, on a dial of 100.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "showValue",
+                            "field": "showValue",
+                            "type": "boolean",
+                            "description": "Whether the value is written in the middle.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "readonly",
+                            "field": "readonly",
+                            "type": "boolean",
+                            "description": "Whether the value is shown and cannot be changed.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "onChange",
+                            "field": "onChange",
+                            "type": "EventEmitter<number>",
+                            "description": "Emitted when the reader changes the value.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
                     "slots": []
                 }
             ]
@@ -7551,6 +9753,157 @@
                             "name": "closeicon",
                             "field": "closeIconTemplate",
                             "description": "Custom template of the close icon.",
+                            "deprecated": null
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "metergroup",
+            "entrypoint": "@anguless/angulux/metergroup",
+            "description": "",
+            "ngModules": [
+                "MeterGroupModule"
+            ],
+            "declarations": [
+                {
+                    "name": "MeterGroup",
+                    "kind": "component",
+                    "selector": "agl-meterGroup, agl-metergroup, agl-meter-group",
+                    "extends": "BaseComponent",
+                    "description": "MeterGroup shows how much of a whole its parts take, one after the other on one bar.\n\nFor a screen reader the bar is a meter: `ariaLabel` or `ariaLabelledBy` says what it measures,\nand without them the list of its parts does.",
+                    "inputs": [
+                        {
+                            "name": "value",
+                            "field": "value",
+                            "type": "MeterItem[] | undefined",
+                            "description": "The parts.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "min",
+                            "field": "min",
+                            "type": "number",
+                            "description": "Where the whole begins.",
+                            "group": "Props",
+                            "default": "0",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "max",
+                            "field": "max",
+                            "type": "number",
+                            "description": "Where the whole ends.",
+                            "group": "Props",
+                            "default": "100",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "orientation",
+                            "field": "orientation",
+                            "type": "'horizontal' | 'vertical'",
+                            "description": "Direction of the bar.",
+                            "group": "Props",
+                            "default": "horizontal",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "labelPosition",
+                            "field": "labelPosition",
+                            "type": "'start' | 'end'",
+                            "description": "Whether the list of the parts comes before the bar or after it.",
+                            "group": "Props",
+                            "default": "end",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "labelOrientation",
+                            "field": "labelOrientation",
+                            "type": "'horizontal' | 'vertical' | undefined",
+                            "description": "Direction of the list of the parts.",
+                            "group": "Props",
+                            "default": "horizontal",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the element.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v20.0.0, use `class` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabel",
+                            "field": "ariaLabel",
+                            "type": "string | undefined",
+                            "description": "What the bar is called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabelledBy",
+                            "field": "ariaLabelledBy",
+                            "type": "string | undefined",
+                            "description": "Id of the element that names the bar for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [],
+                    "slots": [
+                        {
+                            "name": "label",
+                            "field": "labelTemplate",
+                            "description": "In place of the list of the parts.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "meter",
+                            "field": "meterTemplate",
+                            "description": "In place of a part of the bar.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "end",
+                            "field": "endTemplate",
+                            "description": "What stands after the bar.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "start",
+                            "field": "startTemplate",
+                            "description": "What stands before the bar.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "icon",
+                            "field": "iconTemplate",
+                            "description": "In place of the mark of a part in the list.",
                             "deprecated": null
                         }
                     ]
@@ -9244,6 +11597,174 @@
             ]
         },
         {
+            "name": "organizationchart",
+            "entrypoint": "@anguless/angulux/organizationchart",
+            "description": "",
+            "ngModules": [
+                "OrganizationChartModule"
+            ],
+            "declarations": [
+                {
+                    "name": "OrganizationChart",
+                    "kind": "component",
+                    "selector": "agl-organizationChart, agl-organization-chart, agl-organizationchart",
+                    "extends": "BaseComponent",
+                    "description": "OrganizationChart draws who belongs to whom, from the first node down.\n\nFor a screen reader and for the keyboard it is a tree that grows downwards: the arrows go to the\nnodes beside one, down to what belongs to it and up again, and Enter or Space selects.",
+                    "inputs": [
+                        {
+                            "name": "value",
+                            "field": "value",
+                            "type": "TreeNode[] | undefined",
+                            "description": "The chart: its first node, with the others as `children`.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the element.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v20.0.0, use `class` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "selectionMode",
+                            "field": "selectionMode",
+                            "type": "'single' | 'multiple' | null | undefined",
+                            "description": "Whether one node can be selected, or several.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "collapsible",
+                            "field": "collapsible",
+                            "type": "boolean | undefined",
+                            "description": "Whether what belongs to a node can be folded away.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "preserveSpace",
+                            "field": "preserveSpace",
+                            "type": "boolean",
+                            "description": "Whether nodes that are folded away keep their room, so that the others stay where they are.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "selection",
+                            "field": "selection",
+                            "type": "Selection | null | undefined",
+                            "description": "The node that is selected, or the list of them.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabel",
+                            "field": "ariaLabel",
+                            "type": "string | undefined",
+                            "description": "What the chart is called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabelledBy",
+                            "field": "ariaLabelledBy",
+                            "type": "string | undefined",
+                            "description": "Id of the element that names the chart for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "selectionChange",
+                            "field": "selectionChange",
+                            "type": "EventEmitter<Selection>",
+                            "description": "Emits the new selection.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onNodeSelect",
+                            "field": "onNodeSelect",
+                            "type": "EventEmitter<OrganizationChartNodeSelectEvent>",
+                            "description": "Emits when a node is selected.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onNodeUnselect",
+                            "field": "onNodeUnselect",
+                            "type": "EventEmitter<OrganizationChartNodeUnSelectEvent>",
+                            "description": "Emits when a node is not selected any more.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onNodeExpand",
+                            "field": "onNodeExpand",
+                            "type": "EventEmitter<OrganizationChartNodeExpandEvent>",
+                            "description": "Emits when a node shows what belongs to it.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onNodeCollapse",
+                            "field": "onNodeCollapse",
+                            "type": "EventEmitter<OrganizationChartNodeCollapseEvent>",
+                            "description": "Emits when a node folds away what belongs to it.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "node",
+                            "field": "nodeTemplate",
+                            "description": "Content of a node. The `type` of the node says which one it is, where they differ.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "togglericon",
+                            "field": "togglerIconTemplate",
+                            "description": "Icon of the button that folds a node.",
+                            "deprecated": null
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "overlay",
             "entrypoint": "@anguless/angulux/overlay",
             "description": "",
@@ -9595,6 +12116,104 @@
                             "deprecated": null
                         }
                     ]
+                }
+            ]
+        },
+        {
+            "name": "overlaybadge",
+            "entrypoint": "@anguless/angulux/overlaybadge",
+            "description": "",
+            "ngModules": [
+                "OverlayBadgeModule"
+            ],
+            "declarations": [
+                {
+                    "name": "OverlayBadge",
+                    "kind": "component",
+                    "selector": "agl-overlayBadge, agl-overlay-badge, agl-overlaybadge",
+                    "extends": "BaseComponent",
+                    "description": "OverlayBadge pins a badge to the corner of what is written in it.",
+                    "inputs": [
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Class of the badge.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "style",
+                            "field": "style",
+                            "type": "{ [klass: string]: unknown } | null | undefined",
+                            "description": "Inline style of the badge.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "badgeSize",
+                            "field": "badgeSize",
+                            "type": "'small' | 'large' | 'xlarge' | null | undefined",
+                            "description": "Size of the badge.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "severity",
+                            "field": "severity",
+                            "type": "'secondary' | 'info' | 'success' | 'warn' | 'danger' | 'contrast' | null | undefined",
+                            "description": "Severity type of the badge.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "value",
+                            "field": "value",
+                            "type": "string | number | null | undefined",
+                            "description": "Value of the badge. Without one the badge is a dot.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "badgeDisabled",
+                            "field": "badgeDisabled",
+                            "type": "boolean",
+                            "description": "Whether the badge is hidden.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "size",
+                            "field": "size",
+                            "type": "'large' | 'xlarge' | 'small' | undefined | null",
+                            "description": "Size of the badge.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "use `badgeSize` instead.",
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [],
+                    "slots": []
                 }
             ]
         },
@@ -10091,6 +12710,13 @@
                     ]
                 }
             ]
+        },
+        {
+            "name": "passthrough",
+            "entrypoint": "@anguless/angulux/passthrough",
+            "description": "",
+            "ngModules": [],
+            "declarations": []
         },
         {
             "name": "password",
@@ -11160,6 +13786,145 @@
             ]
         },
         {
+            "name": "rating",
+            "entrypoint": "@anguless/angulux/rating",
+            "description": "",
+            "ngModules": [
+                "RatingModule"
+            ],
+            "declarations": [
+                {
+                    "name": "Rating",
+                    "kind": "component",
+                    "selector": "agl-rating",
+                    "extends": "BaseEditableHolder",
+                    "description": "Rating asks for a number of stars.\n\nThe stars are radio buttons: Tab reaches them once, the arrow keys go from one to the next. The\nstar that is chosen is taken back when it is pressed again, with Space too. An `aria-label` or\nan `aria-labelledby` on the rating says what is rated.",
+                    "inputs": [
+                        {
+                            "name": "readonly",
+                            "field": "readonly",
+                            "type": "boolean | undefined",
+                            "description": "Whether the value is shown and cannot be changed.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "stars",
+                            "field": "stars",
+                            "type": "number",
+                            "description": "Number of stars.",
+                            "group": "Props",
+                            "default": "5",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "iconOnClass",
+                            "field": "iconOnClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the icon of a star that is given.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "iconOnStyle",
+                            "field": "iconOnStyle",
+                            "type": "{ [klass: string]: unknown } | null | undefined",
+                            "description": "Inline style of the icon of a star that is given.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "iconOffClass",
+                            "field": "iconOffClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the icon of a star that is not given.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "iconOffStyle",
+                            "field": "iconOffStyle",
+                            "type": "{ [klass: string]: unknown } | null | undefined",
+                            "description": "Inline style of the icon of a star that is not given.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "autofocus",
+                            "field": "autofocus",
+                            "type": "boolean | undefined",
+                            "description": "Whether the rating gets focus when it is drawn.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "onRate",
+                            "field": "onRate",
+                            "type": "EventEmitter<RatingRateEvent>",
+                            "description": "Emitted when the reader gives stars, or takes them back.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onFocus",
+                            "field": "onFocus",
+                            "type": "EventEmitter<FocusEvent>",
+                            "description": "Emitted when a star receives focus.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onBlur",
+                            "field": "onBlur",
+                            "type": "EventEmitter<FocusEvent>",
+                            "description": "Emitted when a star loses focus.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "onicon",
+                            "field": "onIconTemplate",
+                            "description": "Icon of a star that is given.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "officon",
+                            "field": "offIconTemplate",
+                            "description": "Icon of a star that is not given.",
+                            "deprecated": null
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "ripple",
             "entrypoint": "@anguless/angulux/ripple",
             "description": "",
@@ -11533,6 +14298,205 @@
                             "name": "loadericon",
                             "field": "loaderIconTemplate",
                             "description": "Loader icon template of the component.",
+                            "deprecated": null
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "scrollpanel",
+            "entrypoint": "@anguless/angulux/scrollpanel",
+            "description": "",
+            "ngModules": [
+                "ScrollPanelModule"
+            ],
+            "declarations": [
+                {
+                    "name": "ScrollPanel",
+                    "kind": "component",
+                    "selector": "agl-scroll-panel, agl-scrollPanel, agl-scrollpanel",
+                    "extends": "BaseComponent",
+                    "description": "ScrollPanel scrolls what is written in it, with bars that look the same in every browser and lie\nover the content while the pointer is on it.\n\nIt is the browser that scrolls: the wheel, a finger and the keys work as anywhere else, and Tab\nreaches the content as long as there is more of it than fits. The bars are for the pointer only.",
+                    "inputs": [
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the component.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v20.0.0, use `class` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "step",
+                            "field": "step",
+                            "type": "number",
+                            "description": "It has no effect: the browser scrolls when an arrow key is pressed.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v22.0.0.",
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [],
+                    "slots": [
+                        {
+                            "name": "content",
+                            "field": "contentTemplate",
+                            "description": "The content, in place of what is written in the panel.",
+                            "deprecated": null
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "scrolltop",
+            "entrypoint": "@anguless/angulux/scrolltop",
+            "description": "",
+            "ngModules": [
+                "ScrollTopModule"
+            ],
+            "declarations": [
+                {
+                    "name": "ScrollTop",
+                    "kind": "component",
+                    "selector": "agl-scrollTop, agl-scrolltop, agl-scroll-top",
+                    "extends": "BaseComponent",
+                    "description": "ScrollTop is a button that goes back to the top of the page, or of the element it is written in.\nIt is there once the reader has scrolled down.",
+                    "inputs": [
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Class of the button.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "style",
+                            "field": "style",
+                            "type": "{ [klass: string]: unknown } | null | undefined",
+                            "description": "Inline style of the button.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "target",
+                            "field": "target",
+                            "type": "'window' | 'parent' | undefined",
+                            "description": "What it scrolls: the page, or the element around it.",
+                            "group": "Props",
+                            "default": "window",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "threshold",
+                            "field": "threshold",
+                            "type": "number",
+                            "description": "How far the reader has to scroll down, in pixels, before the button is there.",
+                            "group": "Props",
+                            "default": "400",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "icon",
+                            "field": "icon",
+                            "type": "string | undefined",
+                            "description": "Class of the icon.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "behavior",
+                            "field": "behavior",
+                            "type": "'auto' | 'smooth' | undefined",
+                            "description": "How it goes to the top: \"smooth\" on the way, \"auto\" at once. A reader whose system asks for reduced motion goes there at once.",
+                            "group": "Props",
+                            "default": "smooth",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "showTransitionOptions",
+                            "field": "showTransitionOptions",
+                            "type": "string",
+                            "description": "Transition options of the animation. They have no effect.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v21.0.0. Use `motionOptions` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "hideTransitionOptions",
+                            "field": "hideTransitionOptions",
+                            "type": "string",
+                            "description": "Transition options of the animation. They have no effect.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v21.0.0. Use `motionOptions` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "motionOptions",
+                            "field": "motionOptions",
+                            "type": "MotionOptions | undefined",
+                            "description": "The motion options.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": true
+                        },
+                        {
+                            "name": "buttonAriaLabel",
+                            "field": "buttonAriaLabel",
+                            "type": "string | undefined",
+                            "description": "What the button is called for a screen reader. Without it, the word of the locale.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "buttonProps",
+                            "field": "buttonProps",
+                            "type": "ButtonProps",
+                            "description": "Properties of the button.",
+                            "group": "Props",
+                            "default": "{ rounded: true }",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [],
+                    "slots": [
+                        {
+                            "name": "icon",
+                            "field": "iconTemplate",
+                            "description": "Icon of the button.",
                             "deprecated": null
                         }
                     ]
@@ -12982,6 +15946,345 @@
             ]
         },
         {
+            "name": "speeddial",
+            "entrypoint": "@anguless/angulux/speeddial",
+            "description": "",
+            "ngModules": [
+                "SpeedDialModule"
+            ],
+            "declarations": [
+                {
+                    "name": "SpeedDial",
+                    "kind": "component",
+                    "selector": "agl-speeddial, agl-speedDial, agl-speed-dial",
+                    "extends": "BaseComponent",
+                    "description": "SpeedDial is a round button that opens a few actions around itself. `ariaLabel` says what they\nare for, and the `label` of each item what it does: `tooltipOptions` shows it too.",
+                    "inputs": [
+                        {
+                            "name": "id",
+                            "field": "id",
+                            "type": "string | undefined",
+                            "description": "Beginning of the ids of the list and of its items.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "model",
+                            "field": "model",
+                            "type": "MenuItem[] | null",
+                            "description": "The actions. Each needs a `label`, which a screen reader says.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "visible",
+                            "field": "visible",
+                            "type": "boolean",
+                            "description": "Whether the actions are shown.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "style",
+                            "field": "style",
+                            "type": "{ [klass: string]: unknown } | null | undefined",
+                            "description": "Inline style of the button with its actions.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "className",
+                            "field": "className",
+                            "type": "string | undefined",
+                            "description": "Style class of the button with its actions.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "direction",
+                            "field": "direction",
+                            "type": "'up' | 'down' | 'left' | 'right' | 'up-left' | 'up-right' | 'down-left' | 'down-right' | undefined",
+                            "description": "Side that the actions open to.",
+                            "group": "Props",
+                            "default": "up",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "transitionDelay",
+                            "field": "transitionDelay",
+                            "type": "number",
+                            "description": "Milliseconds between one action and the next.",
+                            "group": "Props",
+                            "default": "30",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "type",
+                            "field": "type",
+                            "type": "'linear' | 'circle' | 'semi-circle' | 'quarter-circle' | undefined",
+                            "description": "Shape that the actions lie in.",
+                            "group": "Props",
+                            "default": "linear",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "radius",
+                            "field": "radius",
+                            "type": "number",
+                            "description": "Radius of the circle, in pixels. By default there is room for the actions.",
+                            "group": "Props",
+                            "default": "0",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "mask",
+                            "field": "mask",
+                            "type": "boolean",
+                            "description": "Whether a layer lies over what is behind the actions.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "disabled",
+                            "field": "disabled",
+                            "type": "boolean",
+                            "description": "Whether the button is out of use.",
+                            "group": "Props",
+                            "default": "false",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "hideOnClickOutside",
+                            "field": "hideOnClickOutside",
+                            "type": "boolean",
+                            "description": "Whether a click outside closes the actions.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "buttonStyle",
+                            "field": "buttonStyle",
+                            "type": "{ [klass: string]: unknown } | null | undefined",
+                            "description": "Inline style of the button.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "buttonClassName",
+                            "field": "buttonClassName",
+                            "type": "string | undefined",
+                            "description": "Style class of the button.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "maskStyle",
+                            "field": "maskStyle",
+                            "type": "{ [klass: string]: unknown } | null | undefined",
+                            "description": "Inline style of the layer.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "maskClassName",
+                            "field": "maskClassName",
+                            "type": "string | undefined",
+                            "description": "Style class of the layer.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "showIcon",
+                            "field": "showIcon",
+                            "type": "string | undefined",
+                            "description": "Class of the icon of the button.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "hideIcon",
+                            "field": "hideIcon",
+                            "type": "string | undefined",
+                            "description": "Class of the icon while the actions are shown.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "rotateAnimation",
+                            "field": "rotateAnimation",
+                            "type": "boolean",
+                            "description": "Whether the button turns while the actions are shown, when it has no `hideIcon`.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabel",
+                            "field": "ariaLabel",
+                            "type": "string | undefined",
+                            "description": "What the button and its menu are called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabelledBy",
+                            "field": "ariaLabelledBy",
+                            "type": "string | undefined",
+                            "description": "Id of the element that names them for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "tooltipOptions",
+                            "field": "tooltipOptions",
+                            "type": "TooltipOptions | undefined",
+                            "description": "Shows the label of each action in a tooltip with these options.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "buttonProps",
+                            "field": "buttonProps",
+                            "type": "ButtonProps | undefined",
+                            "description": "Properties of the button.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "onVisibleChange",
+                            "field": "onVisibleChange",
+                            "type": "EventEmitter<boolean>",
+                            "description": "Emits when the actions are shown or hidden.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "visibleChange",
+                            "field": "visibleChange",
+                            "type": "EventEmitter<boolean>",
+                            "description": "Emits when the actions are shown or hidden, for `[(visible)]`.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onClick",
+                            "field": "onClick",
+                            "type": "EventEmitter<MouseEvent>",
+                            "description": "Emits when the button is clicked.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onShow",
+                            "field": "onShow",
+                            "type": "EventEmitter<Event>",
+                            "description": "Emits when the actions are shown.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onHide",
+                            "field": "onHide",
+                            "type": "EventEmitter<Event>",
+                            "description": "Emits when the actions are hidden.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "button",
+                            "field": "buttonTemplate",
+                            "description": "Button in place of the round one.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "item",
+                            "field": "itemTemplate",
+                            "description": "An action in place of the small round button. It needs `role=\"menuitem\"` and a name.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "icon",
+                            "field": "iconTemplate",
+                            "description": "Icon of the button.",
+                            "deprecated": null
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "splitbutton",
             "entrypoint": "@anguless/angulux/splitbutton",
             "description": "",
@@ -13383,6 +16686,156 @@
             ]
         },
         {
+            "name": "splitter",
+            "entrypoint": "@anguless/angulux/splitter",
+            "description": "",
+            "ngModules": [
+                "SplitterModule"
+            ],
+            "declarations": [
+                {
+                    "name": "Splitter",
+                    "kind": "component",
+                    "selector": "agl-splitter",
+                    "extends": "BaseComponent",
+                    "description": "Splitter lays panels side by side, or one under the other, with a line between them that is\nmoved with the pointer or with the arrow keys. Each panel is a template named `panel`.",
+                    "inputs": [
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the component.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v20. Use `class` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "panelStyleClass",
+                            "field": "panelStyleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the panels.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "panelStyle",
+                            "field": "panelStyle",
+                            "type": "{ [klass: string]: unknown } | null | undefined",
+                            "description": "Inline style of the panels.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "stateStorage",
+                            "field": "stateStorage",
+                            "type": "string | undefined",
+                            "description": "Where the sizes are kept for a `stateKey`: 'session' for sessionStorage, 'local' for localStorage.",
+                            "group": "Props",
+                            "default": "session",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "stateKey",
+                            "field": "stateKey",
+                            "type": "string | undefined | null",
+                            "description": "Name under which the sizes are kept, for the next time the splitter is drawn.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "layout",
+                            "field": "layout",
+                            "type": "string | undefined",
+                            "description": "Whether the panels lie side by side, 'horizontal', or one under the other, 'vertical'.",
+                            "group": "Props",
+                            "default": "horizontal",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "gutterSize",
+                            "field": "gutterSize",
+                            "type": "number",
+                            "description": "Width of the line between two panels, in pixels.",
+                            "group": "Props",
+                            "default": "4",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "step",
+                            "field": "step",
+                            "type": "number",
+                            "description": "How far an arrow key moves the line, in pixels.",
+                            "group": "Props",
+                            "default": "5",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "minSizes",
+                            "field": "minSizes",
+                            "type": "number[]",
+                            "description": "The least size of each panel, in percent.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "panelSizes",
+                            "field": "panelSizes",
+                            "type": "",
+                            "description": "The size of each panel, in percent. A panel without one takes its part of what is left.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "onResizeEnd",
+                            "field": "onResizeEnd",
+                            "type": "EventEmitter<SplitterResizeEndEvent>",
+                            "description": "Emitted when the reader lets go of a line.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onResizeStart",
+                            "field": "onResizeStart",
+                            "type": "EventEmitter<SplitterResizeStartEvent>",
+                            "description": "Emitted when the reader begins to move a line.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "slots": []
+                }
+            ]
+        },
+        {
             "name": "stepper",
             "entrypoint": "@anguless/angulux/stepper",
             "description": "",
@@ -13604,6 +17057,278 @@
                             "signal": true
                         }
                     ],
+                    "slots": []
+                }
+            ]
+        },
+        {
+            "name": "steps",
+            "entrypoint": "@anguless/angulux/steps",
+            "description": "",
+            "ngModules": [
+                "StepsModule"
+            ],
+            "declarations": [
+                {
+                    "name": "Steps",
+                    "kind": "component",
+                    "selector": "agl-steps",
+                    "extends": "BaseComponent",
+                    "description": "Steps shows how far somebody is in a row of steps. With `readonly` off it also leads to them.\nStepper holds the content of the steps as well.",
+                    "inputs": [
+                        {
+                            "name": "activeIndex",
+                            "field": "activeIndex",
+                            "type": "number",
+                            "description": "Index of the step that is active. A step with a `routerLink` is active on its route instead.",
+                            "group": "Props",
+                            "default": "0",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "model",
+                            "field": "model",
+                            "type": "MenuItem[] | undefined",
+                            "description": "The steps.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "readonly",
+                            "field": "readonly",
+                            "type": "boolean",
+                            "description": "Whether the steps only show where one is, and lead nowhere.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "style",
+                            "field": "style",
+                            "type": "{ [klass: string]: unknown } | null | undefined",
+                            "description": "Inline style of the component.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the component.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "exact",
+                            "field": "exact",
+                            "type": "boolean",
+                            "description": "Whether a step with a `routerLink` is active only on exactly its route, not on the ones under it.",
+                            "group": "Props",
+                            "default": "true",
+                            "defaultDeclared": true,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabel",
+                            "field": "ariaLabel",
+                            "type": "string | undefined",
+                            "description": "What the steps are called for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabelledBy",
+                            "field": "ariaLabelledBy",
+                            "type": "string | undefined",
+                            "description": "Id of the element that names the steps for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "activeIndexChange",
+                            "field": "activeIndexChange",
+                            "type": "EventEmitter<number>",
+                            "description": "Emits the index of the step that a user chooses.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "slots": []
+                }
+            ]
+        },
+        {
+            "name": "styleclass",
+            "entrypoint": "@anguless/angulux/styleclass",
+            "description": "",
+            "ngModules": [
+                "StyleClassModule"
+            ],
+            "declarations": [
+                {
+                    "name": "StyleClass",
+                    "kind": "directive",
+                    "selector": "[aglStyleClass]",
+                    "extends": null,
+                    "description": "StyleClass shows and hides another element when its own is pressed, by the classes it is given,\nor puts one class on it and takes it back.",
+                    "inputs": [
+                        {
+                            "name": "aglStyleClass",
+                            "field": "selector",
+                            "type": "string | undefined",
+                            "description": "The element whose classes it changes: a selector, or its place from here: '@next', '@prev', '@parent' or '@grandparent'.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "enterFromClass",
+                            "field": "enterFromClass",
+                            "type": "string | undefined",
+                            "description": "Class to take away when the element begins to be shown.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "enterActiveClass",
+                            "field": "enterActiveClass",
+                            "type": "string | undefined",
+                            "description": "Class to have while the element is being shown.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "enterToClass",
+                            "field": "enterToClass",
+                            "type": "string | undefined",
+                            "description": "Class to add when the element is shown.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "leaveFromClass",
+                            "field": "leaveFromClass",
+                            "type": "string | undefined",
+                            "description": "Class to take away when the element begins to be hidden.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "leaveActiveClass",
+                            "field": "leaveActiveClass",
+                            "type": "string | undefined",
+                            "description": "Class to have while the element is being hidden.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "leaveToClass",
+                            "field": "leaveToClass",
+                            "type": "string | undefined",
+                            "description": "Class to add when the element is hidden.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "hideOnOutsideClick",
+                            "field": "hideOnOutsideClick",
+                            "type": "boolean | undefined",
+                            "description": "Whether a click outside of both elements hides it. Only for an element that lies over others.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "toggleClass",
+                            "field": "toggleClass",
+                            "type": "string | undefined",
+                            "description": "A class to add, and to take back the next time, in place of showing and hiding.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "hideOnEscape",
+                            "field": "hideOnEscape",
+                            "type": "boolean | undefined",
+                            "description": "Whether Escape hides it. Only for an element that lies over others.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "hideOnResize",
+                            "field": "hideOnResize",
+                            "type": "boolean | undefined",
+                            "description": "Whether it is hidden when something changes its size: the window, or the element of `resizeSelector`.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "resizeSelector",
+                            "field": "resizeSelector",
+                            "type": "string | undefined",
+                            "description": "What to watch for `hideOnResize`: \"window\", \"document\" or a selector.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [],
                     "slots": []
                 }
             ]
@@ -16624,6 +20349,82 @@
             ]
         },
         {
+            "name": "terminal",
+            "entrypoint": "@anguless/angulux/terminal",
+            "description": "",
+            "ngModules": [
+                "TerminalModule"
+            ],
+            "declarations": [
+                {
+                    "name": "Terminal",
+                    "kind": "component",
+                    "selector": "agl-terminal",
+                    "extends": "BaseComponent",
+                    "description": "Terminal takes commands and shows what they answer. The application gets the commands from a\n`TerminalService` that it provides, and answers with it.",
+                    "inputs": [
+                        {
+                            "name": "welcomeMessage",
+                            "field": "welcomeMessage",
+                            "type": "string | undefined",
+                            "description": "What stands above the first command.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "prompt",
+                            "field": "prompt",
+                            "type": "string | undefined",
+                            "description": "What stands before each command.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabel",
+                            "field": "ariaLabel",
+                            "type": "string | undefined",
+                            "description": "What the field for the commands is called for a screen reader. Without it, the prompt.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the component.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v20.0.0, use `class` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "response",
+                            "field": "response",
+                            "type": "",
+                            "description": "The answer to the last command, for an application that does not send it with the service.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [],
+                    "slots": []
+                }
+            ]
+        },
+        {
             "name": "textarea",
             "entrypoint": "@anguless/angulux/textarea",
             "description": "",
@@ -18030,6 +21831,68 @@
                             "name": "handle",
                             "field": "handleTemplate",
                             "description": "Custom handle template.",
+                            "deprecated": null
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "toolbar",
+            "entrypoint": "@anguless/angulux/toolbar",
+            "description": "",
+            "ngModules": [
+                "ToolbarModule"
+            ],
+            "declarations": [
+                {
+                    "name": "Toolbar",
+                    "kind": "component",
+                    "selector": "agl-toolbar",
+                    "extends": "BaseComponent",
+                    "description": "Toolbar holds the buttons, the fields and the words that belong to one piece of work, at its\nstart, in its center and at its end.",
+                    "inputs": [
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the component.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v20.0.0, use `class` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabelledBy",
+                            "field": "ariaLabelledBy",
+                            "type": "string | undefined",
+                            "description": "Id of the element that names the toolbar. An `aria-label` on the toolbar itself names it too.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [],
+                    "slots": [
+                        {
+                            "name": "start",
+                            "field": "startTemplate",
+                            "description": "What stands at the start.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "end",
+                            "field": "endTemplate",
+                            "description": "What stands at the end.",
+                            "deprecated": null
+                        },
+                        {
+                            "name": "center",
+                            "field": "centerTemplate",
+                            "description": "What stands in the center.",
                             "deprecated": null
                         }
                     ]

@@ -16,7 +16,7 @@ import { MeterGroup } from './metergroup';
             [ariaLabel]="ariaLabel()"
             [pt]="{ root: { 'data-test': 'root' }, labelText: 'my-text' }"
         >
-            @if (templates()) {
+            @if (drawn()) {
                 <ng-template #start let-total="totalPercent">{{ total }}% used</ng-template>
                 <ng-template #end let-percentages="percentages">{{ percentages.join() }}</ng-template>
                 <ng-template #meter let-item let-class="class" let-size="size"
@@ -36,7 +36,7 @@ class Host {
     orientation = signal<'horizontal' | 'vertical'>('horizontal');
     labelPosition = signal<'start' | 'end'>('end');
     ariaLabel = signal<string | undefined>(undefined);
-    templates = signal(false);
+    drawn = signal(false);
 }
 
 describe('MeterGroup', () => {
@@ -105,7 +105,7 @@ describe('MeterGroup', () => {
 
         expect((bar.firstElementChild as HTMLElement).style.backgroundColor).toBe('rgb(1, 2, 3)');
         expect((group.querySelector('i.pi-table') as HTMLElement).style.color).toBe('rgb(1, 2, 3)');
-        host.templates.set(true);
+        host.drawn.set(true);
         await fixture.whenStable();
         expect(group.textContent).toContain('50% used');
         expect(group.textContent).toContain('20,50,50');

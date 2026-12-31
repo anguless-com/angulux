@@ -44,6 +44,7 @@ import { DockStyle } from './style/dockstyle';
                 (focus)="onListFocus($event)"
                 (blur)="onListBlur($event)"
                 (keydown)="onListKeyDown($event)"
+                (click)="onListClick($event)"
                 [aglBind]="ptm('list')"
             >
                 @for (item of model; track item; let i = $index) {
@@ -55,7 +56,6 @@ import { DockStyle } from './style/dockstyle';
                             role="menuitem"
                             [attr.aria-label]="item.label"
                             [attr.aria-disabled]="item.disabled || null"
-                            (click)="onItemClick($event, item)"
                             [aglBind]="getPTOptions(item, i, 'item')"
                             [attr.data-p-focused]="isItemActive(itemId(item, i))"
                             [attr.data-p-disabled]="!!item.disabled"
@@ -226,9 +226,12 @@ export class Dock extends BaseComponent<DockPassThrough> {
         return id === this.focusedId();
     }
 
-    protected onItemClick(event: Event, item: MenuItem): void {
-        if (item.disabled) event.preventDefault();
-        else item.command?.({ originalEvent: event, item });
+    protected onListClick(event: Event): void {
+        const id = (event.target as Element).closest('li[role=menuitem]')?.id;
+        const item = this.model?.find((item, index) => this.itemId(item, index) === id);
+
+        if (item?.disabled) event.preventDefault();
+        else item?.command?.({ originalEvent: event, item });
     }
 
     /** The items that can be used, as they lie on the page. */

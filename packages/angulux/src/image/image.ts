@@ -65,7 +65,6 @@ const ZOOM = { min: 50, max: 150, step: 10 };
                 role="dialog"
                 aria-modal="true"
                 [attr.aria-label]="alt || previewLabel"
-                (click)="onMaskClick($event)"
                 aglFocusTrap
                 [aglBind]="ptm('mask')"
                 [aglMotion]="visible()"
@@ -151,7 +150,7 @@ export class Image extends BaseComponent<ImagePassThrough> {
      * Inline style of the image.
      * @group Props
      */
-    @Input() imageStyle: { [klass: string]: any } | null | undefined;
+    @Input() imageStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the element.
      * @deprecated since v20.0.0, use `class` instead.
@@ -218,7 +217,7 @@ export class Image extends BaseComponent<ImagePassThrough> {
      * Element that the layer is appended to.
      * @group Props
      */
-    appendTo = input<HTMLElement | ElementRef | TemplateRef<any> | 'self' | 'body' | null | undefined | any>(undefined);
+    appendTo = input<HTMLElement | ElementRef | TemplateRef<unknown> | string | null | undefined>(undefined);
     /**
      * Options of the animation of the layer.
      * @group Props
@@ -233,12 +232,12 @@ export class Image extends BaseComponent<ImagePassThrough> {
      * Emits when the image is opened.
      * @group Emits
      */
-    @Output() onShow: EventEmitter<any> = new EventEmitter<any>();
+    @Output() onShow: EventEmitter<unknown> = new EventEmitter<unknown>();
     /**
      * Emits when it is closed.
      * @group Emits
      */
-    @Output() onHide: EventEmitter<any> = new EventEmitter<any>();
+    @Output() onHide: EventEmitter<unknown> = new EventEmitter<unknown>();
     /**
      * Emits when the image cannot be loaded.
      * @param {Event} event - Browser event.
@@ -351,6 +350,10 @@ export class Image extends BaseComponent<ImagePassThrough> {
         const parent = this.appendTo() || this.config.overlayAppendTo();
 
         layer.setAttribute(this.$attrSelector, '');
+        // A click beside the image and the buttons closes.
+        this.renderer.listen(layer, 'click', ({ target }: Event) => {
+            if (target === layer || (target as Element).localName === 'agl-motion') this.closePreview();
+        });
         if (parent && parent !== 'self') appendChild(parent === 'body' ? this.document.body : parent, layer);
         ZIndexUtils.set('modal', layer, this.config.zIndex.modal);
         this.closeButton()?.nativeElement.focus({ preventScroll: true });
@@ -371,11 +374,6 @@ export class Image extends BaseComponent<ImagePassThrough> {
         layer?.remove();
         this.render.set(false);
         unblockBodyScroll();
-    }
-
-    /** A click beside the image and the buttons closes. */
-    protected onMaskClick({ target }: Event): void {
-        if (target === this.mask()?.nativeElement || (target as Element).localName === 'agl-motion') this.closePreview();
     }
 
     protected onEscape(): void {

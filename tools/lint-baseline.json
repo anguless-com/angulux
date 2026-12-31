@@ -1121,9 +1121,6 @@
         "packages/angulux/src/types/autocomplete/autocomplete.types.ts": {
             "@typescript-eslint/no-explicit-any": 9
         },
-        "packages/angulux/src/types/blockui/blockui.types.ts": {
-            "@typescript-eslint/no-explicit-any": 1
-        },
         "packages/angulux/src/types/button/button.types.ts": {
             "@typescript-eslint/no-explicit-any": 3
         },
@@ -1152,9 +1149,6 @@
             "@typescript-eslint/no-explicit-any": 3
         },
         "packages/angulux/src/types/image/image.types.ts": {
-            "@typescript-eslint/no-explicit-any": 1
-        },
-        "packages/angulux/src/types/inputotp/inputotp.types.ts": {
             "@typescript-eslint/no-explicit-any": 1
         },
         "packages/angulux/src/types/listbox/listbox.types.ts": {

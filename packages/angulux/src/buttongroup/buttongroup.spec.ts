@@ -8,7 +8,7 @@ import { ButtonGroup } from './buttongroup';
     template: `
         <agl-buttongroup aria-label="Order" class="mine">
             <agl-button label="Save" />
-            <button aglButton>Copy</button>
+            <button type="button" aglButton>Copy</button>
             <agl-button label="Delete" />
         </agl-buttongroup>
         <agl-button-group><agl-button label="Alone" /></agl-button-group>

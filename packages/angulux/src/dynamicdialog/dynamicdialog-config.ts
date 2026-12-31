@@ -5,7 +5,7 @@ import type { DialogPassThrough } from '@anguless/angulux/types/dialog';
  * Dialogs can be created dynamically with any component as the content using a DialogService.
  * @group Components
  */
-export class DynamicDialogConfig<DataType = any, InputValuesType extends Record<string, any> = {}> {
+export class DynamicDialogConfig<DataType = unknown, InputValuesType extends Record<string, unknown> = {}> {
     /**
      * An object to pass to the component loaded inside the Dialog.
      * @group Props
@@ -85,12 +85,12 @@ export class DynamicDialogConfig<DataType = any, InputValuesType extends Record<
      * Inline style of the component.
      * @group Props
      */
-    style?: { [klass: string]: any } | null | undefined;
+    style?: { [klass: string]: unknown } | null | undefined;
     /**
      * Inline style of the content.
      * @group Props
      */
-    contentStyle?: { [klass: string]: any } | null | undefined;
+    contentStyle?: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the component.
      * @group Props
@@ -175,7 +175,7 @@ export class DynamicDialogConfig<DataType = any, InputValuesType extends Record<
      * Target element to attach the overlay, valid values are "body" or a local ng-template variable of another element (note: use binding with brackets for template variables, e.g. [appendTo]="mydiv" for a div element having #mydiv as variable name).
      * @group Props
      */
-    appendTo?: any;
+    appendTo?: HTMLElement | 'body' | null;
     /**
      * A boolean to determine if it can be duplicate.
      * @group Props
@@ -185,7 +185,7 @@ export class DynamicDialogConfig<DataType = any, InputValuesType extends Record<
      * Object literal to define widths per screen size.
      * @group Props
      */
-    breakpoints?: any;
+    breakpoints?: Record<string, string>;
     /**
      * Dialog templates.
      * @group Props
@@ -212,25 +212,25 @@ export interface DynamicDialogTemplates {
     /**
      * Component to render as the header.
      */
-    header?: Type<any>;
+    header?: Type<unknown>;
     /**
      * Component to render as the content.
      */
-    content?: Type<any>;
+    content?: Type<unknown>;
     /**
      * Component to render as the footer.
      */
-    footer?: Type<any>;
+    footer?: Type<unknown>;
     /**
      * Component to render as the minimize icon.
      */
-    minimizeicon?: Type<any>;
+    minimizeicon?: Type<unknown>;
     /**
      * Component to render as the maximize icon.
      */
-    maximizeicon?: Type<any>;
+    maximizeicon?: Type<unknown>;
     /**
      * Component to render as the close icon.
      */
-    closeicon?: Type<any>;
+    closeicon?: Type<unknown>;
 }

@@ -1,63 +1,72 @@
-import { Observable, Subject } from 'rxjs';
+import { Observable, Observer, Subject, Subscription } from 'rxjs';
+
+/**
+ * What a dialog was closed with. The dialog cannot know the type of it: whoever subscribes says it,
+ * as in `ref.onClose.subscribe((order: Order) => …)`.
+ * @group Interface
+ */
+export interface DialogResult extends Observable<unknown> {
+    subscribe<Result = unknown>(next?: Partial<Observer<Result>> | ((result: Result) => void) | null): Subscription;
+}
 
 /**
  * Reference to a dialog that `DialogService.open` opened. The component in it injects it too.
  * @group Components
  */
-export class DynamicDialogRef<ComponentType = any> {
-    private readonly closed = new Subject<any>();
+export class DynamicDialogRef<ComponentType = unknown> {
+    private readonly closed = new Subject<unknown>();
 
-    private readonly destroyed = new Subject<any>();
+    private readonly destroyed = new Subject<unknown>();
 
-    private readonly dragStarted = new Subject<any>();
+    private readonly dragStarted = new Subject<MouseEvent>();
 
-    private readonly dragEnded = new Subject<any>();
+    private readonly dragEnded = new Subject<MouseEvent>();
 
-    private readonly resizeStarted = new Subject<any>();
+    private readonly resizeStarted = new Subject<MouseEvent>();
 
-    private readonly resizeEnded = new Subject<any>();
+    private readonly resizeEnded = new Subject<MouseEvent>();
 
-    private readonly maximized = new Subject<any>();
+    private readonly maximized = new Subject<unknown>();
 
     /**
      * Emits once, when the dialog is closed, with what `close` was given.
      * @group Emits
      */
-    readonly onClose: Observable<any> = this.closed.asObservable();
+    readonly onClose: DialogResult = this.closed.asObservable();
     /**
      * Emits when the dialog is off the page.
      * @group Emits
      */
-    readonly onDestroy: Observable<any> = this.destroyed.asObservable();
+    readonly onDestroy: Observable<unknown> = this.destroyed.asObservable();
     /**
      * Emits when a drag of the dialog begins.
      * @group Emits
      */
-    readonly onDragStart: Observable<any> = this.dragStarted.asObservable();
+    readonly onDragStart: Observable<MouseEvent> = this.dragStarted.asObservable();
     /**
      * Emits when a drag of the dialog ends.
      * @param {MouseEvent} event - Mouse event.
      * @group Emits
      */
-    readonly onDragEnd: Observable<any> = this.dragEnded.asObservable();
+    readonly onDragEnd: Observable<MouseEvent> = this.dragEnded.asObservable();
     /**
      * Emits when a user begins to change the size of the dialog.
      * @param {MouseEvent} event - Mouse event.
      * @group Emits
      */
-    readonly onResizeInit: Observable<any> = this.resizeStarted.asObservable();
+    readonly onResizeInit: Observable<MouseEvent> = this.resizeStarted.asObservable();
     /**
      * Emits when that ends.
      * @param {MouseEvent} event - Mouse event.
      * @group Emits
      */
-    readonly onResizeEnd: Observable<any> = this.resizeEnded.asObservable();
+    readonly onResizeEnd: Observable<MouseEvent> = this.resizeEnded.asObservable();
     /**
      * Emits when the dialog takes the whole screen, and when it does not any more.
      * @param {*} value - Size of the dialog.
      * @group Emits
      */
-    readonly onMaximize: Observable<any> = this.maximized.asObservable();
+    readonly onMaximize: Observable<unknown> = this.maximized.asObservable();
     /**
      * Emits the component in the dialog, once it is there.
      * @param {*} value - The component.
@@ -70,7 +79,7 @@ export class DynamicDialogRef<ComponentType = any> {
      * @param {*} result - What `onClose` emits.
      * @group Method
      */
-    close(result?: any): void {
+    close(result?: unknown): void {
         this.closed.next(result);
         this.closed.complete();
     }
@@ -100,7 +109,7 @@ export class DynamicDialogRef<ComponentType = any> {
         this.resizeEnded.next(event);
     }
 
-    maximize(value: any): void {
+    maximize(value: unknown): void {
         this.maximized.next(value);
     }
 }

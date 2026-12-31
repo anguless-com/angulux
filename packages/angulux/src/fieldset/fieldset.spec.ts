@@ -16,7 +16,7 @@ import { Fieldset } from './fieldset';
                     <ng-template #expandicon>open</ng-template>
                     <ng-template #collapseicon>close</ng-template>
                 }
-                <input class="first" tabindex="3" />
+                <input class="first" tabindex="0" />
                 <ng-template #content><p>From a template</p></ng-template>
             </agl-fieldset>
         </form>
@@ -96,7 +96,7 @@ describe('Fieldset', () => {
         for (let times = 0; times < 2; times++) {
             button().click();
             await settled(fixture);
-            expect(field.getAttribute('tabindex')).toBe('3');
+            expect(field.getAttribute('tabindex')).toBe('0');
         }
     });
 
