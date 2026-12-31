@@ -349,6 +349,7 @@ describe('Stepper', () => {
 
             expect(step2Instance.isStepDisabled()).toBe(true);
             expect(step3Instance.isStepDisabled()).toBe(true);
+            expect(stepButtons.map((button) => button.nativeElement.disabled)).toEqual([false, true, true]);
         });
 
         it('should enable active step', () => {
@@ -396,11 +397,9 @@ describe('Stepper', () => {
 
     describe('Vertical Stepper', () => {
         let verticalFixture: ComponentFixture<TestVerticalStepperComponent>;
-        let verticalComponent: TestVerticalStepperComponent;
 
         beforeEach(() => {
             verticalFixture = TestBed.createComponent(TestVerticalStepperComponent);
-            verticalComponent = verticalFixture.componentInstance;
             verticalFixture.detectChanges();
         });
 
@@ -560,6 +559,7 @@ describe('Stepper', () => {
             const steps = fixture.debugElement.queryAll(By.css('agl-step'));
             const panels = fixture.debugElement.queryAll(By.css('agl-step-panel'));
 
+            expect(stepperElement.nativeElement.getAttribute('data-pc-name')).toBe('stepper');
             expect(steps[0].nativeElement.getAttribute('data-pc-name')).toBe('step');
             expect(panels[0].nativeElement.getAttribute('data-pc-name')).toBe('steppanel');
         });
@@ -715,7 +715,6 @@ describe('Stepper', () => {
 
     describe('PassThrough', () => {
         let ptFixture: ComponentFixture<TestPTStepperComponent>;
-        let ptStepper: Stepper;
 
         beforeEach(() => {
             ptFixture = TestBed.createComponent(TestPTStepperComponent);
@@ -790,7 +789,6 @@ describe('Stepper', () => {
             ptFixture.detectChanges();
 
             const stepperEl = ptFixture.debugElement.query(By.css('agl-stepper'));
-            ptStepper = ptFixture.debugElement.query(By.directive(Stepper)).componentInstance;
 
             expect(stepperEl.nativeElement.className).toContain('NON_LINEAR');
             expect(stepperEl.nativeElement.getAttribute('data-value')).toBe('1');
