@@ -4,21 +4,30 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { disabled, FieldTree, form, FormField, minLength, readonly, required, submit } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 
+import { TreeNode } from '@anguless/angulux/api';
+import { AutoComplete } from '@anguless/angulux/autocomplete';
+import { CascadeSelect } from '@anguless/angulux/cascadeselect';
 import { Checkbox } from '@anguless/angulux/checkbox';
 import { ColorPicker } from '@anguless/angulux/colorpicker';
 import { provideAngulux } from '@anguless/angulux/config';
 import { DatePicker } from '@anguless/angulux/datepicker';
+import { InputMask } from '@anguless/angulux/inputmask';
 import { InputNumber } from '@anguless/angulux/inputnumber';
+import { InputOtp } from '@anguless/angulux/inputotp';
 import { InputText } from '@anguless/angulux/inputtext';
+import { Knob } from '@anguless/angulux/knob';
 import { MultiSelect } from '@anguless/angulux/multiselect';
 import { Password, PasswordDirective } from '@anguless/angulux/password';
 import { RadioButton } from '@anguless/angulux/radiobutton';
+import { Rating } from '@anguless/angulux/rating';
 import { Select } from '@anguless/angulux/select';
 import { SelectButton } from '@anguless/angulux/selectbutton';
+import { Slider } from '@anguless/angulux/slider';
 import { Textarea } from '@anguless/angulux/textarea';
 import { ToggleButton } from '@anguless/angulux/togglebutton';
 import { ToggleSwitch } from '@anguless/angulux/toggleswitch';
-import { settled } from './spec-helpers';
+import { TreeSelect } from '@anguless/angulux/treeselect';
+import { settled, waitUntil } from './spec-helpers';
 
 /**
  * Signal Forms' `[formField]` on every form control this library ships.
@@ -36,6 +45,9 @@ import { settled } from './spec-helpers';
  */
 
 const OPTIONS = ['Rome', 'Paris'];
+
+/** Once it is shown each node knows the one it is in, so the value goes round in a circle. */
+const FOLDERS: TreeNode[] = [{ key: 'work', label: 'Work', expanded: true, children: [{ key: 'plans', label: 'Plans' }] }];
 
 interface FieldHost {
     model: WritableSignal<{ answer: any }>;
@@ -254,6 +266,135 @@ class InputTextHost implements FieldHost {
 class TextareaHost implements FieldHost {
     off = signal(false);
     model = signal({ answer: '' });
+    f = form(this.model, (p) => {
+        required(p.answer);
+        disabled(p.answer, { when: () => this.off() });
+    });
+}
+
+@Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [FormField, AutoComplete],
+    template: `<agl-autocomplete [formField]="f.answer" [suggestions]="options" />`
+})
+class AutoCompleteHost implements FieldHost {
+    options = OPTIONS;
+    off = signal(false);
+    model = signal({ answer: null as string | null });
+    f = form(this.model, (p) => {
+        required(p.answer);
+        disabled(p.answer, { when: () => this.off() });
+    });
+}
+
+@Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [FormField, AutoComplete],
+    template: `<agl-autocomplete [formField]="f.answer" [multiple]="true" [typeahead]="false" />`
+})
+class AutoCompleteMultipleHost implements FieldHost {
+    off = signal(false);
+    model = signal({ answer: [] as string[] });
+    f = form(this.model, (p) => {
+        minLength(p.answer, 1);
+        disabled(p.answer, { when: () => this.off() });
+    });
+}
+
+@Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [FormField, CascadeSelect],
+    template: `<agl-cascadeselect [formField]="f.answer" [options]="options" optionLabel="name" optionValue="name" optionGroupLabel="name" [optionGroupChildren]="['cities']" />`
+})
+class CascadeSelectHost implements FieldHost {
+    options = [{ name: 'Italy', cities: [{ name: 'Rome' }] }, { name: 'France', cities: [{ name: 'Paris' }] }];
+    off = signal(false);
+    model = signal({ answer: null as string | null });
+    f = form(this.model, (p) => {
+        required(p.answer);
+        disabled(p.answer, { when: () => this.off() });
+    });
+}
+
+@Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [FormField, InputMask],
+    template: `<agl-inputmask [formField]="f.answer" mask="99-99" />`
+})
+class InputMaskHost implements FieldHost {
+    off = signal(false);
+    model = signal({ answer: '' });
+    f = form(this.model, (p) => {
+        required(p.answer);
+        disabled(p.answer, { when: () => this.off() });
+    });
+}
+
+@Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [FormField, InputOtp],
+    template: `<agl-inputotp [formField]="f.answer" />`
+})
+class InputOtpHost implements FieldHost {
+    off = signal(false);
+    model = signal({ answer: null as string | null });
+    f = form(this.model, (p) => {
+        required(p.answer);
+        disabled(p.answer, { when: () => this.off() });
+    });
+}
+
+@Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [FormField, Knob],
+    template: `<agl-knob [formField]="f.answer" />`
+})
+class KnobHost implements FieldHost {
+    off = signal(false);
+    model = signal({ answer: null as number | null });
+    f = form(this.model, (p) => {
+        required(p.answer);
+        disabled(p.answer, { when: () => this.off() });
+    });
+}
+
+@Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [FormField, Rating],
+    template: `<agl-rating [formField]="f.answer" />`
+})
+class RatingHost implements FieldHost {
+    off = signal(false);
+    model = signal({ answer: null as number | null });
+    f = form(this.model, (p) => {
+        required(p.answer);
+        disabled(p.answer, { when: () => this.off() });
+    });
+}
+
+@Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [FormField, Slider],
+    template: `<agl-slider [formField]="f.answer" />`
+})
+class SliderHost implements FieldHost {
+    off = signal(false);
+    model = signal({ answer: null as number | null });
+    f = form(this.model, (p) => {
+        required(p.answer);
+        disabled(p.answer, { when: () => this.off() });
+    });
+}
+
+@Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [FormField, TreeSelect],
+    template: `<agl-treeselect [formField]="f.answer" [options]="options" />`
+})
+class TreeSelectHost implements FieldHost {
+    options = FOLDERS;
+    off = signal(false);
+    model = signal({ answer: null as TreeNode | null });
     f = form(this.model, (p) => {
         required(p.answer);
         disabled(p.answer, { when: () => this.off() });
@@ -593,6 +734,145 @@ const CASES: Case[] = [
         commit: async (root) => {
             typeInto(el(root, 'textarea'), 'Grace');
             return 'Grace';
+        }
+    },
+    {
+        name: 'AutoComplete',
+        host: AutoCompleteHost,
+        styled: (root) => el(root, 'agl-autocomplete'),
+        focusable: (root) => el(root, 'agl-autocomplete input'),
+        renders: { name: true, required: true, disabled: true },
+        touch: 'blur',
+        valid: 'Paris',
+        shows: (root) => expect((el(root, 'agl-autocomplete input') as HTMLInputElement).value).toBe('Paris'),
+        commit: async (root) => {
+            typeInto(el(root, 'agl-autocomplete input'), 'Oslo');
+            return 'Oslo';
+        }
+    },
+    {
+        name: 'AutoComplete (multiple)',
+        host: AutoCompleteMultipleHost,
+        styled: (root) => el(root, 'agl-autocomplete'),
+        focusable: (root) => el(root, 'agl-autocomplete input'),
+        renders: { name: true, required: false, disabled: true },
+        touch: 'blur',
+        valid: ['Paris'],
+        shows: (root) => expect(el(root, 'agl-autocomplete agl-chip').textContent!.trim()).toBe('Paris'),
+        commit: async (root) => {
+            const input = el(root, 'agl-autocomplete input');
+            typeInto(input, 'Oslo');
+            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+            return ['Oslo'];
+        }
+    },
+    {
+        name: 'CascadeSelect',
+        host: CascadeSelectHost,
+        styled: (root) => el(root, 'agl-cascadeselect'),
+        focusable: (root) => el(root, 'agl-cascadeselect input'),
+        renders: { name: true, required: false, disabled: true },
+        touch: 'blur',
+        valid: 'Paris',
+        shows: (root) => expect((el(root, 'agl-cascadeselect input') as HTMLInputElement).value).toBe('Paris'),
+        commit: async (root, fixture) => {
+            const option = (name: string) => root.querySelector<HTMLElement>(`[role=treeitem][aria-label="${name}"] > div`);
+            el(root, 'agl-cascadeselect').click();
+            await waitUntil(() => !!option('Italy'), fixture);
+            option('Italy')!.click();
+            await waitUntil(() => !!option('Rome'), fixture);
+            option('Rome')!.click();
+            return 'Rome';
+        }
+    },
+    {
+        name: 'InputMask',
+        host: InputMaskHost,
+        styled: (root) => el(root, 'agl-inputmask input'),
+        focusable: (root) => el(root, 'agl-inputmask input'),
+        renders: { name: true, required: true, disabled: true },
+        touch: 'blur',
+        valid: '12-34',
+        shows: (root) => expect((el(root, 'agl-inputmask input') as HTMLInputElement).value).toBe('12-34'),
+        commit: async (root) => {
+            typeInto(el(root, 'agl-inputmask input'), '56-78');
+            return '56-78';
+        }
+    },
+    {
+        name: 'InputOtp',
+        host: InputOtpHost,
+        styled: (root) => el(root, 'agl-inputotp input'),
+        focusable: (root) => el(root, 'agl-inputotp input'),
+        renders: { name: true, required: true, disabled: true },
+        touch: 'form',
+        valid: '1234',
+        shows: (root) => expect([...root.querySelectorAll<HTMLInputElement>('agl-inputotp input')].map(({ value }) => value).join('')).toBe('1234'),
+        commit: async (root) => {
+            typeInto(el(root, 'agl-inputotp input'), '5678');
+            return '5678';
+        }
+    },
+    {
+        name: 'Knob',
+        host: KnobHost,
+        styled: null,
+        focusable: (root) => el(root, 'agl-knob [role=slider]'),
+        renders: { name: false, required: false, disabled: false },
+        showsDisabled: (root) => el(root, 'agl-knob [role=slider]').getAttribute('aria-disabled') === 'true',
+        touch: 'blur',
+        valid: 40,
+        shows: (root) => expect(el(root, 'agl-knob [role=slider]').getAttribute('aria-valuenow')).toBe('40'),
+        commit: async (root) => {
+            el(root, 'agl-knob [role=slider]').dispatchEvent(new KeyboardEvent('keydown', { key: 'End', code: 'End' }));
+            return 100;
+        }
+    },
+    {
+        name: 'Rating',
+        host: RatingHost,
+        styled: (root) => el(root, 'agl-rating .p-rating-icon'),
+        focusable: (root) => el(root, 'agl-rating'),
+        renders: { name: false, required: false, disabled: false },
+        showsDisabled: (root) => [...root.querySelectorAll<HTMLInputElement>('agl-rating input')].every((input) => input.disabled),
+        touch: 'form',
+        valid: 4,
+        shows: (root) => expect((el(root, 'agl-rating input:checked') as HTMLInputElement).value).toBe('4'),
+        commit: async (root) => {
+            root.querySelectorAll<HTMLElement>('agl-rating input')[1].click();
+            return 2;
+        }
+    },
+    {
+        name: 'Slider',
+        host: SliderHost,
+        styled: (root) => el(root, 'agl-slider'),
+        focusable: (root) => el(root, 'agl-slider [role=slider]'),
+        renders: { name: false, required: false, disabled: false },
+        showsDisabled: (root) => el(root, 'agl-slider [role=slider]').getAttribute('aria-disabled') === 'true',
+        touch: 'form',
+        valid: 40,
+        shows: (root) => expect(el(root, 'agl-slider [role=slider]').getAttribute('aria-valuenow')).toBe('40'),
+        commit: async (root) => {
+            el(root, 'agl-slider [role=slider]').dispatchEvent(new KeyboardEvent('keydown', { key: 'End', code: 'End', bubbles: true }));
+            return 100;
+        }
+    },
+    {
+        name: 'TreeSelect',
+        host: TreeSelectHost,
+        styled: (root) => el(root, 'agl-treeselect'),
+        focusable: (root) => el(root, 'agl-treeselect input'),
+        renders: { name: true, required: false, disabled: true },
+        touch: 'blur',
+        valid: FOLDERS[0],
+        shows: (root) => expect((el(root, 'agl-treeselect input') as HTMLInputElement).value).toBe('Work'),
+        commit: async (root, fixture) => {
+            const plans = () => root.querySelector<HTMLElement>('[role=treeitem][aria-label="Plans"] > div');
+            el(root, 'agl-treeselect').click();
+            await waitUntil(() => !!plans(), fixture);
+            plans()!.click();
+            return FOLDERS[0].children![0];
         }
     }
 ];

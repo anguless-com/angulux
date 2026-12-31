@@ -31,12 +31,12 @@ export class InputMaskDirective extends BaseComponent<InputMaskPassThrough> {
      * Used to pass attributes to DOM elements inside the InputMask component.
      * @group Props
      */
-    pInputMaskPT = input<InputMaskPassThrough>();
+    aglInputMaskPT = input<InputMaskPassThrough>();
     /**
      * Indicates whether the component should be rendered without styles.
      * @group Props
      */
-    pInputMaskUnstyled = input<boolean | undefined>();
+    aglInputMaskUnstyled = input<boolean | undefined>();
     /**
      * The mask: `9` takes a digit, `a` a letter, `*` either, and what comes after `?` may be left empty.
      * @group Props
@@ -90,12 +90,12 @@ export class InputMaskDirective extends BaseComponent<InputMaskPassThrough> {
     constructor() {
         super();
         effect(() => {
-            const pt = this.pInputMaskPT();
+            const pt = this.aglInputMaskPT();
 
             if (pt) this.directivePT.set(pt);
         });
         effect(() => {
-            if (this.pInputMaskUnstyled()) this.directiveUnstyled.set(true);
+            if (this.aglInputMaskUnstyled()) this.directiveUnstyled.set(true);
         });
         afterNextRender(() => {
             const host = this.el.nativeElement as HTMLElement;

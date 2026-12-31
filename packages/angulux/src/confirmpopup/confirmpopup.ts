@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MotionEvent, MotionOptions } from '@anguless/angulux-motion';
 import { $dt } from '@anguless/angulux-styled';
 import { absolutePosition, appendChild, isIOS, isTouchDevice, uuid } from '@anguless/angulux-utils';
-import { Confirmation, ConfirmationService, OverlayService, SharedModule, TranslationKeys } from '@anguless/angulux/api';
+import { Confirmation, ConfirmationService, ConfirmEventType, OverlayService, SharedModule, TranslationKeys } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { Button } from '@anguless/angulux/button';
@@ -360,12 +360,12 @@ export class ConfirmPopup extends BaseComponent<ConfirmPopupPassThrough> {
         confirmation?.acceptEvent?.emit();
     }
 
-    protected onReject(): void {
+    protected onReject(type = ConfirmEventType.REJECT): void {
         const confirmation = this.confirmation();
 
         this.hide();
-        confirmation?.reject?.();
-        confirmation?.rejectEvent?.emit();
+        confirmation?.reject?.(type);
+        confirmation?.rejectEvent?.emit(type);
     }
 
     protected readonly accept = () => this.onAccept();
@@ -373,7 +373,7 @@ export class ConfirmPopup extends BaseComponent<ConfirmPopupPassThrough> {
     protected readonly reject = () => this.onReject();
 
     protected onEscapeKeydown(): void {
-        if (this.container && this.computedVisible() && this.confirmation()?.closeOnEscape !== false) this.onReject();
+        if (this.container && this.computedVisible() && this.confirmation()?.closeOnEscape !== false) this.onReject(ConfirmEventType.CANCEL);
     }
 
     onDestroy(): void {

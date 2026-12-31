@@ -56,7 +56,7 @@ describe('ContextMenu', () => {
             await fixture.whenStable();
         };
         const over = async (element: Element | null | undefined, pointerType = 'mouse') => {
-            element!.dispatchEvent(new PointerEvent('pointerover', { pointerType, bubbles: true }));
+            element!.dispatchEvent(new PointerEvent('pointermove', { pointerType, bubbles: true }));
             await fixture.whenStable();
         };
         const item = (name: string) => document.querySelector(`[role=menuitem][aria-label="${name}"] > div`);

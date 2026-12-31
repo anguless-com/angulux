@@ -20,9 +20,10 @@ const files = (): TreeNode[] => [
 
 @Component({
     imports: [TreeSelect, ReactiveFormsModule],
+    host: { '(keydown.escape)': "log.push('escape')" },
     template: `
-        <button class="before">Before</button>
-        <div (keydown.escape)="log.push('escape')">
+        <button type="button" class="before">Before</button>
+        <div>
             <agl-treeselect
                 inputId="place"
                 ariaLabel="Place"
@@ -48,11 +49,11 @@ const files = (): TreeNode[] => [
             >
                 @if (custom()) {
                     <ng-template #node let-node><i>{{ node.label }}!</i></ng-template>
-                    <ng-template #footer><button class="more">More</button></ng-template>
+                    <ng-template #footer><button type="button" class="more">More</button></ng-template>
                 }
             </agl-treeselect>
         </div>
-        <button class="after">After</button>
+        <button type="button" class="after">After</button>
     `
 })
 class Host {
@@ -120,6 +121,17 @@ describe('TreeSelect', () => {
         await click(node('Home').querySelector('div'));
         expect([host.control.value, text(), document.activeElement]).toEqual([host.options()![0].children![1], 'Home', input]);
         expect(host.log).toEqual(['show', '+home', 'hide']);
+    });
+
+    it('opens the way anew when it is shown again', async () => {
+        const { node, shown, click, press, open } = await setup((host) => host.control.setValue(host.options()![0].children![0].children![1]));
+
+        await open();
+        await click(node('Work').querySelector('button svg'));
+        expect(shown()).toEqual(['Documents', 'Work', 'Home', 'Pictures', 'Music']);
+        await press('Escape');
+        await open();
+        expect(shown()).toContain('Letter');
     });
 
     it('opens a node with its button and stays open', async () => {

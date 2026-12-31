@@ -157,7 +157,7 @@ import { MenuBarStyle } from './style/menubarstyle';
                 [class]="cx('rootList')"
                 (click)="onClick($event)"
                 (keydown)="onKeyDown($event)"
-                (pointerover)="onPointerOver($event)"
+                (pointermove)="onPointerMove($event)"
                 (focusin)="onFocusIn($event)"
                 (focusout)="onFocusOut($event)"
                 [aglBind]="ptm('rootList')"
@@ -436,11 +436,11 @@ export class Menubar extends BaseComponent<MenubarPassThrough> {
         node.item.command?.({ originalEvent: event, item: node.item });
     }
 
-    protected onPointerOver({ target, pointerType }: PointerEvent): void {
+    protected onPointerMove({ target, pointerType }: PointerEvent): void {
         const node = this.menu.at(target);
 
         clearTimeout(this.leaving);
-        if (!node || pointerType === 'touch' || !ɵisUsable(node) || !this.autoDisplay || !this.opened || this.mobile()) return;
+        if (!node || pointerType === 'touch' || !ɵisUsable(node) || !this.autoDisplay || !this.opened || this.mobile() || this.menu.active() === node) return;
         this.menu.active.set(node);
         this.menu.open.set(node.children.length ? node : node.parent);
     }

@@ -144,7 +144,7 @@ const PRESS_TOLERANCE = 10;
                     [class]="cx('rootList')"
                     (click)="onClick($event)"
                     (keydown)="onKeyDown($event)"
-                    (pointerover)="onPointerOver($event)"
+                    (pointermove)="onPointerMove($event)"
                     [aglBind]="ptm('rootList')"
                 >
                     <ng-container *ngTemplateOutlet="items; context: { $implicit: menu.roots() }" />
@@ -535,7 +535,7 @@ export class ContextMenu extends BaseComponent<ContextMenuPassThrough> {
         }
     }
 
-    protected onPointerOver({ target, pointerType }: PointerEvent): void {
+    protected onPointerMove({ target, pointerType }: PointerEvent): void {
         const node = this.menu.at(target);
 
         if (!node || pointerType === 'touch' || !ɵisUsable(node) || this.menu.active() === node) return;

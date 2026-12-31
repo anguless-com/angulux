@@ -117,7 +117,7 @@ interface AutoCompleteRow {
                 (mousedown)="$event.preventDefault()"
                 (click)="onListClick($event)"
                 (keydown)="onKeyDown($event)"
-                (pointerover)="onPointerOver($event)"
+                (pointermove)="onPointerMove($event)"
                 [aglBind]="ptm('list')"
             >
                 @for (row of rows; track row.at) {
@@ -779,6 +779,9 @@ export class AutoComplete extends BaseInput<AutoCompletePassThrough> {
     /** The text that the suggestions are for. */
     private query: string | undefined;
 
+    /** Whether the field was left while a text waited for its suggestions, with `forceSelection`. */
+    private left = false;
+
     /** Whether the value came from a form and is not among the suggestions so far. */
     private unknown = false;
 
@@ -812,7 +815,8 @@ export class AutoComplete extends BaseInput<AutoCompletePassThrough> {
         this.marked.set(-1);
         if (found && this.loading()) {
             this.loading.set(false);
-            if (rows.length || this.showEmptyMessage || this.emptyTemplate()) this.show();
+            if (this.left) this.enforce();
+            else if (rows.length || this.showEmptyMessage || this.emptyTemplate()) this.show();
             else this.hide();
         }
         // The panel may have to go to the other side of the field, now that it has another height.
@@ -921,6 +925,7 @@ export class AutoComplete extends BaseInput<AutoCompletePassThrough> {
     search(originalEvent: Event, query: string | null | undefined): void {
         if (query === undefined || query === null) return;
         this.query = query;
+        this.timer = undefined;
         this.loading.set(true);
         this.completeMethod.emit({ originalEvent, query });
     }
@@ -957,6 +962,8 @@ export class AutoComplete extends BaseInput<AutoCompletePassThrough> {
     /** What was asked for is not wanted any more. */
     private stop(): void {
         clearTimeout(this.timer);
+        this.timer = undefined;
+        this.left = false;
         this.loading.set(false);
     }
 
@@ -1105,6 +1112,7 @@ export class AutoComplete extends BaseInput<AutoCompletePassThrough> {
 
     protected onInputFocus(event: FocusEvent): void {
         this.focused.set(true);
+        this.left = false;
         if (this.completeOnFocus && !this.open()) this.search(event, this.text());
         this.onFocus.emit(event);
     }
@@ -1112,7 +1120,9 @@ export class AutoComplete extends BaseInput<AutoCompletePassThrough> {
     protected onInputBlur(event: FocusEvent): void {
         this.focused.set(false);
         if (this.addOnBlur && this.multiple && !this.typeahead) this.add([this.text()], event);
-        if (!this.open()) {
+        // Whether the text is one of the options is not known before the suggestions have come.
+        this.left = !!this.forceSelection && !!this.text() && (this.loading() || !!this.timer);
+        if (!this.open() && !this.left) {
             // Suggestions that come now would open over what somebody went on to.
             this.stop();
             this.enforce(event);
@@ -1136,7 +1146,8 @@ export class AutoComplete extends BaseInput<AutoCompletePassThrough> {
         this.hide(true);
     }
 
-    protected onPointerOver({ target, pointerType }: PointerEvent): void {
+    /** Not `pointerover`: a list that comes, or scrolls, under a pointer at rest would take the mark from the keyboard. */
+    protected onPointerMove({ target, pointerType }: PointerEvent): void {
         const row = this.rowAt(target);
 
         if (row && this.focusOnHover && pointerType !== 'touch' && !this.isDisabled(row.option)) this.marked.set(row.at);

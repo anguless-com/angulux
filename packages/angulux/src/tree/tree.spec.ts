@@ -306,6 +306,26 @@ describe('Tree', () => {
         expect(host.marked()).toBeNull();
     });
 
+    it('leaves the press of a mouse to the browser, which starts to drag with it', async () => {
+        const { content } = await setup();
+
+        for (const pointerType of ['mouse', 'touch']) {
+            const event = new PointerEvent('pointerdown', { pointerType, bubbles: true, cancelable: true });
+
+            content('Work').dispatchEvent(event);
+            expect(event.defaultPrevented).withContext(pointerType).toBeFalse();
+        }
+    });
+
+    it('goes from the field to what it found with the arrow down', async () => {
+        const { root, search, press } = await setup();
+
+        await search('bil');
+        (root.querySelector('input[type=search]') as HTMLInputElement).focus();
+        expect(await press('ArrowDown')).toBe('Documents');
+        expect(await press('ArrowDown', 'ArrowDown')).toBe('Bills');
+    });
+
     it('moves a node into another one, before it and after it', async () => {
         const { host, content, shown, drag } = await setup();
 
@@ -327,6 +347,30 @@ describe('Tree', () => {
         await drag('drop', content('Pictures'));
         expect(host.value()[1].children!.map(({ key }) => key)).toEqual(['cat', 'dog', 'music']);
         expect(host.value()[1].children![2].parent).toBe(host.value()[1]);
+    });
+
+    it('keeps the place while the pointer is over the mark of it', async () => {
+        const { host, root, content, drag } = await setup();
+
+        await drag('dragstart', content('Música'));
+        await drag('dragover', content('Work'), 0.1);
+        const mark = root.querySelector('[data-pc-section=droppoint]') as HTMLElement;
+
+        mark.style.height = '20px';
+        expect((await drag('dragover', mark)).defaultPrevented).toBeTrue();
+        await drag('drop', mark);
+        expect(host.value()[0].children!.map(({ key }) => key)).toEqual(['music', 'work', 'home']);
+    });
+
+    it('moves a node once where only those that are seen are in the page', async () => {
+        const { fixture, host, content, shown, drag } = await setup((host) => host.virtual.set(true));
+
+        await waitUntil(() => shown().length > 1, fixture);
+        await drag('dragstart', content('Música'));
+        await drag('dragover', content('Pictures'));
+        await drag('drop', content('Pictures'));
+        expect(host.value().map(({ key }) => key)).toEqual(['docs', 'pics']);
+        expect(host.value()[1].children!.map(({ key }) => key)).toEqual(['cat', 'dog', 'music']);
     });
 
     it('does not put a node into itself, nor into what is in it', async () => {
@@ -392,6 +436,26 @@ describe('Tree', () => {
         expect(document.activeElement?.getAttribute('aria-label')).toBe('Node 499');
         expect(root.querySelectorAll('[role=treeitem][tabindex="0"]').length).toBe(1);
         expect(host.log).toEqual(['open 0']);
+    });
+
+    it('shows that a part is chosen where only the nodes that are seen are in the page', async () => {
+        const { fixture, content, node, shown, click } = await setup((host) => {
+            host.virtual.set(true);
+            host.mode.set('checkbox');
+        });
+
+        await waitUntil(() => shown().length > 1, fixture);
+        await click(content('Home'));
+        expect([node('Home'), node('Documents')].map((item) => item.getAttribute('aria-checked'))).toEqual(['true', 'mixed']);
+        await click(content('Home'));
+        expect(node('Documents').getAttribute('aria-checked')).toBe('false');
+    });
+
+    it('lets the nodes be written as JSON, though each knows the one it is in', async () => {
+        const { host } = await setup();
+
+        expect(host.value()[0].children![0].parent).toBe(host.value()[0]);
+        expect(() => JSON.stringify(host.value())).not.toThrow();
     });
 
     it('takes in what the application changed in a node', async () => {

@@ -69,7 +69,7 @@ export const TREESELECT_VALUE_ACCESSOR = {
                 [aglBind]="ptm('hiddenInput')"
             />
         </div>
-        <div [class]="cx('labelContainer')" aria-hidden="true" [aglBind]="ptm('labelContainer')">
+        <div [class]="cx('labelContainer')" aria-hidden="true" [attr.aria-disabled]="$disabled() || null" [aglBind]="ptm('labelContainer')">
             <div [class]="cn(cx('label'), labelStyleClass)" [style]="labelStyle" [aglBind]="ptm('label')">
                 @if (valueTemplate(); as template) {
                     <ng-container *ngTemplateOutlet="template; context: { $implicit: modelValue(), placeholder: placeholder }" />
@@ -115,7 +115,7 @@ export const TREESELECT_VALUE_ACCESSOR = {
             (onHide)="hide()"
         >
             <ng-template #content>
-                <div #panel [attr.id]="listId" [class]="cn(cx('panel'), panelStyleClass, panelClass)" [style]="panelStyle" (keydown)="onPanelKeyDown($event)" [aglBind]="ptm('panel')">
+                <div #panel tabindex="-1" [attr.id]="listId" [class]="cn(cx('panel'), panelStyleClass, panelClass)" [style]="panelStyle" (keydown)="onPanelKeyDown($event)" [aglBind]="ptm('panel')">
                     <ng-container *ngTemplateOutlet="headerTemplate() ?? null; context: { $implicit: modelValue(), options: options }" />
                     <div [class]="cx('treeContainer')" [aglBind]="ptm('treeContainer')">
                         <agl-tree
@@ -602,7 +602,10 @@ export class TreeSelect extends BaseEditableHolder<TreeSelectPassThrough> {
      * @group Method
      */
     show(): void {
-        if (!this.$disabled()) this.open.set(true);
+        if (this.$disabled()) return;
+        // One that was chosen among what was found is behind nodes that are not open.
+        this.follow();
+        this.open.set(true);
     }
 
     /**

@@ -117,6 +117,26 @@ describe('InputMask', () => {
         expect(host.log).toEqual(['complete']);
     });
 
+    it('leaves the caret after what was typed at once, as a scanner does', async () => {
+        const { field, fixture } = await setup();
+        const input = field();
+        const clock = jasmine.clock().install();
+
+        try {
+            input.focus();
+            for (const data of '0912345678') input.dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertText', data, bubbles: true, cancelable: true }));
+            const value = input.value;
+
+            expect(value).toMatch(/\d/);
+            clock.tick(100);
+            expect(input.value).toBe(value);
+        } finally {
+            clock.uninstall();
+        }
+        await fixture.whenStable();
+        expect([input.selectionStart, input.selectionEnd]).toEqual([input.value.length, input.value.length]);
+    });
+
     it('takes out what is not complete when it is left, unless it is to stay', async () => {
         const { fixture, host, field, enter, type } = await setup();
 

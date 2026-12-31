@@ -245,6 +245,8 @@ export class MaskedField {
 
         this.caret = begin;
         if (!mask) return;
+        // Typed before the caret was put in its place: it is where the text goes on now.
+        clearTimeout(this.timer);
         if (input.value !== mask.text) mask.set(input.value);
         if (!event.cancelable || event.isComposing) return;
 

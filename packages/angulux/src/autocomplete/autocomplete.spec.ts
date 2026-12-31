@@ -53,11 +53,11 @@ const COUNTRIES: Country[] = [
                 @if (custom()) {
                     <ng-template #item let-country let-index="index"><i>{{ index }} {{ country.code }}</i></ng-template>
                     <ng-template #selecteditem let-country><b>{{ country.code }}</b></ng-template>
-                    <ng-template #footer><button class="more">More</button></ng-template>
+                    <ng-template #footer><button type="button" class="more">More</button></ng-template>
                 }
             </agl-autocomplete>
         </div>
-        <button class="after">After</button>
+        <button type="button" class="after">After</button>
     `
 })
 class Host {
@@ -272,6 +272,32 @@ describe('AutoComplete', () => {
         expect([host.control.value, input().value]).toEqual([COUNTRIES[3], 'Viti']);
         await type('');
         expect(host.control.value).toBeNull();
+    });
+
+    it('waits for the suggestions of a text before it takes it out with forceSelection', async () => {
+        const { fixture, host, input, type } = await setup((host) => {
+            host.force.set(true);
+            host.quick = false;
+        });
+        const leave = async () => {
+            fixture.nativeElement.querySelector('.after').focus();
+            await fixture.whenStable();
+        };
+
+        await type('viti');
+        await leave();
+        expect(input().value).toBe('viti');
+        await waitUntil(() => host.asked.length === 1, fixture);
+        host.answer('viti');
+        await fixture.whenStable();
+        expect([host.control.value, input().value, host.autocomplete().open()]).toEqual([COUNTRIES[3], 'Viti', false]);
+
+        await type('vix');
+        await waitUntil(() => host.asked.length === 2, fixture);
+        await leave();
+        host.answer('vix');
+        await fixture.whenStable();
+        expect([host.control.value, input().value, host.autocomplete().open()]).toEqual([null, '', false]);
     });
 
     it('keeps a value that is not among the suggestions with forceSelection', async () => {

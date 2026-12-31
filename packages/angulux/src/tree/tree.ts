@@ -197,6 +197,7 @@ const shares = (one: string | string[] | undefined, other: string | string[] | u
                     [attr.aria-label]="filterPlaceholder || ariaLabel"
                     [attr.aria-labelledby]="filterPlaceholder ? null : ariaLabelledBy"
                     (keydown.enter)="$event.preventDefault()"
+                    (keydown.arrowdown)="onFilterDown($event)"
                     (input)="onFilterInput($event)"
                     [aglAutoFocus]="filterInputAutoFocus"
                     [pt]="ptm('pcFilterInput')"
@@ -275,7 +276,7 @@ const shares = (one: string | string[] | undefined, other: string | string[] | u
     providers: [TreeStyle, { provide: PARENT_INSTANCE, useExisting: Tree }],
     host: {
         '[class]': "cn(cx('root'), styleClass)",
-        '(pointerdown)': "touched = $event.pointerType === 'touch'",
+        '(pointerdown)': 'onPointerDown($event)',
         '(click)': 'onClick($event)',
         '(dblclick)': 'onDoubleClick($event)',
         '(contextmenu)': 'onContextMenu($event)',
@@ -675,7 +676,8 @@ export class Tree extends BaseComponent<TreePassThrough> implements BlockableUI 
     private refresh(): void {
         const link = (nodes: TreeNode[] | null | undefined, parent?: TreeNode) =>
             nodes?.forEach((node) => {
-                node.parent = parent;
+                // Not to be counted among what a node holds: a form, or JSON, would go round in a circle.
+                if (node.parent !== parent) Object.defineProperty(node, 'parent', { value: parent, writable: true, configurable: true, enumerable: false });
                 link(node.children, node);
             });
 
@@ -770,6 +772,11 @@ export class Tree extends BaseComponent<TreePassThrough> implements BlockableUI 
     /** The content of a node that an event is on: not what lies between nodes. */
     private contentAt({ target }: Event): HTMLElement | null {
         return (target as Element).closest<HTMLElement>('[role=treeitem] > div');
+    }
+
+    // A method, for a listener that ends in `false` cancels its event, and nothing could be dragged.
+    protected onPointerDown(event: PointerEvent): void {
+        this.touched = event.pointerType === 'touch';
     }
 
     protected onClick(event: MouseEvent): void {
@@ -956,6 +963,13 @@ export class Tree extends BaseComponent<TreePassThrough> implements BlockableUI 
 
     protected onDragOver(event: DragEvent): void {
         if (!this.droppableNodes || !this.drag) return;
+        if (this.over() && (event.target as Element).closest('[data-pc-section=droppoint]')) {
+            // The mark of the place, which may have a height of its own: the place stays.
+            event.preventDefault();
+            event.stopPropagation();
+
+            return;
+        }
 
         const content = this.contentAt(event);
         const row = this.rowOf(content?.parentElement);
@@ -1017,6 +1031,12 @@ export class Tree extends BaseComponent<TreePassThrough> implements BlockableUI 
 
     protected onFilterInput(event: Event): void {
         this._filter((event.target as HTMLInputElement).value);
+    }
+
+    /** From the field to what it found. */
+    protected onFilterDown(event: Event): void {
+        event.preventDefault();
+        this.focus();
     }
 
     /** The nodes that a text is in, or that have such a one in them. */

@@ -181,6 +181,8 @@ const SWIPE = 20;
     encapsulation: ViewEncapsulation.None,
     providers: [GalleriaStyle, { provide: PARENT_INSTANCE, useExisting: Galleria }],
     host: {
+        // Over the page it is the layer that has the name.
+        '[attr.role]': "fullScreen ? null : 'region'",
         '(document:keydown.escape)': 'onEscape()'
     },
     hostDirectives: [Bind]

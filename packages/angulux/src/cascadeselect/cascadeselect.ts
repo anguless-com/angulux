@@ -109,7 +109,7 @@ export const CASCADESELECT_VALUE_ACCESSOR = {
                 [aglBind]="ptm('hiddenInput')"
             />
         </div>
-        <span [class]="cx('label')" aria-hidden="true" [aglBind]="ptm('label')">
+        <span [class]="cx('label')" aria-hidden="true" [attr.aria-disabled]="$disabled() || null" [aglBind]="ptm('label')">
             @if (valueTemplate(); as template) {
                 <ng-container *ngTemplateOutlet="template; context: { $implicit: modelValue(), placeholder: placeholder }" />
             } @else {
@@ -170,7 +170,7 @@ export const CASCADESELECT_VALUE_ACCESSOR = {
                                 (mousedown)="$event.preventDefault()"
                                 (click)="onListClick($event)"
                                 (keydown)="onKeyDown($event)"
-                                (pointerover)="onPointerOver($event)"
+                                (pointermove)="onPointerMove($event)"
                                 [aglBind]="ptm('list')"
                             >
                                 <ng-container *ngTemplateOutlet="options; context: { $implicit: menu.roots() }" />
@@ -701,7 +701,7 @@ export class CascadeSelect extends BaseEditableHolder<CascadeSelectPassThrough> 
         }
     }
 
-    protected onPointerOver({ target, pointerType }: PointerEvent): void {
+    protected onPointerMove({ target, pointerType }: PointerEvent): void {
         const node = this.menu.at(target);
 
         if (!node || pointerType === 'touch' || !this.focusOnHover || !ɵisUsable(node) || this.menu.active() === node) return;

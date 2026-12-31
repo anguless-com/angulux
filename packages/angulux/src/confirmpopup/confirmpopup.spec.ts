@@ -1,6 +1,6 @@
 import { Component, inject, provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Confirmation, ConfirmationService } from '@anguless/angulux/api';
+import { Confirmation, ConfirmationService, ConfirmEventType } from '@anguless/angulux/api';
 import { waitUntil } from '../spec-helpers';
 import { ConfirmPopup } from './confirmpopup';
 
@@ -105,6 +105,20 @@ describe('ConfirmPopup', () => {
         key('Escape');
         expect(host.log).toEqual(['no']);
         expect(popup()).not.toBeNull();
+    });
+
+    it('says whether somebody said no or only closed it', async () => {
+        const { host, find, open, gone, key } = await setup();
+        const types: ConfirmEventType[] = [];
+
+        host.options = { reject: (type: ConfirmEventType) => types.push(type) };
+        await open();
+        key('Escape');
+        await gone();
+        await open();
+        find('[role=alertdialog] button').click();
+        await gone();
+        expect(types).toEqual([ConfirmEventType.CANCEL, ConfirmEventType.REJECT]);
     });
 
     it('closes without an answer on a click outside, unless that is turned off', async () => {

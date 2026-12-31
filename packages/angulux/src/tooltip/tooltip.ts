@@ -821,8 +821,17 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
      * element the tooltip is appended inside. Appended to an element, it was placed as if the target
      * stood at that element's corner (upstream 22.1.6).
      */
+    /** What the tooltip is placed at: the host, or what is in one that takes no room itself, as agl-scrolltop, whose button is fixed to the window. */
+    private get anchor(): HTMLElement {
+        let element: Element = this.el.nativeElement;
+
+        while (!element.getBoundingClientRect().width && element.firstElementChild) element = element.firstElementChild;
+
+        return element as HTMLElement;
+    }
+
     getHostOffset() {
-        const { left, top } = this.el.nativeElement.getBoundingClientRect();
+        const { left, top } = this.anchor.getBoundingClientRect();
         const parent = this.container?.offsetParent as HTMLElement | null;
         if (parent && parent !== document.body) {
             const box = parent.getBoundingClientRect();
@@ -862,7 +871,7 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
         this.preAlign('left');
         let arrowElement = this.getArrowElement();
         let offsetLeft = getOuterWidth(this.container);
-        let offsetTop = (getOuterHeight(this.el.nativeElement) - getOuterHeight(this.container)) / 2;
+        let offsetTop = (getOuterHeight(this.anchor) - getOuterHeight(this.container)) / 2;
         this.alignTooltip(-offsetLeft, offsetTop);
 
         arrowElement.style.top = '50%';
@@ -877,7 +886,7 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
         let hostOffset = this.getHostOffset();
         let elementWidth = getOuterWidth(this.container);
 
-        let offsetLeft = (getOuterWidth(this.el.nativeElement) - getOuterWidth(this.container)) / 2;
+        let offsetLeft = (getOuterWidth(this.anchor) - getOuterWidth(this.container)) / 2;
         let offsetTop = getOuterHeight(this.container);
         this.alignTooltip(offsetLeft, -offsetTop);
 
@@ -897,8 +906,8 @@ export class Tooltip extends BaseComponent<TooltipPassThroughOptions> {
         let arrowElement = this.getArrowElement();
         let elementWidth = getOuterWidth(this.container);
         let hostOffset = this.getHostOffset();
-        let offsetLeft = (getOuterWidth(this.el.nativeElement) - getOuterWidth(this.container)) / 2;
-        let offsetTop = getOuterHeight(this.el.nativeElement);
+        let offsetLeft = (getOuterWidth(this.anchor) - getOuterWidth(this.container)) / 2;
+        let offsetTop = getOuterHeight(this.anchor);
         this.alignTooltip(offsetLeft, offsetTop);
 
         let elementRelativeCenter = hostOffset.left - this.getHostOffset().left + elementWidth / 2;

@@ -1,11 +1,13 @@
 import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { Badge } from '@anguless/angulux/badge';
 import { OverlayBadge } from './overlaybadge';
 
 @Component({
     imports: [OverlayBadge],
     template: `
-        <agl-overlaybadge [value]="value()" [severity]="severity()" [badgeSize]="badgeSize()" [size]="size()" [badgeDisabled]="disabled()" styleClass="mine" [style]="{ color: 'rgb(1, 2, 3)' }" [pt]="{ root: { 'data-test': 'root' }, pcBadge: { root: { 'data-test': 'badge' } } }">
+        <agl-overlaybadge [value]="value()" [severity]="severity()" [badgeSize]="badgeSize()" [size]="size()" [dt]="tokens" [badgeDisabled]="disabled()" styleClass="mine" [style]="{ color: 'rgb(1, 2, 3)' }" [pt]="{ root: { 'data-test': 'root' }, pcBadge: { root: { 'data-test': 'badge' } } }">
             <i class="icon"></i>
         </agl-overlaybadge>
     `
@@ -16,6 +18,7 @@ class Host {
     badgeSize = signal<'small' | 'large' | 'xlarge' | null>(null);
     size = signal<'small' | 'large' | 'xlarge' | null>(null);
     disabled = signal(false);
+    tokens = { root: { fontWeight: '900' } };
 }
 
 describe('OverlayBadge', () => {
@@ -35,6 +38,12 @@ describe('OverlayBadge', () => {
         expect(root.firstElementChild?.className).toBe('icon');
         expect(root.lastElementChild).toBe(badge);
         expect(badge.textContent?.trim()).toBe('4');
+    });
+
+    it('gives the badge the tokens of its own', async () => {
+        const { fixture, host } = await setup();
+
+        expect(fixture.debugElement.query(By.directive(Badge)).componentInstance.dt()).toBe(host.tokens);
     });
 
     it('gives the badge its value, its color and its size', async () => {

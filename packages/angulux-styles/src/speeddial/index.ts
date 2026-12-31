@@ -104,7 +104,8 @@ export const style = /*css*/ `
     @media (prefers-reduced-motion: reduce) {
         .p-speeddial-button.p-speeddial-rotate,
         .p-speeddial-list,
-        .p-speeddial-item {
+        .p-speeddial-item,
+        .p-speeddial-open .p-speeddial-item {
             transition: none;
         }
     }

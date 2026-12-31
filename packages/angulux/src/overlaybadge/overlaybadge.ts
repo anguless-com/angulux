@@ -1,4 +1,4 @@
-import { booleanAttribute, Component, inject, Input, NgModule, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, Component, computed, inject, Input, NgModule, ViewEncapsulation } from '@angular/core';
 import { SharedModule } from '@anguless/angulux/api';
 import { BadgeModule } from '@anguless/angulux/badge';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
@@ -16,7 +16,7 @@ import { OverlayBadgeStyle } from './style/overlaybadgestyle';
     template: `
         <div [class]="cx('root')" [aglBind]="ptm('root')">
             <ng-content />
-            <agl-badge [pt]="ptm('pcBadge')" [class]="styleClass" [style]="style" [badgeSize]="badgeSize ?? size" [severity]="severity" [value]="value" [badgeDisabled]="badgeDisabled" [unstyled]="unstyled()" />
+            <agl-badge [dt]="tokens()" [pt]="ptm('pcBadge')" [class]="styleClass" [style]="style" [badgeSize]="badgeSize ?? size" [severity]="severity" [value]="value" [badgeDisabled]="badgeDisabled" [unstyled]="unstyled()" />
         </div>
     `,
     encapsulation: ViewEncapsulation.None,
@@ -29,6 +29,9 @@ export class OverlayBadge extends BaseComponent<OverlayBadgePassThrough> {
     _componentStyle = inject(OverlayBadgeStyle);
 
     bindDirectiveInstance = inject(Bind, { self: true });
+
+    /** The tokens are of the badge: what is around it has none. */
+    protected readonly tokens = computed(() => this.dt());
 
     onAfterViewChecked(): void {
         this.bindDirectiveInstance.setAttrs(this.ptm('host'));
