@@ -1,52 +1,51 @@
-import { CommonModule } from '@angular/common';
-import { booleanAttribute, ChangeDetectionStrategy, Component, inject, InjectionToken, Input, NgModule, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, Component, inject, Input, NgModule, ViewEncapsulation } from '@angular/core';
 import { SharedModule } from '@anguless/angulux/api';
 import { BadgeModule } from '@anguless/angulux/badge';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
-import { OverlayBadgePassThrough } from '@anguless/angulux/types/overlaybadge';
+import type { OverlayBadgePassThrough } from '@anguless/angulux/types/overlaybadge';
 import { OverlayBadgeStyle } from './style/overlaybadgestyle';
 
-const OVERLAYBADGE_INSTANCE = new InjectionToken<OverlayBadge>('OVERLAYBADGE_INSTANCE');
-
 /**
- * OverlayPanel is a container component positioned as connected to its target.
+ * OverlayBadge pins a badge to the corner of what is written in it.
  * @group Components
  */
 @Component({
     selector: 'agl-overlayBadge, agl-overlay-badge, agl-overlaybadge',
-    standalone: true,
-    imports: [CommonModule, BadgeModule, SharedModule, Bind],
+    imports: [BadgeModule, Bind],
     template: `
         <div [class]="cx('root')" [aglBind]="ptm('root')">
-            <ng-content></ng-content>
-            <agl-badge [pt]="ptm('pcBadge')" [styleClass]="styleClass" [style]="style" [badgeSize]="badgeSize" [severity]="severity" [value]="value" [badgeDisabled]="badgeDisabled" />
+            <ng-content />
+            <agl-badge [pt]="ptm('pcBadge')" [class]="styleClass" [style]="style" [badgeSize]="badgeSize ?? size" [severity]="severity" [value]="value" [badgeDisabled]="badgeDisabled" [unstyled]="unstyled()" />
         </div>
     `,
-    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    providers: [OverlayBadgeStyle, { provide: OVERLAYBADGE_INSTANCE, useExisting: OverlayBadge }, { provide: PARENT_INSTANCE, useExisting: OverlayBadge }],
+    providers: [OverlayBadgeStyle, { provide: PARENT_INSTANCE, useExisting: OverlayBadge }],
     hostDirectives: [Bind]
 })
 export class OverlayBadge extends BaseComponent<OverlayBadgePassThrough> {
     componentName = 'OverlayBadge';
 
-    $pcOverlayBadge: OverlayBadge | undefined = inject(OVERLAYBADGE_INSTANCE, { optional: true, skipSelf: true }) ?? undefined;
+    _componentStyle = inject(OverlayBadgeStyle);
 
     bindDirectiveInstance = inject(Bind, { self: true });
 
+    onAfterViewChecked(): void {
+        this.bindDirectiveInstance.setAttrs(this.ptm('host'));
+    }
+
     /**
-     * Class of the element.
+     * Class of the badge.
      * @group Props
      */
     @Input() styleClass: string | undefined;
     /**
-     * Inline style of the element.
+     * Inline style of the badge.
      * @group Props
      */
-    @Input() style: { [klass: string]: any } | null | undefined;
+    @Input() style: { [klass: string]: unknown } | null | undefined;
     /**
-     * Size of the badge, valid options are "large" and "xlarge".
+     * Size of the badge.
      * @group Props
      */
     @Input() badgeSize: 'small' | 'large' | 'xlarge' | null | undefined;
@@ -56,38 +55,22 @@ export class OverlayBadge extends BaseComponent<OverlayBadgePassThrough> {
      */
     @Input() severity: 'secondary' | 'info' | 'success' | 'warn' | 'danger' | 'contrast' | null | undefined;
     /**
-     * Value to display inside the badge.
+     * Value of the badge. Without one the badge is a dot.
      * @group Props
      */
     @Input() value: string | number | null | undefined;
     /**
-     * When specified, disables the component.
+     * Whether the badge is hidden.
+     * @defaultValue false
      * @group Props
      */
     @Input({ transform: booleanAttribute }) badgeDisabled: boolean = false;
     /**
-     * Size of the badge, valid options are "large" and "xlarge".
+     * Size of the badge.
      * @group Props
-     * @deprecated use badgeSize instead.
+     * @deprecated use `badgeSize` instead.
      */
-    @Input() public set size(value: 'large' | 'xlarge' | 'small' | undefined | null) {
-        this._size = value;
-        !this.badgeSize && this.size && console.log('size property is deprecated and will removed in v18, use badgeSize instead.');
-    }
-    get size() {
-        return this._size;
-    }
-    _size: 'large' | 'xlarge' | 'small' | undefined | null;
-
-    onAfterViewChecked(): void {
-        this.bindDirectiveInstance.setAttrs(this.ptm('host'));
-    }
-
-    _componentStyle = inject(OverlayBadgeStyle);
-
-    constructor() {
-        super();
-    }
+    @Input() size: 'large' | 'xlarge' | 'small' | undefined | null;
 }
 
 @NgModule({

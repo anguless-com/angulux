@@ -1,7 +1,6 @@
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { booleanAttribute, Directive, ElementRef, EventEmitter, forwardRef, HostListener, Inject, Input, NgModule, Output, PLATFORM_ID, Provider } from '@angular/core';
-import { AbstractControl, NG_VALIDATORS, Validator } from '@angular/forms';
-import { getBrowser, isAndroid } from '@primeuix/utils';
+import { booleanAttribute, Directive, ElementRef, forwardRef, inject, Input, NgModule, Provider } from '@angular/core';
+import { AbstractControl, NG_VALIDATORS, ValidationErrors, Validator } from '@angular/forms';
+import { isAndroid } from '@anguless/angulux-utils';
 
 export type KeyFilterPattern = 'pint' | 'int' | 'pnum' | 'money' | 'num' | 'hex' | 'email' | 'alpha' | 'alphanum';
 
@@ -9,26 +8,6 @@ export const KEYFILTER_VALIDATOR: Provider = {
     provide: NG_VALIDATORS,
     useExisting: forwardRef(() => KeyFilter),
     multi: true
-};
-
-type SafariKeys = {
-    63234: number;
-    63235: number;
-    63232: number;
-    63233: number;
-    63276: number;
-    63277: number;
-    63272: number;
-    63273: number;
-    63275: number;
-};
-
-type Keys = {
-    TAB: number;
-    RETURN: number;
-    ESC: number;
-    BACKSPACE: number;
-    DELETE: number;
 };
 
 const DEFAULT_MASKS: Record<KeyFilterPattern, RegExp> = {
@@ -43,244 +22,109 @@ const DEFAULT_MASKS: Record<KeyFilterPattern, RegExp> = {
     alphanum: /^[a-z0-9_]*$/i
 };
 
-const KEYS: Keys = {
-    TAB: 9,
-    RETURN: 13,
-    ESC: 27,
-    BACKSPACE: 8,
-    DELETE: 46
-};
-
-const SAFARI_KEYS: SafariKeys = {
-    63234: 37, // left
-    63235: 39, // right
-    63232: 38, // up
-    63233: 40, // down
-    63276: 33, // page up
-    63277: 34, // page down
-    63272: 46, // delete
-    63273: 36, // home
-    63275: 35 // end
-};
 /**
- * KeyFilter Directive is a built-in feature of InputText to restrict user input based on a regular expression.
+ * KeyFilter keeps out of a field what does not fit a pattern, whether it is typed, pasted or
+ * dropped, and wherever in the text it is put.
+ *
+ * A pattern with `^` or `$` is held against the whole text, so it has to fit a text that is only
+ * begun. Any other pattern is held against each character.
  * @group Components
  */
 @Directive({
     selector: '[aglKeyFilter]',
-    standalone: true,
-    providers: [KEYFILTER_VALIDATOR]
+    providers: [KEYFILTER_VALIDATOR],
+    host: {
+        '(beforeinput)': 'onBeforeInput($event)',
+        '(input)': 'onInput($event)',
+        '(compositionend)': 'onInput($event)'
+    }
 })
 export class KeyFilter implements Validator {
     /**
-     * When enabled, instead of blocking keys, input is validated internally to test against the regular expression.
+     * Lets everything in and makes the control invalid instead, with the error `validatePattern`.
      * @group Props
      */
-    @Input({ transform: booleanAttribute }) pValidateOnly: boolean | undefined;
+    @Input({ transform: booleanAttribute }) aglValidateOnly: boolean | undefined;
     /**
-     * Sets the pattern for key filtering.
+     * The pattern: a regular expression, or the name of one that is ready.
      * @group Props
      */
-
-    @Input('pKeyFilter') set pattern(_pattern: RegExp | KeyFilterPattern | null | undefined) {
-        this._pattern = _pattern;
-
-        if (_pattern instanceof RegExp) {
-            this.regex = _pattern;
-        } else if (_pattern && _pattern in DEFAULT_MASKS) {
-            this.regex = DEFAULT_MASKS[_pattern as keyof typeof DEFAULT_MASKS];
-        } else {
-            this.regex = /./;
-        }
+    @Input('aglKeyFilter') set pattern(pattern: RegExp | KeyFilterPattern | null | undefined | '') {
+        this._pattern = pattern;
+        this.regex = pattern instanceof RegExp ? pattern : pattern ? DEFAULT_MASKS[pattern] : undefined;
+        this.validatorChange?.();
     }
-    get pattern(): RegExp | KeyFilterPattern | null | undefined {
+    get pattern(): RegExp | KeyFilterPattern | null | undefined | '' {
         return this._pattern;
     }
 
-    /**
-     * Emits a value whenever the ngModel of the component changes.
-     * @param {(string | number)} modelValue - Custom model change event.
-     * @group Emits
-     */
-    @Output() ngModelChange: EventEmitter<string | number> = new EventEmitter<string | number>();
+    private _pattern: RegExp | KeyFilterPattern | null | undefined | '';
 
-    regex: RegExp = /./;
+    private regex: RegExp | undefined;
 
-    _pattern: RegExp | KeyFilterPattern | null | undefined;
+    private field: HTMLInputElement | HTMLTextAreaElement = inject(ElementRef).nativeElement;
 
-    isAndroid: boolean;
+    /** What the field held before the text that is on its way in. */
+    private before: string | undefined;
 
-    lastValue: any;
+    private validatorChange: (() => void) | undefined;
 
-    constructor(
-        @Inject(DOCUMENT) private document: Document,
-        @Inject(PLATFORM_ID) private platformId: any,
-        public el: ElementRef
-    ) {
-        if (isPlatformBrowser(this.platformId)) {
-            this.isAndroid = isAndroid();
-        } else {
-            this.isAndroid = false;
-        }
-    }
-
-    isNavKeyPress(e: KeyboardEvent) {
-        let k = e.keyCode;
-        k = getBrowser().safari ? (SAFARI_KEYS as any)[k] || k : k;
-
-        return (k >= 33 && k <= 40) || k == KEYS.RETURN || k == KEYS.TAB || k == KEYS.ESC;
-    }
-
-    isSpecialKey(e: KeyboardEvent) {
-        let k = e.keyCode || e.charCode;
-
-        return k == 9 || k == 13 || k == 27 || k == 16 || k == 17 || (k >= 18 && k <= 20) || (getBrowser().opera && !e.shiftKey && (k == 8 || (k >= 33 && k <= 35) || (k >= 36 && k <= 39) || (k >= 44 && k <= 45)));
-    }
-
-    getKey(e: KeyboardEvent) {
-        let k = e.keyCode || e.charCode;
-        return getBrowser().safari ? (SAFARI_KEYS as any)[k] || k : k;
-    }
-
-    getCharCode(e: KeyboardEvent) {
-        return e.charCode || e.keyCode || e.which;
-    }
-
-    findDelta(value: string, prevValue: string) {
-        let delta = '';
-
-        for (let i = 0; i < value.length; i++) {
-            let str = value.substr(0, i) + value.substr(i + value.length - prevValue.length);
-
-            if (str === prevValue) delta = value.substr(i, value.length - prevValue.length);
+    protected onBeforeInput(event: InputEvent) {
+        if (!event.isComposing || this.before === undefined) {
+            this.before = this.field.value;
         }
 
-        return delta;
-    }
+        if (event.data && event.cancelable && !this.aglValidateOnly) {
+            const { value, selectionStart, selectionEnd } = this.field;
+            const text = value.slice(0, selectionStart ?? value.length) + event.data + value.slice(selectionEnd ?? value.length);
 
-    isValidChar(c: string) {
-        return (<RegExp>this.regex).test(c);
-    }
-
-    isValidString(str: string) {
-        for (let i = 0; i < str.length; i++) {
-            if (!this.isValidChar(str.substr(i, 1))) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    @HostListener('input', ['$event'])
-    onInput(e: KeyboardEvent) {
-        if (this.isAndroid && !this.pValidateOnly) {
-            let val = this.el.nativeElement.value;
-            let lastVal = this.lastValue || '';
-
-            let inserted = this.findDelta(val, lastVal);
-            let removed = this.findDelta(lastVal, val);
-            let pasted = inserted.length > 1 || (!inserted && !removed);
-
-            if (pasted) {
-                if (!this.isValidString(val)) {
-                    this.el.nativeElement.value = lastVal;
-                    this.ngModelChange.emit(lastVal);
-                }
-            } else if (!removed) {
-                if (!this.isValidChar(inserted)) {
-                    this.el.nativeElement.value = lastVal;
-                    this.ngModelChange.emit(lastVal);
-                }
-            }
-
-            val = this.el.nativeElement.value;
-            if (this.isValidString(val)) {
-                this.lastValue = val;
+            if (!this.fits(text, event.data)) {
+                event.preventDefault();
             }
         }
     }
 
-    @HostListener('keypress', ['$event'])
-    onKeyPress(e: KeyboardEvent) {
-        if (this.isAndroid || this.pValidateOnly) {
+    /** What could not be stopped on its way is taken out again: a keyboard on a phone writes whole words, a paste says nothing of what it holds. */
+    protected onInput(event: Event) {
+        const { inputType, isComposing } = event as InputEvent;
+
+        // A word that is still being composed is not the text yet. A keyboard on Android composes every word.
+        if (this.aglValidateOnly || (isComposing && !isAndroid())) {
             return;
         }
 
-        let browser = getBrowser();
-        let k = this.getKey(e);
+        const { before, field } = this;
+        const text = field.value;
 
-        if (browser.mozilla && (e.ctrlKey || e.altKey)) {
-            return;
-        } else if (k == 17 || k == 18) {
-            return;
-        }
+        this.before = undefined;
 
-        // Enter key
-        if (k == 13) {
-            return;
-        }
-
-        let c = this.getCharCode(e);
-        let cc = String.fromCharCode(c);
-        let ok = true;
-
-        if (!browser.mozilla && (this.isSpecialKey(e) || !cc)) {
-            return;
-        }
-
-        let existingValue = this.el.nativeElement.value || '';
-        let combinedValue = existingValue + cc;
-
-        ok = (<RegExp>this.regex).test(combinedValue);
-
-        if (!ok) {
-            e.preventDefault();
+        if (before !== undefined && before !== text && !inputType?.startsWith('delete') && !this.fits(text, text) && this.fits(before, before)) {
+            field.value = before;
+            field.dispatchEvent(new Event('input', { bubbles: true }));
         }
     }
 
-    @HostListener('paste', ['$event'])
-    onPaste(e: ClipboardEvent) {
-        let clipboardData = e.clipboardData;
+    private fits(text: string, added: string): boolean {
+        const regex = this.regex;
 
-        // Fallback for older browsers
-        if (!clipboardData && this.document.defaultView) {
-            const windowClipboard = (<any>this.document.defaultView).clipboardData;
-            if (windowClipboard) {
-                clipboardData = {
-                    getData: (_format: string) => windowClipboard.getData('text')
-                } as DataTransfer;
-            }
+        if (!regex) {
+            return true;
         }
 
-        if (clipboardData) {
-            let pattern = /\{[0-9]+\}/;
-            const pastedText = clipboardData.getData('text');
-            if (pattern.test(this.regex.toString())) {
-                if (!this.regex.test(pastedText)) {
-                    e.preventDefault();
-                    return;
-                }
-            } else {
-                for (let char of pastedText.toString()) {
-                    if (!this.regex.test(char)) {
-                        e.preventDefault();
-                        return;
-                    }
-                }
-            }
-        }
+        // A pattern with the flag g goes on where it stopped the last time.
+        const test = (part: string) => ((regex.lastIndex = 0), regex.test(part));
+
+        return /^\^|\$$/.test(regex.source) ? !text || test(text) : [...added].every(test);
     }
 
-    validate(_c: AbstractControl): { [key: string]: any } | any {
-        if (this.pValidateOnly) {
-            let value = this.el.nativeElement.value;
-            if (value && !this.regex.test(value)) {
-                return {
-                    validatePattern: false
-                };
-            }
-        }
+    validate(control: AbstractControl): ValidationErrors | null {
+        const text = String(control.value ?? '');
+
+        return this.aglValidateOnly && !this.fits(text, text) ? { validatePattern: false } : null;
+    }
+
+    registerOnValidatorChange(change: () => void) {
+        this.validatorChange = change;
     }
 }
 

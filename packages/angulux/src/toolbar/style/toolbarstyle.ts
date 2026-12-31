@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { style } from '@primeuix/styles/toolbar';
+import { style } from '@anguless/angulux-styles/toolbar';
 import { BaseStyle } from '@anguless/angulux/base';
 
 const classes = {
@@ -21,8 +21,6 @@ export class ToolbarStyle extends BaseStyle {
 /**
  *
  * Toolbar is a grouping component for buttons and other content.
- *
- * [Live Demo](https://www.primeng.org/toolbar/)
  *
  * @module toolbarstyle
  *

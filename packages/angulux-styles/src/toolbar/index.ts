@@ -16,6 +16,9 @@ export const style = /*css*/ `
     .p-toolbar-center,
     .p-toolbar-end {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
+        gap: dt('toolbar.gap');
+        min-width: 0;
     }
 `;

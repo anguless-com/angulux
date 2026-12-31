@@ -1,38 +1,41 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ContentChild, ContentChildren, inject, InjectionToken, Input, NgModule, QueryList, TemplateRef, ViewEncapsulation } from '@angular/core';
-import { BlockableUI, PrimeTemplate, SharedModule } from '@anguless/angulux/api';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, contentChild, inject, Input, NgModule, TemplateRef, ViewEncapsulation } from '@angular/core';
+import { BlockableUI, SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
+import type { ToolbarPassThrough } from '@anguless/angulux/types/toolbar';
 import { ToolbarStyle } from './style/toolbarstyle';
-import { ToolbarPassThrough } from '@anguless/angulux/types/toolbar';
-
-const TOOLBAR_INSTANCE = new InjectionToken<Toolbar>('TOOLBAR_INSTANCE');
 
 /**
- * Toolbar is a grouping component for buttons and other content.
+ * Toolbar holds the buttons, the fields and the words that belong to one piece of work, at its
+ * start, in its center and at its end.
  * @group Components
  */
 @Component({
     selector: 'agl-toolbar',
-    standalone: true,
-    imports: [CommonModule, SharedModule, BindModule],
+    imports: [NgTemplateOutlet, BindModule],
     template: `
-        <ng-content></ng-content>
-        <div [class]="cx('start')" *ngIf="startTemplate || _startTemplate" [aglBind]="ptm('start')">
-            <ng-container *ngTemplateOutlet="startTemplate || _startTemplate"></ng-container>
-        </div>
-        <div [class]="cx('center')" *ngIf="centerTemplate || _centerTemplate" [aglBind]="ptm('center')">
-            <ng-container *ngTemplateOutlet="centerTemplate || _centerTemplate"></ng-container>
-        </div>
-        <div [class]="cx('end')" *ngIf="endTemplate || _endTemplate" [aglBind]="ptm('end')">
-            <ng-container *ngTemplateOutlet="endTemplate || _endTemplate"></ng-container>
-        </div>
+        <ng-content />
+        @if (startTemplate(); as template) {
+            <div [class]="cx('start')" [aglBind]="ptm('start')">
+                <ng-container *ngTemplateOutlet="template" />
+            </div>
+        }
+        @if (centerTemplate(); as template) {
+            <div [class]="cx('center')" [aglBind]="ptm('center')">
+                <ng-container *ngTemplateOutlet="template" />
+            </div>
+        }
+        @if (endTemplate(); as template) {
+            <div [class]="cx('end')" [aglBind]="ptm('end')">
+                <ng-container *ngTemplateOutlet="template" />
+            </div>
+        }
     `,
-    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    providers: [ToolbarStyle, { provide: TOOLBAR_INSTANCE, useExisting: Toolbar }, { provide: PARENT_INSTANCE, useExisting: Toolbar }],
+    providers: [ToolbarStyle, { provide: PARENT_INSTANCE, useExisting: Toolbar }],
     host: {
-        '[class]': 'cn(cx("root"), styleClass)',
+        '[class]': "cn(cx('root'), styleClass)",
         role: 'toolbar',
         '[attr.aria-labelledby]': 'ariaLabelledBy'
     },
@@ -41,13 +44,14 @@ const TOOLBAR_INSTANCE = new InjectionToken<Toolbar>('TOOLBAR_INSTANCE');
 export class Toolbar extends BaseComponent<ToolbarPassThrough> implements BlockableUI {
     componentName = 'Toolbar';
 
-    $pcToolbar: Toolbar | undefined = inject(TOOLBAR_INSTANCE, { optional: true, skipSelf: true }) ?? undefined;
+    _componentStyle = inject(ToolbarStyle);
 
     bindDirectiveInstance = inject(Bind, { self: true });
 
     onAfterViewChecked(): void {
         this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
     }
+
     /**
      * Style class of the component.
      * @deprecated since v20.0.0, use `class` instead.
@@ -55,60 +59,28 @@ export class Toolbar extends BaseComponent<ToolbarPassThrough> implements Blocka
      */
     @Input() styleClass: string | undefined;
     /**
-     * Defines a string value that labels an interactive element.
+     * Id of the element that names the toolbar. An `aria-label` on the toolbar itself names it too.
      * @group Props
      */
     @Input() ariaLabelledBy: string | undefined;
-
-    _componentStyle = inject(ToolbarStyle);
+    /**
+     * What stands at the start.
+     * @group Templates
+     */
+    startTemplate = contentChild<TemplateRef<void>>('start', { descendants: false });
+    /**
+     * What stands at the end.
+     * @group Templates
+     */
+    endTemplate = contentChild<TemplateRef<void>>('end', { descendants: false });
+    /**
+     * What stands in the center.
+     * @group Templates
+     */
+    centerTemplate = contentChild<TemplateRef<void>>('center', { descendants: false });
 
     getBlockableElement(): HTMLElement {
-        return this.el.nativeElement.children[0];
-    }
-    /**
-     * Custom start template.
-     * @group Templates
-     */
-    @ContentChild('start', { descendants: false }) startTemplate: TemplateRef<void> | undefined;
-
-    /**
-     * Custom end template.
-     * @group Templates
-     */
-    @ContentChild('end', { descendants: false }) endTemplate: TemplateRef<void> | undefined;
-
-    /**
-     * Custom center template.
-     * @group Templates
-     */
-    @ContentChild('center', { descendants: false }) centerTemplate: TemplateRef<void> | undefined;
-
-    @ContentChildren(PrimeTemplate) templates: QueryList<PrimeTemplate> | undefined;
-
-    _startTemplate: TemplateRef<void> | undefined;
-
-    _endTemplate: TemplateRef<void> | undefined;
-
-    _centerTemplate: TemplateRef<void> | undefined;
-
-    onAfterContentInit() {
-        (this.templates as QueryList<PrimeTemplate>).forEach((item) => {
-            switch (item.getType()) {
-                case 'start':
-                case 'left':
-                    this._startTemplate = item.template;
-                    break;
-
-                case 'end':
-                case 'right':
-                    this._endTemplate = item.template;
-                    break;
-
-                case 'center':
-                    this._centerTemplate = item.template;
-                    break;
-            }
-        });
+        return this.el.nativeElement;
     }
 }
 

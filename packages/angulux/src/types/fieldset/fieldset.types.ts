@@ -63,7 +63,7 @@ export interface FieldsetAfterToggleEvent {
     /**
      * Browser event.
      */
-    originalEvent: Event;
+    originalEvent: Event | undefined;
     /**
      * Collapsed state of the panel.
      */

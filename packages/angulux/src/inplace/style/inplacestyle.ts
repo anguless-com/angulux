@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { style } from '@primeuix/styles/inplace';
+import { style } from '@anguless/angulux-styles/inplace';
 import { BaseStyle } from '@anguless/angulux/base';
 
 const classes = {
@@ -20,8 +20,6 @@ export class InplaceStyle extends BaseStyle {
 /**
  *
  * Inplace provides an easy to do editing and display at the same time where clicking the output displays the actual content.
- *
- * [Live Demo](https://www.primeng.org/inplace)
  *
  * @module inplacestyle
  *

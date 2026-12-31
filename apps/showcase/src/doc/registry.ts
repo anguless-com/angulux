@@ -1233,5 +1233,163 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             description: 'ttResizableColumn does the same for TreeTable. With columnResizeMode set to expand, the table grows or shrinks instead, so the last column has a resizer too.',
             load: () => import('./treetable/resize-doc').then((m) => m.ResizeDoc)
         }
+    ],
+    floatlabel: [
+        {
+            id: 'floatlabel-basic',
+            label: 'Basic',
+            description: 'The label stands in the empty field and goes up when the field is used or holds something. It is a real label: its for is the id of the field.',
+            load: () => import('./floatlabel/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'floatlabel-variants',
+            label: 'Variants',
+            description: 'over puts the label above the field, in inside its upper edge and on across its border.',
+            load: () => import('./floatlabel/variants-doc').then((m) => m.VariantsDoc)
+        },
+        {
+            id: 'floatlabel-fields',
+            label: 'Other fields',
+            description: 'Components take the id of their field as inputId, for the label to point at.',
+            load: () => import('./floatlabel/fields-doc').then((m) => m.FieldsDoc)
+        }
+    ],
+    toolbar: [
+        {
+            id: 'toolbar-basic',
+            label: 'Basic',
+            description: 'A bar with room for actions at its start, in its center and at its end, each in a template of that name. On a narrow screen the parts go to the next line. Give it a name with aria-label.',
+            load: () => import('./toolbar/basic-doc').then((m) => m.BasicDoc)
+        }
+    ],
+    buttongroup: [
+        {
+            id: 'buttongroup-basic',
+            label: 'Basic',
+            description: 'Buttons that belong together are joined into one. Give the group a name with aria-label.',
+            load: () => import('./buttongroup/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'buttongroup-split',
+            label: 'Outlined and split',
+            description: 'It takes buttons of every severity and variant, the directive on a native button and a split button too.',
+            load: () => import('./buttongroup/split-doc').then((m) => m.SplitDoc)
+        }
+    ],
+    overlaybadge: [
+        {
+            id: 'overlaybadge-basic',
+            label: 'Basic',
+            description: 'A badge pinned to the corner of what it holds. Without a value it is a dot.',
+            load: () => import('./overlaybadge/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'overlaybadge-button',
+            label: 'On a button',
+            description: 'A number says little without its word: put it into the name of the button. badgeSize changes the size and badgeDisabled hides the badge.',
+            load: () => import('./overlaybadge/button-doc').then((m) => m.ButtonDoc)
+        }
+    ],
+    fieldset: [
+        {
+            id: 'fieldset-basic',
+            label: 'Basic',
+            description: 'Fields that belong together under one name. It is a fieldset of the browser, so a screen reader says the legend with each field.',
+            load: () => import('./fieldset/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'fieldset-toggleable',
+            label: 'Toggleable',
+            description: 'With toggleable the legend is a button that closes and opens it. Bind [(collapsed)] to read the state from the page, or to change it from there.',
+            load: () => import('./fieldset/toggleable-doc').then((m) => m.ToggleableDoc)
+        },
+        {
+            id: 'fieldset-template',
+            label: 'Template',
+            description: 'The header template takes the place of the text of the legend.',
+            load: () => import('./fieldset/template-doc').then((m) => m.TemplateDoc)
+        }
+    ],
+    rating: [
+        {
+            id: 'rating-basic',
+            label: 'Basic',
+            description: 'Stars from one to five. Pressing the chosen star again, or Space on it, takes the rating back. Give it a name with aria-label.',
+            load: () => import('./rating/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'rating-stars',
+            label: 'Number of stars',
+            description: 'stars says how many there are.',
+            load: () => import('./rating/stars-doc').then((m) => m.StarsDoc)
+        },
+        {
+            id: 'rating-icons',
+            label: 'Icons',
+            description: 'iconOnClass and iconOffClass name other icons. For anything else there are the templates onicon and officon.',
+            load: () => import('./rating/icons-doc').then((m) => m.IconsDoc)
+        },
+        {
+            id: 'rating-readonly',
+            label: 'Read only and disabled',
+            description: 'readonly shows a rating that cannot be changed and can still be read with the keyboard. disabled takes it out of use.',
+            load: () => import('./rating/readonly-doc').then((m) => m.ReadonlyDoc)
+        }
+    ],
+    keyfilter: [
+        {
+            id: 'keyfilter-names',
+            label: 'By name',
+            description: 'What does not fit is kept out of the field, typed or pasted. The names are pint, int, pnum, num, money, hex, email, alpha and alphanum.',
+            load: () => import('./keyfilter/names-doc').then((m) => m.NamesDoc)
+        },
+        {
+            id: 'keyfilter-pattern',
+            label: 'Your own pattern',
+            description: 'A pattern between ^ and $ is held against the whole text, any other against each character.',
+            load: () => import('./keyfilter/pattern-doc').then((m) => m.PatternDoc)
+        },
+        {
+            id: 'keyfilter-validate',
+            label: 'Only validate',
+            description: 'With aglValidateOnly everything gets in, and the control is invalid as long as the text does not fit.',
+            load: () => import('./keyfilter/validate-doc').then((m) => m.ValidateDoc)
+        }
+    ],
+    scrolltop: [
+        {
+            id: 'scrolltop-element',
+            label: 'In an element',
+            description: 'With target set to parent it watches the element it stands in. threshold says how far down it comes into sight.',
+            load: () => import('./scrolltop/element-doc').then((m) => m.ElementDoc)
+        }
+    ],
+    inplace: [
+        {
+            id: 'inplace-basic',
+            label: 'Basic',
+            description: 'A value that turns into its field when it is pressed. Focus goes into the field, and back to the value when the field is closed.',
+            load: () => import('./inplace/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'inplace-active',
+            label: 'From the page',
+            description: 'Bind [(active)] to open it, close it or read its state from the page.',
+            load: () => import('./inplace/active-doc').then((m) => m.ActiveDoc)
+        }
+    ],
+    blockui: [
+        {
+            id: 'blockui-component',
+            label: 'A component',
+            description: 'Covers a part of the page while it is busy. What is under it takes neither the pointer nor the keyboard, and gets focus back afterwards. The target is a component that can be blocked, like a panel, a table or a toolbar.',
+            load: () => import('./blockui/component-doc').then((m) => m.ComponentDoc)
+        },
+        {
+            id: 'blockui-page',
+            label: 'The page',
+            description: 'Without a target it covers the whole page.',
+            load: () => import('./blockui/page-doc').then((m) => m.PageDoc)
+        }
     ]
 };

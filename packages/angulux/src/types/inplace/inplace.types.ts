@@ -49,7 +49,7 @@ export interface InplaceContentTemplateContext {
     /**
      * Callback to invoke to close the inplace content.
      */
-    closeCallback: (event: MouseEvent) => void;
+    closeCallback: (event?: Event) => void;
 }
 
 /**

@@ -1,27 +1,8 @@
-import { CommonModule } from '@angular/common';
-import {
-    booleanAttribute,
-    ChangeDetectionStrategy,
-    Component,
-    computed,
-    ContentChild,
-    ContentChildren,
-    ElementRef,
-    EventEmitter,
-    inject,
-    InjectionToken,
-    input,
-    Input,
-    NgModule,
-    Output,
-    QueryList,
-    TemplateRef,
-    ViewChild,
-    ViewEncapsulation
-} from '@angular/core';
-import { MotionEvent, MotionOptions } from '@primeuix/motion';
-import { uuid } from '@primeuix/utils';
-import { BlockableUI, PrimeTemplate, SharedModule } from '@anguless/angulux/api';
+import { NgTemplateOutlet } from '@angular/common';
+import { booleanAttribute, Component, computed, contentChild, EventEmitter, inject, Input, input, NgModule, Output, signal, TemplateRef, ViewEncapsulation } from '@angular/core';
+import { MotionOptions } from '@anguless/angulux-motion';
+import { uuid } from '@anguless/angulux-utils';
+import { BlockableUI, SharedModule, TranslationKeys } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
 import { MinusIcon, PlusIcon } from '@anguless/angulux/icons';
@@ -29,85 +10,78 @@ import { MotionModule } from '@anguless/angulux/motion';
 import type { FieldsetAfterToggleEvent, FieldsetBeforeToggleEvent, FieldsetPassThrough } from '@anguless/angulux/types/fieldset';
 import { FieldsetStyle } from './style/fieldsetstyle';
 
-const FIELDSET_INSTANCE = new InjectionToken<Fieldset>('FIELDSET_INSTANCE');
-
 /**
- * Fieldset is a grouping component with the optional content toggle feature.
+ * Fieldset is a group of fields under a legend, which can close the group and open it again.
+ *
+ * It is a `fieldset` of the browser: a screen reader says the legend with the fields in it.
  * @group Components
  */
 @Component({
     selector: 'agl-fieldset',
-    standalone: true,
-    imports: [CommonModule, MinusIcon, PlusIcon, SharedModule, BindModule, MotionModule],
+    imports: [NgTemplateOutlet, MinusIcon, PlusIcon, BindModule, MotionModule],
     template: `
-        <fieldset [attr.id]="id" [ngStyle]="style" [class]="cn(cx('root'), styleClass)" [aglBind]="ptm('root')" [attr.data-p]="dataP">
-            <legend [class]="cx('legend')" [aglBind]="ptm('legend')" [attr.data-p]="dataP">
-                <ng-container *ngIf="toggleable; else legendContent">
-                    <button
-                        [attr.id]="id + '_header'"
-                        tabindex="0"
-                        role="button"
-                        [attr.aria-controls]="id + '_content'"
-                        [attr.aria-expanded]="!collapsed"
-                        [attr.aria-label]="buttonAriaLabel"
-                        (click)="toggle($event)"
-                        (keydown)="onKeyDown($event)"
-                        [class]="cx('toggleButton')"
-                        [aglBind]="ptm('toggleButton')"
-                    >
-                        <ng-container *ngIf="collapsed">
-                            <svg data-p-icon="plus" *ngIf="!expandIconTemplate && !_expandIconTemplate" [class]="cx('toggleIcon')" [aglBind]="ptm('toggleIcon')" />
-                            <span *ngIf="expandIconTemplate || _expandIconTemplate" [class]="cx('toggleIcon')" [aglBind]="ptm('toggleIcon')">
-                                <ng-container *ngTemplateOutlet="expandIconTemplate || _expandIconTemplate"></ng-container>
-                            </span>
-                        </ng-container>
-                        <ng-container *ngIf="!collapsed">
-                            <svg data-p-icon="minus" *ngIf="!collapseIconTemplate && !_collapseIconTemplate" [class]="cx('toggleIcon')" [attr.aria-hidden]="true" [aglBind]="ptm('toggleIcon')" />
-                            <span *ngIf="collapseIconTemplate || _collapseIconTemplate" [class]="cx('toggleIcon')" [aglBind]="ptm('toggleIcon')">
-                                <ng-container *ngTemplateOutlet="collapseIconTemplate || _collapseIconTemplate"></ng-container>
-                            </span>
-                        </ng-container>
-                        <ng-container *ngTemplateOutlet="legendContent"></ng-container>
-                    </button>
-                </ng-container>
-                <ng-template #legendContent>
-                    <span [class]="cx('legendLabel')" [aglBind]="ptm('legendLabel')">{{ legend }}</span>
-                    <ng-content select="p-header"></ng-content>
-                    <ng-container *ngTemplateOutlet="headerTemplate || _headerTemplate"></ng-container>
-                </ng-template>
-            </legend>
+        <fieldset [attr.id]="id" [style]="style" [class]="cn(cx('root'), styleClass)" [aglBind]="ptm('root')" [attr.data-p]="dataP">
+            @if (toggleable || legend || headerTemplate()) {
+                <legend [class]="cx('legend')" [aglBind]="ptm('legend')" [attr.data-p]="dataP">
+                    @if (toggleable) {
+                        <button
+                            type="button"
+                            [attr.id]="id + '_header'"
+                            [attr.aria-controls]="id + '_content'"
+                            [attr.aria-expanded]="!collapsed"
+                            [attr.aria-label]="legend || headerTemplate() ? null : panelWord()"
+                            (click)="toggle($event)"
+                            (keydown)="onKeyDown($event)"
+                            [class]="cx('toggleButton')"
+                            [aglBind]="ptm('toggleButton')"
+                        >
+                            @if (collapsed ? expandIconTemplate() : collapseIconTemplate(); as template) {
+                                <span aria-hidden="true" [class]="cx('toggleIcon')" [aglBind]="ptm('toggleIcon')">
+                                    <ng-container *ngTemplateOutlet="template" />
+                                </span>
+                            } @else if (collapsed) {
+                                <svg data-p-icon="plus" [class]="cx('toggleIcon')" [aglBind]="ptm('toggleIcon')" />
+                            } @else {
+                                <svg data-p-icon="minus" [class]="cx('toggleIcon')" [aglBind]="ptm('toggleIcon')" />
+                            }
+                            <ng-container *ngTemplateOutlet="legendContent" />
+                        </button>
+                    } @else {
+                        <ng-container *ngTemplateOutlet="legendContent" />
+                    }
+                    <ng-template #legendContent>
+                        @if (legend) {
+                            <span [class]="cx('legendLabel')" [aglBind]="ptm('legendLabel')">{{ legend }}</span>
+                        }
+                        <ng-container *ngTemplateOutlet="headerTemplate()" />
+                    </ng-template>
+                </legend>
+            }
             <div
                 [aglBind]="ptm('contentContainer')"
-                [aglMotion]="!toggleable || (toggleable && !collapsed)"
-                pMotionName="p-collapsible"
-                [pMotionOptions]="computedMotionOptions()"
+                [aglMotion]="!toggleable || !collapsed"
+                aglMotionName="p-collapsible"
+                [aglMotionOptions]="computedMotionOptions()"
                 [class]="cx('contentContainer')"
                 [id]="id + '_content'"
-                role="region"
-                [attr.aria-labelledby]="id + '_header'"
-                [attr.aria-hidden]="collapsed"
-                [attr.tabindex]="collapsed ? '-1' : undefined"
-                (pMotionOnAfterEnter)="onToggleDone($event)"
-                (pMotionOnAfterLeave)="onToggleDone($event)"
+                (aglMotionOnAfterEnter)="onToggleDone()"
+                (aglMotionOnAfterLeave)="onToggleDone()"
             >
                 <div [aglBind]="ptm('contentWrapper')" [class]="cx('contentWrapper')">
-                    <div [class]="cx('content')" [aglBind]="ptm('content')" #contentWrapper>
-                        <ng-content></ng-content>
-                        <ng-container *ngTemplateOutlet="contentTemplate || _contentTemplate"></ng-container>
+                    <div [class]="cx('content')" [aglBind]="ptm('content')">
+                        <ng-content />
+                        <ng-container *ngTemplateOutlet="contentTemplate()" />
                     </div>
                 </div>
             </div>
         </fieldset>
     `,
-    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    providers: [FieldsetStyle, { provide: FIELDSET_INSTANCE, useExisting: Fieldset }, { provide: PARENT_INSTANCE, useExisting: Fieldset }],
+    providers: [FieldsetStyle, { provide: PARENT_INSTANCE, useExisting: Fieldset }],
     hostDirectives: [Bind]
 })
 export class Fieldset extends BaseComponent<FieldsetPassThrough> implements BlockableUI {
     componentName = 'Fieldset';
-
-    $pcFieldset: Fieldset | undefined = inject(FIELDSET_INSTANCE, { optional: true, skipSelf: true }) ?? undefined;
 
     _componentStyle = inject(FieldsetStyle);
 
@@ -124,28 +98,28 @@ export class Fieldset extends BaseComponent<FieldsetPassThrough> implements Bloc
     }
 
     /**
-     * Header text of the fieldset.
+     * Text of the legend.
      * @group Props
      */
     @Input() legend: string | undefined;
     /**
-     * When specified, content can toggled by clicking the legend.
-     * @group Props
+     * Whether the legend is a button that closes the content and opens it.
      * @defaultValue false
+     * @group Props
      */
     @Input({ transform: booleanAttribute }) toggleable: boolean | undefined;
     /**
-     * Inline style of the component.
+     * Inline style of the `fieldset`.
      * @group Props
      */
-    @Input() style: { [klass: string]: any } | null | undefined;
+    @Input() style: { [klass: string]: unknown } | null | undefined;
     /**
-     * Style class of the component.
+     * Style class of the `fieldset`.
      * @group Props
      */
     @Input() styleClass: string | undefined;
     /**
-     * Transition options of the panel animation.
+     * Transition options of the animation. They have no effect.
      * @group Props
      * @deprecated since v21.0.0, use `motionOptions` instead.
      */
@@ -163,156 +137,100 @@ export class Fieldset extends BaseComponent<FieldsetPassThrough> implements Bloc
         };
     });
     /**
-     * Emits when the collapsed state changes.
+     * Emitted when the content is closed or opened from the fieldset.
      * @param {boolean} value - New value.
      * @group Emits
      */
     @Output() collapsedChange: EventEmitter<boolean> = new EventEmitter<boolean>();
     /**
-     * Callback to invoke before panel toggle.
-     * @param {PanelBeforeToggleEvent} event - Custom toggle event
+     * Callback to invoke before the content closes or opens, with the state it still has.
+     * @param {FieldsetBeforeToggleEvent} event - Custom toggle event
      * @group Emits
      */
     @Output() onBeforeToggle: EventEmitter<FieldsetBeforeToggleEvent> = new EventEmitter<FieldsetBeforeToggleEvent>();
     /**
-     * Callback to invoke after panel toggle.
-     * @param {PanelAfterToggleEvent} event - Custom toggle event
+     * Callback to invoke when the content has closed or opened, after its motion.
+     * @param {FieldsetAfterToggleEvent} event - Custom toggle event
      * @group Emits
      */
     @Output() onAfterToggle: EventEmitter<FieldsetAfterToggleEvent> = new EventEmitter<FieldsetAfterToggleEvent>();
 
-    @ViewChild('contentWrapper') contentWrapperViewChild: ElementRef;
+    /** Id of the `fieldset`. The ids of its parts begin with it. */
+    readonly id: string = uuid('pn_id_');
 
-    private _id: string = uuid('pn_id_');
-
-    get id() {
-        return this._id;
-    }
-
-    get buttonAriaLabel() {
-        return this.legend;
-    }
-
+    _collapsed = signal<boolean | undefined>(undefined);
     /**
-     * Internal collapsed state
-     */
-    _collapsed: boolean | undefined;
-
-    /**
-     * Defines the initial state of content, supports one or two-way binding as well.
+     * Whether the content is closed. It has no effect on a fieldset that is not `toggleable`.
      * @group Props
      */
     @Input({ transform: booleanAttribute })
     get collapsed(): boolean | undefined {
-        return this._collapsed;
+        return this._collapsed();
     }
     set collapsed(value: boolean | undefined) {
-        this._collapsed = value;
+        this._collapsed.set(value);
     }
-
     /**
-     * Custom header template.
+     * Content of the legend, beside its text or in place of it.
      * @group Templates
      */
-    @ContentChild('header', { descendants: false }) headerTemplate: TemplateRef<void> | undefined;
-
+    headerTemplate = contentChild<TemplateRef<void>>('header', { descendants: false });
     /**
-     * Custom expand icon template.
+     * Icon of the button while the content is closed.
      * @group Templates
      */
-    @ContentChild('expandicon', { descendants: false }) expandIconTemplate: TemplateRef<void> | undefined;
-
+    expandIconTemplate = contentChild<TemplateRef<void>>('expandicon', { descendants: false });
     /**
-     * Custom collapse icon template.
+     * Icon of the button while the content is open.
      * @group Templates
      */
-    @ContentChild('collapseicon', { descendants: false }) collapseIconTemplate: TemplateRef<void> | undefined;
-
+    collapseIconTemplate = contentChild<TemplateRef<void>>('collapseicon', { descendants: false });
     /**
-     * Custom content template.
+     * Content of the fieldset.
      * @group Templates
      */
-    @ContentChild('content', { descendants: false }) contentTemplate: TemplateRef<void> | undefined;
+    contentTemplate = contentChild<TemplateRef<void>>('content', { descendants: false });
 
-    toggle(event: MouseEvent) {
-        this.onBeforeToggle.emit({ originalEvent: event, collapsed: this.collapsed });
+    /** The event that closed the content or opened it, until that is done. */
+    private toggledBy: Event | undefined;
+
+    toggle(event?: Event) {
+        this.onBeforeToggle.emit({ originalEvent: event, collapsed: !!this.collapsed });
+        this.toggledBy = event;
 
         if (this.collapsed) this.expand();
         else this.collapse();
-
-        event.preventDefault();
     }
 
-    onKeyDown(event) {
-        if (event.code === 'Enter' || event.code === 'Space') {
-            this.toggle(event);
+    onKeyDown(event: KeyboardEvent) {
+        // Held down, the key closed and opened the content for as long as it was.
+        if (event.repeat && (event.key === 'Enter' || event.key === ' ')) {
             event.preventDefault();
         }
     }
 
     expand() {
-        this._collapsed = false;
+        this.collapsed = false;
         this.collapsedChange.emit(false);
-        this.updateTabIndex();
     }
 
     collapse() {
-        this._collapsed = true;
+        this.collapsed = true;
         this.collapsedChange.emit(true);
-        this.updateTabIndex();
     }
 
     getBlockableElement(): HTMLElement {
         return this.el.nativeElement.children[0];
     }
 
-    updateTabIndex() {
-        if (this.contentWrapperViewChild) {
-            const focusableElements = this.contentWrapperViewChild.nativeElement.querySelectorAll('input, button, select, a, textarea, [tabindex]');
-            focusableElements.forEach((element: HTMLElement) => {
-                if (this.collapsed) {
-                    element.setAttribute('tabindex', '-1');
-                } else {
-                    element.removeAttribute('tabindex');
-                }
-            });
-        }
+    onToggleDone() {
+        this.onAfterToggle.emit({ originalEvent: this.toggledBy, collapsed: !!this.collapsed });
+        this.toggledBy = undefined;
     }
 
-    onToggleDone(event: MotionEvent) {
-        this.onAfterToggle.emit({ originalEvent: event as any, collapsed: this.collapsed });
-    }
-
-    _headerTemplate: TemplateRef<void> | undefined;
-
-    _expandIconTemplate: TemplateRef<void> | undefined;
-
-    _collapseIconTemplate: TemplateRef<void> | undefined;
-
-    _contentTemplate: TemplateRef<void> | undefined;
-
-    @ContentChildren(PrimeTemplate) templates!: QueryList<PrimeTemplate>;
-
-    onAfterContentInit() {
-        this.templates.forEach((item) => {
-            switch (item.getType()) {
-                case 'header':
-                    this._headerTemplate = item.template;
-                    break;
-
-                case 'expandicon':
-                    this._expandIconTemplate = item.template;
-                    break;
-
-                case 'collapseicon':
-                    this._collapseIconTemplate = item.template;
-                    break;
-
-                case 'content':
-                    this._contentTemplate = item.template;
-                    break;
-            }
-        });
+    /** What the button is called when no legend says it. */
+    protected panelWord(): string {
+        return this.config.getTranslation(TranslationKeys.ARIA)?.panel ?? 'Panel';
     }
 }
 

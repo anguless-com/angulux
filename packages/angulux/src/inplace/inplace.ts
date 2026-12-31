@@ -1,64 +1,81 @@
-import { CommonModule } from '@angular/common';
-import { AfterContentInit, booleanAttribute, ChangeDetectionStrategy, Component, ContentChild, ContentChildren, EventEmitter, inject, InjectionToken, Input, NgModule, Output, QueryList, TemplateRef, ViewEncapsulation } from '@angular/core';
-import { PrimeTemplate, SharedModule } from '@anguless/angulux/api';
+import { NgTemplateOutlet } from '@angular/common';
+import { afterNextRender, booleanAttribute, Component, contentChild, ElementRef, EventEmitter, inject, Injector, Input, NgModule, Output, signal, TemplateRef, viewChild, ViewEncapsulation } from '@angular/core';
+import { SharedModule, TranslationKeys } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { ButtonModule } from '@anguless/angulux/button';
+import { ɵgetFocusableElements } from '@anguless/angulux/dom';
 import { TimesIcon } from '@anguless/angulux/icons';
-import { Ripple } from '@anguless/angulux/ripple';
-import { InplaceContentTemplateContext, InplacePassThrough } from '@anguless/angulux/types/inplace';
+import type { InplaceContentTemplateContext, InplacePassThrough } from '@anguless/angulux/types/inplace';
 import { InplaceStyle } from './style/inplacestyle';
 
-const INPLACE_INSTANCE = new InjectionToken<Inplace>('INPLACE_INSTANCE');
-
+/**
+ * What an Inplace shows until it is pressed.
+ * @group Components
+ */
 @Component({
     selector: 'agl-inplacedisplay, agl-inplaceDisplay',
-    standalone: true,
-    imports: [CommonModule],
-    template: '<ng-content></ng-content>'
+    template: '<ng-content />'
 })
-export class InplaceDisplay extends BaseComponent {}
+export class InplaceDisplay {}
 
+/**
+ * What an Inplace shows once it was pressed.
+ * @group Components
+ */
 @Component({
     selector: 'agl-inplacecontent, agl-inplaceContent',
-    standalone: true,
-    imports: [CommonModule],
-    template: '<ng-content></ng-content>'
+    template: '<ng-content />'
 })
-export class InplaceContent extends BaseComponent {}
+export class InplaceContent {}
+
 /**
- * Inplace provides an easy to do editing and display at the same time where clicking the output displays the actual content.
+ * Inplace shows a value that turns into its field when it is pressed, in the same place.
+ *
+ * It is a button for the keyboard, pressed with Enter or Space. Focus goes to the first control of
+ * the content, and back to the value when the content is closed.
  * @group Components
  */
 @Component({
     selector: 'agl-inplace',
-    standalone: true,
-    imports: [CommonModule, ButtonModule, TimesIcon, SharedModule, Ripple, Bind],
+    imports: [NgTemplateOutlet, ButtonModule, TimesIcon, Bind],
     template: `
-        <div [class]="cx('display')" [aglBind]="ptm('display')" (click)="onActivateClick($event)" tabindex="0" role="button" (keydown)="onKeydown($event)" [attr.data-p-disabled]="disabled" *ngIf="!active">
-            <ng-content select="[pInplaceDisplay]"></ng-content>
-            <ng-container *ngTemplateOutlet="displayTemplate || _displayTemplate"></ng-container>
-        </div>
-        <div [class]="cx('content')" [aglBind]="ptm('content')" *ngIf="active">
-            <ng-content select="[pInplaceContent]"></ng-content>
-            <ng-container *ngTemplateOutlet="contentTemplate || _contentTemplate; context: { closeCallback: onDeactivateClick.bind(this) }"></ng-container>
-
-            <ng-container *ngIf="closable">
-                <agl-button *ngIf="closeIcon" [pt]="ptm('pcButton')" type="button" [icon]="closeIcon" aglRipple (click)="onDeactivateClick($event)" [attr.aria-label]="closeAriaLabel"></agl-button>
-                <agl-button *ngIf="!closeIcon" [pt]="ptm('pcButton')" type="button" aglRipple (click)="onDeactivateClick($event)" [attr.aria-label]="closeAriaLabel">
-                    <ng-template #icon>
-                        <svg data-p-icon="times" *ngIf="!closeIconTemplate && !_closeIconTemplate" />
-                    </ng-template>
-                    <ng-template *ngTemplateOutlet="closeIconTemplate || _closeIconTemplate"></ng-template>
-                </agl-button>
-            </ng-container>
-        </div>
+        @if (active) {
+            <div #content [class]="cx('content')" [aglBind]="ptm('content')">
+                <ng-content select="[aglInplaceContent], agl-inplacecontent, agl-inplaceContent" />
+                <ng-container *ngTemplateOutlet="contentTemplate(); context: { closeCallback: onDeactivateClick.bind(this) }" />
+                @if (closable) {
+                    <agl-button [pt]="ptm('pcButton')" type="button" [icon]="closeIcon" (onClick)="onDeactivateClick($event)" [ariaLabel]="closeAriaLabel ?? closeWord()" [unstyled]="unstyled()">
+                        <ng-template #icon>
+                            @if (closeIconTemplate(); as template) {
+                                <ng-container *ngTemplateOutlet="template" />
+                            } @else if (!closeIcon) {
+                                <svg data-p-icon="times" />
+                            }
+                        </ng-template>
+                    </agl-button>
+                }
+            </div>
+        } @else {
+            <div
+                #display
+                [class]="cx('display')"
+                [aglBind]="ptm('display')"
+                (click)="onActivateClick($event)"
+                (keydown)="onKeydown($event)"
+                [attr.tabindex]="disabled || preventClick ? null : 0"
+                [attr.role]="preventClick ? null : 'button'"
+                [attr.aria-disabled]="disabled || null"
+                [attr.data-p-disabled]="disabled"
+            >
+                <ng-content select="[aglInplaceDisplay], agl-inplacedisplay, agl-inplaceDisplay" />
+                <ng-container *ngTemplateOutlet="displayTemplate()" />
+            </div>
+        }
     `,
-    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    providers: [InplaceStyle, { provide: INPLACE_INSTANCE, useExisting: Inplace }, { provide: PARENT_INSTANCE, useExisting: Inplace }],
+    providers: [InplaceStyle, { provide: PARENT_INSTANCE, useExisting: Inplace }],
     host: {
-        '[attr.aria-live]': "'polite'",
         '[class]': "cn(cx('root'), styleClass)"
     },
     hostDirectives: [Bind]
@@ -66,7 +83,7 @@ export class InplaceContent extends BaseComponent {}
 export class Inplace extends BaseComponent<InplacePassThrough> {
     componentName = 'Inplace';
 
-    $pcInplace: Inplace | undefined = inject(INPLACE_INSTANCE, { optional: true, skipSelf: true }) ?? undefined;
+    _componentStyle = inject(InplaceStyle);
 
     bindDirectiveInstance = inject(Bind, { self: true });
 
@@ -74,140 +91,161 @@ export class Inplace extends BaseComponent<InplacePassThrough> {
         this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
     }
 
+    private _active = signal<boolean | undefined>(false);
     /**
-     * Whether the content is displayed or not.
+     * Whether the content is shown, and not the value.
+     * @defaultValue false
      * @group Props
      */
-    @Input({ transform: booleanAttribute }) active: boolean | undefined = false;
+    @Input({ transform: booleanAttribute })
+    get active(): boolean | undefined {
+        return this._active();
+    }
+    set active(value: boolean | undefined) {
+        this._active.set(value);
+    }
     /**
-     * Displays a button to switch back to display mode.
-     * @deprecated since v20.0.0, use `closeCallback` within content template.
+     * Whether the content has a button that closes it.
+     * @defaultValue false
      * @group Props
+     * @deprecated since v20.0.0, use `closeCallback` within content template.
      */
     @Input({ transform: booleanAttribute }) closable: boolean | undefined = false;
     /**
-     * When present, it specifies that the element should be disabled.
+     * Whether it stays as it is.
+     * @defaultValue false
      * @group Props
      */
     @Input({ transform: booleanAttribute }) disabled: boolean | undefined = false;
     /**
-     * Allows to prevent clicking.
+     * Whether only the application opens it and closes it, with `active`.
      * @group Props
      */
     @Input({ transform: booleanAttribute }) preventClick: boolean | undefined;
     /**
      * Class of the element.
-     * @deprecated since v20.0.0, use `class` instead.
      * @group Props
+     * @deprecated since v20.0.0, use `class` instead.
      */
     @Input() styleClass: string | undefined;
     /**
-     * Icon to display in the close button.
-     * @deprecated since v20.0.0, use `class` instead.
+     * Class of the icon of the button that closes the content.
      * @group Props
+     * @deprecated since v20.0.0, use `closeCallback` within content template.
      */
     @Input() closeIcon: string | undefined;
     /**
-     * Establishes a string value that labels the close button.
+     * What the button that closes the content is called for a screen reader. Without it, the word of the locale.
      * @group Props
      */
     @Input() closeAriaLabel: string | undefined;
     /**
-     * Callback to invoke when inplace is opened.
+     * Emitted when the content is opened or closed from here.
+     * @param {boolean} value - Whether the content is shown.
+     * @group Emits
+     */
+    @Output() activeChange: EventEmitter<boolean> = new EventEmitter<boolean>();
+    /**
+     * Callback to invoke when the content is opened.
      * @param {Event} event - Browser event.
      * @group Emits
      */
     @Output() onActivate: EventEmitter<Event> = new EventEmitter<Event>();
     /**
-     * Callback to invoke when inplace is closed.
+     * Callback to invoke when the content is closed.
      * @param {Event} event - Browser event.
      * @group Emits
      */
     @Output() onDeactivate: EventEmitter<Event> = new EventEmitter<Event>();
-
-    hover!: boolean;
     /**
-     * Custom display template.
+     * The value, as it is shown until it is pressed.
      * @group Templates
      */
-    @ContentChild('display', { descendants: false }) displayTemplate: TemplateRef<void> | undefined;
+    displayTemplate = contentChild<TemplateRef<void>>('display', { descendants: false });
     /**
-     * Custom content template.
+     * What is shown once the value was pressed, with a function that closes it.
+     * @param {InplaceContentTemplateContext} context - content context.
+     * @see {@link InplaceContentTemplateContext}
      * @group Templates
      */
-    @ContentChild('content', { descendants: false }) contentTemplate: TemplateRef<InplaceContentTemplateContext> | undefined;
+    contentTemplate = contentChild<TemplateRef<InplaceContentTemplateContext>>('content', { descendants: false });
     /**
-     * Custom close icon template.
+     * Icon of the button that closes the content.
      * @group Templates
      */
-    @ContentChild('closeicon', { descendants: false }) closeIconTemplate: TemplateRef<void> | undefined;
+    closeIconTemplate = contentChild<TemplateRef<void>>('closeicon', { descendants: false });
 
-    _componentStyle = inject(InplaceStyle);
+    private display = viewChild<ElementRef<HTMLElement>>('display');
 
-    onActivateClick(event: MouseEvent) {
+    private content = viewChild<ElementRef<HTMLElement>>('content');
+
+    private viewInjector = inject(Injector);
+
+    protected onActivateClick(event: Event) {
         if (!this.preventClick) this.activate(event);
     }
 
-    onDeactivateClick(event: MouseEvent) {
+    protected onDeactivateClick(event?: Event) {
         if (!this.preventClick) this.deactivate(event);
     }
+
     /**
-     * Activates the content.
+     * Shows the content.
      * @param {Event} event - Browser event.
      * @group Method
      */
     activate(event?: Event) {
         if (!this.disabled) {
             this.active = true;
+            this.activeChange.emit(true);
             this.onActivate.emit(event);
-            this.cd.markForCheck();
+            // The value that was pressed is gone, and the keyboard was left at the top of the page.
+            this.focusNext(() => this.content()?.nativeElement);
         }
     }
+
     /**
-     * Deactivates the content.
+     * Shows the value again.
      * @param {Event} event - Browser event.
      * @group Method
      */
     deactivate(event?: Event) {
         if (!this.disabled) {
+            const focused = this.content()?.nativeElement.contains(this.document.activeElement);
+
             this.active = false;
-            this.hover = false;
+            this.activeChange.emit(false);
             this.onDeactivate.emit(event);
-            this.cd.markForCheck();
-        }
-    }
 
-    onKeydown(event: KeyboardEvent) {
-        if (event.code === 'Enter') {
-            this.activate(event);
-            event.preventDefault();
-        }
-    }
-
-    @ContentChildren(PrimeTemplate) templates: QueryList<PrimeTemplate> | undefined;
-
-    _displayTemplate: TemplateRef<void> | undefined;
-
-    _closeIconTemplate: TemplateRef<void> | undefined;
-
-    _contentTemplate: TemplateRef<InplaceContentTemplateContext> | undefined;
-
-    onAfterContentInit() {
-        this.templates?.forEach((item) => {
-            switch (item.getType()) {
-                case 'display':
-                    this._displayTemplate = item.template;
-                    break;
-
-                case 'closeicon':
-                    this._closeIconTemplate = item.template;
-                    break;
-
-                case 'content':
-                    this._contentTemplate = item.template;
-                    break;
+            if (focused) {
+                this.focusNext(() => this.display()?.nativeElement);
             }
-        });
+        }
+    }
+
+    /** Leaves focus where it is when the application has put it there. */
+    private focusNext(part: () => HTMLElement | undefined) {
+        afterNextRender(
+            () => {
+                const element = part();
+
+                if (element && !element.contains(this.document.activeElement)) {
+                    (element.tabIndex === 0 ? element : ɵgetFocusableElements(element)[0])?.focus();
+                }
+            },
+            { injector: this.viewInjector }
+        );
+    }
+
+    protected onKeydown(event: KeyboardEvent) {
+        if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            this.onActivateClick(event);
+        }
+    }
+
+    protected closeWord(): string {
+        return this.config.getTranslation(TranslationKeys.ARIA)?.close ?? 'Close';
     }
 }
 

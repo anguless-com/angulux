@@ -178,7 +178,7 @@ export const ELEMENTS = {
     'p-virtualscroller': 'agl-virtualscroller'
 };
 
-/** Attribute selectors / directives: `pButton` -> `aglButton` (36). */
+/** Attribute selectors / directives: `pButton` -> `aglButton` (39). */
 export const ATTRIBUTES = {
     'pAutoFocus': 'aglAutoFocus',
     'pBadge': 'aglBadge',
@@ -194,6 +194,8 @@ export const ATTRIBUTES = {
     'pFocusTrap': 'aglFocusTrap',
     'pFrozenColumn': 'aglFrozenColumn',
     'pInitEditableRow': 'aglInitEditableRow',
+    'pInplaceContent': 'aglInplaceContent',
+    'pInplaceDisplay': 'aglInplaceDisplay',
     'pInputText': 'aglInputText',
     'pInputTextarea': 'aglInputTextarea',
     'pKeyFilter': 'aglKeyFilter',
@@ -215,7 +217,8 @@ export const ATTRIBUTES = {
     'pTemplate': 'aglTemplate',
     'pTextarea': 'aglTextarea',
     'pTooltip': 'aglTooltip',
-    'pTreeTableBody': 'aglTreeTableBody'
+    'pTreeTableBody': 'aglTreeTableBody',
+    'pValidateOnly': 'aglValidateOnly'
 };
 
 /** Import specifier rewrite. The target is SCOPED — the bare name does not resolve on npm. */

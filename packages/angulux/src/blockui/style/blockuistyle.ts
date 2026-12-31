@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { style } from '@primeuix/styles/blockui';
+import { style } from '@anguless/angulux-styles/blockui';
 import { BaseStyle } from '@anguless/angulux/base';
 
 const classes = {
@@ -22,9 +22,7 @@ export class BlockUiStyle extends BaseStyle {
 
 /**
  *
- * BlockUI represents people using icons, labels and images.
- *
- * [Live Demo](https://www.primeng.org/blockui)
+ * BlockUI is the mask over a component, or over the page.
  *
  * @module blockuistyle
  *

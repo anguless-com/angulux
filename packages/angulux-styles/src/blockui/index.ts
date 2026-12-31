@@ -4,6 +4,8 @@ export const style = /*css*/ `
     }
 
     .p-blockui-mask {
+        align-items: center;
+        justify-content: center;
         border-radius: dt('blockui.border.radius');
     }
 

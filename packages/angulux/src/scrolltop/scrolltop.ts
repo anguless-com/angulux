@@ -1,65 +1,63 @@
-import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, ContentChild, ContentChildren, inject, InjectionToken, input, Input, NgModule, numberAttribute, QueryList, signal, TemplateRef, ViewEncapsulation } from '@angular/core';
-import { MotionEvent, MotionOptions } from '@primeuix/motion';
-import { getWindowScrollTop } from '@primeuix/utils';
-import { PrimeTemplate, SharedModule } from '@anguless/angulux/api';
+import { NgTemplateOutlet } from '@angular/common';
+import { afterNextRender, Component, computed, contentChild, inject, Input, input, NgModule, numberAttribute, signal, TemplateRef, ViewEncapsulation } from '@angular/core';
+import type { MotionEvent, MotionOptions } from '@anguless/angulux-motion';
+import { SharedModule, TranslationKeys } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
-import { Button, ButtonProps } from '@anguless/angulux/button';
+import { Button } from '@anguless/angulux/button';
 import { ChevronUpIcon } from '@anguless/angulux/icons';
 import { MotionDirective } from '@anguless/angulux/motion';
-import { ScrollTopIconTemplateContext, ScrollTopPassThrough } from '@anguless/angulux/types/scrolltop';
+import type { ButtonProps } from '@anguless/angulux/types/button';
+import type { ScrollTopIconTemplateContext, ScrollTopPassThrough } from '@anguless/angulux/types/scrolltop';
 import { ZIndexUtils } from '@anguless/angulux/utils';
 import { ScrollTopStyle } from './style/scrolltopstyle';
 
-const SCROLLTOP_INSTANCE = new InjectionToken<ScrollTop>('SCROLLTOP_INSTANCE');
-
 /**
- * ScrollTop gets displayed after a certain scroll position and used to navigates to the top of the page quickly.
+ * ScrollTop is a button that goes back to the top of the page, or of the element it is written in.
+ * It is there once the reader has scrolled down.
  * @group Components
  */
 @Component({
     selector: 'agl-scrollTop, agl-scrolltop, agl-scroll-top',
-    standalone: true,
-    imports: [CommonModule, ChevronUpIcon, Button, SharedModule, MotionDirective],
+    imports: [NgTemplateOutlet, ChevronUpIcon, Button, MotionDirective],
     template: `
         @if (render()) {
             <agl-button
                 [aglMotion]="visible()"
-                [pMotionAppear]="true"
-                [pMotionName]="'p-scrolltop'"
-                [pMotionOptions]="computedMotionOptions()"
-                (pMotionOnBeforeEnter)="onBeforeEnter($event)"
-                (pMotionOnBeforeLeave)="onBeforeLeave()"
-                (pMotionOnAfterLeave)="onAfterLeave()"
-                [attr.aria-label]="buttonAriaLabel"
-                (click)="onClick()"
+                [aglMotionAppear]="true"
+                aglMotionName="p-scrolltop"
+                [aglMotionOptions]="computedMotionOptions()"
+                (aglMotionOnBeforeEnter)="onBeforeEnter($event)"
+                (aglMotionOnAfterLeave)="onAfterLeave()"
+                [ariaLabel]="buttonAriaLabel ?? scrollTopWord()"
+                (onClick)="onClick()"
                 [pt]="ptm('pcButton')"
                 [styleClass]="cn(cx('root'), styleClass)"
-                [ngStyle]="style"
+                [style]="style"
                 type="button"
                 [buttonProps]="buttonProps"
                 [unstyled]="unstyled()"
             >
                 <ng-template #icon>
-                    <ng-container *ngIf="!iconTemplate && !_iconTemplate">
-                        <span *ngIf="_icon" [class]="cn(cx('icon'), _icon)"></span>
-                        <svg data-p-icon="chevron-up" *ngIf="!_icon" [class]="cx('icon')" />
-                    </ng-container>
-                    <ng-template [ngIf]="!icon" *ngTemplateOutlet="iconTemplate || _iconTemplate; context: { styleClass: cx('icon') }"></ng-template>
+                    @if (iconTemplate(); as template) {
+                        <ng-container *ngTemplateOutlet="template; context: { styleClass: cx('icon') }" />
+                    } @else if (this.icon) {
+                        <span [class]="cn(cx('icon'), this.icon)"></span>
+                    } @else {
+                        <svg data-p-icon="chevron-up" [class]="cx('icon')" />
+                    }
                 </ng-template>
             </agl-button>
         }
     `,
-    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    providers: [ScrollTopStyle, { provide: SCROLLTOP_INSTANCE, useExisting: ScrollTop }, { provide: PARENT_INSTANCE, useExisting: ScrollTop }],
+    providers: [ScrollTopStyle, { provide: PARENT_INSTANCE, useExisting: ScrollTop }],
     hostDirectives: [Bind]
 })
 export class ScrollTop extends BaseComponent<ScrollTopPassThrough> {
     componentName = 'ScrollTop';
 
-    $pcScrollTop: ScrollTop | undefined = inject(SCROLLTOP_INSTANCE, { optional: true, skipSelf: true }) ?? undefined;
+    _componentStyle = inject(ScrollTopStyle);
 
     bindDirectiveInstance = inject(Bind, { self: true });
 
@@ -68,45 +66,46 @@ export class ScrollTop extends BaseComponent<ScrollTopPassThrough> {
     }
 
     /**
-     * Class of the element.
+     * Class of the button.
      * @group Props
      */
     @Input() styleClass: string | undefined;
     /**
-     * Inline style of the element.
+     * Inline style of the button.
      * @group Props
      */
-    @Input() style: { [klass: string]: any } | null | undefined;
+    @Input() style: { [klass: string]: unknown } | null | undefined;
     /**
-     * Target of the ScrollTop.
+     * What it scrolls: the page, or the element around it.
+     * @defaultValue window
      * @group Props
      */
     @Input() target: 'window' | 'parent' | undefined = 'window';
     /**
-     * Defines the threshold value of the vertical scroll position of the target to toggle the visibility.
+     * How far the reader has to scroll down, in pixels, before the button is there.
+     * @defaultValue 400
      * @group Props
      */
     @Input({ transform: numberAttribute }) threshold: number = 400;
     /**
-     * Name of the icon or JSX.Element for icon.
+     * Class of the icon.
      * @group Props
      */
-    @Input() get icon(): string | undefined {
-        return this._icon;
-    }
+    @Input() icon: string | undefined;
     /**
-     * Defines the scrolling behavior, "smooth" adds an animation and "auto" scrolls with a jump.
+     * How it goes to the top: "smooth" on the way, "auto" at once. A reader whose system asks for reduced motion goes there at once.
+     * @defaultValue smooth
      * @group Props
      */
     @Input() behavior: 'auto' | 'smooth' | undefined = 'smooth';
     /**
-     * A string value used to determine the display transition options.
+     * Transition options of the animation. They have no effect.
      * @group Props
      * @deprecated since v21.0.0. Use `motionOptions` instead.
      */
     @Input() showTransitionOptions: string = '.15s';
     /**
-     * A string value used to determine the hiding transition options.
+     * Transition options of the animation. They have no effect.
      * @group Props
      * @deprecated since v21.0.0. Use `motionOptions` instead.
      */
@@ -124,132 +123,87 @@ export class ScrollTop extends BaseComponent<ScrollTopPassThrough> {
         };
     });
     /**
-     * Establishes a string value that labels the scroll-top button.
+     * What the button is called for a screen reader. Without it, the word of the locale.
      * @group Props
      */
     @Input() buttonAriaLabel: string | undefined;
     /**
-     * Used to pass all properties of the ButtonProps to the Button component.
+     * Properties of the button.
+     * @defaultValue { rounded: true }
      * @group Props
      */
     @Input() buttonProps: ButtonProps = { rounded: true };
     /**
-     * Custom icon template.
+     * Icon of the button.
      * @param {ScrollTopIconTemplateContext} context - icon context.
      * @see {@link ScrollTopIconTemplateContext}
      * @group Templates
      */
-    @ContentChild('icon', { descendants: false }) iconTemplate: TemplateRef<ScrollTopIconTemplateContext> | undefined;
+    iconTemplate = contentChild<TemplateRef<ScrollTopIconTemplateContext>>('icon', { descendants: false });
 
-    @ContentChildren(PrimeTemplate) templates: QueryList<PrimeTemplate> | undefined;
+    protected visible = signal<boolean>(false);
 
-    _iconTemplate: TemplateRef<ScrollTopIconTemplateContext> | undefined;
+    protected render = signal<boolean>(false);
 
-    _icon: string | undefined;
+    private overlay: HTMLElement | null = null;
 
-    set icon(value: string | undefined) {
-        this._icon = value;
-    }
+    private unlisten: (() => void) | undefined;
 
-    documentScrollListener: VoidFunction | null | undefined;
-
-    parentScrollListener: VoidFunction | null | undefined;
-
-    visible = signal<boolean>(false);
-
-    render = signal<boolean>(false);
-
-    overlay: any;
-
-    _componentStyle = inject(ScrollTopStyle);
-
-    onInit() {
-        if (this.target === 'window') this.bindDocumentScrollListener();
-        else if (this.target === 'parent') this.bindParentScrollListener();
-    }
-
-    onAfterContentInit() {
-        (this.templates as QueryList<PrimeTemplate>).forEach((item) => {
-            switch (item.getType()) {
-                case 'icon':
-                    this._iconTemplate = item.template;
-                    break;
-            }
+    constructor() {
+        super();
+        // Only in a browser. A page that comes back to where it was read says nothing of its own scroll.
+        afterNextRender(() => {
+            this.unlisten = this.renderer.listen(this.scroller(), 'scroll', () => this.checkVisibility());
+            this.checkVisibility();
         });
     }
 
-    onClick() {
-        let scrollElement = this.target === 'window' ? this.document.defaultView : this.el.nativeElement.parentElement;
-        scrollElement.scroll({
-            top: 0,
-            behavior: this.behavior
-        });
+    onDestroy() {
+        this.unlisten?.();
+        this.clearLayer();
     }
 
-    onBeforeEnter(event: MotionEvent) {
-        this.overlay = event.element as HTMLElement;
+    private scroller(): Window | HTMLElement {
+        return this.target === 'parent' ? this.el.nativeElement.parentElement : (this.document.defaultView as Window);
+    }
+
+    private checkVisibility() {
+        const scroller = this.scroller();
+        const shown = ('scrollY' in scroller ? scroller.scrollY : scroller.scrollTop) > this.threshold;
+
+        this.visible.set(shown);
+
+        if (shown) {
+            this.render.set(true);
+        }
+    }
+
+    protected onClick() {
+        const reduced = this.document.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        this.scroller().scroll({ top: 0, behavior: reduced ? 'auto' : this.behavior });
+    }
+
+    protected onBeforeEnter(event: MotionEvent | undefined) {
+        this.overlay = event?.element as HTMLElement;
         this.overlay.style.position = this.target === 'parent' ? 'sticky' : 'fixed';
         ZIndexUtils.set('overlay', this.overlay, this.config.zIndex.overlay);
     }
 
-    onBeforeLeave() {
-        ZIndexUtils.clear(this.overlay);
-        this.overlay = null;
-    }
-
-    onAfterLeave() {
+    protected onAfterLeave() {
+        this.clearLayer();
         this.render.set(false);
     }
 
-    checkVisibility(scrollY: number) {
-        if (scrollY > this.threshold) {
-            this.visible.set(true);
-            if (!this.render()) {
-                this.render.set(true);
-            }
-        } else {
-            this.visible.set(false);
-        }
-    }
-
-    bindParentScrollListener() {
-        if (isPlatformBrowser(this.platformId)) {
-            this.parentScrollListener = this.renderer.listen(this.el.nativeElement.parentElement, 'scroll', () => {
-                this.checkVisibility(this.el.nativeElement.parentElement.scrollTop);
-            });
-        }
-    }
-
-    bindDocumentScrollListener() {
-        if (isPlatformBrowser(this.platformId)) {
-            this.documentScrollListener = this.renderer.listen(this.document.defaultView, 'scroll', () => {
-                this.checkVisibility(getWindowScrollTop());
-            });
-        }
-    }
-
-    unbindParentScrollListener() {
-        if (this.parentScrollListener) {
-            this.parentScrollListener();
-            this.parentScrollListener = null;
-        }
-    }
-
-    unbindDocumentScrollListener() {
-        if (this.documentScrollListener) {
-            this.documentScrollListener();
-            this.documentScrollListener = null;
-        }
-    }
-
-    onDestroy() {
-        if (this.target === 'window') this.unbindDocumentScrollListener();
-        else if (this.target === 'parent') this.unbindParentScrollListener();
-
+    private clearLayer() {
         if (this.overlay) {
             ZIndexUtils.clear(this.overlay);
             this.overlay = null;
         }
+    }
+
+    protected scrollTopWord(): string {
+        return this.config.getTranslation(TranslationKeys.ARIA)?.scrollTop ?? 'Scroll Top';
     }
 }
 

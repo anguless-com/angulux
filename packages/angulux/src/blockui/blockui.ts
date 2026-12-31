@@ -1,58 +1,62 @@
-import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { booleanAttribute, ChangeDetectionStrategy, Component, ContentChild, ContentChildren, ElementRef, inject, InjectionToken, Input, NgModule, numberAttribute, QueryList, TemplateRef, ViewEncapsulation } from '@angular/core';
-import { blockBodyScroll, unblockBodyScroll } from '@primeuix/utils';
-import { PrimeTemplate, SharedModule } from '@anguless/angulux/api';
+import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
+import { booleanAttribute, Component, contentChild, inject, Input, NgModule, numberAttribute, signal, TemplateRef, ViewEncapsulation } from '@angular/core';
+import { BlockableUI, SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
-import { BlockUIPassThrough } from '@anguless/angulux/types/blockui';
+import { blockBodyScroll, unblockBodyScroll } from '@anguless/angulux/dom';
+import type { BlockUIPassThrough } from '@anguless/angulux/types/blockui';
 import { ZIndexUtils } from '@anguless/angulux/utils';
 import { BlockUiStyle } from './style/blockuistyle';
 
-const BLOCKUI_INSTANCE = new InjectionToken<BlockUI>('BLOCKUI_INSTANCE');
-
 /**
- * BlockUI can either block other components or the whole page.
+ * BlockUI lays a mask over a component, or over the page, while it cannot be used.
+ *
+ * What is under the mask takes neither the pointer nor the keyboard. Focus goes back to where it
+ * was when the mask is gone.
  * @group Components
  */
 @Component({
     selector: 'agl-blockUI, agl-blockui, agl-block-ui',
-    standalone: true,
-    imports: [CommonModule, SharedModule],
+    imports: [NgTemplateOutlet],
     template: `
-        <ng-content></ng-content>
-        <ng-container *ngTemplateOutlet="contentTemplate || _contentTemplate"></ng-container>
+        <ng-content />
+        <ng-container *ngTemplateOutlet="contentTemplate()" />
     `,
-    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    providers: [BlockUiStyle, { provide: BLOCKUI_INSTANCE, useExisting: BlockUI }, { provide: PARENT_INSTANCE, useExisting: BlockUI }],
+    providers: [BlockUiStyle, { provide: PARENT_INSTANCE, useExisting: BlockUI }],
     host: {
         '[attr.aria-busy]': 'blocked',
-        '[class]': "cn(cx('root'), styleClass)"
+        '[class]': "cn(cx('root'), styleClass)",
+        '[style.display]': 'shown() ? "flex" : "none"',
+        '(animationend)': 'onAnimationEnd($event)'
     },
     hostDirectives: [Bind]
 })
 export class BlockUI extends BaseComponent<BlockUIPassThrough> {
     componentName = 'BlockUI';
 
-    $pcBlockUI: BlockUI | undefined = inject(BLOCKUI_INSTANCE, { optional: true, skipSelf: true }) ?? undefined;
+    _componentStyle = inject(BlockUiStyle);
 
     bindDirectiveInstance = inject(Bind, { self: true });
 
     onAfterViewChecked(): void {
         this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
     }
+
     /**
-     * Name of the local ng-template variable referring to another component.
+     * The component to cover, by the name of its template variable. Without one the page is covered.
      * @group Props
      */
-    @Input() target: any;
+    @Input() target: BlockableUI | null | undefined;
     /**
      * Whether to automatically manage layering.
+     * @defaultValue true
      * @group Props
      */
     @Input({ transform: booleanAttribute }) autoZIndex: boolean = true;
     /**
      * Base zIndex value to use in layering.
+     * @defaultValue 0
      * @group Props
      */
     @Input({ transform: numberAttribute }) baseZIndex: number = 0;
@@ -63,138 +67,157 @@ export class BlockUI extends BaseComponent<BlockUIPassThrough> {
      */
     @Input() styleClass: string | undefined;
     /**
-     * Current blocked state as a boolean.
+     * Whether the mask is there.
+     * @defaultValue false
      * @group Props
      */
-    @Input({ transform: booleanAttribute }) get blocked(): boolean {
-        return this._blocked;
+    @Input({ transform: booleanAttribute })
+    get blocked(): boolean {
+        return this._blocked();
     }
-    set blocked(val: boolean) {
-        if (this.el && this.el.nativeElement) {
-            if (val) {
-                this.block();
-            } else if (this._blocked) {
-                // Only unblock if currently blocked
-                this.unblock();
-            }
-        } else {
-            this._blocked = val;
+    set blocked(value: boolean) {
+        this._blocked.set(value);
+
+        if (this.ready) {
+            this.apply();
         }
     }
     /**
-     * template of the content
+     * What stands on the mask, in its center.
      * @group Templates
      */
-    @ContentChild('content', { descendants: false }) contentTemplate: TemplateRef<any> | undefined;
+    contentTemplate = contentChild<TemplateRef<void>>('content', { descendants: false });
 
-    _blocked: boolean = false;
+    private _blocked = signal<boolean>(false);
 
-    animationEndListener: VoidFunction | null | undefined;
+    /** Whether the mask is drawn: it is, too, while it fades. */
+    protected shown = signal<boolean>(false);
 
-    _componentStyle = inject(BlockUiStyle);
+    /** The other inputs are there only then. */
+    private ready = false;
 
-    constructor() {
-        super();
-    }
+    /** What the mask lies on, while it cannot be used. */
+    private covered: { box: HTMLElement; parts: HTMLElement[]; focused: HTMLElement | null } | undefined;
+
+    /** Puts the style of the covered element back, when the mask is gone. */
+    private restore: (() => void) | undefined;
 
     onAfterViewInit() {
-        if (this._blocked) this.block();
-
         if (this.target && !this.target.getBlockableElement) {
             throw 'Target of BlockUI must implement BlockableUI interface';
         }
-    }
 
-    _contentTemplate: TemplateRef<any> | undefined;
-
-    @ContentChildren(PrimeTemplate) templates: QueryList<PrimeTemplate> | undefined;
-
-    onAfterContentInit() {
-        (this.templates as QueryList<PrimeTemplate>).forEach((item) => {
-            switch (item.getType()) {
-                case 'content':
-                    this.contentTemplate = item.template;
-                    break;
-
-                default:
-                    this.contentTemplate = item.template;
-                    break;
-            }
-        });
-    }
-
-    block() {
-        if (isPlatformBrowser(this.platformId)) {
-            this._blocked = true;
-            (this.el as ElementRef).nativeElement.style.display = 'flex';
-
-            if (this.target) {
-                this.target.getBlockableElement().appendChild((this.el as ElementRef).nativeElement);
-                this.target.getBlockableElement().style.position = 'relative';
-            } else {
-                this.renderer.appendChild(this.document.body, (this.el as ElementRef).nativeElement);
-                //@ts-ignore
-                blockBodyScroll();
-            }
-
-            if (this.autoZIndex) {
-                ZIndexUtils.set('modal', (this.el as ElementRef).nativeElement, this.baseZIndex + this.config.zIndex.modal);
-            }
-
-            this.renderer.addClass(this.el.nativeElement, 'p-overlay-mask');
-            this.renderer.addClass(this.el.nativeElement, 'p-overlay-mask-enter-active');
-        }
-    }
-
-    unblock() {
-        if (isPlatformBrowser(this.platformId) && this.el && this._blocked) {
-            this._blocked = false;
-            if (!this.animationEndListener) {
-                this.animationEndListener = this.renderer.listen(this.el.nativeElement, 'animationend', this.destroyModal.bind(this));
-            }
-            this.renderer.removeClass(this.el.nativeElement, 'p-overlay-mask-enter-active');
-            this.renderer.addClass(this.el.nativeElement, 'p-overlay-mask-leave-active');
-        }
-    }
-
-    destroyModal() {
-        this._blocked = false;
-        if (this.el && isPlatformBrowser(this.platformId)) {
-            this.el.nativeElement.style.display = 'none';
-            this.renderer.removeClass(this.el.nativeElement, 'p-overlay-mask');
-            this.renderer.removeClass(this.el.nativeElement, 'p-overlay-mask-leave-active');
-            ZIndexUtils.clear(this.el.nativeElement);
-
-            if (!this.target) {
-                this.document.body.removeChild(this.el.nativeElement);
-                //@ts-ignore
-                unblockBodyScroll();
-            }
-        }
-        this.unbindAnimationEndListener();
-        this.cd.markForCheck();
-    }
-
-    unbindAnimationEndListener() {
-        if (this.animationEndListener && this.el) {
-            this.animationEndListener();
-            this.animationEndListener = null;
-        }
+        this.ready = isPlatformBrowser(this.platformId);
+        this.ready && this.apply();
     }
 
     onDestroy() {
-        if (this._blocked) {
-            // Skip animation on destroy, just cleanup
-            this._blocked = false;
-            if (this.el && isPlatformBrowser(this.platformId)) {
-                ZIndexUtils.clear(this.el.nativeElement);
-                if (!this.target) {
-                    //@ts-ignore
-                    unblockBodyScroll();
-                }
-            }
-            this.unbindAnimationEndListener();
+        this.uncover();
+        this.clear();
+    }
+
+    private apply() {
+        if (this.blocked) this.cover();
+        else if (this.covered) this.leave();
+    }
+
+    private cover() {
+        const host: HTMLElement = this.el.nativeElement;
+
+        this.phase('enter');
+
+        if (this.covered) {
+            return;
         }
+
+        const box = this.target?.getBlockableElement() ?? this.document.body;
+        const focused = this.document.activeElement as HTMLElement | null;
+
+        if (!this.shown()) {
+            this.target || blockBodyScroll();
+            this.autoZIndex && ZIndexUtils.set('modal', host, this.baseZIndex + this.config.zIndex.modal);
+        }
+
+        this.shown.set(true);
+        box.appendChild(host);
+
+        const parts = ([...box.children] as HTMLElement[]).filter((part) => part !== host && !part.inert);
+
+        this.covered = { box, parts, focused: focused !== this.document.body && box.contains(focused) ? focused : null };
+        parts.forEach((part) => (part.inert = true));
+
+        if (this.target) {
+            box.setAttribute('aria-busy', 'true');
+
+            if (!this.restore) {
+                const { isolation, position } = box.style;
+
+                this.restore = () => Object.assign(box.style, { isolation, position });
+                // The mask is above all that is in the target, and not above what the page draws over the target.
+                box.style.isolation = 'isolate';
+                box.style.position = getComputedStyle(box).position === 'static' ? 'relative' : position;
+            }
+        }
+    }
+
+    /** What was covered can be used again at once, while the mask fades. */
+    private leave() {
+        this.uncover();
+        this.phase('leave');
+
+        // A mask without an animation has no end of one either: reduced motion, or no style.
+        if (parseFloat(getComputedStyle(this.el.nativeElement).animationDuration || '0') === 0) {
+            this.clear();
+        }
+    }
+
+    private uncover() {
+        const { covered } = this;
+
+        if (covered) {
+            this.covered = undefined;
+            covered.parts.forEach((part) => (part.inert = false));
+
+            if (this.document.activeElement === this.document.body) {
+                covered.focused?.focus({ preventScroll: true });
+            }
+
+            if (this.target) {
+                covered.box.removeAttribute('aria-busy');
+            }
+        }
+    }
+
+    protected onAnimationEnd(event: AnimationEvent) {
+        if (event.target === this.el.nativeElement && !this.blocked) {
+            this.clear();
+        }
+    }
+
+    private clear() {
+        if (this.shown()) {
+            const host: HTMLElement = this.el.nativeElement;
+
+            this.shown.set(false);
+            this.phase();
+            ZIndexUtils.clear(host);
+
+            this.restore?.();
+            this.restore = undefined;
+
+            if (!this.target) {
+                unblockBodyScroll();
+                host.remove();
+            }
+        }
+    }
+
+    private phase(name?: 'enter' | 'leave') {
+        const { classList } = this.el.nativeElement as HTMLElement;
+
+        classList.toggle('p-overlay-mask', !!name);
+        classList.toggle('p-overlay-mask-enter-active', name === 'enter');
+        classList.toggle('p-overlay-mask-leave-active', name === 'leave');
     }
 }
 

@@ -1,6 +1,7 @@
 export const style = /*css*/ `
     .p-floatlabel {
         display: block;
+        height: fit-content;
         position: relative;
     }
 
@@ -14,8 +15,16 @@ export const style = /*css*/ `
         line-height: 1;
         font-weight: dt('floatlabel.font.weight');
         inset-inline-start: dt('floatlabel.position.x');
+        max-width: calc(100% - 2 * dt('floatlabel.position.x'));
+        overflow-x: clip;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         color: dt('floatlabel.color');
         transition-duration: dt('floatlabel.transition.duration');
+    }
+
+    .p-floatlabel:has(.p-inputwrapper) label {
+        max-width: calc(100% - 3 * dt('floatlabel.position.x') - dt('icon.size'));
     }
 
     .p-floatlabel:has(.p-textarea) label {

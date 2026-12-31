@@ -1,15 +1,6 @@
 import { Injectable } from '@angular/core';
-import { style as floatlabel_style } from '@primeuix/styles/floatlabel';
+import { style } from '@anguless/angulux-styles/floatlabel';
 import { BaseStyle } from '@anguless/angulux/base';
-
-const style = /*css*/ `
-    ${floatlabel_style}
-
-    /* For PrimeNG */
-    .p-floatlabel:has(.ng-invalid.ng-dirty) label {
-        color: dt('floatlabel.invalid.color');
-    }
-`;
 
 const classes = {
     root: ({ instance }) => [
@@ -34,8 +25,6 @@ export class FloatLabelStyle extends BaseStyle {
 /**
  *
  * FloatLabel visually integrates a label with its form element.
- *
- * [Live Demo](https://www.primeng.org/floatlabel/)
  *
  * @module floatlabelstyle
  *

@@ -20,7 +20,7 @@ export interface RatingPassThroughOptions<I = unknown> {
     /**
      * Used to pass attributes to the option's DOM element.
      */
-    option?: PassThroughOption<HTMLDivElement, I>;
+    option?: PassThroughOption<HTMLLabelElement, I>;
     /**
      * Used to pass attributes to the on icon's DOM element.
      */
@@ -60,7 +60,7 @@ export interface RatingRateEvent {
     /**
      * Selected option value
      */
-    value: number;
+    value: number | null;
 }
 /**
  * Custom icon template context.

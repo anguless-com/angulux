@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { style } from '@primeuix/styles/scrolltop';
+import { style } from '@anguless/angulux-styles/scrolltop';
 import { BaseStyle } from '@anguless/angulux/base';
 
 const classes = {
@@ -19,8 +19,6 @@ export class ScrollTopStyle extends BaseStyle {
 /**
  *
  * ScrollTop gets displayed after a certain scroll position and used to navigates to the top of the page quickly.
- *
- * [Live Demo](https://www.primeng.org/scrolltop/)
  *
  * @module scrolltopstyle
  *

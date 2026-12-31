@@ -1,36 +1,31 @@
-import { CommonModule } from '@angular/common';
-import { AfterViewChecked, ChangeDetectionStrategy, Component, inject, InjectionToken, Input, NgModule, ViewEncapsulation } from '@angular/core';
+import { Component, inject, Input, NgModule, ViewEncapsulation } from '@angular/core';
 import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
-import { Bind, BindModule } from '@anguless/angulux/bind';
-import { FloatLabelPassThrough } from '@anguless/angulux/types/floatlabel';
+import { Bind } from '@anguless/angulux/bind';
+import type { FloatLabelPassThrough } from '@anguless/angulux/types/floatlabel';
 import { FloatLabelStyle } from './style/floatlabelstyle';
 
-const FLOATLABEL_INSTANCE = new InjectionToken<FloatLabel>('FLOATLABEL_INSTANCE');
-
 /**
- * FloatLabel appears on top of the input field when focused.
+ * FloatLabel draws the label of a field inside the field while it is empty, and out of the way of
+ * its value once it has one or is in use.
+ *
+ * The field and its `label` are written in it, the label with the `for` of the field.
  * @group Components
  */
 @Component({
     selector: 'agl-floatlabel, agl-floatLabel, agl-float-label',
-    standalone: true,
-    imports: [CommonModule, SharedModule, BindModule],
-    template: ` <ng-content></ng-content> `,
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `<ng-content />`,
     encapsulation: ViewEncapsulation.None,
-    providers: [FloatLabelStyle, { provide: FLOATLABEL_INSTANCE, useExisting: FloatLabel }, { provide: PARENT_INSTANCE, useExisting: FloatLabel }],
+    providers: [FloatLabelStyle, { provide: PARENT_INSTANCE, useExisting: FloatLabel }],
     host: {
         '[class]': "cx('root')"
     },
     hostDirectives: [Bind]
 })
-export class FloatLabel extends BaseComponent<FloatLabelPassThrough> implements AfterViewChecked {
+export class FloatLabel extends BaseComponent<FloatLabelPassThrough> {
     componentName = 'FloatLabel';
 
     _componentStyle = inject(FloatLabelStyle);
-
-    $pcFloatLabel: FloatLabel | undefined = inject(FLOATLABEL_INSTANCE, { optional: true, skipSelf: true }) ?? undefined;
 
     bindDirectiveInstance = inject(Bind, { self: true });
 
@@ -39,7 +34,8 @@ export class FloatLabel extends BaseComponent<FloatLabelPassThrough> implements 
     }
 
     /**
-     * Defines the positioning of the label relative to the input.
+     * Where the label goes: over the field, on its border, or inside it above the value.
+     * @defaultValue over
      * @group Props
      */
     @Input() variant: 'in' | 'over' | 'on' = 'over';

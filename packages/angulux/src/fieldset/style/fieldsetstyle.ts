@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { style } from '@primeuix/styles/fieldset';
+import { style } from '@anguless/angulux-styles/fieldset';
 import { BaseStyle } from '@anguless/angulux/base';
 
 const classes = {
@@ -31,8 +31,6 @@ export class FieldsetStyle extends BaseStyle {
 /**
  *
  * Fieldset is a grouping component with the optional content toggle feature.
- *
- * [Live Demo](https://www.primeng.org/fieldset/)
  *
  * @module fieldsetstyle
  *

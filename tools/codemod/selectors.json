@@ -179,6 +179,8 @@
     "pFocusTrap",
     "pFrozenColumn",
     "pInitEditableRow",
+    "pInplaceContent",
+    "pInplaceDisplay",
     "pInputText",
     "pInputTextarea",
     "pKeyFilter",
@@ -200,6 +202,7 @@
     "pTemplate",
     "pTextarea",
     "pTooltip",
-    "pTreeTableBody"
+    "pTreeTableBody",
+    "pValidateOnly"
   ]
 }
