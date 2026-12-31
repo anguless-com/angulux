@@ -771,6 +771,7 @@ export class InputNumber extends BaseInput<InputNumberPassThrough> {
 
     clear() {
         this.value = null;
+        this.writeModelValue(null);
         this.onModelChange(this.value);
         this.onClear.emit();
     }
@@ -1069,21 +1070,22 @@ export class InputNumber extends BaseInput<InputNumberPassThrough> {
     }
 
     onPaste(event: ClipboardEvent) {
-        if (!this.$disabled() && !this.readonly) {
+        let data = event.clipboardData?.getData('text');
+
+        // Without text there is nothing to put in, and nothing to keep the browser from.
+        if (data && !this.$disabled() && !this.readonly) {
             event.preventDefault();
-            let data = (event.clipboardData || (this.document as any).defaultView['clipboardData']).getData('Text');
             if (this.inputId === 'integeronly' && /[^\d-]/.test(data)) {
                 return;
             }
-            if (data) {
-                if (this.maxlength()) {
-                    data = data.toString().substring(0, this.maxlength());
-                }
+            const most = this.maxlength();
 
-                let filteredData = this.parseValue(data);
-                if (filteredData != null) {
-                    this.insert(event, filteredData.toString());
-                }
+            if (most) data = data.substring(0, most);
+
+            const filteredData = this.parseValue(data);
+
+            if (filteredData != null) {
+                this.insert(event, filteredData.toString());
             }
         }
     }
@@ -1522,6 +1524,8 @@ export class InputNumber extends BaseInput<InputNumberPassThrough> {
 
         if (this.value !== value) {
             this.value = value;
+            // What the label of the field goes by: it stayed up after a value of the form was deleted.
+            this.writeModelValue(value);
 
             if (!(isBlurUpdateOnMode && this.focused)) {
                 this.onModelChange(value);

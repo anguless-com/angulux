@@ -123,7 +123,7 @@ export const MULTISELECT_VALUE_ACCESSOR: any = {
         '[attr.data-p-disabled]': 'disabled',
         '[attr.aria-checked]': 'selected',
         '(click)': 'onOptionClick($event)',
-        '(mouseenter)': 'onOptionMouseEnter($event)',
+        '(pointermove)': 'onOptionMouseEnter($event)',
         '[class]': "cx('option')"
     }
 })
@@ -1937,8 +1937,9 @@ export class MultiSelect extends BaseEditableHolder<MultiSelectPassThrough> {
         focus(focusableEl);
     }
 
+    /** On a move of the pointer, not on entering: a list that comes, or scrolls, under a pointer at rest took the mark from the keyboard. */
     onOptionMouseEnter(event, index) {
-        if (this.focusOnHover) {
+        if (this.focusOnHover && event?.originalEvent?.pointerType !== 'touch') {
             this.focusByKey.set(false);
             this.changeFocusedOptionIndex(event, index);
         }

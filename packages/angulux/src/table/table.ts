@@ -37,7 +37,7 @@ import { Bind, BindModule } from '@anguless/angulux/bind';
 import { Button, ButtonModule } from '@anguless/angulux/button';
 import { CheckboxChangeEvent, CheckboxModule } from '@anguless/angulux/checkbox';
 import { DatePicker } from '@anguless/angulux/datepicker';
-import { ConnectedOverlayScrollHandler, ɵaddClass, ɵclearSelection, ɵfind, ɵfindSingle, ɵfocus, ɵgetAttribute, ɵgetFirstFocusableElement, ɵgetHiddenElementOuterHeight, ɵgetHiddenElementOuterWidth, ɵgetOffset, ɵgetOuterHeight, ɵgetOuterWidth, ɵindex, ɵindexWithinGroup, ɵinvokeElementMethod, ɵisTouchDevice, ɵkeepScrollReachable, ɵremoveClass, ɵsetAttribute, ɵsiblings } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler, ɵaddClass, ɵclearSelection, ɵfind, ɵfindSingle, ɵfocus, ɵgetAttribute, ɵgetFirstFocusableElement, ɵgetHiddenElementOuterHeight, ɵgetHiddenElementOuterWidth, ɵgetOffset, ɵgetOuterHeight, ɵgetOuterWidth, ɵindex, ɵindexWithinGroup, ɵinvokeElementMethod, ɵisTouchDevice, ɵkeepScrollReachable, ɵremoveClass, ɵsetAttribute } from '@anguless/angulux/dom';
 import { FocusTrap } from '@anguless/angulux/focustrap';
 import { ArrowDownIcon } from '@anguless/angulux/icons/arrowdown';
 import { ArrowUpIcon } from '@anguless/angulux/icons/arrowup';
@@ -3558,6 +3558,9 @@ export class RowGroupHeader extends BaseComponent {
     }
 }
 
+/** The frozen cells that wait to be put in their place. */
+const unplacedCells = new Set<FrozenColumn>();
+
 @Directive({
     selector: '[aglFrozenColumn]',
     standalone: false,
@@ -3573,7 +3576,7 @@ export class FrozenColumn extends BaseComponent {
 
     set frozen(val: boolean) {
         this._frozen = val;
-        Promise.resolve(null).then(() => this.updateStickyPosition());
+        if (isPlatformBrowser(this.platformId)) this.recalculateColumns();
     }
 
     @Input() alignFrozen: string = 'left';
@@ -3581,6 +3584,8 @@ export class FrozenColumn extends BaseComponent {
     resizeListener: VoidListener;
 
     private resizeObserver?: ResizeObserver;
+
+    private rowObserver?: MutationObserver;
 
     _componentStyle = inject(TableStyle);
 
@@ -3609,63 +3614,70 @@ export class FrozenColumn extends BaseComponent {
     observeChanges() {
         // jsdom, the default environment of Angular's Vitest runner, has no ResizeObserver.
         if (isPlatformBrowser(this.platformId) && typeof ResizeObserver !== 'undefined') {
-            const resizeObserver = new ResizeObserver(() => {
-                this.recalculateColumns();
-            });
+            const cell = this.el.nativeElement as HTMLElement;
 
-            resizeObserver.observe(this.el.nativeElement);
-            this.resizeObserver = resizeObserver;
+            this.resizeObserver = new ResizeObserver(() => this.recalculateColumns());
+            this.resizeObserver.observe(cell);
+
+            // A column that comes, goes or changes places need not change the width of this one.
+            if (cell.parentElement) {
+                this.rowObserver = new MutationObserver(() => this.recalculateColumns());
+                this.rowObserver.observe(cell.parentElement, { childList: true });
+            }
         }
     }
 
+    /** Puts the cell in its place, together with all the others that have to move. */
     recalculateColumns() {
-        const siblings = ɵsiblings(this.el.nativeElement);
-        const index = ɵindex(this.el.nativeElement);
-        const time = (siblings.length - index + 1) * 50;
+        if (!unplacedCells.size) {
+            queueMicrotask(() => {
+                // All are measured before the first is moved, or the browser would lay out the page again for each of them.
+                const places = [...unplacedCells].map((cell) => cell.place());
 
-        setTimeout(() => {
-            this.updateStickyPosition();
-        }, time);
+                unplacedCells.clear();
+                places.forEach((put) => put());
+            });
+        }
+        unplacedCells.add(this);
     }
 
     _frozen: boolean = true;
 
     updateStickyPosition() {
-        if (this._frozen) {
-            if (this.alignFrozen === 'right') {
-                let right = 0;
-                let sibling = this.el.nativeElement.nextElementSibling;
-                while (sibling) {
-                    right += ɵgetOuterWidth(sibling);
-                    sibling = sibling.nextElementSibling;
-                }
-                this.el.nativeElement.style.right = right + 'px';
-            } else {
-                let left = 0;
-                let sibling = this.el.nativeElement.previousElementSibling;
-                while (sibling) {
-                    left += ɵgetOuterWidth(sibling);
-                    sibling = sibling.previousElementSibling;
-                }
-                this.el.nativeElement.style.left = left + 'px';
-            }
+        this.place()();
+    }
 
-            const filterRow = this.el.nativeElement?.parentElement?.nextElementSibling;
-            if (filterRow) {
-                let index = ɵindex(this.el.nativeElement);
-                if (filterRow.children && filterRow.children[index]) {
-                    filterRow.children[index].style.left = this.el.nativeElement.style.left;
-                    filterRow.children[index].style.right = this.el.nativeElement.style.right;
-                }
-            }
+    /** Measures how far from its side the cell has to stay, and returns what puts it there. */
+    private place(): () => void {
+        const cell = this.el.nativeElement as HTMLElement;
+
+        if (!this._frozen) return () => {};
+
+        const side = this.alignFrozen === 'right' ? 'right' : 'left';
+        let distance = 0;
+
+        for (let near: Element | null = cell; (near = side === 'right' ? near.nextElementSibling : near.previousElementSibling); ) {
+            distance += ɵgetOuterWidth(near);
         }
+
+        const below = cell.parentElement?.nextElementSibling?.children[ɵindex(cell)] as HTMLElement | undefined;
+
+        return () => {
+            cell.style[side] = distance + 'px';
+
+            // The cell under it in a row of filters goes with it.
+            if (below) {
+                below.style.left = cell.style.left;
+                below.style.right = cell.style.right;
+            }
+        };
     }
 
     onDestroy() {
         this.unbindResizeListener();
-        if (this.resizeObserver) {
-            this.resizeObserver.disconnect();
-        }
+        this.resizeObserver?.disconnect();
+        this.rowObserver?.disconnect();
+        unplacedCells.delete(this);
     }
 }
 @Directive({
@@ -3727,7 +3739,7 @@ export class SortableColumn extends BaseComponent {
     }
 
     @HostListener('click', ['$event'])
-    onClick(event: MouseEvent) {
+    onClick(event: MouseEvent | KeyboardEvent) {
         if (this.isEnabled() && !this.isFilterElement(<HTMLElement>event.target)) {
             this.updateSortState();
             this.dataTable.sort({
@@ -3739,9 +3751,13 @@ export class SortableColumn extends BaseComponent {
         }
     }
 
-    @HostListener('keydown.space', ['$event'])
-    @HostListener('keydown.enter', ['$event'])
-    onEnterKey(event: MouseEvent) {
+    /** Ctrl and Cmd are not in the way: with them a column is added to those that sort, as with a click. */
+    @HostListener('keydown', ['$event'])
+    onKeydown(event: KeyboardEvent) {
+        if ((event.key === 'Enter' || event.key === ' ') && !event.shiftKey && !event.altKey) this.onEnterKey(event);
+    }
+
+    onEnterKey(event: MouseEvent | KeyboardEvent) {
         // A key pressed on a control inside the header, such as the column filter button, is that
         // control's. Space on the filter button sorted the column, and the preventDefault below
         // kept the button from opening its menu (upstream).
@@ -6452,9 +6468,10 @@ export class ColumnFilter extends BaseComponent {
             const documentTarget: any = this.el ? this.el.nativeElement.ownerDocument : 'document';
 
             this.documentClickListener = this.renderer.listen(documentTarget, 'mousedown', (event) => {
-                const dialogElements = document.querySelectorAll('[role="dialog"]');
-                const targetIsColumnFilterMenuButton = event.target.closest('[data-pc-name="pccolumnfilterbutton"]');
-                if (this.overlayVisible && this.isOutsideClicked(event) && (targetIsColumnFilterMenuButton || dialogElements?.length <= 1)) {
+                // What opened over the filter belongs to it, such as the list of a select in it.
+                const layer = event.target.closest('[style*=z-index]');
+
+                if (this.overlayVisible && this.isOutsideClicked(event) && !(layer && ZIndexUtils.get(layer) > ZIndexUtils.get(this.overlay))) {
                     this.hide();
                 }
 

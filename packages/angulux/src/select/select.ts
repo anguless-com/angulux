@@ -76,7 +76,7 @@ export const SELECT_VALUE_ACCESSOR: any = {
             [id]="id"
             [aglBind]="getPTOptions()"
             (click)="onOptionClick($event)"
-            (mouseenter)="onOptionMouseEnter($event)"
+            (pointermove)="onOptionMouseEnter($event)"
             role="option"
             aglRipple
             [attr.aria-label]="template ? null : label"
@@ -1185,8 +1185,9 @@ export class Select extends BaseInput<SelectPassThrough> implements AfterViewIni
         }
     }
 
+    /** On a move of the pointer, not on entering: a list that comes, or scrolls, under a pointer at rest took the mark from the keyboard. */
     onOptionMouseEnter(event, index) {
-        if (this.focusOnHover) {
+        if (this.focusOnHover && event?.pointerType !== 'touch') {
             this.focusByKey.set(false);
             this.changeFocusedOptionIndex(event, index);
         }

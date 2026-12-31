@@ -2740,7 +2740,7 @@ export class TTSortableColumn extends BaseComponent {
     }
 
     @HostListener('click', ['$event'])
-    onClick(event: MouseEvent) {
+    onClick(event: MouseEvent | KeyboardEvent) {
         if (this.isEnabled()) {
             this.updateSortState();
             this.tt.sort({
@@ -2752,8 +2752,14 @@ export class TTSortableColumn extends BaseComponent {
         }
     }
 
-    @HostListener('keydown.enter', ['$event'])
-    onEnterKey(event: MouseEvent) {
+    /** Ctrl and Cmd are not in the way: with them a column is added to those that sort, as with a click. */
+    @HostListener('keydown', ['$event'])
+    onKeydown(event: KeyboardEvent) {
+        // A key pressed in a field of the header is that field's.
+        if (event.key === 'Enter' && !event.shiftKey && !event.altKey && event.target === this.el.nativeElement) this.onEnterKey(event);
+    }
+
+    onEnterKey(event: MouseEvent | KeyboardEvent) {
         this.onClick(event);
     }
 

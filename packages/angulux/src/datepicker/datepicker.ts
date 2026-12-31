@@ -21,7 +21,7 @@ import {
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { MotionEvent, MotionOptions } from '@anguless/angulux-motion';
-import { absolutePosition, addClass, addStyle, appendChild, find, findSingle, getFocusableElements, getOuterWidth, hasClass, isDate, isNotEmpty, isRTL, isTouchDevice, relativePosition, setAttribute, uuid } from '@anguless/angulux-utils';
+import { absolutePosition, addClass, addStyle, appendChild, find, findSingle, getFocusableElements, getOuterWidth, hasClass, isDate, isEmpty, isNotEmpty, isRTL, isTouchDevice, relativePosition, setAttribute, uuid } from '@anguless/angulux-utils';
 import { OverlayService, SharedModule, TranslationKeys } from '@anguless/angulux/api';
 import { AutoFocus } from '@anguless/angulux/autofocus';
 import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
@@ -1153,8 +1153,6 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
 
     focus: Nullable<boolean>;
 
-    isKeydown: Nullable<boolean>;
-
     /**
      * The date a time typed into a timeOnly picker is built on (#168). Kept apart from the model
      * because typing empties the model on the way: "1" is not a time, so the first keystroke of
@@ -2250,7 +2248,6 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
     }
 
     onInputKeydown(event: any) {
-        this.isKeydown = true;
         if (event.keyCode === 40 && this.showOnFocus && !this.overlayVisible && !this.inline) {
             // The keyboard's way to do what onInputClick does: once Escape has closed the panel,
             // focus stays on the input, and only a click opened it again. ArrowDown (with or without
@@ -2660,26 +2657,27 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
         return hours;
     }
 
-    constrainTime(hour: number, minute: number, second: number, pm: boolean) {
-        let value = this.value;
-        const isRange = this.isRangeSelection(),
-            isMultiple = this.isMultipleSelection(),
-            isMultiValue = isRange || isMultiple;
+    /**
+     * The date that the buttons of the time change: the last one chosen, or else the day that is shown.
+     *
+     * With none chosen that was always today: under a calendar that shows `defaultDate`, and before a
+     * `minDate` that is still to come. A range or a list of dates was given two of today first, so that
+     * one press on the hour chose both.
+     */
+    private timedDate(): Date {
+        const chosen = [this.value].flat().filter((date) => this.isValidDate(date));
+        const date = new Date(chosen.at(-1) ?? (!this.timeOnly && this.isValidDate(this.defaultDate) ? this.defaultDate : Date.now()));
 
-        if (isMultiValue) {
-            if (!this.value) {
-                this.value = [new Date(), new Date()];
-            }
-            if (isRange) {
-                value = this.value[1] || this.value[0];
-            }
-            if (isMultiple) {
-                value = this.value[this.value.length - 1];
-            }
-        }
-        const valueDateString = value && isDate(value) ? value.toDateString() : null;
-        const isMinDate = this.minDate && valueDateString && this.minDate.toDateString() === valueDateString;
-        const isMaxDate = this.maxDate && valueDateString && this.maxDate.toDateString() === valueDateString;
+        if (chosen.length || this.timeOnly) return date;
+        if (this.minDate && date < this.minDate) return new Date(this.minDate);
+
+        return this.maxDate && date > this.maxDate ? new Date(this.maxDate) : date;
+    }
+
+    constrainTime(hour: number, minute: number, second: number, pm: boolean) {
+        const day = this.timedDate().toDateString();
+        const isMinDate = this.minDate?.toDateString() === day;
+        const isMaxDate = this.maxDate?.toDateString() === day;
 
         // The clamp runs on a 24-hour clock whatever the picker displays, and only the result is
         // turned back into what a 12-hour picker shows (#168).
@@ -2840,35 +2838,18 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
     }
 
     updateTime() {
-        let value = this.value;
-        if (this.isRangeSelection()) {
-            value = this.value[1] || this.value[0];
-        }
-        if (this.isMultipleSelection()) {
-            value = this.value[this.value.length - 1];
-        }
-        value = value && isDate(value) ? new Date(value.getTime()) : new Date();
+        const isFirst = isEmpty(this.value);
+        const date = this.timedDate();
+        const hour = <number>this.currentHour;
 
-        if (this.hourFormat == '12') {
-            if (this.currentHour === 12) value.setHours(this.pm ? 12 : 0);
-            else value.setHours(this.pm ? <number>this.currentHour + 12 : this.currentHour);
-        } else {
-            value.setHours(this.currentHour);
-        }
+        date.setHours(this.hourFormat == '12' ? this.convertTo24Hour(hour, !!this.pm) : hour, <number>this.currentMinute, <number>this.currentSecond);
 
-        value.setMinutes(this.currentMinute);
-        value.setSeconds(this.currentSecond);
-        if (this.isRangeSelection()) {
-            if (this.value[1]) value = [this.value[0], value];
-            else value = [value, null];
-        }
-
-        if (this.isMultipleSelection()) {
-            value = [...this.value.slice(0, -1), value];
-        }
+        const value = this.isRangeSelection() ? (this.value?.[1] ? [this.value[0], date] : [date, null]) : this.isMultipleSelection() ? [...(this.value ?? []).slice(0, -1), date] : date;
 
         this.updateModel(value);
-        this.onSelect.emit(value);
+        // The day may be in another month than the one that is shown.
+        if (isFirst) this.updateUI();
+        this.onSelect.emit(value as Date);
         this.updateInputfield();
     }
 
@@ -2889,13 +2870,6 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
     }
 
     onUserInput(event: KeyboardEvent | any) {
-        // IE 11 fired an input event when the placeholder was set: only input after a keydown counts.
-
-        if (!this.isKeydown) {
-            return;
-        }
-        this.isKeydown = false;
-
         if (isDate(this.value)) this.timeOnlyDate = this.value;
 
         let val = (<HTMLInputElement>event.target).value;
