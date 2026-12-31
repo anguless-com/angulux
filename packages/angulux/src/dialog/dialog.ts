@@ -956,11 +956,16 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
     endDrag(event: DragEvent) {
         if (this.dragging) {
             this.dragging = false;
-            this.document.body.removeAttribute('data-p-unselectable-text');
-            !this.$unstyled() && (this.document.body.style['user-select'] = '');
+            this.releaseText();
             this.cd.detectChanges();
             this.onDragEnd.emit(event);
         }
+    }
+
+    /** The text of the page can be selected again: a drag has ended, or the dialog closed in the middle of one. */
+    private releaseText() {
+        this.document.body.removeAttribute('data-p-unselectable-text');
+        if (!this.$unstyled()) this.document.body.style.userSelect = '';
     }
 
     resetPosition() {
@@ -1029,8 +1034,7 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
     resizeEnd(event: MouseEvent) {
         if (this.resizing) {
             this.resizing = false;
-            this.document.body.removeAttribute('data-p-unselectable-text');
-            !this.$unstyled() && (this.document.body.style['user-select'] = '');
+            this.releaseText();
             this.onResizeEnd.emit(event);
         }
     }
@@ -1242,7 +1246,8 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
 
     onContainerDestroy() {
         this.unbindGlobalListeners();
-        this.dragging = false;
+        if (this.dragging || this.resizing) this.releaseText();
+        this.dragging = this.resizing = false;
 
         if (this.maximized) {
             removeClass(this.document.body, 'p-overflow-hidden');
