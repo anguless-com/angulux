@@ -52,8 +52,21 @@ export const style = /*css*/ `
 
     .p-treeselect-clear-icon {
         align-self: center;
+        display: flex;
+        flex-shrink: 0;
+        position: relative;
+        padding: 0;
+        border: 0 none;
+        background: transparent;
         color: dt('treeselect.clear.icon.color');
-        inset-inline-end: dt('treeselect.dropdown.width');
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .p-treeselect-clear-icon::before {
+        content: '';
+        position: absolute;
+        inset: -0.5rem;
     }
 
     .p-treeselect-dropdown {
@@ -75,9 +88,6 @@ export const style = /*css*/ `
     }
 
     .p-treeselect-label {
-        display: flex;
-        align-items: center;
-        gap: calc(dt('treeselect.padding.y') / 2);
         white-space: nowrap;
         cursor: pointer;
         overflow: hidden;
@@ -92,10 +102,6 @@ export const style = /*css*/ `
 
     .p-treeselect.p-invalid .p-treeselect-label.p-placeholder {
         color: dt('treeselect.invalid.placeholder.color');
-    }
-
-    .p-treeselect:has(.p-select-clear-icon) .p-treeselect-label {
-        padding-inline-end: dt('treeselect.padding.x');
     }
 
     .p-treeselect.p-disabled .p-treeselect-label {
@@ -121,15 +127,6 @@ export const style = /*css*/ `
         will-change: transform;
     }
 
-    .p-treeselect-tree-container {
-        overflow: auto;
-    }
-
-    .p-treeselect-empty-message {
-        padding: dt('treeselect.empty.message.padding');
-        background: transparent;
-    }
-
     .p-treeselect-fluid {
         display: flex;
     }
@@ -149,6 +146,9 @@ export const style = /*css*/ `
     }
 
     .p-treeselect-label:has(.p-chip) {
+        display: flex;
+        align-items: center;
+        gap: calc(dt('treeselect.padding.y') / 2);
         padding: calc(dt('treeselect.padding.y') / 2) calc(dt('treeselect.padding.x') / 2);
     }
 

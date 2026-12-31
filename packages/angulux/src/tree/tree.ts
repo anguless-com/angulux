@@ -861,8 +861,8 @@ export class Tree extends BaseComponent<TreePassThrough> implements BlockableUI 
         if (element) {
             element.focus();
         } else if (frames) {
-            // It is put into the page once the scroller has come to it.
-            if (frames === 10) this.scroller()?.scrollToIndex(index);
+            // It is put into the page once the scroller has come to it, and that takes one that has just been shown a while.
+            this.scroller()?.scrollToIndex(index);
             requestAnimationFrame(() => this.goTo(row, index, frames - 1));
         }
     }
@@ -1055,6 +1055,7 @@ export class Tree extends BaseComponent<TreePassThrough> implements BlockableUI 
      * @group Method
      */
     resetFilter(): void {
+        if (!this.filterValue() && !this.filteredNodes) return;
         this.filterValue.set('');
         this.filteredNodes = null;
         this.updateSerializedValue();
@@ -1078,6 +1079,18 @@ export class Tree extends BaseComponent<TreePassThrough> implements BlockableUI 
     scrollTo(options: ScrollToOptions): void {
         if (this.virtualScroll) this.scroller()?.scrollTo(options);
         else this.wrapper()?.nativeElement.scrollTo(options);
+    }
+
+    /**
+     * Gives the focus to the node that Tab comes to: where it was last, or what is chosen, or the first.
+     * @group Method
+     */
+    focus(): void {
+        const rows = this.rows();
+        const stop = this.stopOf(rows);
+        const at = rows.findIndex(({ path }) => path === stop);
+
+        if (at >= 0) this.goTo(rows[at], at);
     }
 
     getBlockableElement(): HTMLElement {

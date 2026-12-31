@@ -61,10 +61,6 @@ export interface TreeSelectPassThroughOptions<I = unknown> {
      */
     panel?: PassThroughOption<HTMLDivElement, I>;
     /**
-     * Used to pass attributes to the first hidden focusable element's DOM element.
-     */
-    hiddenFirstFocusableEl?: PassThroughOption<HTMLElement, I>;
-    /**
      * Used to pass attributes to the tree container's DOM element.
      */
     treeContainer?: PassThroughOption<HTMLDivElement, I>;
@@ -72,10 +68,6 @@ export interface TreeSelectPassThroughOptions<I = unknown> {
      * Used to pass attributes to the Tree component.
      */
     pcTree?: TreePassThrough;
-    /**
-     * Used to pass attributes to the last hidden focusable element's DOM element.
-     */
-    hiddenLastFocusableEl?: PassThroughOption<HTMLElement, I>;
     /**
      * Used to pass attributes to the Overlay component.
      */
@@ -147,7 +139,7 @@ export interface TreeSelectValueTemplateContext {
     /**
      * Value of the component.
      */
-    $implicit: any;
+    $implicit: TreeNode | TreeNode[] | null | undefined;
     /**
      * Placeholder of the component.
      */
@@ -162,11 +154,11 @@ export interface TreeSelectHeaderTemplateContext {
     /**
      * Value of the component.
      */
-    $implicit: any;
+    $implicit: TreeNode | TreeNode[] | null | undefined;
     /**
      * Options of the component.
      */
-    options: TreeNode<any>[] | undefined;
+    options: TreeNode[] | undefined;
 }
 
 /**
@@ -196,10 +188,26 @@ export interface TreeSelectItemCheckboxIconTemplateContext {
 }
 
 /**
+ * Custom node template context.
+ * @group Interface
+ */
+export interface TreeSelectNodeTemplateContext {
+    /**
+     * The node.
+     */
+    $implicit: TreeNode;
+}
+
+/**
  * Defines valid templates in TreeSelect.
  * @group Templates
  */
 export interface TreeSelectTemplates {
+    /**
+     * Custom node template.
+     * @param {Object} context - node context.
+     */
+    node(context: TreeSelectNodeTemplateContext): TemplateRef<TreeSelectNodeTemplateContext>;
     /**
      * Custom value template.
      * @param {TreeSelectValueTemplateContext} context - value context.
@@ -235,10 +243,6 @@ export interface TreeSelectTemplates {
      * Custom filter icon template.
      */
     filtericon(): TemplateRef<void>;
-    /**
-     * Custom close icon template.
-     */
-    closeicon(): TemplateRef<void>;
     /**
      * Custom item toggler icon template.
      * @param {TreeSelectItemTogglerIconTemplateContext} context - toggler icon context.

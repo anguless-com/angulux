@@ -48,7 +48,7 @@ const SEEDS = [
     'keyfilter', 'knob', 'megamenu', 'menubar', 'metergroup', 'organizationchart',
     'overlaybadge', 'panel', 'panelmenu', 'passthrough', 'rating', 'scrollpanel', 'scrolltop',
     'slider', 'speeddial', 'splitter', 'stepper', 'steps', 'styleclass', 'terminal', 'toolbar',
-    'tree'
+    'tree', 'treeselect'
 ];
 
 function resolveSrc() {

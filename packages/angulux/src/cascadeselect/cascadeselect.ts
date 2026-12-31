@@ -661,11 +661,12 @@ export class CascadeSelect extends BaseEditableHolder<CascadeSelectPassThrough> 
     }
 
     protected onHostClick(event: MouseEvent): void {
-        const target = event.target as Node;
+        // As it was when the click began: what was clicked may be gone by now.
+        const path = event.composedPath();
 
-        if (this.$disabled() || this.loading || this.overlay().overlayEl?.contains(target)) return;
+        if (this.$disabled() || this.loading || path.includes(this.overlay().el.nativeElement)) return;
         this.input().nativeElement.focus({ preventScroll: true });
-        if (this.clearButton()?.nativeElement.contains(target)) this.clear(event);
+        if (path.includes(this.clearButton()?.nativeElement as EventTarget)) this.clear(event);
         else if (this.open()) this.hide();
         else this.show();
     }

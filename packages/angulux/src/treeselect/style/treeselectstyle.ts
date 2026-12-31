@@ -1,45 +1,26 @@
 import { Injectable } from '@angular/core';
-import { style as treeselect_style } from '@primeuix/styles/treeselect';
-import { BaseStyle } from 'primeng/base';
+import { style } from '@anguless/angulux-styles/treeselect';
+import { BaseStyle } from '@anguless/angulux/base';
+import type { TreeSelect } from '../treeselect';
 
-const style = /*css*/ `
-    ${treeselect_style}
-
-    /* For PrimeNG */
-
-    .p-treeselect.ng-invalid.ng-dirty {
-        border-color: dt('treeselect.invalid.border.color');
-    }
-
-    p-treeselect.ng-invalid.ng-dirty.p-focus {
-        border-color: dt('treeselect.focus.border.color');
-    }
-
-    p-treeselect.ng-invalid.ng-dirty .p-treeselect-label.p-placeholder {
-        color: dt('treeselect.invalid.placeholder.color');
-    }
-
-    .p-treeselect-clear-icon.p-icon {
-        flex-shrink: 0;
-    }
-`;
-
-const inlineStyles = {
-    root: ({ instance }) => ({ position: instance.$appendTo() === 'self' ? 'relative' : undefined, ...instance.containerStyle })
-};
+interface TreeSelectInstance extends Omit<TreeSelect, 'focused' | '$variant' | 'nodes'> {
+    focused(): boolean;
+    $variant(): string | null | undefined;
+    nodes(): unknown[];
+}
 
 const classes = {
-    root: ({ instance }) => [
+    root: ({ instance }: { instance: TreeSelectInstance }) => [
         'p-treeselect p-component p-inputwrapper',
         {
             'p-treeselect-display-chip': instance.display === 'chip',
             'p-disabled': instance.$disabled(),
-            'p-invalid': instance.invalid(),
-            'p-focus': instance.focused,
+            'p-invalid': instance.$invalid(),
+            'p-focus': instance.focused() || instance.open(),
             'p-variant-filled': instance.$variant() === 'filled',
-            'p-inputwrapper-filled': !instance.emptyValue,
-            'p-inputwrapper-focus': instance.focused || instance.overlayVisible,
-            'p-treeselect-open': instance.overlayVisible,
+            'p-inputwrapper-filled': instance.$filled(),
+            'p-inputwrapper-focus': instance.focused() || instance.open(),
+            'p-treeselect-open': instance.open(),
             'p-treeselect-clearable': instance.showClear,
             'p-treeselect-fluid': instance.hasFluid,
             'p-treeselect-sm p-inputfield-sm': instance.size() === 'small',
@@ -47,21 +28,20 @@ const classes = {
         }
     ],
     labelContainer: 'p-treeselect-label-container',
-    label: ({ instance }) => [
+    label: ({ instance }: { instance: TreeSelectInstance }) => [
         'p-treeselect-label',
         {
-            'p-placeholder': instance.label === instance.placeholder,
-            'p-treeselect-label-empty': !instance.placeholder && instance.emptyValue
+            'p-placeholder': !instance.nodes().length && !!instance.placeholder,
+            'p-treeselect-label-empty': !instance.nodes().length && !instance.placeholder && !instance.valueTemplate()
         }
     ],
     clearIcon: 'p-treeselect-clear-icon',
-    chip: 'p-treeselect-chip-item',
+    chipItem: 'p-treeselect-chip-item',
     pcChip: 'p-treeselect-chip',
     dropdown: 'p-treeselect-dropdown',
     dropdownIcon: 'p-treeselect-dropdown-icon',
     panel: 'p-treeselect-overlay p-component-overlay p-component',
-    treeContainer: 'p-treeselect-tree-container',
-    emptyMessage: 'p-treeselect-empty-message'
+    treeContainer: 'p-treeselect-tree-container'
 };
 
 @Injectable()
@@ -71,15 +51,11 @@ export class TreeSelectStyle extends BaseStyle {
     style = style;
 
     classes = classes;
-
-    inlineStyles = inlineStyles;
 }
 
 /**
  *
  * TreeSelect is a form component to choose from hierarchical data.
- *
- * [Live Demo](https://www.primeng.org/treeselect/)
  *
  * @module treeselectstyle
  *
@@ -124,11 +100,7 @@ export enum TreeSelectClasses {
     /**
      * Class name of the tree container element
      */
-    treeContainer = 'p-treeselect-tree-container',
-    /**
-     * Class name of the empty message element
-     */
-    emptyMessage = 'p-treeselect-empty-message'
+    treeContainer = 'p-treeselect-tree-container'
 }
 
 export interface TreeSelectStyle extends BaseStyle {}

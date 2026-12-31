@@ -1,8 +1,8 @@
 {
     "_comment": "GENERATED — do not edit by hand. Source: tools/scope/gen-closure.mjs",
     "generatedFrom": "packages/angulux/src",
-    "seedCount": 90,
-    "closureCount": 111,
+    "seedCount": 91,
+    "closureCount": 112,
     "outOfScopeCount": 0,
     "seeds": [
         "api",
@@ -94,7 +94,8 @@
         "styleclass",
         "terminal",
         "toolbar",
-        "tree"
+        "tree",
+        "treeselect"
     ],
     "infrastructurePulledIn": [
         "autofocus",
@@ -226,6 +227,7 @@
         "toolbar",
         "tooltip",
         "tree",
+        "treeselect",
         "treetable",
         "ts-helpers",
         "types",
