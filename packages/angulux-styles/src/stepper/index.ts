@@ -1,4 +1,11 @@
 export const style = /*css*/ `
+    /* The elements have names of their own, which a browser lays out as words in a line. */
+    .p-stepper,
+    .p-steppanels,
+    .p-steppanel {
+        display: block;
+    }
+
     .p-steplist {
         position: relative;
         display: flex;
@@ -26,6 +33,8 @@ export const style = /*css*/ `
     .p-step-header {
         border: 0 none;
         display: inline-flex;
+        min-width: 0;
+        font: inherit;
         align-items: center;
         text-decoration: none;
         cursor: pointer;
@@ -46,10 +55,6 @@ export const style = /*css*/ `
         box-shadow: dt('stepper.step.header.focus.ring.shadow');
         outline: dt('stepper.step.header.focus.ring.width') dt('stepper.step.header.focus.ring.style') dt('stepper.step.header.focus.ring.color');
         outline-offset: dt('stepper.step.header.focus.ring.offset');
-    }
-
-    .p-stepper.p-stepper-readonly .p-step {
-        cursor: auto;
     }
 
     .p-step-title {
@@ -94,7 +99,8 @@ export const style = /*css*/ `
         box-shadow: dt('stepper.step.number.shadow');
     }
 
-    .p-step-active .p-step-header {
+    .p-step-active .p-step-header,
+    .p-step-header:disabled {
         cursor: default;
     }
 
@@ -106,11 +112,6 @@ export const style = /*css*/ `
 
     .p-step-active .p-step-title {
         color: dt('stepper.step.title.active.color');
-    }
-
-    .p-step:not(.p-disabled):focus-visible {
-        outline: dt('focus.ring.width') dt('focus.ring.style') dt('focus.ring.color');
-        outline-offset: dt('focus.ring.offset');
     }
 
     .p-step:has(~ .p-step-active) .p-stepper-separator {
@@ -139,59 +140,65 @@ export const style = /*css*/ `
         color: dt('stepper.steppanel.color');
     }
 
-    .p-stepper:has(.p-stepitem) {
-        display: flex;
-        flex-direction: column;
+    .p-steppanel:focus-visible {
+        outline: dt('focus.ring.width') dt('focus.ring.style') dt('focus.ring.color');
+        outline-offset: dt('focus.ring.offset');
     }
 
+    .p-steppanel .p-motion {
+        display: grid;
+        grid-template-rows: 1fr;
+    }
+
+    .p-stepper:has(> .p-stepitem),
     .p-stepitem {
         display: flex;
         flex-direction: column;
-        flex: initial;
     }
 
     .p-stepitem.p-stepitem-active {
         flex: 1 1 auto;
     }
 
-    .p-stepitem .p-step {
+    .p-stepitem > .p-step {
         flex: initial;
     }
-    
-    .p-stepitem .p-steppanel {
-        display: grid;
-        grid-template-rows: 1fr;
+
+    .p-stepitem > .p-step .p-step-title {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-align: start;
     }
 
-    .p-stepitem .p-steppanel-content-wrapper {
-        display: flex;
-        flex: 1 1 auto;
+    .p-stepitem > .p-steppanel > .p-motion > .p-steppanel-content-wrapper {
+        position: relative;
         min-height: 0;
     }
-    .p-stepitem .p-steppanel-content {
-        width: 100%;
+
+    /* Under the name of the step, in every item: the last one stood 4px further in than the others. */
+    .p-stepitem > .p-steppanel > .p-motion > .p-steppanel-content-wrapper > .p-steppanel-content {
         padding: dt('stepper.steppanel.padding');
-        margin-inline-start: 1rem;
+        margin-inline-start: calc(dt('stepper.step.number.size') + dt('stepper.steppanel.indent'));
     }
 
-    .p-stepitem .p-stepper-separator {
-        flex: 0 0 auto;
+    .p-steppanel-content-wrapper > .p-stepper-separator {
+        position: absolute;
+        inset-block: 0;
         width: dt('stepper.separator.size');
         height: auto;
         margin: dt('stepper.separator.margin');
-        position: relative;
-        left: calc(-1 * dt('stepper.separator.size'));
+        /* From the edge that the margin names to the middle of the number. */
+        transform: translateX(-150%);
     }
 
-    .p-stepitem .p-stepper-separator:dir(rtl) {
-        left: calc(-9 * dt('stepper.separator.size'));
+    /* The margin is one of the left side. */
+    .p-steppanel-content-wrapper > .p-stepper-separator:dir(rtl) {
+        margin: 0;
+        inset-inline-start: calc(dt('stepper.step.number.size') / 2 + 0.5rem);
+        transform: translateX(50%);
     }
 
-    .p-stepitem:has(~ .p-stepitem-active) .p-stepper-separator {
+    .p-stepitem:has(~ .p-stepitem-active) > .p-steppanel > .p-motion > .p-steppanel-content-wrapper > .p-stepper-separator {
         background: dt('stepper.separator.active.background');
-    }
-
-    .p-stepitem:last-of-type .p-steppanel {
-        padding-inline-start: dt('stepper.step.number.size');
     }
 `;

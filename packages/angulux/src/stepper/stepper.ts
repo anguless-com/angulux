@@ -1,125 +1,123 @@
-import { CommonModule } from '@angular/common';
-import {
-    ChangeDetectionStrategy,
-    Component,
-    computed,
-    contentChild,
-    ContentChild,
-    ContentChildren,
-    contentChildren,
-    effect,
-    forwardRef,
-    inject,
-    InjectionToken,
-    input,
-    InputSignal,
-    InputSignalWithTransform,
-    model,
-    ModelSignal,
-    NgModule,
-    QueryList,
-    signal,
-    TemplateRef,
-    ViewEncapsulation
-} from '@angular/core';
-
+import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
+import { afterNextRender, afterRenderEffect, booleanAttribute, Component, computed, contentChild, contentChildren, effect, forwardRef, inject, Injector, input, model, NgModule, signal, TemplateRef, untracked, ViewEncapsulation } from '@angular/core';
 import { MotionOptions } from '@anguless/angulux-motion';
-import { find, findIndexInList, uuid } from '@anguless/angulux-utils';
-import { PrimeTemplate, SharedModule } from '@anguless/angulux/api';
+import { uuid } from '@anguless/angulux-utils';
+import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
 import { MotionModule } from '@anguless/angulux/motion';
 import { StepItemPassThrough, StepListPassThrough, StepPanelPassThrough, StepPanelsPassThrough, StepPassThrough, StepperPassThrough, StepperSeparatorPassThrough } from '@anguless/angulux/types/stepper';
-import { transformToBoolean } from '@anguless/angulux/utils';
-import { StepItemStyle } from './style/stepitemstyle';
-import { StepListStyle } from './style/stepliststyle';
-import { StepPanelsStyle } from './style/steppanelsstyle';
-import { StepPanelStyle } from './style/steppanelstyle';
 import { StepperStyle } from './style/stepperstyle';
-import { StepStyle } from './style/stepstyle';
-
-const STEPPER_INSTANCE = new InjectionToken<Stepper>('STEPPER_INSTANCE');
-const STEPLIST_INSTANCE = new InjectionToken<StepList>('STEPLIST_INSTANCE');
-const STEPITEM_INSTANCE = new InjectionToken<StepItem>('STEPITEM_INSTANCE');
-const STEP_INSTANCE = new InjectionToken<Step>('STEP_INSTANCE');
-const STEPPANEL_INSTANCE = new InjectionToken<StepPanel>('STEPPANEL_INSTANCE');
-const STEPPANELS_INSTANCE = new InjectionToken<StepPanels>('STEPPANELS_INSTANCE');
-const STEPPERSEPARATOR_INSTANCE = new InjectionToken<StepperSeparator>('STEPPERSEPARATOR_INSTANCE');
 
 /**
- * Context interface for the StepPanel content template.
- * @property {() => void} activateCallback - Callback function to activate a step.
- * @property {number} value - The value associated with the step.
- * @property {boolean} active - A flag indicating whether the step is active.
+ * Context of the `content` template of a step.
  * @group Interface
  */
 export interface StepContentTemplateContext {
+    /**
+     * Goes to this step. Nothing happens while the step is disabled.
+     */
     activateCallback: () => void;
-    value: number;
+    /**
+     * The value of the step.
+     */
+    value: number | undefined;
+    /**
+     * Whether this is the step the reader is on.
+     */
     active: boolean;
+    /**
+     * Whether the step cannot be chosen: it is disabled, or the stepper is linear.
+     */
+    disabled: boolean;
 }
 
 /**
- * Context interface for the StepPanel content template.
- * @property {(index: number) => void} activateCallback - Callback function to activate a step.
- * @property {number} value - The value associated with the step.
- * @property {boolean} active - A flag indicating whether the step is active.
+ * Context of the `content` template of a panel.
  * @group Interface
  */
 export interface StepPanelContentTemplateContext {
-    activateCallback: (index: number) => void;
-    value: number;
+    /**
+     * Goes to the step of a value.
+     */
+    activateCallback: (value: number) => void;
+    /**
+     * The value of the panel.
+     */
+    value: number | undefined;
+    /**
+     * Whether the panel is the one that is shown.
+     */
     active: boolean;
 }
 
+/** The item a step or a panel stands in, unless that item belongs to a stepper around this one. */
+function injectItem(stepper: Stepper): StepItem | undefined {
+    const item = inject(StepItem, { optional: true });
+
+    return item?.stepper === stepper ? item : undefined;
+}
+
+/**
+ * StepList is the row of steps of a Stepper.
+ * @group Components
+ */
 @Component({
     selector: 'agl-step-list',
-    standalone: true,
-    imports: [CommonModule, BindModule],
-    template: ` <ng-content></ng-content>`,
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `<ng-content />`,
     encapsulation: ViewEncapsulation.None,
     host: {
-        '[class]': 'cx("root")'
+        role: 'list',
+        '[class]': 'cx("list")'
     },
-    providers: [StepListStyle, { provide: STEPLIST_INSTANCE, useExisting: StepList }, { provide: PARENT_INSTANCE, useExisting: StepList }],
+    providers: [StepperStyle, { provide: PARENT_INSTANCE, useExisting: StepList }],
     hostDirectives: [Bind]
 })
 export class StepList extends BaseComponent<StepListPassThrough> {
-    $pcStepList: StepList | undefined = inject(STEPLIST_INSTANCE, { optional: true, skipSelf: true }) ?? undefined;
-
     bindDirectiveInstance = inject(Bind, { self: true });
 
     componentName = 'StepList';
 
-    steps = contentChildren(forwardRef(() => Step));
+    steps = contentChildren<Step>(forwardRef(() => Step));
 
-    _componentStyle = inject(StepListStyle);
+    _componentStyle = inject(StepperStyle);
+
+    constructor() {
+        super();
+        // On a narrow screen the row scrolls, and the step the reader is on was outside it.
+        afterRenderEffect(() => {
+            const step = this.steps().find((step) => step.active());
+
+            if (step) {
+                const list: HTMLElement = this.el.nativeElement;
+                const box = list.getBoundingClientRect();
+                const { left, right } = step.el.nativeElement.getBoundingClientRect();
+
+                list.scrollLeft += left < box.left ? left - box.left : Math.max(0, Math.min(right - box.right, left - box.left));
+            }
+        });
+    }
 
     onAfterViewChecked(): void {
         this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
     }
 }
+
 /**
- * StepperSeparator is a helper component for Stepper component used in vertical orientation.
+ * StepperSeparator is the line from one step to the next.
  * @group Components
  */
 @Component({
     selector: 'agl-stepper-separator',
-    standalone: true,
-    imports: [CommonModule, BindModule],
-    template: ` <ng-content></ng-content>`,
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `<ng-content />`,
     encapsulation: ViewEncapsulation.None,
     host: {
         '[class]': 'cx("separator")'
     },
-    providers: [StepperStyle, { provide: STEPPERSEPARATOR_INSTANCE, useExisting: StepperSeparator }, { provide: PARENT_INSTANCE, useExisting: StepperSeparator }],
+    providers: [StepperStyle, { provide: PARENT_INSTANCE, useExisting: StepperSeparator }],
     hostDirectives: [Bind]
 })
 export class StepperSeparator extends BaseComponent<StepperSeparatorPassThrough> {
-    $pcStepperSeparator: StepperSeparator | undefined = inject(STEPPERSEPARATOR_INSTANCE, { optional: true, skipSelf: true }) ?? undefined;
-
     bindDirectiveInstance = inject(Bind, { self: true });
 
     componentName = 'StepperSeparator';
@@ -132,316 +130,285 @@ export class StepperSeparator extends BaseComponent<StepperSeparatorPassThrough>
 }
 
 /**
- * StepItem is a helper component for Stepper component used in vertical orientation.
+ * StepItem holds a step and its panel in a Stepper that goes down the page.
  * @group Components
  */
 @Component({
     selector: 'agl-step-item',
-    standalone: true,
-    imports: [CommonModule, BindModule],
-    template: ` <ng-content></ng-content>`,
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `<ng-content />`,
     encapsulation: ViewEncapsulation.None,
     host: {
-        '[class]': 'cx("root")',
+        role: 'listitem',
+        '[class]': 'cx("item")',
         '[attr.data-p-active]': 'isActive()'
     },
-    providers: [StepItemStyle, { provide: STEPITEM_INSTANCE, useExisting: StepItem }, { provide: PARENT_INSTANCE, useExisting: StepItem }],
+    providers: [StepperStyle, { provide: PARENT_INSTANCE, useExisting: StepItem }],
     hostDirectives: [Bind]
 })
 export class StepItem extends BaseComponent<StepItemPassThrough> {
-    $pcStepItem: StepItem | undefined = inject(STEPITEM_INSTANCE, { optional: true, skipSelf: true }) ?? undefined;
-
     bindDirectiveInstance = inject(Bind, { self: true });
 
     componentName = 'StepItem';
 
-    _componentStyle = inject(StepItemStyle);
+    _componentStyle = inject(StepperStyle);
 
     onAfterViewChecked(): void {
         this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
     }
 
-    pcStepper = inject(forwardRef(() => Stepper));
+    stepper = inject(forwardRef(() => Stepper));
     /**
-     * Value of step.
-     * @type {<number | undefined>}
+     * The value of the step and of the panel in this item.
      * @defaultValue undefined
      * @group Props
      */
-    value: ModelSignal<number | undefined> = model<number | undefined>();
+    value = model<number | undefined>();
 
-    isActive = computed(() => this.pcStepper.value() === this.value());
-
-    step = contentChild(forwardRef(() => Step));
-
-    stepPanel = contentChild(forwardRef(() => StepPanel));
-
-    constructor() {
-        super();
-        effect(() => {
-            this.step().value.set(this.value());
-        });
-
-        effect(() => {
-            this.stepPanel().value.set(this.value());
-        });
-    }
+    isActive = computed(() => this.stepper.isStepActive(this.value()));
 }
 
 /**
- * Step is a helper component for Stepper component.
+ * Step is one step of a Stepper: a button with its number and its name.
  * @group Components
  */
 @Component({
     selector: 'agl-step',
-    standalone: true,
-    imports: [CommonModule, StepperSeparator, SharedModule, BindModule],
+    imports: [NgTemplateOutlet, StepperSeparator, BindModule],
     template: `
-        @if (!content && !_contentTemplate) {
+        @if (contentTemplate(); as template) {
+            <span [attr.id]="id()" [style.display]="'contents'"><ng-container *ngTemplateOutlet="template; context: { activateCallback: onStepClick.bind(this), value: key(), active: active(), disabled: isStepDisabled() }" /></span>
+        } @else {
             <button
+                type="button"
                 [attr.id]="id()"
                 [class]="cx('header')"
                 [aglBind]="ptm('header')"
-                [attr.role]="'tab'"
-                [tabindex]="isStepDisabled() ? -1 : undefined"
+                [attr.aria-current]="active() ? 'step' : null"
+                [attr.aria-expanded]="item ? active() : null"
                 [attr.aria-controls]="ariaControls()"
                 [disabled]="isStepDisabled()"
                 (click)="onStepClick()"
-                type="button"
             >
-                <span [class]="cx('number')" [aglBind]="ptm('number')">{{ value() }}</span>
-                <span [class]="cx('title')" [aglBind]="ptm('title')">
-                    <ng-content></ng-content>
-                </span>
+                <span [class]="cx('number')" [aglBind]="ptm('number')">{{ key() }}</span>
+                <span [class]="cx('title')" [aglBind]="ptm('title')"><ng-content /></span>
             </button>
-            @if (isSeparatorVisible()) {
-                <agl-stepper-separator />
-            }
-        } @else {
-            <ng-container *ngTemplateOutlet="content || _contentTemplate; context: { activateCallback: onStepClick.bind(this), value: value(), active: active() }"></ng-container>
-            @if (isSeparatorVisible()) {
-                <agl-stepper-separator />
-            }
+        }
+        @if (isSeparatorVisible()) {
+            <agl-stepper-separator />
         }
     `,
-    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
     host: {
-        '[class]': 'cx("root")',
-        '[attr.aria-current]': 'active() ? "step" : undefined',
-        '[attr.role]': '"presentation"',
+        '[class]': 'cx("step")',
+        '[attr.role]': 'item ? null : "listitem"',
+        '[attr.aria-current]': 'contentTemplate() && active() ? "step" : null',
         '[attr.data-p-active]': 'active()',
         '[attr.data-p-disabled]': 'isStepDisabled()'
     },
-    providers: [StepStyle, { provide: STEP_INSTANCE, useExisting: Step }, { provide: PARENT_INSTANCE, useExisting: Step }],
+    providers: [StepperStyle, { provide: PARENT_INSTANCE, useExisting: Step }],
     hostDirectives: [Bind]
 })
 export class Step extends BaseComponent<StepPassThrough> {
-    $pcStep: Step | undefined = inject(STEP_INSTANCE, { optional: true, skipSelf: true }) ?? undefined;
-
     bindDirectiveInstance = inject(Bind, { self: true });
 
     componentName = 'Step';
 
-    pcStepper = inject(forwardRef(() => Stepper));
+    stepper = inject(forwardRef(() => Stepper));
+
+    protected item = injectItem(this.stepper);
 
     onAfterViewChecked() {
         this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
     }
 
     /**
-     * Active value of stepper.
-     * @type {number}
+     * The value of the step, drawn as its number. In an `agl-step-item` the value of the item is used.
      * @defaultValue undefined
      * @group Props
      */
-    value: ModelSignal<number | undefined> = model<number | undefined>();
+    value = model<number | undefined>();
     /**
-     * Whether the step is disabled.
-     * @type {boolean}
+     * Whether the step cannot be chosen. The step the reader is on is never disabled.
      * @defaultValue false
      * @group Props
      */
-    disabled: InputSignalWithTransform<any, boolean> = input(false, {
-        transform: (v: any | boolean) => transformToBoolean(v)
-    });
+    disabled = input(false, { transform: booleanAttribute });
 
-    active = computed(() => this.pcStepper.isStepActive(this.value()));
+    /** The value of the item around it, or its own. */
+    key = computed(() => this.item?.value() ?? this.value());
 
-    isStepDisabled = computed(() => !this.active() && (this.pcStepper.linear() || this.disabled()));
+    active = computed(() => this.stepper.isStepActive(this.key()));
 
-    id = computed(() => `${this.pcStepper.id()}_step_${this.value()}`);
+    isStepDisabled = computed(() => !this.active() && (this.stepper.linear() || this.disabled()));
 
-    ariaControls = computed(() => `${this.pcStepper.id()}_steppanel_${this.value()}`);
+    id = computed(() => `${this.stepper.id()}_step_${this.key()}`);
+
+    ariaControls = computed(() => this.stepper.panel(this.key())?.id());
 
     isSeparatorVisible = computed(() => {
-        if (this.pcStepper.stepList()) {
-            const steps = this.pcStepper.stepList().steps();
-            const index = steps.indexOf(this);
-            const stepLen = steps.length;
-            return index !== stepLen - 1;
-        } else {
-            return false;
-        }
+        const steps = this.item ? [] : (this.stepper.stepList()?.steps() ?? []);
+
+        return steps.indexOf(this) < steps.length - 1;
     });
     /**
-     * Content template.
-     * @type {TemplateRef<StepContentTemplateContext>}
+     * What to draw in place of the button with the number and the name.
+     * @type {TemplateRef<StepContentTemplateContext>} context - Context of the template
+     * @example
+     * ```html
+     * <ng-template #content let-activateCallback="activateCallback" let-active="active" let-disabled="disabled">
+     *     <button type="button" [disabled]="disabled" (click)="activateCallback()">Cart</button>
+     * </ng-template>
+     * ```
+     * @see {@link StepContentTemplateContext}
      * @group Templates
      */
-    @ContentChild('content', { descendants: false }) content: TemplateRef<StepContentTemplateContext>;
+    contentTemplate = contentChild<TemplateRef<StepContentTemplateContext>>('content', { descendants: false });
 
-    @ContentChildren(PrimeTemplate) templates: QueryList<PrimeTemplate> | undefined;
-
-    _contentTemplate: TemplateRef<any> | undefined;
-
-    _componentStyle = inject(StepStyle);
-
-    onAfterContentInit() {
-        this.templates?.forEach((item) => {
-            switch (item.getType()) {
-                case 'content':
-                    this._contentTemplate = item.template;
-                    break;
-            }
-        });
-    }
+    _componentStyle = inject(StepperStyle);
 
     onStepClick() {
-        this.pcStepper.updateValue(this.value());
+        if (!this.isStepDisabled()) {
+            this.stepper.updateValue(this.key());
+        }
     }
 }
 
 /**
- * StepPanel is a helper component for Stepper component.
+ * StepPanel is what a Stepper shows while the reader is on its step.
  * @group Components
  */
 @Component({
     selector: 'agl-step-panel',
-    standalone: true,
-    imports: [CommonModule, StepperSeparator, SharedModule, BindModule, MotionModule],
+    imports: [NgTemplateOutlet, StepperSeparator, BindModule, MotionModule],
     template: `
-        <agl-motion [visible]="active()" name="p-collapsible" [disabled]="!isVertical()" [options]="computedMotionOptions()">
+        <agl-motion [visible]="active()" name="p-collapsible" [disabled]="!isVertical()" [options]="computedMotionOptions()" (onAfterEnter)="onShown()">
             <div [class]="cx('contentWrapper')" [aglBind]="ptm('contentWrapper')">
                 @if (isSeparatorVisible()) {
                     <agl-stepper-separator />
                 }
                 <div [class]="cx('content')" [aglBind]="ptm('content')">
-                    <ng-container *ngTemplateOutlet="contentTemplate || _contentTemplate; context: { activateCallback: updateValue.bind(this), value: value(), active: active() }"></ng-container>
+                    @if (contentTemplate(); as template) {
+                        <ng-container *ngTemplateOutlet="template; context: { activateCallback: updateValue.bind(this), value: key(), active: active() }" />
+                    } @else {
+                        <ng-content />
+                    }
                 </div>
             </div>
         </agl-motion>
     `,
-    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
     host: {
-        '[class]': 'cx("root")',
-        '[attr.role]': '"tabpanel"',
-        '[attr.aria-controls]': 'ariaControls()',
+        '[class]': 'cx("panel")',
+        '[attr.role]': 'active() ? "region" : null',
+        '[attr.aria-labelledby]': 'active() ? ariaLabelledby() : null',
+        '[attr.tabindex]': 'active() ? -1 : null',
         '[attr.id]': 'id()',
-        '[attr.data-p-active]': 'active()',
-        '[attr.data-pc-name]': '"steppanel"'
+        '[attr.data-p-active]': 'active()'
     },
-    providers: [StepPanelStyle, { provide: STEPPANEL_INSTANCE, useExisting: StepPanel }, { provide: PARENT_INSTANCE, useExisting: StepPanel }],
+    providers: [StepperStyle, { provide: PARENT_INSTANCE, useExisting: StepPanel }],
     hostDirectives: [Bind]
 })
 export class StepPanel extends BaseComponent<StepPanelPassThrough> {
-    $pcStepPanel: StepPanel | undefined = inject(STEPPANEL_INSTANCE, { optional: true, skipSelf: true }) ?? undefined;
-
     bindDirectiveInstance = inject(Bind, { self: true });
 
     componentName = 'StepPanel';
 
-    pcStepper = inject(forwardRef(() => Stepper));
+    stepper = inject(forwardRef(() => Stepper));
+
+    protected item = injectItem(this.stepper);
+
+    onInit() {
+        this.stepper.panels.update((panels) => [...panels, this]);
+    }
+
+    onDestroy() {
+        this.stepper.panels.update((panels) => panels.filter((panel) => panel !== this));
+    }
 
     onAfterViewChecked(): void {
         this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
     }
 
     /**
-     * Active value of stepper.
-     * @type {number}
+     * The value of the step it belongs to. In an `agl-step-item` the value of the item is used.
      * @defaultValue undefined
      * @group Props
      */
-    value: ModelSignal<number | undefined> = model<number | undefined>(undefined);
+    value = model<number | undefined>();
 
-    active = computed(() => this.pcStepper.value() === this.value());
+    /** The value of the item around it, or its own. */
+    key = computed(() => this.item?.value() ?? this.value());
 
-    ariaControls = computed(() => `${this.pcStepper.id()}_step_${this.value()}`);
+    active = computed(() => this.stepper.isStepActive(this.key()));
 
-    id = computed(() => `${this.pcStepper.id()}_steppanel_${this.value()}`);
+    ariaLabelledby = computed(() => `${this.stepper.id()}_step_${this.key()}`);
 
-    isVertical = computed(() => this.pcStepper.stepItems().length > 0);
+    id = computed(() => `${this.stepper.id()}_steppanel_${this.key()}`);
 
-    isSeparatorVisible = computed(() => {
-        if (this.pcStepper.stepItems()) {
-            const stepLen = this.pcStepper.stepItems().length;
-            const stepPanelElements = find(this.pcStepper.el.nativeElement, '[data-pc-name="steppanel"]');
-            const index = findIndexInList(this.el.nativeElement, stepPanelElements);
+    isVertical = computed(() => !!this.item);
 
-            return index !== stepLen - 1;
-        }
-    });
+    isSeparatorVisible = computed(() => !!this.item && this.item !== this.stepper.stepItems().at(-1));
 
     computedMotionOptions = computed<MotionOptions>(() => {
         return {
             ...this.ptm('motion'),
-            ...this.pcStepper.computedMotionOptions()
+            ...this.stepper.computedMotionOptions()
         };
     });
 
     /**
-     * Content template.
-     * @param {StepPanelContentTemplateContext} context - Context of the template
+     * The content of the panel, with a function to go to another step. Content without a template is shown too.
+     * @type {TemplateRef<StepPanelContentTemplateContext>} context - Context of the template
+     * @example
+     * ```html
+     * <ng-template #content let-activateCallback="activateCallback">
+     *     <agl-button label="Next" (onClick)="activateCallback(2)" />
+     * </ng-template>
+     * ```
      * @see {@link StepPanelContentTemplateContext}
      * @group Templates
      */
-    @ContentChild('content') contentTemplate: TemplateRef<StepPanelContentTemplateContext>;
+    contentTemplate = contentChild<TemplateRef<StepPanelContentTemplateContext>>('content', { descendants: false });
 
-    @ContentChildren(PrimeTemplate) templates: QueryList<PrimeTemplate> | undefined;
-
-    _contentTemplate: TemplateRef<any> | undefined;
-
-    _componentStyle = inject(StepPanelStyle);
-
-    onAfterContentInit() {
-        this.templates?.forEach((item) => {
-            switch (item.getType()) {
-                case 'content':
-                    this._contentTemplate = item.template;
-                    break;
-            }
-        });
-    }
+    _componentStyle = inject(StepperStyle);
 
     updateValue(value: number) {
-        this.pcStepper.updateValue(value);
+        this.stepper.updateValue(value, 'panel');
+    }
+
+    /** With a long panel gone from over it, or from its place, the step that was asked for stood over the top of the screen. */
+    onShown() {
+        const { arriving } = this.stepper;
+
+        if (arriving) {
+            requestAnimationFrame(() => {
+                if (arriving === 'panel') this.el.nativeElement.scrollIntoView({ block: 'nearest' });
+                this.stepper.el.nativeElement.querySelector('[data-pc-name="step"][data-p-active="true"]')?.scrollIntoView({ block: 'nearest' });
+            });
+        }
     }
 }
 
+/**
+ * StepPanels holds the panels of a Stepper whose steps stand in a row.
+ * @group Components
+ */
 @Component({
     selector: 'agl-step-panels',
-    standalone: true,
-    imports: [CommonModule, SharedModule, BindModule],
-    template: ` <ng-content></ng-content>`,
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `<ng-content />`,
     encapsulation: ViewEncapsulation.None,
     host: {
-        '[class]': 'cx("root")'
+        '[class]': 'cx("panels")'
     },
-    providers: [StepPanelsStyle, { provide: STEPPANELS_INSTANCE, useExisting: StepPanels }, { provide: PARENT_INSTANCE, useExisting: StepPanels }],
+    providers: [StepperStyle, { provide: PARENT_INSTANCE, useExisting: StepPanels }],
     hostDirectives: [Bind]
 })
 export class StepPanels extends BaseComponent<StepPanelsPassThrough> {
-    $pcStepPanels: StepPanels | undefined = inject(STEPPANELS_INSTANCE, { optional: true, skipSelf: true }) ?? undefined;
-
     bindDirectiveInstance = inject(Bind, { self: true });
 
     componentName = 'StepPanels';
 
-    _componentStyle = inject(StepPanelsStyle);
+    _componentStyle = inject(StepperStyle);
 
     onAfterViewChecked(): void {
         this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
@@ -449,28 +416,29 @@ export class StepPanels extends BaseComponent<StepPanelsPassThrough> {
 }
 
 /**
- * Stepper is a component that streamlines a wizard-like workflow, organizing content into coherent steps and visually guiding users through a numbered progression in a multistep process.
+ * Stepper takes the reader through a task one step at a time: a row of steps over their panels, or
+ * with `agl-step-item` each step over its own panel, down the page.
+ *
+ * Keyboard: a step is a button, reached with Tab and pressed with Enter or Space. A button inside a
+ * panel that goes to another step takes focus with it, to the panel of that step.
+ *
+ * A screen reader is told how many steps there are and which one is the current one. A panel is a
+ * region with the name of its step.
  * @group Components
  */
 @Component({
     selector: 'agl-stepper',
-    standalone: true,
-    imports: [CommonModule, SharedModule, BindModule],
-    template: ` <ng-content></ng-content>`,
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `<ng-content />`,
     encapsulation: ViewEncapsulation.None,
-    providers: [StepperStyle, { provide: STEPPER_INSTANCE, useExisting: Stepper }, { provide: PARENT_INSTANCE, useExisting: Stepper }],
+    providers: [StepperStyle, { provide: PARENT_INSTANCE, useExisting: Stepper }],
     host: {
         '[class]': 'cx("root")',
-        '[attr.role]': '"tablist"',
-        '[attr.id]': 'id()'
+        '[attr.role]': 'stepItems().length ? "list" : "group"'
     },
     hostDirectives: [Bind]
 })
 export class Stepper extends BaseComponent<StepperPassThrough> {
     componentName = 'Stepper';
-
-    $pcStepper: Stepper | undefined = inject(STEPPER_INSTANCE, { optional: true, skipSelf: true }) ?? undefined;
 
     bindDirectiveInstance = inject(Bind, { self: true });
 
@@ -480,32 +448,28 @@ export class Stepper extends BaseComponent<StepperPassThrough> {
         this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
     }
     /**
-     * A model that can hold a numeric value or be undefined.
+     * The value of the step the reader is on.
      * @defaultValue undefined
-     * @type {ModelSignal<number | undefined>}
      * @group Props
      */
-    value: ModelSignal<number | undefined> = model<number | undefined>(undefined);
+    value = model<number | undefined>();
     /**
-     * A boolean variable that captures user input.
+     * When enabled, the steps cannot be chosen from the list: only a button of the page, or of a panel, goes on.
      * @defaultValue false
-     * @type {InputSignalWithTransform<any, boolean >}
      * @group Props
      */
-    linear: InputSignalWithTransform<any, boolean> = input(false, {
-        transform: (v: any | boolean) => transformToBoolean(v)
-    });
+    linear = input(false, { transform: booleanAttribute });
     /**
-     * Transition options of the animation.
+     * Transition options of the animation. They have no effect.
      * @defaultValue 400ms cubic-bezier(0.86, 0, 0.07, 1)
-     * @type {InputSignal<string >}
      * @group Props
      * @deprecated since v21.0.0, use `motionOptions` instead.
      */
-    transitionOptions: InputSignal<string> = input<string>('400ms cubic-bezier(0.86, 0, 0.07, 1)');
+    transitionOptions = input('400ms cubic-bezier(0.86, 0, 0.07, 1)');
 
     /**
      * The motion options.
+     * @defaultValue undefined
      * @group Props
      */
     motionOptions = input<MotionOptions | undefined>(undefined);
@@ -517,19 +481,55 @@ export class Stepper extends BaseComponent<StepperPassThrough> {
         };
     });
 
-    id = signal<string>(uuid('pn_id_'));
+    id = signal(uuid('pn_id_'));
 
     stepItems = contentChildren(StepItem);
 
-    steps = contentChildren(Step);
-
     stepList = contentChild(StepList);
 
-    updateValue(value: number) {
-        this.value.set(value);
+    /** The panels that are on the page, in no order. */
+    panels = signal<StepPanel[]>([]);
+
+    /** What was pressed to go on: a step, or something in a panel. Nothing where the page changed the value. */
+    private pressed: 'step' | 'panel' | undefined;
+
+    /** The same, for the panel that is on its way in. */
+    arriving: 'step' | 'panel' | undefined;
+
+    constructor() {
+        super();
+
+        const injector = inject(Injector);
+
+        // The button that was pressed goes with its panel, and the keyboard was left at the top of the page.
+        // This runs before the panels are drawn again, so what has focus is still there.
+        effect(() => {
+            const panel = this.panel(this.value());
+            const others = isPlatformBrowser(this.platformId) ? untracked(this.panels).filter((other) => other !== panel) : [];
+            const pressed = others.some((other) => other.el.nativeElement.matches(':focus-within')) ? 'panel' : this.pressed;
+
+            this.pressed = undefined;
+            this.arriving = pressed;
+
+            if (panel && pressed === 'panel') {
+                afterNextRender(() => panel.el.nativeElement.focus({ preventScroll: true }), { injector });
+            }
+        });
     }
 
-    isStepActive(value: number) {
+    /** The panel of a value. */
+    panel(value: number | undefined): StepPanel | undefined {
+        return this.panels().find((panel) => panel.key() === value);
+    }
+
+    updateValue(value: number | undefined, pressed: 'step' | 'panel' = 'step') {
+        if (value !== this.value()) {
+            this.pressed = pressed;
+            this.value.set(value);
+        }
+    }
+
+    isStepActive(value: number | undefined): boolean {
         return this.value() === value;
     }
 }

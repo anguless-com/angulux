@@ -342,6 +342,39 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             load: () => import('./panel/template-doc').then((m) => m.TemplateDoc)
         }
     ],
+    stepper: [
+        {
+            id: 'stepper-basic',
+            label: 'Basic',
+            description:
+                'A row of steps over their panels, joined by value. The content template of a panel is given activateCallback, which goes to the step of a value. To read the step from the page, or to change it from there, bind it with [(value)].',
+            load: () => import('./stepper/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'stepper-linear',
+            label: 'Linear',
+            description: 'With linear the steps of the row cannot be pressed: the reader goes on with the buttons of the panels, when what they ask for is there.',
+            load: () => import('./stepper/linear-doc').then((m) => m.LinearDoc)
+        },
+        {
+            id: 'stepper-vertical',
+            label: 'Vertical',
+            description: 'In an agl-step-item each step stands over its own panel, down the page. The item holds the value for both. It has room for long names, on a phone too.',
+            load: () => import('./stepper/vertical-doc').then((m) => m.VerticalDoc)
+        },
+        {
+            id: 'stepper-progress',
+            label: 'Steps only',
+            description: 'Without panels it says how far something has come.',
+            load: () => import('./stepper/progress-doc').then((m) => m.ProgressDoc)
+        },
+        {
+            id: 'stepper-template',
+            label: 'Template',
+            description: 'The content template of a step draws something else in place of the number and the name. It is given activateCallback, active and disabled.',
+            load: () => import('./stepper/template-doc').then((m) => m.TemplateDoc)
+        }
+    ],
     tabs: [
         {
             id: 'tabs-basic',

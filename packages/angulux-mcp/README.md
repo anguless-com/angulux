@@ -72,7 +72,7 @@ inventing tools for data that does not exist would produce confident empty answe
 
 | Tool | Use it when |
 | --- | --- |
-| `list_modules` | you need the supported module list, or just an import specifier — all 71 for a fraction of what one large module costs |
+| `list_modules` | you need the supported module list, or just an import specifier — all 72 for a fraction of what one large module costs |
 | `get_module` | you are about to write markup. Pass `summary: true` first for an unfamiliar module, then `declaration` for the one you need |
 | `search_api` | you know the input, output or slot name but not which component declares it |
 | `check_usage` | **before recommending angulux code you did not read out of the corpus** |
@@ -154,7 +154,7 @@ from a trimmed one.
 
 ## What it does not know
 
-- **Only the 71 warranted modules.** The other 46 live in the repository's `attic/` and are not
+- **Only the 72 warranted modules.** The other 45 live in the repository's `attic/` and are not
   supported. `get_module` returns an explicit miss for them rather than an empty success,
   because "unsupported" and "supported but declares nothing" must not look the same.
 - **Defaults are mostly undocumented.** Only 127 of 1205 inputs declare `@defaultValue`. The
@@ -166,7 +166,7 @@ from a trimmed one.
   trails npm by design and says so in `libraryVersionNote`. `sourceHash` is the staleness
   signal that cannot drift: it digests the exact files that fed the corpus.
 
-It **does** know all **199 template slots** across 34 modules, which is the same number
+It **does** know all **201 template slots** across 35 modules, which is the same number
 `check-facet-single-route.mjs` counts by a completely different method — an AST walk against a
 positional regex scan. Where the two agree, the number is evidence.
 
