@@ -243,7 +243,7 @@ export class CascadeSelect extends BaseEditableHolder<CascadeSelectPassThrough> 
      * Field of an option that says whether it is out of use, or a function that does.
      * @group Props
      */
-    @Input() optionDisabled: string | ((option: unknown) => boolean) | undefined;
+    @Input() optionDisabled: string | ((option: never) => boolean) | undefined;
     /**
      * Whether an option is marked, and a group opens, as the pointer goes over it.
      * @defaultValue true
@@ -276,17 +276,17 @@ export class CascadeSelect extends BaseEditableHolder<CascadeSelectPassThrough> 
      * Field of an option with its text, or a function that gives it.
      * @group Props
      */
-    @Input() optionLabel: string | ((option: unknown) => string) | undefined;
+    @Input() optionLabel: string | ((option: never) => string) | undefined;
     /**
      * Field of an option with its value, or a function that gives it. Without it the value is the option.
      * @group Props
      */
-    @Input() optionValue: string | ((option: unknown) => unknown) | undefined;
+    @Input() optionValue: string | ((option: never) => unknown) | undefined;
     /**
      * Field of a group with its text, or a function that gives it.
      * @group Props
      */
-    @Input() optionGroupLabel: string | ((group: unknown) => string) | undefined;
+    @Input() optionGroupLabel: string | ((group: never) => string) | undefined;
     /**
      * Field of a group with what is in it: one for all levels, or one for each.
      * @group Props
