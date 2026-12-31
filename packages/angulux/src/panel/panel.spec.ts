@@ -145,6 +145,9 @@ describe('Panel', () => {
         panelInstance = panelEl.componentInstance;
     });
 
+    // A panel that is the root of its fixture has an id of its own, and TestBed takes its elements away by theirs.
+    afterEach(() => document.querySelectorAll('body > .p-panel').forEach((panel) => panel.remove()));
+
     describe('Component Initialization', () => {
         it('should create the component', () => {
             expect(panelInstance).toBeTruthy();

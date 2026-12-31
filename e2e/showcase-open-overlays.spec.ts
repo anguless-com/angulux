@@ -242,7 +242,12 @@ const CASES: Case[] = [
         // so typing left it with no name (label).
         name: 'Select, editable, after typing',
         path: '/select',
-        open: (page) => page.locator('agl-select-editable-doc input[role="combobox"]').fill('Rome'),
+        open: async (page) => {
+            await page.locator('agl-select-editable-doc input[role="combobox"]').fill('Rome');
+            // Typing opens the list a moment later, and the panel here is the whole select, which was there
+            // before: scanned at once, the list was met halfway through its fade.
+            await expect(page.locator('agl-select-editable-doc [role="option"]').first()).toBeVisible();
+        },
         panel: 'agl-select-editable-doc agl-select',
         holds: { selector: 'input[role="combobox"]', count: 1 }
     }
