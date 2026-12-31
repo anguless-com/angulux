@@ -16,6 +16,8 @@ export const style = /*css*/ `
     }
 
     .p-knob svg {
+        cursor: pointer;
+        touch-action: none;
         border-radius: 50%;
         outline-color: transparent;
         transition:
@@ -23,6 +25,11 @@ export const style = /*css*/ `
             color dt('knob.transition.duration'),
             outline-color dt('knob.transition.duration'),
             box-shadow dt('knob.transition.duration');
+    }
+
+    .p-knob svg[aria-readonly] {
+        cursor: default;
+        touch-action: auto;
     }
 
     .p-knob svg:focus-visible {

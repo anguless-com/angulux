@@ -6,6 +6,7 @@ export const style = /*css*/ `
         color: dt('fieldset.color');
         padding: dt('fieldset.padding');
         margin: 0;
+        min-width: 0;
     }
 
     .p-fieldset-legend {
@@ -38,6 +39,9 @@ export const style = /*css*/ `
         align-items: center;
         justify-content: center;
         padding: dt('fieldset.legend.padding');
+        font: inherit;
+        color: inherit;
+        text-align: start;
         background: transparent;
         border: 0 none;
         border-radius: dt('fieldset.legend.border.radius');
@@ -75,7 +79,7 @@ export const style = /*css*/ `
 
     .p-fieldset-content-container {
         display: grid;
-        grid-template-rows: 1fr;
+        grid-template: 1fr / minmax(0, 1fr);
     }
 
     .p-fieldset-content-wrapper {

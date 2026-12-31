@@ -63,20 +63,20 @@ export const style = /*css*/ `
         color: dt('panelmenu.submenu.icon.color');
     }
 
-    .p-panelmenu-submenu-icon:dir(rtl) {
+    .p-panelmenu-submenu-icon[data-p-icon='chevron-right']:dir(rtl) {
         transform: rotate(180deg);
     }
 
-    .p-panelmenu-header:not(.p-disabled):focus-visible .p-panelmenu-header-content {
+    .p-panelmenu-header:not(.p-disabled):is(:focus-visible, :has(:focus-visible)) .p-panelmenu-header-content {
         background: dt('panelmenu.item.focus.background');
         color: dt('panelmenu.item.focus.color');
     }
 
-    .p-panelmenu-header:not(.p-disabled):focus-visible .p-panelmenu-header-content .p-panelmenu-header-icon {
+    .p-panelmenu-header:not(.p-disabled):is(:focus-visible, :has(:focus-visible)) .p-panelmenu-header-content .p-panelmenu-header-icon {
         color: dt('panelmenu.item.icon.focus.color');
     }
 
-    .p-panelmenu-header:not(.p-disabled):focus-visible .p-panelmenu-header-content .p-panelmenu-submenu-icon {
+    .p-panelmenu-header:not(.p-disabled):is(:focus-visible, :has(:focus-visible)) .p-panelmenu-header-content .p-panelmenu-submenu-icon {
         color: dt('panelmenu.submenu.icon.focus.color');
     }
 
@@ -93,6 +93,12 @@ export const style = /*css*/ `
         color: dt('panelmenu.submenu.icon.focus.color');
     }
 
+    .p-panelmenu-root-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
     .p-panelmenu-submenu {
         margin: 0;
         padding: 0 0 0 dt('panelmenu.submenu.indent');
@@ -102,6 +108,12 @@ export const style = /*css*/ `
 
     .p-panelmenu-submenu:dir(rtl) {
         padding: 0 dt('panelmenu.submenu.indent') 0 0;
+    }
+
+    .p-panelmenu-root-list,
+    .p-panelmenu-header-link,
+    .p-panelmenu-item-link {
+        outline: 0 none;
     }
 
     .p-panelmenu-item-link {
@@ -156,6 +168,10 @@ export const style = /*css*/ `
 
     .p-panelmenu-item:not(.p-disabled) > .p-panelmenu-item-content:hover .p-panelmenu-submenu-icon {
         color: dt('panelmenu.submenu.icon.focus.color');
+    }
+
+    .p-panelmenu .p-menuitem-separator {
+        border-block-start: 1px solid dt('panelmenu.panel.border.color');
     }
 
     .p-panelmenu-content-container {

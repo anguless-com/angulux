@@ -112,11 +112,10 @@ export const style = /*css*/ `
     }
 
     .p-megamenu-overlay {
-        display: none;
         position: absolute;
         width: auto;
         z-index: 1;
-        left: 0;
+        inset-inline-start: 0;
         min-width: 100%;
         padding: dt('megamenu.overlay.padding');
         background: dt('megamenu.overlay.background');
@@ -124,15 +123,6 @@ export const style = /*css*/ `
         border: 1px solid dt('megamenu.overlay.border.color');
         border-radius: dt('megamenu.overlay.border.radius');
         box-shadow: dt('megamenu.overlay.shadow');
-    }
-
-    .p-megamenu-overlay:dir(rtl) {
-        left: auto;
-        right: 0;
-    }
-
-    .p-megamenu-root-list > .p-megamenu-item-active > .p-megamenu-overlay {
-        display: block;
     }
 
     .p-megamenu-submenu {
@@ -169,13 +159,8 @@ export const style = /*css*/ `
     }
 
     .p-megamenu-horizontal .p-megamenu-end {
-        margin-left: auto;
+        margin-inline-start: auto;
         align-self: center;
-    }
-
-    .p-megamenu-horizontal .p-megamenu-end:dir(rtl) {
-        margin-left: 0;
-        margin-right: auto;
     }
 
     .p-megamenu-vertical {
@@ -192,23 +177,17 @@ export const style = /*css*/ `
         gap: dt('megamenu.vertical.orientation.gap');
     }
 
-    .p-megamenu-vertical .p-megamenu-root-list > .p-megamenu-item-active > .p-megamenu-overlay {
-        left: 100%;
+    .p-megamenu-vertical .p-megamenu-overlay {
+        inset-inline-start: 100%;
         top: 0;
-    }
-
-    .p-megamenu-vertical .p-megamenu-root-list > .p-megamenu-item-active > .p-megamenu-overlay:dir(rtl) {
-        left: auto;
-        right: 100%;
+        width: max-content;
     }
 
     .p-megamenu-vertical .p-megamenu-root-list > .p-megamenu-item > .p-megamenu-item-content .p-megamenu-submenu-icon {
-        margin-left: auto;
+        margin-inline-start: auto;
     }
 
-    .p-megamenu-vertical .p-megamenu-root-list > .p-megamenu-item > .p-megamenu-item-content .p-megamenu-submenu-icon:dir(rtl) {
-        margin-left: 0;
-        margin-right: auto;
+    .p-megamenu-vertical:not(.p-megamenu-mobile) .p-megamenu-submenu-icon:dir(rtl) {
         transform: rotate(180deg);
     }
 
@@ -216,12 +195,8 @@ export const style = /*css*/ `
         display: flex;
     }
 
-    .p-megamenu-col-2,
-    .p-megamenu-col-3,
-    .p-megamenu-col-4,
-    .p-megamenu-col-6,
-    .p-megamenu-col-12 {
-        flex: 0 0 auto;
+    .p-megamenu-grid > div {
+        flex: 1 1 auto;
         padding: dt('megamenu.overlay.gap');
     }
 
@@ -289,7 +264,8 @@ export const style = /*css*/ `
         display: none;
         flex-direction: column;
         top: 100%;
-        left: 0;
+        inset-inline-start: 0;
+        overflow-y: auto;
         z-index: 1;
         width: 100%;
         padding: dt('megamenu.submenu.padding');
@@ -297,11 +273,6 @@ export const style = /*css*/ `
         background: dt('megamenu.overlay.background');
         border: 1px solid dt('megamenu.overlay.border.color');
         box-shadow: dt('megamenu.overlay.shadow');
-    }
-
-    .p-megamenu-mobile .p-megamenu-root-list:dir(rtl) {
-        left: auto;
-        right: 0;
     }
 
     .p-megamenu-mobile-active .p-megamenu-root-list {
@@ -315,6 +286,7 @@ export const style = /*css*/ `
 
     .p-megamenu-mobile .p-megamenu-overlay {
         position: static;
+        width: auto;
         border: 0 none;
         border-radius: 0;
         box-shadow: none;
@@ -322,18 +294,11 @@ export const style = /*css*/ `
 
     .p-megamenu-mobile .p-megamenu-grid {
         flex-wrap: wrap;
-        overflow: auto;
-        max-height: 90%;
     }
 
     .p-megamenu-mobile .p-megamenu-root-list > .p-megamenu-item > .p-megamenu-item-content .p-megamenu-submenu-icon {
-        margin-left: auto;
+        margin-inline-start: auto;
         transition: transform 0.2s;
-    }
-
-    .p-megamenu-mobile .p-megamenu-root-list > .p-megamenu-item > .p-megamenu-item-content .p-megamenu-submenu-icon:dir(rtl) {
-        margin-left: 0;
-        margin-right: auto;
     }
 
     .p-megamenu-mobile .p-megamenu-root-list > .p-megamenu-item-active > .p-megamenu-item-content .p-megamenu-submenu-icon {

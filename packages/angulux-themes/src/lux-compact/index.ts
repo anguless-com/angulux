@@ -6,8 +6,8 @@ import type { Preset } from '@anguless/angulux-themes/types';
  * Lux with less padding, for screens that are mostly tables and forms.
  *
  * It is Lux plus the overrides below and nothing else: every colour, radius and shadow is Lux's.
- * A field, a button, a select and a toggle button are 4px shorter than in Lux, an option of a list
- * and an item of a menu 4px shorter, and a row of a table or a tree table, a header of an
+ * A field, a button, a select and a toggle button are 4px shorter than in Lux, an option of a list,
+ * an item of a menu and a node of a tree 4px shorter, and a row of a table or a tree table, a header of an
  * accordion or a panel, or a breadcrumb, 8px shorter
  * (e2e/lux-shape.spec.ts, e2e/lux-layers.spec.ts and e2e/invariants-lux-size.spec.ts measure them).
  * The totals depend on the line height of the font; the differences do not. The text size does not change: a field keeps form.field.font.size, and
@@ -76,6 +76,11 @@ export const compact: Preset = {
             },
             footer: {
                 padding: '0 1rem 0.875rem 1rem'
+            }
+        },
+        tree: {
+            node: {
+                padding: '0.125rem 0.5rem'
             }
         },
         treetable: {

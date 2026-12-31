@@ -3,20 +3,28 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormControl, FormGroup, FormsModule, NgModel, ReactiveFormsModule, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 
+import { AutoComplete } from '@anguless/angulux/autocomplete';
+import { CascadeSelect } from '@anguless/angulux/cascadeselect';
 import { Checkbox } from '@anguless/angulux/checkbox';
 import { ColorPicker } from '@anguless/angulux/colorpicker';
 import { provideAngulux } from '@anguless/angulux/config';
 import { DatePicker } from '@anguless/angulux/datepicker';
+import { InputMask } from '@anguless/angulux/inputmask';
 import { InputNumber } from '@anguless/angulux/inputnumber';
+import { InputOtp } from '@anguless/angulux/inputotp';
 import { InputText } from '@anguless/angulux/inputtext';
+import { Knob } from '@anguless/angulux/knob';
 import { MultiSelect } from '@anguless/angulux/multiselect';
 import { Password, PasswordDirective } from '@anguless/angulux/password';
 import { RadioButton } from '@anguless/angulux/radiobutton';
+import { Rating } from '@anguless/angulux/rating';
 import { Select } from '@anguless/angulux/select';
 import { SelectButton } from '@anguless/angulux/selectbutton';
+import { Slider } from '@anguless/angulux/slider';
 import { Textarea } from '@anguless/angulux/textarea';
 import { ToggleButton } from '@anguless/angulux/togglebutton';
 import { ToggleSwitch } from '@anguless/angulux/toggleswitch';
+import { TreeSelect } from '@anguless/angulux/treeselect';
 
 /**
  * Reactive Forms and ngModel on every form control, with nothing bound to `[invalid]` or
@@ -40,7 +48,7 @@ import { ToggleSwitch } from '@anguless/angulux/toggleswitch';
 const OPTIONS = ['Rome', 'Paris'];
 
 @Component({
-    imports: [ReactiveFormsModule, InputNumber, DatePicker, Select, MultiSelect, Checkbox, RadioButton, ToggleSwitch, ToggleButton, SelectButton, ColorPicker, Password, PasswordDirective, InputText, Textarea],
+    imports: [ReactiveFormsModule, InputNumber, DatePicker, Select, MultiSelect, Checkbox, RadioButton, ToggleSwitch, ToggleButton, SelectButton, ColorPicker, Password, PasswordDirective, InputText, Textarea, AutoComplete, CascadeSelect, InputMask, InputOtp, Knob, Rating, Slider, TreeSelect],
     template: `
         <form [formGroup]="group">
             <agl-inputnumber id="inputnumber" formControlName="inputnumber" />
@@ -57,6 +65,14 @@ const OPTIONS = ['Rome', 'Paris'];
             <input id="passworddirective" type="password" aglPassword formControlName="passworddirective" [feedback]="false" />
             <input id="inputtext" aglInputText formControlName="inputtext" />
             <textarea id="textarea" aglTextarea formControlName="textarea"></textarea>
+            <agl-autocomplete id="autocomplete" formControlName="autocomplete" />
+            <agl-cascadeselect id="cascadeselect" formControlName="cascadeselect" />
+            <agl-inputmask id="inputmask" formControlName="inputmask" mask="99-99" />
+            <agl-inputotp id="inputotp" formControlName="inputotp" />
+            <agl-knob id="knob" formControlName="knob" />
+            <agl-rating id="rating" formControlName="rating" />
+            <agl-slider id="slider" formControlName="slider" />
+            <agl-treeselect id="treeselect" formControlName="treeselect" />
         </form>
     `
 })
@@ -76,7 +92,15 @@ class ReactiveHost {
         password: new FormControl('', Validators.required),
         passworddirective: new FormControl('', Validators.required),
         inputtext: new FormControl('', Validators.required),
-        textarea: new FormControl('', Validators.required)
+        textarea: new FormControl('', Validators.required),
+        autocomplete: new FormControl<string | null>(null, Validators.required),
+        cascadeselect: new FormControl<string | null>(null, Validators.required),
+        inputmask: new FormControl<string | null>(null, Validators.required),
+        inputotp: new FormControl<string | null>(null, Validators.required),
+        knob: new FormControl<number | null>(null, Validators.required),
+        rating: new FormControl<number | null>(null, Validators.required),
+        slider: new FormControl<number | null>(null, Validators.required),
+        treeselect: new FormControl<unknown>(null, Validators.required)
     });
 }
 
@@ -99,7 +123,15 @@ const ROWS: [string, string | null, string, [string, string] | null][] = [
     ['password', 'input', 'input', ['input', 'required']],
     ['passworddirective', null, ':scope', [':scope', 'aria-required']],
     ['inputtext', ':scope', ':scope', [':scope', 'aria-required']],
-    ['textarea', ':scope', ':scope', [':scope', 'aria-required']]
+    ['textarea', ':scope', ':scope', [':scope', 'aria-required']],
+    ['autocomplete', ':scope', 'input', ['input', 'required']],
+    ['cascadeselect', ':scope', 'input', ['input', 'aria-required']],
+    ['inputmask', 'input', 'input', ['input', 'required']],
+    ['inputotp', 'input', 'input', ['input', 'required']],
+    ['knob', null, '[role=slider]', null],
+    ['rating', '[class~=p-rating-icon]', ':scope', [':scope', 'aria-required']],
+    ['slider', ':scope', '[role=slider]', null],
+    ['treeselect', ':scope', 'input', ['input', 'aria-required']]
 ];
 
 const el = (root: HTMLElement, selector: string) => {

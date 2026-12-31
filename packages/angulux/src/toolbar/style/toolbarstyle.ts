@@ -1,0 +1,47 @@
+import { Injectable } from '@angular/core';
+import { style } from '@anguless/angulux-styles/toolbar';
+import { BaseStyle } from '@anguless/angulux/base';
+
+const classes = {
+    root: () => ['p-toolbar p-component'],
+    start: 'p-toolbar-start',
+    center: 'p-toolbar-center',
+    end: 'p-toolbar-end'
+};
+
+@Injectable()
+export class ToolbarStyle extends BaseStyle {
+    name = 'toolbar';
+
+    style = style;
+
+    classes = classes;
+}
+
+/**
+ *
+ * Toolbar is a grouping component for buttons and other content.
+ *
+ * @module toolbarstyle
+ *
+ */
+export enum ToolbarClasses {
+    /**
+     * Class name of the root element
+     */
+    root = 'p-toolbar',
+    /**
+     * Class name of the start element
+     */
+    start = 'p-toolbar-start',
+    /**
+     * Class name of the center element
+     */
+    center = 'p-toolbar-center',
+    /**
+     * Class name of the end element
+     */
+    end = 'p-toolbar-end'
+}
+
+export interface ToolbarStyle extends BaseStyle {}

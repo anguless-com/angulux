@@ -52,6 +52,10 @@ export interface TreePassThroughOptions<I = unknown> {
      */
     pcScroller?: VirtualScrollerPassThrough;
     /**
+     * Used to pass attributes to the scroller, with `virtualScroll`.
+     */
+    virtualScroller?: VirtualScrollerPassThrough;
+    /**
      * Used to pass attributes to the wrapper's DOM element.
      */
     wrapper?: PassThroughOption<HTMLDivElement, I>;
@@ -79,6 +83,10 @@ export interface TreePassThroughOptions<I = unknown> {
      * Used to pass attributes to the node toggle icon's DOM element.
      */
     nodeTogglerIcon?: PassThroughOption<HTMLElement, I>;
+    /**
+     * Used to pass attributes to the icon in the node toggle button.
+     */
+    nodeToggleIcon?: PassThroughOption<HTMLElement, I>;
     /**
      * Used to pass attributes to the node checkbox's DOM element.
      */
@@ -305,10 +313,26 @@ export interface TreeCheckboxIconTemplateContext {
 }
 
 /**
+ * Custom node template context.
+ * @group Interface
+ */
+export interface TreeNodeTemplateContext {
+    /**
+     * The node. Of nodes that were narrowed down it is a copy.
+     */
+    $implicit: TreeNode;
+}
+
+/**
  * Defines valid templates in Tree.
  * @group Templates
  */
 export interface TreeTemplates {
+    /**
+     * Custom node template.
+     * @param {Object} context - node context.
+     */
+    node(context: TreeNodeTemplateContext): TemplateRef<TreeNodeTemplateContext>;
     /**
      * Custom header template.
      */

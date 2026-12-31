@@ -32,17 +32,17 @@ test('every tool returns a payload its own contract accepts', () => {
 });
 
 test('list_modules covers the whole warranted closure, and can hide the empty ones', () => {
-    assert.equal(call('list_modules').modules.length, 72);
+    assert.equal(call('list_modules').modules.length, 113);
 
     const withApi = call('list_modules', { withApiOnly: true }).modules;
-    assert.ok(withApi.length > 0 && withApi.length < 72);
+    assert.ok(withApi.length > 0 && withApi.length < 113);
     assert.ok(withApi.every((m) => m.declarationCount > 0));
 });
 
 test('an attic module is an explicit miss, never an empty success', () => {
-    // `carousel` is real, popular, and NOT in the warranted closure. Answering with an empty
+    // `picklist` is real, popular, and NOT in the warranted closure. Answering with an empty
     // module record would read as "supported, declares nothing" and get it recommended.
-    const result = call('get_module', { name: 'carousel' });
+    const result = call('get_module', { name: 'picklist' });
 
     assert.equal(result.found, false);
     assert.match(result.reason, /closure|supported/i);
@@ -236,11 +236,10 @@ test('search finds a slot under the name a caller writes', () => {
     // Not `loadingIconTemplate` — that is a class member. `#loadingicon` is the thing that goes
     // in the markup, and it is the only spelling that binds.
     const matches = call('search_api', { query: 'loadingicon' }).matches;
-    const hit = matches.find((m) => m.kind === 'slot');
+    const hits = matches.filter((m) => m.kind === 'slot');
 
-    assert.ok(hit, 'a slot search must return slots');
-    assert.equal(hit.member, '#loadingicon');
-    assert.equal(hit.module, 'button');
+    assert.ok(hits.length > 0, 'a slot search must return slots');
+    assert.ok(hits.some((hit) => hit.member === '#loadingicon' && hit.module === 'button'), JSON.stringify(hits));
 });
 
 test('search finds a real member and says where it lives', () => {
@@ -267,7 +266,7 @@ test('corpus_info reports the provenance a caller needs to spot a stale server',
 
     assert.equal(info.sourceHash, corpus.sourceHash);
     assert.equal(info.libraryVersion, corpus.libraryVersion);
-    assert.equal(info.closureCount, 72);
+    assert.equal(info.closureCount, 113);
 });
 
 test('corpus_info says the version trails npm on purpose, so nobody reads it as staleness', () => {

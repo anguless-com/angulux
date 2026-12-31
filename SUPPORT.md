@@ -33,8 +33,8 @@ costs everyone a week.
 
 ## Before you open an issue
 
-**"Component X is missing."** Very likely it is in
-[`packages/angulux/attic/`](packages/angulux/attic/) — 45 of PrimeNG's modules are carried
+**"Component X is missing."** It may be in
+[`packages/angulux/attic/`](packages/angulux/attic/) — 4 of PrimeNG's modules are carried
 verbatim there but not built or published. That is documented, not a bug. Open a **Module
 promotion** issue, or better, promote it yourself: [CONTRIBUTING.md](CONTRIBUTING.md)
 describes exactly what "done" means.

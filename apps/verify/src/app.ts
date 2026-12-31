@@ -15,6 +15,7 @@ import { ScrollerModule } from '@anguless/angulux/scroller';
 import { SelectModule } from '@anguless/angulux/select';
 import { TableFilterButtonPropsOptions, TableModule } from '@anguless/angulux/table';
 import { TieredMenuModule } from '@anguless/angulux/tieredmenu';
+import { TreeModule } from '@anguless/angulux/tree';
 import { TreeTableModule } from '@anguless/angulux/treetable';
 
 interface Product {
@@ -56,7 +57,7 @@ export class ShadowHost {}
 
 @Component({
     selector: 'agl-verify-root',
-    imports: [FormsModule, ReactiveFormsModule, Bind, ButtonModule, ShadowHost, TableModule, TreeTableModule, MenuModule, TieredMenuModule, SelectModule, MultiSelectModule, CardModule, DialogModule, ScrollerModule, DatePickerModule, InputTextModule, PasswordModule, PopoverModule],
+    imports: [FormsModule, ReactiveFormsModule, Bind, ButtonModule, ShadowHost, TableModule, TreeModule, TreeTableModule, MenuModule, TieredMenuModule, SelectModule, MultiSelectModule, CardModule, DialogModule, ScrollerModule, DatePickerModule, InputTextModule, PasswordModule, PopoverModule],
     template: `
         <h1>angulux — verification app</h1>
 
@@ -249,6 +250,14 @@ export class ShadowHost {}
                 </ng-template>
             </agl-scroller>
             <div class="probe" id="probe-scroller">first={{ scrollFirst() }}</div>
+        </section>
+
+        <!-- ── 8b. tree (CheckAlways as well: its nodes are changed where they are) ─── -->
+        <section id="sec-tree">
+            <h2>tree (nodes changed in place)</h2>
+            <agl-tree ariaLabel="Places" [value]="places" (onNodeExpand)="placeOpened.set($event.node.label ?? '')" />
+            <button type="button" id="btn-tree-open" (click)="openPlaces()">open all</button>
+            <div class="probe" id="probe-tree">opened={{ placeOpened() }}</div>
         </section>
 
         <!-- ── 9. UPSTREAM REPRO — datepicker min-time clamp ────────────────────
@@ -519,6 +528,18 @@ export class AppComponent {
     rows = Array.from({ length: 200 }, (_, i) => ({ code: `R-${String(i).padStart(3, '0')}`, name: `Row ${i}` }));
 
     scrollFirst = signal(0);
+
+    placeOpened = signal('');
+
+    readonly places: TreeNode[] = [
+        { key: 'n', label: 'North', children: [{ key: 'h', label: 'Hanoi' }] },
+        { key: 's', label: 'South', children: [{ key: 'c', label: 'Can Tho' }] }
+    ];
+
+    /** Changes the nodes, and no input of the tree. */
+    openPlaces(): void {
+        for (const place of this.places) place.expanded = true;
+    }
 
     tree: TreeNode[] = [
         {

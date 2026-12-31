@@ -1,6 +1,7 @@
+// Actions that are hidden cannot be reached. They can again at once when they are shown: `visibility` waits only on the way out.
 export const style = /*css*/ `
     .p-speeddial {
-        position: static;
+        position: relative;
         display: flex;
         gap: dt('speeddial.gap');
     }
@@ -34,12 +35,43 @@ export const style = /*css*/ `
         gap: dt('speeddial.gap');
     }
 
+    .p-speeddial-direction-up,
+    .p-speeddial-direction-up .p-speeddial-list {
+        flex-direction: column-reverse;
+        align-items: center;
+    }
+
+    .p-speeddial-direction-down,
+    .p-speeddial-direction-down .p-speeddial-list {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .p-speeddial-direction-left,
+    .p-speeddial-direction-left .p-speeddial-list,
+    [dir='rtl'] .p-speeddial-direction-right,
+    [dir='rtl'] .p-speeddial-direction-right .p-speeddial-list {
+        flex-direction: row-reverse;
+        justify-content: center;
+    }
+
+    .p-speeddial-direction-right,
+    .p-speeddial-direction-right .p-speeddial-list,
+    [dir='rtl'] .p-speeddial-direction-left,
+    [dir='rtl'] .p-speeddial-direction-left .p-speeddial-list {
+        flex-direction: row;
+        justify-content: center;
+    }
+
     .p-speeddial-item {
+        display: flex;
         transform: scale(0);
         opacity: 0;
+        visibility: hidden;
         transition:
             transform 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
-            opacity 0.8s;
+            opacity 0.8s,
+            visibility 200ms;
         will-change: transform;
     }
 
@@ -61,6 +93,8 @@ export const style = /*css*/ `
     .p-speeddial-open .p-speeddial-item {
         transform: scale(1);
         opacity: 1;
+        visibility: visible;
+        transition-property: transform, opacity;
     }
 
     .p-speeddial-open .p-speeddial-rotate {
@@ -70,7 +104,8 @@ export const style = /*css*/ `
     @media (prefers-reduced-motion: reduce) {
         .p-speeddial-button.p-speeddial-rotate,
         .p-speeddial-list,
-        .p-speeddial-item {
+        .p-speeddial-item,
+        .p-speeddial-open .p-speeddial-item {
             transition: none;
         }
     }

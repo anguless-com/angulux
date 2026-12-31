@@ -1435,6 +1435,23 @@ describe('Dialog', () => {
             expect(dialogInstance.resizing).toBe(true);
         });
 
+        it('should let the text of the page be selected again when it closes in the middle of a drag or a resize', async () => {
+            component.draggable = component.resizable = true;
+            for (const start of ['div.p-dialog-header', 'div.p-resizable-handle']) {
+                component.visible = true;
+                fixture.changeDetectorRef.markForCheck();
+                await settled(fixture);
+                fixture.debugElement.query(By.css(start)).nativeElement.dispatchEvent(new MouseEvent('mousedown', { clientX: 100, clientY: 100 }));
+                expect(document.body.style.userSelect).withContext(start).toBe('none');
+
+                component.visible = false;
+                fixture.changeDetectorRef.markForCheck();
+                await waitUntil(() => !document.querySelector('div.p-dialog'), fixture);
+                expect(document.body.style.userSelect).withContext(start).toBe('');
+                expect(document.body.hasAttribute('data-p-unselectable-text')).withContext(start).toBeFalse();
+            }
+        });
+
         it('should emit onResizeInit event', () => {
             const mouseEvent = new MouseEvent('mousedown');
             spyOn(component, 'onResizeInitEvent');

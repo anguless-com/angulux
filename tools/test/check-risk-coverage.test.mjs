@@ -34,7 +34,9 @@ test('every risky decorator is genuinely reachable from the verification app', (
     // the old spelling, so they were CheckAlways and outside the guarded set while this number
     // said the coverage was complete. agl-scroller had no browser coverage at all until
     // #sec-scroller was built for it.
-    assert.equal(risk.size, 16, 'the risky set changed size — update this number deliberately, with a look at the manifest');
+    // 17 since 2026-12-31: agl-tree came out of the attic. The application and the tree change the
+    // nodes where they are, so it stays CheckAlways, and #sec-tree was built for it.
+    assert.equal(risk.size, 17, 'the risky set changed size — update this number deliberately, with a look at the manifest');
 });
 
 test('multi-hop chains through a NON-risky component are legitimate: select -> agl-overlay -> agl-motion', () => {

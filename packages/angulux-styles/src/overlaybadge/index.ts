@@ -1,6 +1,8 @@
 export const style = /*css*/ `
     .p-overlaybadge {
+        display: inline-flex;
         position: relative;
+        vertical-align: middle;
     }
 
     .p-overlaybadge .p-badge {

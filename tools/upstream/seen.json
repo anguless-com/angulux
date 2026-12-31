@@ -2,6 +2,46 @@
     "_comment": "Upstream changelog entries already triaged, keyed by release, scope and a digest of the entry. The sentences themselves are deliberately not stored: primeng.dev content is outside the MIT grant (CONTRIBUTING.md), so this file records OUR decisions, not their prose. Regenerate with: npm run watch:upstream -- --record",
     "source": "https://primeng.dev/changelog",
     "entries": {
+        "22.1.7 · InputOtp · a0c512847113": {
+            "verdict": "follow",
+            "module": "inputotp",
+            "note": "Shipped since 2026-12-31, written anew: a field moves on with the `input` event, not with a key, so a keyboard that sends no key moves it too (unit: typed without keydown). Not measured on an Android device."
+        },
+        "22.1.7 · OverlayBadge · e1d3934e58d7": {
+            "verdict": "follow",
+            "module": "overlaybadge",
+            "note": "REPRODUCED 2026-12-31 on our rewrite before it shipped: the tokens stayed with the wrapper. FIXED in the same pull request: `dt` goes to the badge (unit)."
+        },
+        "22.1.7 · PickList · a25fb2aecf23": {
+            "verdict": "attic",
+            "module": "picklist",
+            "note": "Parked in attic/; matters only if PickList is promoted."
+        },
+        "22.1.7 · Tree · e7d3e5be1d0f": {
+            "verdict": "follow",
+            "module": "tree",
+            "note": "Does not reproduce 2026-12-31: whether a node is chosen in part is read when it is drawn (unit, with virtual scrolling)."
+        },
+        "22.1.7 · Tree · 0d96c98992d3": {
+            "verdict": "follow",
+            "module": "tree",
+            "note": "REPRODUCED 2026-12-31 on our rewrite before it shipped: over a mark with a height of its own the place was given up. FIXED in the same pull request: the place stays while the pointer is over its mark (unit)."
+        },
+        "22.1.7 · Tree · c66ef4e4edcb": {
+            "verdict": "follow",
+            "module": "tree",
+            "note": "Does not reproduce 2026-12-31: the menu key is heard on the node that has the focus (e2e/invariants-choose.spec.ts)."
+        },
+        "22.1.7 · TreeSelect · d93f05149fe3": {
+            "verdict": "follow",
+            "module": "treeselect",
+            "note": "Does not reproduce 2026-12-31 (unit and e2e/invariants-choose.spec.ts)."
+        },
+        "22.1.7 · TreeSelect · 92db06ae1c31": {
+            "verdict": "follow",
+            "module": "treeselect",
+            "note": "Does not reproduce 2026-12-31: the focus goes back to the field only when it was in the panel as it closed."
+        },
         "22.1.2 · Core · 209ab26cfbb6": {
             "verdict": "cross-cutting",
             "module": null,
@@ -69,12 +109,14 @@
             "note": "NOT OURS. angulux select has no `multiple` input — that property exists only in their v22. Nothing here can enter the state described."
         },
         "22.1.0 · InputMask · f361e3dddb77": {
-            "verdict": "attic",
-            "module": "inputmask"
+            "verdict": "follow",
+            "module": "inputmask",
+            "note": "Shipped since 2026-12-31, written anew. Does not reproduce: a pasted text goes through the mask as a typed one does (unit)."
         },
         "22.1.0 · InputMask · bfb449799e62": {
-            "verdict": "attic",
-            "module": "inputmask"
+            "verdict": "follow",
+            "module": "inputmask",
+            "note": "Shipped since 2026-12-31, written anew. Does not reproduce: another mask writes the value anew and keeps it (unit)."
         },
         "22.1.0 · FilterService · 2d7b393e4c46": {
             "verdict": "follow",
@@ -87,8 +129,9 @@
             "note": "DOES NOT REPRODUCE. Type-checked the built dist (chart + table + api) under strict:true, skipLibCheck:false with the workspace TypeScript: exit 0. Their defect is in their v22 types."
         },
         "22.1.0 · Tree · 79e07ee2a225": {
-            "verdict": "attic",
-            "module": "tree"
+            "verdict": "follow",
+            "module": "tree",
+            "note": "Shipped since 2026-12-31, written anew. Does not reproduce with virtual scrolling (unit)."
         },
         "22.1.0 · Menu · 1cba7aee156a": {
             "verdict": "follow",
@@ -279,9 +322,9 @@
             "note": "FIXED 2026-11-17 under Constitution P3.c (v1.5.0), which lifted the P3.a hold recorded below: a blur while the panel is open no longer marks the control touched; leaving the input after the panel has closed does. Before: REPRODUCED 2026-11-02. With a required FormControl, pressing the mouse on a day blurs the input, which calls onModelTouched while the control is still empty: an error gated on touched && invalid appears, and goes away when the click lands and the value is written (event order: touched, value, status). From the keyboard it lasts longer: ArrowDown moves focus into the grid, marks the control touched, and the error stays up while the user chooses. Held with test.fail() in e2e/upstream-repro-22-1.spec.ts. NOT FIXED on 22.x: Constitution P3.a fails conditions 2 and 3, run 2026-11-03. Nothing the picker declares says when the control becomes touched, and Angular's own rule (touched on blur) is what happens: the input does blur. And the error shows on screen, so it is not silent. Waits for the Angular 23 round."
         },
         "22.1.4 · TreeSelect · 36929d763057": {
-            "verdict": "attic",
+            "verdict": "follow",
             "module": "treeselect",
-            "note": "Parked in attic/, so nothing ships treeselect and nothing was measured (2026-11-02). This one is a feature, a new template, not a defect; adding a template is API and would wait for the Angular 23 round even after promotion. Revisit when treeselect is promoted: #63 is the promotion issue, and the promotion has to reproduce this against our copy first."
+            "note": "Shipped since 2026-12-31 with a `node` slot of its own, which the first release may add because nothing shipped before it."
         },
         "22.1.4 · Showcase · bb3d67a5f747": {
             "verdict": "out-of-reach",
@@ -289,14 +332,14 @@
             "note": "Their documentation site, not a library module. Nothing to measure here (2026-11-02)."
         },
         "22.1.4 · Panel · 5c419dc9f2cd": {
-            "verdict": "attic",
+            "verdict": "follow",
             "module": "panel",
-            "note": "Parked in attic/, so nothing ships panel and nothing was measured (2026-11-02). A keyboard-reachability defect in the collapsed state. Revisit when panel is promoted: #47 is the promotion issue, and the promotion has to reproduce this against our copy first."
+            "note": "Shipped since 2026-12-31. Does not reproduce: the button that opens a closed panel is a Tab stop, and what is in the panel can be reached with Tab again once it is open (e2e/invariants-panel.spec.ts)."
         },
         "22.1.4 · ConfirmPopup · 9bae2c59ccb5": {
-            "verdict": "attic",
+            "verdict": "follow",
             "module": "confirmpopup",
-            "note": "Parked in attic/, so nothing ships confirmpopup and nothing was measured (2026-11-02). A missing ConfirmEventType on two reject paths. Revisit when confirmpopup is promoted: #20 is the promotion issue, and the promotion has to reproduce this against our copy first."
+            "note": "REPRODUCED 2026-12-31 on our rewrite before it shipped. FIXED in the same pull request: Escape says CANCEL and the button REJECT, as in ConfirmDialog (unit)."
         },
         "22.1.4 · CommandMenu · a98b65b79bf9": {
             "verdict": "out-of-reach",
@@ -309,14 +352,14 @@
             "note": "Their documentation site, not a library module. Nothing to measure here (2026-11-02)."
         },
         "22.1.1 · Carousel · cad681246155": {
-            "verdict": "attic",
+            "verdict": "follow",
             "module": "carousel",
-            "note": "Parked in attic/, so nothing ships carousel and nothing was measured (2026-11-02). The page input not setting the initial page. Revisit when carousel is promoted: #17 is the promotion issue, and the promotion has to reproduce this against our copy first."
+            "note": "Shipped since 2026-12-31, written anew. Does not reproduce: the first page is the one that `page` names (unit)."
         },
         "22.1.1 · TreeSelect · fe9ce2c40b70": {
-            "verdict": "attic",
+            "verdict": "follow",
             "module": "treeselect",
-            "note": "Parked in attic/, so nothing ships treeselect and nothing was measured (2026-11-02). A positioning defect with virtual scrolling. Revisit when treeselect is promoted: #63 is the promotion issue, and the promotion has to reproduce this against our copy first."
+            "note": "Shipped since 2026-12-31, written anew. A panel over its field is placed again whenever its height changes (e2e/invariants-choose.spec.ts)."
         },
         "22.1.4 · Highlights · 38f542ae7304": {
             "verdict": "cross-cutting",
@@ -452,7 +495,7 @@
         "22.1.5 · Gallery · e2ca50704188": {
             "verdict": "out-of-reach",
             "module": null,
-            "note": "Their Galleria showcase demo; Galleria is parked in attic/ here and ships nowhere (2026-11-17)."
+            "note": "Their Galleria showcase demo. Our showcase page of Galleria is our own."
         },
         "22.1.5 · Tabs · 816ae4707131": {
             "verdict": "follow",
@@ -465,9 +508,9 @@
             "note": "REPRODUCED 2026-11-17: a closed message collapses to nothing on screen but stays in the DOM, and Tab landed on its close button. FIXED 2026-11-17 under Constitution P3.c (v1.5.0): no API change, red before and green after in the same pull request: a closed message is inert, out of the tab order and the accessibility tree (e2e/upstream-repro-22-1-5.spec.ts)."
         },
         "22.1.5 · Gallery · fc2d8c9646e3": {
-            "verdict": "out-of-reach",
-            "module": null,
-            "note": "Galleria, parked in attic/ here and shipped nowhere. Matters only if it is promoted (2026-11-17)."
+            "verdict": "follow",
+            "module": "galleria",
+            "note": "Galleria ships since 2026-12-31, written anew. Does not reproduce: one arrow key moves one picture (unit)."
         },
         "22.1.5 · Table · 7eb5d1e706e3": {
             "verdict": "follow",
@@ -506,9 +549,9 @@
             "note": "Does NOT reproduce 2026-11-17: with tooltipEvent both, Tab onto the target showed its tooltip (e2e/upstream-repro-22-1-5.spec.ts)."
         },
         "22.1.5 · ScrollTop · efdb525945ec": {
-            "verdict": "attic",
+            "verdict": "follow",
             "module": "scrolltop",
-            "note": "ScrollTop is parked in attic/ and ships nowhere. Matters only if it is promoted (2026-11-17)."
+            "note": "REPRODUCED 2026-12-31 before it shipped: `aglTooltip` on agl-scrolltop stood where the host is in the page, 846px from the button. FIXED in the same pull request: a tooltip on a host that takes no room itself stands beside what is in it (tooltip.spec.ts, e2e/invariants-parts.spec.ts)."
         },
         "22.1.5 · Tooltip · 20b3dfd3c2f0": {
             "verdict": "follow",
@@ -944,24 +987,24 @@
             "note": "Does NOT reproduce 2026-12-15: a lazy table with a paginator restoring page 3, a descending sort and (variant) a column filter emitted onLazyLoad once at start, carrying first 20, sortField name, sortOrder -1 and the filter, and showed page 3; the same with the value bound to [] or undefined. Kept as passing tests in e2e/upstream-repro-22-1-6.spec.ts."
         },
         "22.1.6 · AutoComplete · 087a3881584b": {
-            "verdict": "attic",
+            "verdict": "follow",
             "module": "autocomplete",
-            "note": "Parked in attic/; matters only if AutoComplete is promoted."
+            "note": "REPRODUCED 2026-12-31 on our rewrite before it shipped, on leaving the field. FIXED in the same pull request: the text waits for its suggestions (unit)."
         },
         "22.1.6 · TreeSelect · 84095256f7ac": {
-            "verdict": "attic",
+            "verdict": "follow",
             "module": "treeselect",
-            "note": "Parked in attic/; matters only if TreeSelect is promoted."
+            "note": "REPRODUCED 2026-12-31 on our rewrite before it shipped: a node held the one it is in, and the form went round in a circle. FIXED in the same pull request: `parent` is no longer enumerable (signal-forms.spec.ts)."
         },
         "22.1.6 · ContextMenu · 468d6cbf5b03": {
-            "verdict": "attic",
+            "verdict": "follow",
             "module": "contextmenu",
-            "note": "Parked in attic/; matters only if ContextMenu is promoted. The shipped ProgressBar with the same report is fixed."
+            "note": "Shipped since 2026-12-31, written anew. Does not reproduce: no `aria-level` on an item of a menu."
         },
         "22.1.6 · MegaMenu · 468d6cbf5b03": {
-            "verdict": "attic",
+            "verdict": "follow",
             "module": "megamenu",
-            "note": "Parked in attic/; matters only if MegaMenu is promoted. The shipped ProgressBar with the same report is fixed."
+            "note": "Shipped since 2026-12-31, written anew. Does not reproduce: no `aria-level` on an item of a menu."
         },
         "22.1.6 · ProgressBar · 468d6cbf5b03": {
             "verdict": "follow",

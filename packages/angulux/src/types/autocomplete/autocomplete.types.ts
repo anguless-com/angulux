@@ -43,7 +43,7 @@ export interface AutoCompletePassThroughOptions<I = unknown> {
     /**
      * Used to pass attributes to the chip icon's DOM element.
      */
-    chipIcon?: PassThroughOption<HTMLSpanElement, I>;
+    chipIcon?: PassThroughOption<HTMLButtonElement, I>;
     /**
      * Used to pass attributes to the input chip's DOM element.
      */
@@ -51,7 +51,7 @@ export interface AutoCompletePassThroughOptions<I = unknown> {
     /**
      * Used to pass attributes to the clear icon's DOM element.
      */
-    clearIcon?: PassThroughOption<SVGElement, I>;
+    clearIcon?: PassThroughOption<HTMLButtonElement, I>;
     /**
      * Used to pass attributes to the loader's DOM element.
      */

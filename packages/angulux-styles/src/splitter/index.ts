@@ -20,6 +20,16 @@ export const style = /*css*/ `
         justify-content: center;
         z-index: 1;
         background: dt('splitter.gutter.background');
+        touch-action: none;
+        position: relative;
+    }
+
+    @media (pointer: coarse) {
+        .p-splitter-gutter::before {
+            content: '';
+            position: absolute;
+            inset: -10px;
+        }
     }
 
     .p-splitter-gutter-handle {
@@ -68,9 +78,11 @@ export const style = /*css*/ `
     .p-splitterpanel {
         flex-grow: 1;
         overflow: hidden;
+        min-width: 0;
+        min-height: 0;
     }
 
-    .p-splitterpanel-nested {
+    .p-splitterpanel:has(> .p-splitter) {
         display: flex;
     }
 

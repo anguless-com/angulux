@@ -1,6 +1,6 @@
 # Promoting a module out of `attic/`
 
-This library ships **72** of PrimeNG's 117 modules. The other **45** are inherited verbatim
+This library ships **113** of PrimeNG's 117 modules. The other **4** are inherited verbatim
 from PrimeNG 21.1.9 and live in [`packages/angulux/attic/`](../packages/angulux/attic/):
 the source is kept, the build excludes them. That is documented behaviour rather than a gap —
 the warranted set is the transitive closure of what a real application actually imported, and
@@ -11,8 +11,8 @@ the choice can be made on cost rather than on whichever component someone happen
 
 ## How to read the table
 
-- **Drags in** — other attic modules the promotion pulls with it. Only three drag anything;
-  the dependency graph out here is unusually flat.
+- **Drags in** — other attic modules the promotion pulls with it. The
+  dependency graph out here is unusually flat.
 - **Cost notes** — everything that makes a promotion more than move-rename-regenerate. This
   column is the point of the table.
 - **LOC / Spec** — source lines excluding specs, and the inherited spec lines that come with
@@ -40,73 +40,25 @@ And the module's stylesheet still selects its hosts as `p-*` elements, which the
 not rewrite: `check:names` fails on each one, and the replacement lists every spelling the
 component's `selector:` declares, because `style-host-selectors` in `npm run test:tools` checks that.
 
-## All 45, cheapest first
+## All 4, cheapest first
 
 | Module | Drags in | Cost notes | LOC | Spec | Risky |
 |---|---|---|---:|---:|---:|
-| `classnames` | — | — | 38 | 321 | — |
-| `floatlabel` | — | — | 107 | 610 | — |
-| `toolbar` | — | — | 174 | 838 | — |
-| `animateonscroll` | — | — | 177 | 708 | — |
-| `imagecompare` | — | — | 187 | 786 | — |
-| `terminal` | — | — | 244 | 1298 | — |
-| `blockui` | — | — | 250 | 1056 | — |
-| `inplace` | — | — | 268 | 1661 | — |
-| `keyfilter` | — | — | 294 | 740 | — |
-| `scrolltop` | — | — | 305 | 1429 | — |
-| `styleclass` | — | — | 338 | 1100 | — |
-| `rating` | — | — | 381 | 1474 | — |
-| `fieldset` | — | — | 400 | 1249 | — |
-| `metergroup` | — | — | 415 | 923 | — |
 | `editor` | — | runtime `quill` via dynamic import, undeclared | 465 | 1308 | — |
-| `inputotp` | — | — | 465 | 921 | — |
-| `knob` | — | — | 472 | 1222 | — |
-| `organizationchart` | — | — | 483 | 1105 | 2 |
-| `dock` | — | — | 537 | 1396 | — |
-| `scrollpanel` | — | — | 585 | 1017 | — |
-| `splitter` | — | — | 612 | 1030 | — |
-| `dataview` | — | — | 643 | 1740 | — |
-| `confirmpopup` | — | — | 689 | 1886 | — |
-| `image` | — | spec dynamic-imports `primeng/config` as a string | 717 | 1051 | — |
-| `speeddial` | — | — | 866 | 2141 | — |
-| `dynamicdialog` | — | — | 1150 | 1013 | 1 |
-| `carousel` | — | — | 1180 | 1366 | — |
-| `panelmenu` | — | — | 1400 | 1402 | — |
-| `menubar` | — | — | 1404 | 1390 | — |
-| `megamenu` | — | — | 1479 | 1731 | — |
-| `contextmenu` | — | — | 1488 | 1602 | — |
-| `inputmask` | — | — | 1545 | 2055 | — |
-| `cascadeselect` | — | — | 1739 | 2090 | — |
-| `galleria` | — | — | 1931 | 1287 | — |
-| `tree` | — | — | 2076 | 2931 | — |
-| `autocomplete` | — | — | 2085 | 2641 | — |
-| `passthrough` | — | **no inherited spec** | 17 | — | — |
-| `buttongroup` | — | **no inherited spec** | 97 | — | — |
-| `overlaybadge` | — | **no inherited spec** | 135 | — | — |
-| `dragdrop` | — | **no inherited spec** | 304 | — | — |
-| `steps` | — | **no inherited spec** | 372 | — | — |
 | `listbox` | — | needs `@angular/cdk` | 1910 | 2809 | — |
-| `treeselect` | `tree` | — | 3305 | 4476 | — |
 | `orderlist` | `listbox` | needs `@angular/cdk` | 2919 | 4711 | — |
 | `picklist` | `listbox` | needs `@angular/cdk` | 3810 | 4667 | — |
 
 ## Summary
 
-- **34 of 45** drag nothing, need no external dependency, and arrive with an
+- **0 of 4** drag nothing, need no external dependency, and arrive with an
   inherited spec suite. Those are move-rename-regenerate jobs.
-- **5** have no inherited spec — `passthrough`, `buttongroup`, `overlaybadge`, `dragdrop`, `steps`. Budget for writing tests.
 - **3** need `@angular/cdk`, a peer this project dropped deliberately (`listbox`, `orderlist`, `picklist`). Reinstating it is a scope decision,
   not a promotion.
 - **1** carry a runtime dependency loaded by dynamic `import()`, which
   no static scan and no manifest declares. `editor` is the case: it does `import('quill')`,
   and nothing in this workspace mentions Quill — promoting it without adding a peer dependency
   ships a component that fails the first time a user opens it.
-- **1** dynamic-import an un-renamed `primeng/*` path **from inside the
-  inherited spec** (`image`). No
-  source file does this. A rename codemod matching syntax cannot see a string and neither can
-  the type checker, so the spec breaks after promotion — cheaper than the same bug in shipped
-  code, because it fails immediately, but worth knowing before a green codemod is read as a
-  green module.
 
 <!-- Generated by tools/community/survey-attic.mjs. Do not edit this table by hand: run
      node tools/community/survey-attic.mjs after a promotion and commit the diff. Every

@@ -1,6 +1,7 @@
 export const style = /*css*/ `
     .p-autocomplete {
         display: inline-flex;
+        position: relative;
     }
 
     .p-autocomplete-loader {
@@ -28,6 +29,7 @@ export const style = /*css*/ `
     .p-autocomplete-dropdown {
         cursor: pointer;
         display: inline-flex;
+        flex-shrink: 0;
         user-select: none;
         align-items: center;
         justify-content: center;
@@ -120,6 +122,10 @@ export const style = /*css*/ `
         color: dt('autocomplete.option.focus.color');
     }
 
+    .p-autocomplete-option.p-disabled {
+        cursor: default;
+    }
+
     .p-autocomplete-option-selected {
         background: dt('autocomplete.option.selected.background');
         color: dt('autocomplete.option.selected.color');
@@ -146,6 +152,7 @@ export const style = /*css*/ `
         display: flex;
         align-items: center;
         flex-wrap: wrap;
+        min-width: 0;
         padding: calc(dt('autocomplete.padding.y') / 2) dt('autocomplete.padding.x');
         gap: calc(dt('autocomplete.padding.y') / 2);
         color: dt('autocomplete.color');
@@ -202,19 +209,52 @@ export const style = /*css*/ `
         border-radius: dt('autocomplete.chip.border.radius');
     }
 
+    /* A long value is cut, not wider than the field. */
+    .p-autocomplete-chip-item,
+    .p-autocomplete-chip.p-chip {
+        max-width: 100%;
+    }
+
+    .p-autocomplete-chip .p-chip-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .p-autocomplete-chip-icon {
+        position: relative;
+        flex-shrink: 0;
+        padding: 0;
+        border: 0 none;
+        background: transparent;
+    }
+
+    .p-autocomplete-chip-icon .p-icon {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    .p-autocomplete-chip-icon::before {
+        content: '';
+        position: absolute;
+        inset: -0.25rem;
+    }
+
     .p-autocomplete-input-multiple:has(.p-autocomplete-chip) {
         padding-inline-start: calc(dt('autocomplete.padding.y') / 2);
         padding-inline-end: calc(dt('autocomplete.padding.y') / 2);
     }
 
-    .p-autocomplete-chip-item.p-focus .p-autocomplete-chip {
+    .p-autocomplete-chip-item:has(:focus-visible) .p-autocomplete-chip {
         background: dt('autocomplete.chip.focus.background');
         color: dt('autocomplete.chip.focus.color');
     }
 
     .p-autocomplete-input-chip {
-        flex: 1 1 auto;
+        flex: 1 1 4rem;
         display: inline-flex;
+        min-width: 0;
         padding-block-start: calc(dt('autocomplete.padding.y') / 2);
         padding-block-end: calc(dt('autocomplete.padding.y') / 2);
     }
@@ -254,30 +294,51 @@ export const style = /*css*/ `
         width: 1%;
     }
 
-    .p-autocomplete:has(.p-inputtext-sm) .p-autocomplete-dropdown {
+    .p-autocomplete-sm .p-autocomplete-dropdown {
         width: dt('autocomplete.dropdown.sm.width');
     }
 
-    .p-autocomplete:has(.p-inputtext-sm) .p-autocomplete-dropdown .p-icon {
+    .p-autocomplete-sm .p-autocomplete-dropdown .p-icon {
         font-size: dt('form.field.sm.font.size');
         width: dt('form.field.sm.font.size');
         height: dt('form.field.sm.font.size');
     }
 
-    .p-autocomplete:has(.p-inputtext-lg) .p-autocomplete-dropdown {
+    .p-autocomplete-lg .p-autocomplete-dropdown {
         width: dt('autocomplete.dropdown.lg.width');
     }
 
-    .p-autocomplete:has(.p-inputtext-lg) .p-autocomplete-dropdown .p-icon {
+    .p-autocomplete-lg .p-autocomplete-dropdown .p-icon {
         font-size: dt('form.field.lg.font.size');
         width: dt('form.field.lg.font.size');
         height: dt('form.field.lg.font.size');
+    }
+
+    .p-autocomplete-sm .p-autocomplete-input-multiple {
+        padding-block: calc(dt('form.field.sm.padding.y') / 2);
+    }
+
+    .p-autocomplete-sm :is(.p-autocomplete-input-chip input, .p-autocomplete-chip) {
+        font-size: dt('form.field.sm.font.size');
+    }
+
+    .p-autocomplete-lg .p-autocomplete-input-multiple {
+        padding-block: calc(dt('form.field.lg.padding.y') / 2);
+    }
+
+    .p-autocomplete-lg :is(.p-autocomplete-input-chip input, .p-autocomplete-chip) {
+        font-size: dt('form.field.lg.font.size');
     }
 
     .p-autocomplete-clear-icon {
         position: absolute;
         top: 50%;
         margin-top: -0.5rem;
+        display: flex;
+        padding: 0;
+        border: 0 none;
+        background: transparent;
+        font: inherit;
         cursor: pointer;
         color: dt('form.field.icon.color');
         inset-inline-end: dt('autocomplete.padding.x');
@@ -287,7 +348,13 @@ export const style = /*css*/ `
         inset-inline-end: calc(dt('autocomplete.padding.x') + dt('autocomplete.dropdown.width'));
     }
 
-    .p-autocomplete:has(.p-autocomplete-clear-icon) .p-autocomplete-input {
+    .p-autocomplete-clear-icon::before {
+        content: '';
+        position: absolute;
+        inset: -0.5rem;
+    }
+
+    .p-autocomplete:has(> .p-autocomplete-clear-icon, > .p-autocomplete-loader) > :is(.p-autocomplete-input, .p-autocomplete-input-multiple) {
         padding-inline-end: calc((dt('form.field.padding.x') * 2) + dt('icon.size'));
     }
 

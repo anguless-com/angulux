@@ -128,28 +128,23 @@ should take and what silence means.
 ## What to work on
 
 **Promoting a module out of the attic is the most useful contribution**, and the most
-well-defined. The 45 unported modules sit verbatim in
+well-defined. The 4 unported modules sit verbatim in
 [`packages/angulux/attic/`](packages/angulux/attic/) — MIT source, not built, not published.
-Every one of them has an issue labelled `attic-promotion`, sized, with the ones that are
-genuinely beginner-friendly labelled `good first issue`:
+Every one of them has an issue labelled `attic-promotion`, sized:
 
 ```bash
 node tools/community/seed-attic-issues.mjs      # see the list and the sizes locally
 ```
 
-[`docs/attic-promotion.md`](docs/attic-promotion.md) is the same 45 sorted by what a
+[`docs/attic-promotion.md`](docs/attic-promotion.md) is the same 4 sorted by what a
 promotion actually costs — what each one drags in, whether it arrives with an inherited
-spec suite, and the costs that are invisible until you are halfway through. Two of those
-are worth knowing before you pick: `editor` reaches its engine through a dynamic
-`import()` that no manifest declares, and `image` has one in its spec pointing at an
-un-renamed `primeng/*` path — a string, so the rename codemod and the type checker both
-walk straight past it.
+spec suite, and the costs that are invisible until you are halfway through.
 
-The ones labelled `good first issue` are small and self-contained. A few are marked as *not* beginner tasks with
-the reason stated — `picklist` and `orderlist` need `listbox` first, `editor` wraps a
-third-party engine, and several leaned on `@angular/cdk`, which this project deliberately
-dropped as a peer. Promoting `listbox` unblocks two others, so it is worth more than its size
-suggests.
+What is left is not a beginner's task, and each of the 4 waits for a decision about the scope
+of the library: `editor` wraps a third-party engine, which it reaches through a dynamic
+`import()` that no manifest declares, and `listbox`, `orderlist` and `picklist` lean on
+`@angular/cdk`, which this project deliberately dropped as a peer. `picklist` and `orderlist`
+need `listbox` first. Say in the issue which way you would go before you write the code.
 
 A promotion is complete when:
 

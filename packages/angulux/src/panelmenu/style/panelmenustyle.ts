@@ -1,0 +1,128 @@
+import { Injectable } from '@angular/core';
+import { style } from '@anguless/angulux-styles/panelmenu';
+import { BaseStyle } from '@anguless/angulux/base';
+
+const classes = {
+    root: () => ['p-panelmenu p-component'],
+    panel: 'p-panelmenu-panel',
+    header: ({ node }) => [
+        'p-panelmenu-header',
+        {
+            'p-panelmenu-header-active': node.item.expanded && node.children.length,
+            'p-disabled': node.item.disabled
+        }
+    ],
+    headerContent: 'p-panelmenu-header-content',
+    headerLink: 'p-panelmenu-header-link',
+    headerIcon: 'p-panelmenu-header-icon',
+    headerLabel: 'p-panelmenu-header-label',
+    contentContainer: 'p-panelmenu-content-container',
+    contentWrapper: 'p-panelmenu-content-wrapper',
+    content: 'p-panelmenu-content',
+    rootList: 'p-panelmenu-root-list',
+    item: ({ instance, node }) => [
+        'p-panelmenu-item',
+        {
+            'p-focus': instance.menu.active() === node,
+            'p-disabled': node.item.disabled
+        }
+    ],
+    itemContent: 'p-panelmenu-item-content',
+    itemLink: 'p-panelmenu-item-link',
+    itemIcon: 'p-panelmenu-item-icon',
+    itemLabel: 'p-panelmenu-item-label',
+    submenuIcon: 'p-panelmenu-submenu-icon',
+    submenu: 'p-panelmenu-submenu',
+    separator: 'p-menuitem-separator',
+    badge: 'p-menuitem-badge'
+};
+
+@Injectable()
+export class PanelMenuStyle extends BaseStyle {
+    name = 'panelmenu';
+
+    style = style;
+
+    classes = classes;
+}
+
+/**
+ *
+ * PanelMenu is a hybrid of Accordion and Tree components.
+ *
+ * @module panelmenustyle
+ *
+ */
+export enum PanelMenuClasses {
+    /**
+     * Class name of the root element
+     */
+    root = 'p-panelmenu',
+    /**
+     * Class name of the panel element
+     */
+    panel = 'p-panelmenu-panel',
+    /**
+     * Class name of the header element
+     */
+    header = 'p-panelmenu-header',
+    /**
+     * Class name of the header content element
+     */
+    headerContent = 'p-panelmenu-header-content',
+    /**
+     * Class name of the header link element
+     */
+    headerLink = 'p-panelmenu-header-link',
+    /**
+     * Class name of the header icon element
+     */
+    headerIcon = 'p-panelmenu-header-icon',
+    /**
+     * Class name of the header label element
+     */
+    headerLabel = 'p-panelmenu-header-label',
+    /**
+     * Class name of the content container element
+     */
+    contentContainer = 'p-panelmenu-content-container',
+    /**
+     * Class name of the content element
+     */
+    content = 'p-panelmenu-content',
+    /**
+     * Class name of the root list element
+     */
+    rootList = 'p-panelmenu-root-list',
+    /**
+     * Class name of the item element
+     */
+    item = 'p-panelmenu-item',
+    /**
+     * Class name of the item content element
+     */
+    itemContent = 'p-panelmenu-item-content',
+    /**
+     * Class name of the item link element
+     */
+    itemLink = 'p-panelmenu-item-link',
+    /**
+     * Class name of the item icon element
+     */
+    itemIcon = 'p-panelmenu-item-icon',
+    /**
+     * Class name of the item label element
+     */
+    itemLabel = 'p-panelmenu-item-label',
+    /**
+     * Class name of the submenu icon element
+     */
+    submenuIcon = 'p-panelmenu-submenu-icon',
+    /**
+     * Class name of the submenu element
+     */
+    submenu = 'p-panelmenu-submenu',
+    separator = 'p-menuitem-separator'
+}
+
+export interface PanelMenuStyle extends BaseStyle {}

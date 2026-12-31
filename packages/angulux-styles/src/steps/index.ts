@@ -14,7 +14,8 @@ export const style = /*css*/ `
         position: relative;
         display: flex;
         justify-content: center;
-        flex: 1 1 auto;
+        flex: 1 1 0;
+        min-width: 0;
     }
 
     .p-steps-item.p-disabled,
@@ -29,16 +30,15 @@ export const style = /*css*/ `
         content: ' ';
         border-top: 2px solid dt('steps.separator.background');
         width: 100%;
-        top: 50%;
-        left: 0;
+        top: calc(dt('steps.item.number.size') / 2 - 1px);
+        inset-inline-start: 0;
         display: block;
         position: absolute;
-        margin-top: calc(-1rem + 1px);
     }
 
     .p-steps-item:first-child::before {
-        width: calc(50% + 1rem);
-        transform: translateX(100%);
+        width: 50%;
+        inset-inline-start: 50%;
     }
 
     .p-steps-item:last-child::before {
@@ -50,6 +50,12 @@ export const style = /*css*/ `
         flex-direction: column;
         align-items: center;
         overflow: hidden;
+        margin: 0;
+        padding: 0;
+        border: 0 none;
+        background: transparent;
+        font: inherit;
+        max-width: 100%;
         text-decoration: none;
         transition:
             outline-color dt('steps.transition.duration'),
@@ -101,7 +107,7 @@ export const style = /*css*/ `
         box-shadow: dt('steps.item.number.shadow');
     }
 
-    .p-steps:not(.p-readonly) .p-steps-item {
+    .p-steps:not(.p-readonly) .p-steps-item:not(.p-disabled) .p-steps-item-link {
         cursor: pointer;
     }
 

@@ -21,8 +21,6 @@ export const style = /*css*/ `
 
     .p-contextmenu-submenu {
         position: absolute;
-        display: flex;
-        flex-direction: column;
         min-width: 100%;
         z-index: 1;
         background: dt('contextmenu.background');
@@ -32,7 +30,7 @@ export const style = /*css*/ `
         box-shadow: dt('contextmenu.shadow');
     }
 
-    .p-contextmenu-item {
+    .p-contextmenu:not(.p-contextmenu-mobile) .p-contextmenu-item {
         position: relative;
     }
 
@@ -67,15 +65,14 @@ export const style = /*css*/ `
 
     .p-contextmenu-submenu-icon {
         color: dt('contextmenu.submenu.icon.color');
-        margin-left: auto;
+        margin-inline-start: auto;
         font-size: dt('contextmenu.submenu.icon.size');
         width: dt('contextmenu.submenu.icon.size');
         height: dt('contextmenu.submenu.icon.size');
     }
 
     .p-contextmenu-submenu-icon:dir(rtl) {
-        margin-left: 0;
-        margin-right: auto;
+        transform: rotate(180deg);
     }
 
     .p-contextmenu-item.p-focus > .p-contextmenu-item-content {
@@ -121,11 +118,17 @@ export const style = /*css*/ `
         border-block-start: 1px solid dt('contextmenu.separator.border.color');
     }
 
+    .p-contextmenu-mobile {
+        max-width: 100vw;
+        max-height: 100vh;
+        overflow-y: auto;
+    }
+
     .p-contextmenu-mobile .p-contextmenu-submenu {
         position: static;
         box-shadow: none;
         border: 0 none;
-        padding-inline-start: dt('tieredmenu.submenu.mobile.indent');
+        padding-inline-start: dt('contextmenu.submenu.mobile.indent');
         padding-inline-end: 0;
     }
 

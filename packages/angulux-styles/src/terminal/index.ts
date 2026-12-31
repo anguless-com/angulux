@@ -35,7 +35,12 @@ export const style = /*css*/ `
         display: none;
     }
 
+    .p-terminal-command {
+        overflow-wrap: anywhere;
+    }
+
     .p-terminal-command-response {
+        white-space: pre-wrap;
         margin: dt('terminal.command.response.margin');
     }
 `;

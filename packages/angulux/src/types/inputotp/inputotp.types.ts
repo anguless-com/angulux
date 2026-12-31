@@ -42,7 +42,7 @@ export interface InputOtpChangeEvent {
     /**
      * Updated value.
      */
-    value: any;
+    value: string;
 }
 
 /**
@@ -53,7 +53,7 @@ export interface InputOtpTemplateEvents {
     /**
      * Input event handler.
      */
-    input: (event: Event, index: number) => void;
+    input: (event: Event) => void;
     /**
      * Keydown event handler.
      */
@@ -80,7 +80,7 @@ export interface InputOtpInputTemplateContext {
     /**
      * Token value.
      */
-    $implicit: number | string;
+    $implicit: string;
     /**
      * Browser events of the template.
      */

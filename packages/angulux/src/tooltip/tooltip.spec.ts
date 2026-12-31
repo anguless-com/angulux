@@ -1101,3 +1101,28 @@ describe('Tooltip: the pointer can move onto a tooltip', () => {
         expect(tooltip.active).withContext('the pointer left the tooltip').toBeFalse();
     });
 });
+
+@Component({
+    imports: [Tooltip],
+    template: `<span id="fx-host" aglTooltip="Up" tooltipPosition="left"><button id="fx-button" type="button" style="position: fixed; right: 20px; bottom: 20px; width: 40px; height: 40px">Up</button></span>`
+})
+class FixedTooltipHost {}
+
+describe('Tooltip on a host that takes no room itself', () => {
+    it('stands beside what is in the host', async () => {
+        await TestBed.configureTestingModule({ imports: [FixedTooltipHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        const fixture = TestBed.createComponent(FixedTooltipHost);
+
+        document.body.appendChild(fixture.nativeElement);
+        await fixture.whenStable();
+        const tooltip = fixture.debugElement.query(By.directive(Tooltip)).injector.get(Tooltip);
+
+        document.getElementById('fx-host')!.dispatchEvent(new MouseEvent('mouseenter'));
+        await waitUntil(() => !!tooltip.container, fixture);
+        const [words, button] = [(tooltip.container as HTMLElement).getBoundingClientRect(), document.getElementById('fx-button')!.getBoundingClientRect()];
+
+        expect(Math.abs(button.left - words.right)).toBeLessThanOrEqual(1);
+        expect(Math.abs(words.top + words.height / 2 - button.top - 20)).toBeLessThanOrEqual(1);
+        fixture.destroy();
+    });
+});

@@ -35,5 +35,5 @@ export interface BlockUITemplates {
     /**
      * Custom template of content.
      */
-    content(): TemplateRef<any>;
+    content(): TemplateRef<void>;
 }

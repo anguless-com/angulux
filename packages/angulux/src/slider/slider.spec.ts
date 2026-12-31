@@ -1559,7 +1559,8 @@ describe('Slider in the hands of a user', () => {
         return { clientX: box.left + (upright ? 1 : (box.width * percent) / 100), clientY: upright ? box.bottom - (box.height * percent) / 100 : box.top + 1 };
     }
 
-    const mouse = (type: string, target: EventTarget, percent: number, init: MouseEventInit = {}) => target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, ...at(percent), ...init }));
+    // With a window, or pageY leaves out how far the page is scrolled.
+    const mouse = (type: string, target: EventTarget, percent: number, init: MouseEventInit = {}) => target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, view: window, ...at(percent), ...init }));
 
     function touch(type: string, target: HTMLElement, percent: number, identifier = 0) {
         return target.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, changedTouches: [new Touch({ identifier, target, pageX: at(percent).clientX + scrollX, pageY: at(percent).clientY + scrollY, ...at(percent) })] }));
@@ -1913,6 +1914,8 @@ describe('Slider in the hands of a user', () => {
 
     it('upright, the top of the bar is the upper end', async () => {
         await set({ orientation: 'vertical' });
+        // In sight, or the focus that the press gives scrolls it away from the places measured here.
+        root().scrollIntoView({ block: 'center' });
         mouse('mousedown', root(), 75);
         expect(host.model).toEqual([75]);
         mouse('mousemove', document, 90);

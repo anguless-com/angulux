@@ -1,7 +1,8 @@
 export const style = /*css*/ `
     .p-confirmpopup {
         position: absolute;
-        margin-top: dt('confirmpopup.gutter');
+        margin-block-start: dt('confirmpopup.gutter');
+        max-width: calc(100vw - 1rem);
         top: 0;
         left: 0;
         background: dt('confirmpopup.background');
@@ -23,6 +24,7 @@ export const style = /*css*/ `
         font-size: dt('confirmpopup.icon.size');
         width: dt('confirmpopup.icon.size');
         height: dt('confirmpopup.icon.size');
+        flex-shrink: 0;
         color: dt('confirmpopup.icon.color');
     }
 

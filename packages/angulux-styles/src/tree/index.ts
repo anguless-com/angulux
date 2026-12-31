@@ -29,7 +29,6 @@ export const style = /*css*/ `
 
     .p-tree-node {
         padding: 0;
-        outline: 0 none;
     }
 
     .p-tree-node-content {
@@ -50,16 +49,6 @@ export const style = /*css*/ `
     .p-tree-node-content[data-p-dragging] {
         outline: 1px dashed dt('primary.color');
         outline-offset: -1px;
-    }
-
-    .p-tree-node-content[data-pc-section="drag-image"] {
-        background: dt('tree.background');
-    }
-
-    .p-tree-node:focus-visible > .p-tree-node-content {
-        box-shadow: dt('tree.node.focus.ring.shadow');
-        outline: dt('tree.node.focus.ring.width') dt('tree.node.focus.ring.style') dt('tree.node.focus.ring.color');
-        outline-offset: dt('tree.node.focus.ring.offset');
     }
 
     .p-tree-node-content.p-tree-node-selectable:not(.p-tree-node-selected):hover {
@@ -93,8 +82,23 @@ export const style = /*css*/ `
     }
 
     .p-tree-node-drop-point {
-		outline: 1px solid dt('primary.color');
-	}
+        outline: 1px solid dt('primary.color');
+    }
+
+    .p-tree.p-tree-node-dragover {
+        outline: 1px dashed dt('primary.color');
+        outline-offset: -1px;
+    }
+
+    .p-tree-root.p-virtualscroller .p-tree-root-children {
+        gap: 0;
+        padding-block-start: 0;
+    }
+
+    .p-tree-root.p-virtualscroller .p-tree-node-content {
+        box-sizing: border-box;
+        height: 100%;
+    }
 
     .p-tree-node-toggle-button {
         cursor: pointer;
@@ -129,6 +133,10 @@ export const style = /*css*/ `
     .p-tree-node-content.p-tree-node-selected .p-tree-node-toggle-button:hover {
         background: dt('tree.node.toggle.button.selected.hover.background');
         color: dt('tree.node.toggle.button.selected.hover.color');
+    }
+
+    .p-tree-node-toggle-icon[data-p-icon='chevron-right']:dir(rtl) {
+        transform: scaleX(-1);
     }
 
     .p-tree-root {

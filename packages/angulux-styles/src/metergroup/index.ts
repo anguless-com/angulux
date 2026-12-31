@@ -10,6 +10,11 @@ export const style = /*css*/ `
         border-radius: dt('metergroup.border.radius');
     }
 
+    .p-metergroup-meter,
+    .p-metergroup-label-marker {
+        background: dt('primary.color');
+    }
+
     .p-metergroup-label-list {
         display: flex;
         flex-wrap: wrap;
@@ -26,6 +31,7 @@ export const style = /*css*/ `
 
     .p-metergroup-label-marker {
         display: inline-flex;
+        flex-shrink: 0;
         width: dt('metergroup.label.marker.size');
         height: dt('metergroup.label.marker.size');
         border-radius: 100%;
@@ -71,7 +77,6 @@ export const style = /*css*/ `
     .p-metergroup-vertical .p-metergroup-meters {
         flex-direction: column;
         width: dt('metergroup.meters.size');
-        height: 100%;
     }
 
     .p-metergroup-vertical .p-metergroup-label-list {

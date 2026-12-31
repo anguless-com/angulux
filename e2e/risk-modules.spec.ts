@@ -261,6 +261,20 @@ test('scroller — scrolling renders rows that were never in the DOM, and the in
     expect(errors).toEqual([]);
 });
 
+test('tree — a node opens by its button, and those that the application opens where they are', async ({ page }) => {
+    const errors = watchErrors(page);
+    const tree = page.getByRole('tree', { name: 'Places' });
+
+    await expect(tree.getByRole('treeitem')).toHaveCount(2);
+    await tree.getByRole('button', { name: 'South' }).click();
+    await expect(page.locator('#probe-tree')).toHaveText('opened=South');
+    await expect(tree.getByRole('treeitem', { name: 'Can Tho' })).toBeVisible();
+    await expect(tree.getByRole('treeitem', { name: 'Hanoi' })).toHaveCount(0);
+    await page.locator('#btn-tree-open').click();
+    await expect(tree.getByRole('treeitem', { name: 'Hanoi' })).toBeVisible();
+    expect(errors).toEqual([]);
+});
+
 test('facet dialog — the footer facet lands in the dialog footer slot', async ({ page }) => {
     const errors = watchErrors(page);
     await expect(page.locator('#probe-dialog')).toHaveText('visible=false');

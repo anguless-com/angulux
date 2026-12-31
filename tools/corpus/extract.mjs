@@ -233,7 +233,8 @@ export function extractFile(filePath) {
             // The field travels with it because the module's own JSDoc, its gate and its specs
             // all speak in field names, so an answer that mentions only one of the two cannot be
             // checked against the source.
-            const slotCall = signalCall(member, ['contentChild']);
+            // `contentChildren('panel')` is a slot that is filled more than once.
+            const slotCall = signalCall(member, ['contentChild', 'contentChildren']);
             if (slotCall) {
                 const [first] = slotCall.arguments;
                 // `contentChild(ButtonIcon)` queries a directive rather than naming a template —

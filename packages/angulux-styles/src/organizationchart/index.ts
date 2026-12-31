@@ -1,4 +1,11 @@
+// A chart that is wider than its place scrolls. The room around it is for the focus ring of a node at its edge.
 export const style = /*css*/ `
+    .p-organizationchart {
+        display: block;
+        overflow-x: auto;
+        padding: 4px;
+    }
+
     .p-organizationchart-table {
         border-spacing: 0;
         border-collapse: separate;
@@ -40,8 +47,19 @@ export const style = /*css*/ `
         color: dt('organizationchart.node.selected.color');
     }
 
+    .p-organizationchart-node:focus {
+        outline: 0 none;
+    }
+
+    .p-organizationchart-node:focus-visible {
+        box-shadow: dt('organizationchart.node.toggle.button.focus.ring.shadow');
+        outline: dt('organizationchart.node.toggle.button.focus.ring.width') dt('organizationchart.node.toggle.button.focus.ring.style') dt('organizationchart.node.toggle.button.focus.ring.color');
+        outline-offset: dt('organizationchart.node.toggle.button.focus.ring.offset');
+    }
+
     .p-organizationchart-node-toggle-button {
         position: absolute;
+        padding: 0;
         inset-block-end: calc(-1 * calc(dt('organizationchart.node.toggle.button.size') / 2));
         margin-inline-start: calc(-1 * calc(dt('organizationchart.node.toggle.button.size') / 2));
         z-index: 2;
@@ -70,12 +88,6 @@ export const style = /*css*/ `
     .p-organizationchart-node-toggle-button:hover {
         background: dt('organizationchart.node.toggle.button.hover.background');
         color: dt('organizationchart.node.toggle.button.hover.color');
-    }
-
-    .p-organizationchart-node-toggle-button:focus-visible {
-        box-shadow: dt('organizationchart.node.toggle.button.focus.ring.shadow');
-        outline: dt('organizationchart.node.toggle.button.focus.ring.width') dt('organizationchart.node.toggle.button.focus.ring.style') dt('organizationchart.node.toggle.button.focus.ring.color');
-        outline-offset: dt('organizationchart.node.toggle.button.focus.ring.offset');
     }
 
     .p-organizationchart-node-toggle-button-icon {
