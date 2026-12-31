@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BaseStyle } from 'primeng/base';
+import { BaseStyle } from '@anguless/angulux/base';
 
 const classes = {
     root: ({ instance }) => [
@@ -24,8 +24,6 @@ export class StepStyle extends BaseStyle {
 /**
  *
  * Stepper is a component that streamlines a wizard-like workflow, organizing content into coherent steps and visually guiding users through a numbered progression in a multi-step process.
- *
- * [Live Demo](https://www.primeng.org/stepper/)
  *
  * @module stepstyle
  *

@@ -38,10 +38,10 @@ const SEEDS = [
     'ripple', 'select', 'selectbutton', 'skeleton', 'splitbutton', 'table', 'tabs', 'tag',
     'textarea', 'timeline', 'toast', 'toggleswitch', 'tooltip', 'treetable',
     // Promoted out of attic/ (iftalabel on 2026-08-31, slider, accordion and breadcrumb on 2026-12-30,
-    // panel, inputgroup and inputgroupaddon on 2026-12-31). Not measured app
+    // panel, inputgroup, inputgroupaddon and stepper on 2026-12-31). Not measured app
     // imports like the rest: they are here because the library now ships them, and the closure
     // is what the library warrants.
-    'accordion', 'breadcrumb', 'iftalabel', 'inputgroup', 'inputgroupaddon', 'panel', 'slider'
+    'accordion', 'breadcrumb', 'iftalabel', 'inputgroup', 'inputgroupaddon', 'panel', 'slider', 'stepper'
 ];
 
 function resolveSrc() {

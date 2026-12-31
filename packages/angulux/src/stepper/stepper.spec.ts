@@ -7,24 +7,24 @@ import { Step, StepItem, StepList, StepPanel, StepPanels, Stepper } from './step
 @Component({
     standalone: false,
     template: `
-        <p-stepper [(value)]="value" [linear]="linear" [transitionOptions]="transitionOptions">
-            <p-step-list>
-                <p-step [value]="1">Step 1</p-step>
-                <p-step [value]="2">Step 2</p-step>
-                <p-step [value]="3" [disabled]="step3Disabled">Step 3</p-step>
-            </p-step-list>
-            <p-step-panels>
-                <p-step-panel [value]="1">
+        <agl-stepper [(value)]="value" [linear]="linear" [transitionOptions]="transitionOptions">
+            <agl-step-list>
+                <agl-step [value]="1">Step 1</agl-step>
+                <agl-step [value]="2">Step 2</agl-step>
+                <agl-step [value]="3" [disabled]="step3Disabled">Step 3</agl-step>
+            </agl-step-list>
+            <agl-step-panels>
+                <agl-step-panel [value]="1">
                     <div class="panel-content-1">Content for Step 1</div>
-                </p-step-panel>
-                <p-step-panel [value]="2">
+                </agl-step-panel>
+                <agl-step-panel [value]="2">
                     <div class="panel-content-2">Content for Step 2</div>
-                </p-step-panel>
-                <p-step-panel [value]="3">
+                </agl-step-panel>
+                <agl-step-panel [value]="3">
                     <div class="panel-content-3">Content for Step 3</div>
-                </p-step-panel>
-            </p-step-panels>
-        </p-stepper>
+                </agl-step-panel>
+            </agl-step-panels>
+        </agl-stepper>
     `
 })
 class TestStepperComponent {
@@ -37,20 +37,20 @@ class TestStepperComponent {
 @Component({
     standalone: false,
     template: `
-        <p-stepper [value]="1">
-            <p-step-item [value]="1">
-                <p-step [value]="1">Vertical Step 1</p-step>
-                <p-step-panel [value]="1">
+        <agl-stepper [value]="1">
+            <agl-step-item [value]="1">
+                <agl-step [value]="1">Vertical Step 1</agl-step>
+                <agl-step-panel [value]="1">
                     <div class="vertical-content-1">Vertical Content 1</div>
-                </p-step-panel>
-            </p-step-item>
-            <p-step-item [value]="2">
-                <p-step [value]="2">Vertical Step 2</p-step>
-                <p-step-panel [value]="2">
+                </agl-step-panel>
+            </agl-step-item>
+            <agl-step-item [value]="2">
+                <agl-step [value]="2">Vertical Step 2</agl-step>
+                <agl-step-panel [value]="2">
                     <div class="vertical-content-2">Vertical Content 2</div>
-                </p-step-panel>
-            </p-step-item>
-        </p-stepper>
+                </agl-step-panel>
+            </agl-step-item>
+        </agl-stepper>
     `
 })
 class TestVerticalStepperComponent {
@@ -60,29 +60,29 @@ class TestVerticalStepperComponent {
 @Component({
     standalone: false,
     template: `
-        <p-stepper [(value)]="value">
-            <p-step-list>
-                <p-step [value]="1">
+        <agl-stepper [(value)]="value">
+            <agl-step-list>
+                <agl-step [value]="1">
                     <ng-template #content let-activateCallback="activateCallback" let-value="value" let-active="active">
                         <div class="custom-step" (click)="activateCallback()">Custom Step {{ value }} - {{ active ? 'Active' : 'Inactive' }}</div>
                     </ng-template>
-                </p-step>
-                <p-step [value]="2">Regular Step 2</p-step>
-            </p-step-list>
-            <p-step-panels>
-                <p-step-panel [value]="1">
+                </agl-step>
+                <agl-step [value]="2">Regular Step 2</agl-step>
+            </agl-step-list>
+            <agl-step-panels>
+                <agl-step-panel [value]="1">
                     <ng-template #content let-activateCallback="activateCallback" let-value="value" let-active="active">
                         <div class="custom-panel">
                             Custom Panel {{ value }}
                             <button (click)="activateCallback(2)">Next</button>
                         </div>
                     </ng-template>
-                </p-step-panel>
-                <p-step-panel [value]="2">
+                </agl-step-panel>
+                <agl-step-panel [value]="2">
                     <div class="regular-panel">Regular Panel Content</div>
-                </p-step-panel>
-            </p-step-panels>
-        </p-stepper>
+                </agl-step-panel>
+            </agl-step-panels>
+        </agl-stepper>
     `
 })
 class TestTemplateStepperComponent {
@@ -92,20 +92,20 @@ class TestTemplateStepperComponent {
 @Component({
     standalone: false,
     template: `
-        <p-stepper [value]="1" [pt]="pt">
-            <p-step-list>
-                <p-step [value]="1">PT Test Step 1</p-step>
-                <p-step [value]="2">PT Test Step 2</p-step>
-            </p-step-list>
-            <p-step-panels>
-                <p-step-panel [value]="1">
+        <agl-stepper [value]="1" [pt]="pt">
+            <agl-step-list>
+                <agl-step [value]="1">PT Test Step 1</agl-step>
+                <agl-step [value]="2">PT Test Step 2</agl-step>
+            </agl-step-list>
+            <agl-step-panels>
+                <agl-step-panel [value]="1">
                     <div>PT Test Panel 1</div>
-                </p-step-panel>
-                <p-step-panel [value]="2">
+                </agl-step-panel>
+                <agl-step-panel [value]="2">
                     <div>PT Test Panel 2</div>
-                </p-step-panel>
-            </p-step-panels>
-        </p-stepper>
+                </agl-step-panel>
+            </agl-step-panels>
+        </agl-stepper>
     `
 })
 class TestPTStepperComponent {
