@@ -71,6 +71,7 @@ export const ELEMENTS = {
     'p-multiselect': 'agl-multiselect',
     'p-overlay': 'agl-overlay',
     'p-paginator': 'agl-paginator',
+    'p-panel': 'agl-panel',
     'p-password': 'agl-password',
     'p-popover': 'agl-popover',
     'p-progress-bar': 'agl-progress-bar',

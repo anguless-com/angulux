@@ -2,15 +2,15 @@ import { Component, DebugElement, provideZonelessChangeDetection } from '@angula
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ButtonModule } from 'primeng/button';
-import { MinusIcon, PlusIcon } from 'primeng/icons';
-import { PanelAfterToggleEvent, PanelBeforeToggleEvent } from 'primeng/types/panel';
+import { ButtonModule } from '@anguless/angulux/button';
+import { MinusIcon, PlusIcon } from '@anguless/angulux/icons';
+import { PanelAfterToggleEvent, PanelBeforeToggleEvent } from '@anguless/angulux/types/panel';
 import { Panel } from './panel';
 
 @Component({
     standalone: false,
     template: `
-        <p-panel
+        <agl-panel
             [header]="header"
             [toggleable]="toggleable"
             [collapsed]="collapsed"
@@ -25,7 +25,7 @@ import { Panel } from './panel';
             (onAfterToggle)="onAfterToggle($event)"
         >
             <div class="panel-content">Panel content goes here</div>
-        </p-panel>
+        </agl-panel>
     `
 })
 class TestBasicPanelComponent {
@@ -59,7 +59,7 @@ class TestBasicPanelComponent {
 @Component({
     standalone: false,
     template: `
-        <p-panel header="Template Panel" [toggleable]="true">
+        <agl-panel header="Template Panel" [toggleable]="true">
             <ng-template #header>
                 <div class="custom-header">Custom Header Template</div>
             </ng-template>
@@ -75,7 +75,7 @@ class TestBasicPanelComponent {
             <ng-template #headericons let-collapsed>
                 <span class="custom-header-icon">{{ collapsed ? '➕' : '➖' }}</span>
             </ng-template>
-        </p-panel>
+        </agl-panel>
     `
 })
 class TestTemplatesPanelComponent {}
@@ -83,15 +83,15 @@ class TestTemplatesPanelComponent {}
 @Component({
     standalone: false,
     template: `
-        <p-panel header="Facet Panel" [toggleable]="true">
-            <p-header>
+        <agl-panel header="Facet Panel" [toggleable]="true">
+            <agl-header>
                 <div class="header-facet">Header Facet Content</div>
-            </p-header>
+            </agl-header>
             <div class="main-content">Main panel content</div>
-            <p-footer>
+            <agl-footer>
                 <div class="footer-facet">Footer Facet Content</div>
-            </p-footer>
-        </p-panel>
+            </agl-footer>
+        </agl-panel>
     `
 })
 class TestFacetsPanelComponent {}
@@ -99,7 +99,7 @@ class TestFacetsPanelComponent {}
 @Component({
     standalone: false,
     template: `
-        <p-panel header="Keyboard Panel" [toggleable]="true" [collapsed]="false">
+        <agl-panel header="Keyboard Panel" [toggleable]="true" [collapsed]="false">
             <div>
                 <input type="text" placeholder="Input 1" />
                 <button>Button 1</button>
@@ -110,7 +110,7 @@ class TestFacetsPanelComponent {}
                 <textarea placeholder="Textarea"></textarea>
                 <div tabindex="0">Focusable div</div>
             </div>
-        </p-panel>
+        </agl-panel>
     `
 })
 class TestKeyboardNavigationComponent {}

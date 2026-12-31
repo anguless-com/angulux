@@ -21,14 +21,14 @@ import {
 } from '@angular/core';
 import { MotionEvent, MotionOptions } from '@primeuix/motion';
 import { uuid } from '@primeuix/utils';
-import { BlockableUI, Footer, PrimeTemplate, SharedModule } from 'primeng/api';
-import { BaseComponent, PARENT_INSTANCE } from 'primeng/basecomponent';
-import { Bind, BindModule } from 'primeng/bind';
-import { ButtonModule } from 'primeng/button';
-import { MinusIcon, PlusIcon } from 'primeng/icons';
-import { MotionModule } from 'primeng/motion';
-import { Nullable } from 'primeng/ts-helpers';
-import type { PanelAfterToggleEvent, PanelBeforeToggleEvent, PanelHeaderIconsTemplateContext, PanelPassThrough } from 'primeng/types/panel';
+import { BlockableUI, Footer, PrimeTemplate, SharedModule } from '@anguless/angulux/api';
+import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
+import { Bind, BindModule } from '@anguless/angulux/bind';
+import { ButtonModule } from '@anguless/angulux/button';
+import { MinusIcon, PlusIcon } from '@anguless/angulux/icons';
+import { MotionModule } from '@anguless/angulux/motion';
+import { Nullable } from '@anguless/angulux/ts-helpers';
+import type { PanelAfterToggleEvent, PanelBeforeToggleEvent, PanelHeaderIconsTemplateContext, PanelPassThrough } from '@anguless/angulux/types/panel';
 import { PanelStyle } from './style/panelstyle';
 
 const PANEL_INSTANCE = new InjectionToken<Panel>('PANEL_INSTANCE');
@@ -38,17 +38,17 @@ const PANEL_INSTANCE = new InjectionToken<Panel>('PANEL_INSTANCE');
  * @group Components
  */
 @Component({
-    selector: 'p-panel',
+    selector: 'agl-panel',
     standalone: true,
     imports: [CommonModule, PlusIcon, MinusIcon, ButtonModule, SharedModule, BindModule, MotionModule],
     template: `
-        <div [pBind]="ptm('header')" [class]="cx('header')" *ngIf="showHeader" (click)="onHeaderClick($event)" [attr.id]="id + '-titlebar'" [attr.data-p]="dataP">
-            <span [pBind]="ptm('title')" [class]="cx('title')" *ngIf="_header" [attr.id]="id + '_header'">{{ _header }}</span>
+        <div [aglBind]="ptm('header')" [class]="cx('header')" *ngIf="showHeader" (click)="onHeaderClick($event)" [attr.id]="id + '-titlebar'" [attr.data-p]="dataP">
+            <span [aglBind]="ptm('title')" [class]="cx('title')" *ngIf="_header" [attr.id]="id + '_header'">{{ _header }}</span>
             <ng-content select="p-header"></ng-content>
             <ng-container *ngTemplateOutlet="headerTemplate || _headerTemplate"></ng-container>
-            <div [pBind]="ptm('headerActions')" [class]="cx('headerActions')">
+            <div [aglBind]="ptm('headerActions')" [class]="cx('headerActions')">
                 <ng-template *ngTemplateOutlet="iconsTemplate || _iconsTemplate"></ng-template>
-                <p-button
+                <agl-button
                     *ngIf="toggleable"
                     [attr.id]="id + '_header'"
                     severity="secondary"
@@ -69,22 +69,22 @@ const PANEL_INSTANCE = new InjectionToken<Panel>('PANEL_INSTANCE');
                     <ng-template #icon>
                         <ng-container *ngIf="!headerIconsTemplate && !_headerIconsTemplate && !toggleButtonProps?.icon">
                             <ng-container *ngIf="!collapsed">
-                                <svg data-p-icon="minus" [pBind]="ptm('pcToggleButton.icon')" />
+                                <svg data-p-icon="minus" [aglBind]="ptm('pcToggleButton.icon')" />
                             </ng-container>
 
                             <ng-container *ngIf="collapsed">
-                                <svg data-p-icon="plus" [pBind]="ptm('pcToggleButton.icon')" />
+                                <svg data-p-icon="plus" [aglBind]="ptm('pcToggleButton.icon')" />
                             </ng-container>
                         </ng-container>
 
                         <ng-template *ngTemplateOutlet="headerIconsTemplate || _headerIconsTemplate; context: { $implicit: collapsed }"></ng-template>
                     </ng-template>
-                </p-button>
+                </agl-button>
             </div>
         </div>
         <div
-            [pBind]="ptm('contentContainer')"
-            [pMotion]="!toggleable || (toggleable && !collapsed)"
+            [aglBind]="ptm('contentContainer')"
+            [aglMotion]="!toggleable || (toggleable && !collapsed)"
             pMotionName="p-collapsible"
             [pMotionOptions]="computedMotionOptions()"
             [class]="cx('contentContainer')"
@@ -95,13 +95,13 @@ const PANEL_INSTANCE = new InjectionToken<Panel>('PANEL_INSTANCE');
             [attr.tabindex]="collapsed ? '-1' : undefined"
             (pMotionOnAfterEnter)="onToggleDone($event)"
         >
-            <div [pBind]="ptm('contentWrapper')" [class]="cx('contentWrapper')">
-                <div [pBind]="ptm('content')" [class]="cx('content')" #contentWrapper>
+            <div [aglBind]="ptm('contentWrapper')" [class]="cx('contentWrapper')">
+                <div [aglBind]="ptm('content')" [class]="cx('content')" #contentWrapper>
                     <ng-content></ng-content>
                     <ng-container *ngTemplateOutlet="contentTemplate || _contentTemplate"></ng-container>
                 </div>
 
-                <div [pBind]="ptm('footer')" [class]="cx('footer')" *ngIf="footerFacet || footerTemplate || _footerTemplate">
+                <div [aglBind]="ptm('footer')" [class]="cx('footer')" *ngIf="footerFacet || footerTemplate || _footerTemplate">
                     <ng-content select="p-footer"></ng-content>
                     <ng-container *ngTemplateOutlet="footerTemplate || _footerTemplate"></ng-container>
                 </div>
