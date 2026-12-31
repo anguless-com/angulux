@@ -69,7 +69,7 @@ if (path.startsWith('/upstream-zone')) {
             })
         )
         .catch((err) => console.error(err));
-} else if (path.startsWith('/lux-shape') || path.startsWith('/lux-layers') || path.startsWith('/lux-invalid') || path.startsWith('/lux-disabled') || path.startsWith('/lux-hover') || path.startsWith('/lux-table') || path.startsWith('/lux-level') || path.startsWith('/lux-size') || path.startsWith('/lux-badge') || path.startsWith('/lux-paginator') || path.startsWith('/lux-font') || path.startsWith('/lux-phone') || path.startsWith('/lux-slider') || path.startsWith('/lux-accordion') || path.startsWith('/lux-breadcrumb') || path.startsWith('/lux-panel') || path.startsWith('/lux-inputgroup') || path.startsWith('/lux-stepper') || path.startsWith('/lux-parts') || path.startsWith('/lux-tools') || path.startsWith('/lux-ask')) {
+} else if (path.startsWith('/lux-shape') || path.startsWith('/lux-layers') || path.startsWith('/lux-invalid') || path.startsWith('/lux-disabled') || path.startsWith('/lux-hover') || path.startsWith('/lux-table') || path.startsWith('/lux-level') || path.startsWith('/lux-size') || path.startsWith('/lux-badge') || path.startsWith('/lux-paginator') || path.startsWith('/lux-font') || path.startsWith('/lux-phone') || path.startsWith('/lux-slider') || path.startsWith('/lux-accordion') || path.startsWith('/lux-breadcrumb') || path.startsWith('/lux-panel') || path.startsWith('/lux-inputgroup') || path.startsWith('/lux-stepper') || path.startsWith('/lux-parts') || path.startsWith('/lux-tools') || path.startsWith('/lux-ask') || path.startsWith('/lux-menus')) {
     /* The shape of a preset, measured, in the preset `?preset=` names: the upstream one Lux was
        derived from, Lux, or Lux Compact. /lux-shape is a page of ordinary UI (lux-shape.ts,
        e2e/lux-shape.spec.ts); /lux-layers is one floating layer at a time (lux-layers.ts,
@@ -92,7 +92,8 @@ if (path.startsWith('/upstream-zone')) {
        (lux-stepper.ts, e2e/invariants-stepper.spec.ts); /lux-parts is the small parts around fields and buttons
        (lux-parts.ts, e2e/invariants-parts.spec.ts); /lux-tools is what is moved, measured and typed into (lux-tools.ts,
        e2e/invariants-tools.spec.ts); /lux-ask is what asks, opens and draws records (lux-ask.ts,
-       e2e/invariants-ask.spec.ts). `lux-large` is a preset an application built on Lux, with fields of
+       e2e/invariants-ask.spec.ts); /lux-menus is the menus of an application and a carousel (lux-menus.ts,
+       e2e/invariants-menus.spec.ts). `lux-large` is a preset an application built on Lux, with fields of
        18px (e2e/invariants-touch-field-size.spec.ts). */
     const loadPreset = (): Promise<unknown> => {
         switch (new URLSearchParams(location.search).get('preset')) {
@@ -127,6 +128,7 @@ if (path.startsWith('/upstream-zone')) {
         if (path.startsWith('/lux-stepper')) return import('./lux-stepper').then((m) => m.LuxStepper);
         if (path.startsWith('/lux-parts')) return import('./lux-parts').then((m) => m.LuxParts);
         if (path.startsWith('/lux-tools')) return import('./lux-tools').then((m) => m.LuxTools);
+        if (path.startsWith('/lux-menus')) return import('./lux-menus').then((m) => m.LuxMenus);
         if (path.startsWith('/lux-ask')) return import('./lux-ask').then((m) => m.LuxAsk);
         if (path.startsWith('/lux-badge')) return import('./lux-badge').then((m) => m.LuxBadge);
 
