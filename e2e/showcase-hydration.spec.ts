@@ -79,3 +79,21 @@ for (const { module, sectionIds } of showcaseModules()) {
         expect(fromServer).toEqual(fromClient);
     });
 }
+
+/**
+ * The first shape alone was not enough: a panel of an accordion that the server rendered closed is closed
+ * in both. `agl-motion` had kept the server's hide as the element's own style and put it back on every
+ * enter, so the header said "expanded" and nothing was shown.
+ */
+test('/accordion: a panel that the server rendered closed opens', async ({ page }) => {
+    await page.goto('/accordion');
+    await hydrated(page, PAGE_READY_MS);
+    const demo = page.locator('agl-accordion-basic-doc');
+    const words = demo.getByText('Within 30 days, in its own box.');
+    await expect(words).toBeHidden();
+
+    await demo.getByRole('button', { name: 'How do I send something back?' }).click();
+    await expect(words).toBeVisible();
+    await demo.getByRole('button', { name: 'How do I send something back?' }).click();
+    await expect(words).toBeHidden();
+});
