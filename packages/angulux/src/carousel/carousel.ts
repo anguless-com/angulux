@@ -5,6 +5,7 @@ import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { ButtonDirective, ButtonIcon } from '@anguless/angulux/button';
+import { ɵwatchBreakpoints } from '@anguless/angulux/dom';
 import { ChevronDownIcon } from '@anguless/angulux/icons/chevrondown';
 import { ChevronLeftIcon } from '@anguless/angulux/icons/chevronleft';
 import { ChevronRightIcon } from '@anguless/angulux/icons/chevronright';
@@ -390,26 +391,13 @@ export class Carousel extends BaseComponent<CarouselPassThrough> {
     private watch(): void {
         if (!isPlatformBrowser(this.platformId)) return;
         this.stopWatching?.();
-
-        // The smallest one that fits counts, in whatever order they are given.
-        const options = [...(this.responsiveOptions ?? [])]
-            .sort((a, b) => parseFloat(a.breakpoint) - parseFloat(b.breakpoint))
-            .map((option) => ({ option, query: this.document.defaultView!.matchMedia(`(max-width: ${option.breakpoint})`) }));
-        const fit = () => {
-            const option = options.find(({ query }) => query.matches)?.option;
+        this.stopWatching = ɵwatchBreakpoints(this.document.defaultView!, this.responsiveOptions, (option) => {
             const first = this.current() * this.scroll();
 
             this.fitting.set(option ? { visible: option.numVisible, scroll: option.numScroll } : null);
             this.current.set(Math.floor(first / this.scroll()));
-        };
-        const change = () => {
-            fit();
             this.settle();
-        };
-
-        fit();
-        options.forEach(({ query }) => query.addEventListener('change', change));
-        this.stopWatching = () => options.forEach(({ query }) => query.removeEventListener('change', change));
+        });
     }
 
     /** Stays on a page that is there, when the items or their number change. */

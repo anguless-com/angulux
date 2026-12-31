@@ -107,6 +107,7 @@ import { PanelMenuStyle } from './style/panelmenustyle';
                         role="treeitem"
                         [attr.aria-label]="node.name"
                         [attr.aria-disabled]="node.item.disabled || null"
+                        [attr.aria-selected]="menu.active() === node"
                         [attr.aria-expanded]="node.children.length ? !!node.item.expanded : null"
                         [attr.data-p-focused]="menu.active() === node"
                         [attr.data-p-disabled]="!!node.item.disabled"
