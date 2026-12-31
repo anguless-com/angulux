@@ -1,8 +1,8 @@
 import { Component, inject, InjectionToken, Input, NgModule } from '@angular/core';
-import { SharedModule } from 'primeng/api';
-import { BaseComponent, PARENT_INSTANCE } from 'primeng/basecomponent';
-import { Bind, BindModule } from 'primeng/bind';
-import { InputGroupPassThrough } from 'primeng/types/inputgroup';
+import { SharedModule } from '@anguless/angulux/api';
+import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
+import { Bind, BindModule } from '@anguless/angulux/bind';
+import { InputGroupPassThrough } from '@anguless/angulux/types/inputgroup';
 import { InputGroupStyle } from './style/inputgroupstyle';
 
 const INPUTGROUP_INSTANCE = new InjectionToken<InputGroup>('INPUTGROUP_INSTANCE');
@@ -12,7 +12,7 @@ const INPUTGROUP_INSTANCE = new InjectionToken<InputGroup>('INPUTGROUP_INSTANCE'
  * @group Components
  */
 @Component({
-    selector: 'p-inputgroup, p-inputGroup, p-input-group',
+    selector: 'agl-inputgroup, agl-inputGroup, agl-input-group',
     standalone: true,
     imports: [BindModule],
     template: ` <ng-content></ng-content> `,
