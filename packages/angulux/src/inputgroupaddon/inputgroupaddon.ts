@@ -1,33 +1,29 @@
-import { Component, HostBinding, inject, InjectionToken, Input, NgModule } from '@angular/core';
+import { Component, inject, Input, NgModule, ViewEncapsulation } from '@angular/core';
 import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
-import { Bind, BindModule } from '@anguless/angulux/bind';
+import { Bind } from '@anguless/angulux/bind';
 import { InputGroupAddonPassThrough } from '@anguless/angulux/types/inputgroupaddon';
 import { InputGroupAddonStyle } from './style/inputgroupaddonstyle';
 
-const INPUTGROUPADDON_INSTANCE = new InjectionToken<InputGroupAddon>('INPUTGROUPADDON_INSTANCE');
-
 /**
- * InputGroupAddon displays text, icon, buttons and other content can be grouped next to an input.
+ * InputGroupAddon is the text, the icon or the control that an InputGroup joins to its field.
  * @group Components
  */
 @Component({
     selector: 'agl-inputgroup-addon, agl-inputGroupAddon',
-    template: ` <ng-content></ng-content> `,
-    standalone: true,
-    imports: [BindModule],
+    template: `<ng-content />`,
+    encapsulation: ViewEncapsulation.None,
+    providers: [InputGroupAddonStyle, { provide: PARENT_INSTANCE, useExisting: InputGroupAddon }],
+    hostDirectives: [Bind],
     host: {
-        '[class]': "cn(cx('root'), styleClass)"
-    },
-    providers: [InputGroupAddonStyle, { provide: INPUTGROUPADDON_INSTANCE, useExisting: InputGroupAddon }, { provide: PARENT_INSTANCE, useExisting: InputGroupAddon }],
-    hostDirectives: [Bind]
+        '[class]': "cn(cx('root'), styleClass)",
+        '[style]': 'style'
+    }
 })
 export class InputGroupAddon extends BaseComponent<InputGroupAddonPassThrough> {
     componentName = 'InputGroupAddon';
 
     _componentStyle = inject(InputGroupAddonStyle);
-
-    $pcInputGroupAddon: InputGroupAddon | undefined = inject(INPUTGROUPADDON_INSTANCE, { optional: true, skipSelf: true }) ?? undefined;
 
     bindDirectiveInstance = inject(Bind, { self: true });
 
@@ -39,16 +35,13 @@ export class InputGroupAddon extends BaseComponent<InputGroupAddonPassThrough> {
      * Inline style of the element.
      * @group Props
      */
-    @Input() style: { [klass: string]: any } | null | undefined;
+    @Input() style: { [klass: string]: unknown } | null | undefined;
     /**
      * Class of the element.
+     * @deprecated since v20.0.0, use `class` instead.
      * @group Props
      */
     @Input() styleClass: string | undefined;
-
-    @HostBinding('style') get hostStyle(): { [klass: string]: any } | null | undefined {
-        return this.style;
-    }
 }
 
 @NgModule({

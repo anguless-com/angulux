@@ -33,7 +33,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         label: 'Form controls',
         modules: ['checkbox', 'colorpicker', 'datepicker', 'fileupload', 'inputnumber', 'inputtext', 'multiselect', 'password', 'radiobutton', 'select', 'selectbutton', 'slider', 'textarea', 'togglebutton', 'toggleswitch']
     },
-    { label: 'Form layout', modules: ['fluid', 'iconfield', 'iftalabel', 'inputicon'] },
+    { label: 'Form layout', modules: ['fluid', 'iconfield', 'iftalabel', 'inputgroup', 'inputgroupaddon', 'inputicon'] },
     { label: 'Buttons and menus', modules: ['button', 'splitbutton', 'menu', 'tieredmenu', 'breadcrumb'] },
     { label: 'Data', modules: ['table', 'treetable', 'paginator', 'scroller', 'timeline', 'chart'] },
     { label: 'Overlays', modules: ['dialog', 'confirmdialog', 'drawer', 'popover', 'tooltip', 'overlay'] },

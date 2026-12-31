@@ -2,7 +2,7 @@
 
 **Not built. Not published. Not supported. PRs against this directory are not accepted.**
 
-This directory holds the 48 PrimeNG 21.1.9 modules that angulux has **not** ported. They
+This directory holds the 46 PrimeNG 21.1.9 modules that angulux has **not** ported. They
 are kept **verbatim**, exactly as they came from upstream — original selectors (`p-*`),
 original `primeng/*` import paths, original JSDoc. Nothing here compiles against the
 current `src/`, and nothing here ships in the npm package.
@@ -16,7 +16,7 @@ Three reasons, in order of weight:
    `PROVENANCE.md`.
 2. **Roadmap.** This is the public backlog of what angulux could grow into. Issues
    labelled `good first issue: promote <module> from attic` come from here.
-3. **Honesty.** angulux ships 69 of PrimeNG's 117 modules. Hiding the other 48 would
+3. **Honesty.** angulux ships 71 of PrimeNG's 117 modules. Hiding the other 46 would
    misrepresent the project's scope.
 
 ## Why they are not in `src/`

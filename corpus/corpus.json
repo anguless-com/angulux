@@ -1,8 +1,8 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "a365bae96b4f55672a1e6a40d9c53acfc4343a854e02918719a3a6d3e9d1cb29",
-        "closureCount": 69
+        "sourceHash": "be7ab0d86edbfc6e64581d53b6cbd2468c3753a38888fc823f315e124f2db850",
+        "closureCount": 71
     },
     "modules": [
         {
@@ -6348,6 +6348,81 @@
                     "extends": "BaseComponent",
                     "description": "IftaLabel is used to create infield top aligned labels.",
                     "inputs": [],
+                    "outputs": [],
+                    "slots": []
+                }
+            ]
+        },
+        {
+            "name": "inputgroup",
+            "entrypoint": "@anguless/angulux/inputgroup",
+            "description": "",
+            "ngModules": [
+                "InputGroupModule"
+            ],
+            "declarations": [
+                {
+                    "name": "InputGroup",
+                    "kind": "component",
+                    "selector": "agl-inputgroup, agl-inputGroup, agl-input-group",
+                    "extends": "BaseComponent",
+                    "description": "InputGroup joins a field with the text, the icons and the buttons that stand beside it, so that they read as one field.",
+                    "inputs": [
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Class of the element.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v20.0.0, use `class` instead.",
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [],
+                    "slots": []
+                }
+            ]
+        },
+        {
+            "name": "inputgroupaddon",
+            "entrypoint": "@anguless/angulux/inputgroupaddon",
+            "description": "",
+            "ngModules": [
+                "InputGroupAddonModule"
+            ],
+            "declarations": [
+                {
+                    "name": "InputGroupAddon",
+                    "kind": "component",
+                    "selector": "agl-inputgroup-addon, agl-inputGroupAddon",
+                    "extends": "BaseComponent",
+                    "description": "InputGroupAddon is the text, the icon or the control that an InputGroup joins to its field.",
+                    "inputs": [
+                        {
+                            "name": "style",
+                            "field": "style",
+                            "type": "{ [klass: string]: unknown } | null | undefined",
+                            "description": "Inline style of the element.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Class of the element.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v20.0.0, use `class` instead.",
+                            "signal": false
+                        }
+                    ],
                     "outputs": [],
                     "slots": []
                 }

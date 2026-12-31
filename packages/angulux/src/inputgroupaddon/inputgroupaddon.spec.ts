@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { InputGroupAddon } from './inputgroupaddon';
-import { providePrimeNG } from '@anguless/angulux/config';
+import { provideAngulux } from '@anguless/angulux/config';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [InputGroupAddon, FormsModule],
     template: `
         <agl-inputgroup-addon>
@@ -17,12 +17,12 @@ import { providePrimeNG } from '@anguless/angulux/config';
 class TestBasicInputGroupAddonComponent {}
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [InputGroupAddon, FormsModule],
     template: ` <agl-inputgroup-addon [style]="addonStyle" [styleClass]="addonClass"> $ </agl-inputgroup-addon> `
 })
 class TestStyledInputGroupAddonComponent {
-    addonStyle: { [key: string]: any } = { 'background-color': '#f0f0f0' };
+    addonStyle: { [key: string]: string } = { 'background-color': '#f0f0f0' };
     addonClass: string = 'custom-addon';
 }
 
@@ -187,7 +187,7 @@ describe('InputGroupAddon PassThrough Tests', () => {
     describe('PT Case 4: Instance variables', () => {
         it('should access instance variables in PT function', () => {
             fixture.componentRef.setInput('pt', {
-                root: ({ instance }: any) => ({
+                root: ({ instance }: { instance?: InputGroupAddon }) => ({
                     class: instance ? 'HAS_INSTANCE' : ''
                 })
             });
@@ -199,7 +199,7 @@ describe('InputGroupAddon PassThrough Tests', () => {
         it('should use styleClass from instance in PT function', () => {
             fixture.componentRef.setInput('styleClass', 'custom-class');
             fixture.componentRef.setInput('pt', {
-                root: ({ instance }: any) => ({
+                root: ({ instance }: { instance?: InputGroupAddon }) => ({
                     class: instance?.styleClass ? 'WITH_STYLE' : 'NO_STYLE'
                 })
             });
@@ -211,7 +211,7 @@ describe('InputGroupAddon PassThrough Tests', () => {
         it('should use style from instance in PT function', () => {
             fixture.componentRef.setInput('style', { color: 'green' });
             fixture.componentRef.setInput('pt', {
-                root: ({ instance }: any) => ({
+                root: ({ instance }: { instance?: InputGroupAddon }) => ({
                     style: {
                         'background-color': instance?.style?.color === 'green' ? 'yellow' : 'red'
                     }
@@ -241,14 +241,14 @@ describe('InputGroupAddon PassThrough Tests', () => {
         });
     });
 
-    describe('PT Case 6: Global PT from PrimeNGConfig', () => {
+    describe('PT Case 6: Global PT from the configuration', () => {
         it('should apply global PT configuration', async () => {
             TestBed.resetTestingModule();
             await TestBed.configureTestingModule({
                 imports: [InputGroupAddon, FormsModule],
                 providers: [
                     provideZonelessChangeDetection(),
-                    providePrimeNG({
+                    provideAngulux({
                         pt: {
                             inputGroupAddon: {
                                 host: { 'aria-label': 'GLOBAL_LABEL' },
@@ -276,7 +276,7 @@ describe('InputGroupAddon PassThrough Tests', () => {
                 imports: [InputGroupAddon, FormsModule],
                 providers: [
                     provideZonelessChangeDetection(),
-                    providePrimeNG({
+                    provideAngulux({
                         pt: {
                             inputGroupAddon: {
                                 hooks: {
