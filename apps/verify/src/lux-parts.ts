@@ -20,6 +20,7 @@ import { SelectModule } from '@anguless/angulux/select';
 import { SplitButtonModule } from '@anguless/angulux/splitbutton';
 import { TextareaModule } from '@anguless/angulux/textarea';
 import { ToolbarModule } from '@anguless/angulux/toolbar';
+import { TooltipModule } from '@anguless/angulux/tooltip';
 
 /**
  * The small parts around fields and buttons, the way applications write them: float labels, toolbars, button groups,
@@ -51,7 +52,8 @@ import { ToolbarModule } from '@anguless/angulux/toolbar';
         SelectModule,
         SplitButtonModule,
         TextareaModule,
-        ToolbarModule
+        ToolbarModule,
+        TooltipModule
     ],
     encapsulation: ViewEncapsulation.None,
     styles: `
@@ -188,7 +190,7 @@ import { ToolbarModule } from '@anguless/angulux/toolbar';
             <agl-blockui id="pagemask" [blocked]="page()"><p style="color: white">Please wait</p></agl-blockui>
 
             <div class="long" id="long" tabindex="0" role="region" aria-label="A long text"><p>Long.</p><agl-scrolltop target="parent" [threshold]="100" /></div>
-            <agl-scrolltop id="top" [threshold]="300" />
+            <agl-scrolltop id="top" [threshold]="300" aglTooltip="Up" tooltipPosition="left" />
 
             <output id="model">{{ model() }}</output>
         </main>

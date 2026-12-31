@@ -218,6 +218,13 @@ test('parts — the way back to the top is in its corner, and goes there', async
     await page.evaluate(() => scrollTo(0, 800));
     const whole = page.locator('#top').getByRole('button', { name: 'Scroll Top' });
     await expect(whole).toBeVisible();
+    await whole.hover();
+    const tip = page.getByRole('tooltip', { name: 'Up' });
+    await expect(tip).toBeVisible();
+    const [words, at] = [await box(tip), await box(whole)];
+    expect(words.x + words.width).toBeLessThanOrEqual(at.x + 1);
+    expect(at.x - words.x - words.width).toBeLessThan(20);
+    expect(Math.abs(words.y + words.height / 2 - at.y - at.height / 2)).toBeLessThan(6);
     await whole.click();
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });
