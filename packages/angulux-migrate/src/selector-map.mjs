@@ -11,7 +11,7 @@
  * and a project's own `p-something` component would be renamed out from under it.
  */
 
-/** Element selectors: `p-button` -> `agl-button` (163). */
+/** Element selectors: `p-button` -> `agl-button` (219). */
 export const ELEMENTS = {
     'p-accordion': 'agl-accordion',
     'p-accordion-content': 'agl-accordion-content',
@@ -234,7 +234,7 @@ export const ELEMENTS = {
     'p-virtualscroller': 'agl-virtualscroller'
 };
 
-/** Attribute selectors / directives: `pButton` -> `aglButton` (39). */
+/** Attribute selectors / directives: `pButton` -> `aglButton` (47). */
 export const ATTRIBUTES = {
     'pAnimateOnScroll': 'aglAnimateOnScroll',
     'pAutoFocus': 'aglAutoFocus',

@@ -1,6 +1,6 @@
 {
     "_comment": "A FIXED benchmark set, derived once from corpus/corpus.json and then committed. questions.test.mjs re-verifies every expectation against the corpus on each run, so a library change turns the suite red instead of letting the benchmark quietly measure nothing.",
-    "corpusSourceHash": "1b7f85df1ad760e7727ea161d607cac243b0ddf9860e37a20a993b79989887bb",
+    "corpusSourceHash": "210b407acaed82a25c50af0f106498321ba1818dfed33a3a5cdb79877ce85811",
     "count": 24,
     "questions": [
         {
@@ -86,32 +86,32 @@
         {
             "id": "Q11",
             "kind": "supported",
-            "module": "carousel",
-            "ask": "Is the carousel module supported in angulux? Answer yes or no.",
+            "module": "editor",
+            "ask": "Is the editor module supported in angulux? Answer yes or no.",
             "expect": "no",
             "primeNgWrongAnswer": "yes"
         },
         {
             "id": "Q12",
             "kind": "supported",
-            "module": "autocomplete",
-            "ask": "Is the autocomplete module supported in angulux? Answer yes or no.",
+            "module": "listbox",
+            "ask": "Is the listbox module supported in angulux? Answer yes or no.",
             "expect": "no",
             "primeNgWrongAnswer": "yes"
         },
         {
             "id": "Q13",
             "kind": "supported",
-            "module": "carousel",
-            "ask": "Is the carousel module supported in angulux? Answer yes or no.",
+            "module": "orderlist",
+            "ask": "Is the orderlist module supported in angulux? Answer yes or no.",
             "expect": "no",
             "primeNgWrongAnswer": "yes"
         },
         {
             "id": "Q14",
             "kind": "supported",
-            "module": "terminal",
-            "ask": "Is the terminal module supported in angulux? Answer yes or no.",
+            "module": "picklist",
+            "ask": "Is the picklist module supported in angulux? Answer yes or no.",
             "expect": "no",
             "primeNgWrongAnswer": "yes"
         },

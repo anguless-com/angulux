@@ -1190,9 +1190,6 @@
         "packages/angulux/src/types/tree/tree.types.ts": {
             "@typescript-eslint/no-explicit-any": 4
         },
-        "packages/angulux/src/types/treeselect/treeselect.types.ts": {
-            "@typescript-eslint/no-explicit-any": 3
-        },
         "packages/angulux/src/types/treetable/treetable.types.ts": {
             "@typescript-eslint/no-explicit-any": 15
         },

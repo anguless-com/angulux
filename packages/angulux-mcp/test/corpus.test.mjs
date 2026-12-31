@@ -24,10 +24,10 @@ const withTempCorpus = (contents, run) => {
 test('it loads the committed corpus and reports what it loaded', () => {
     const corpus = loadCorpus();
 
-    assert.equal(corpus.moduleCount, 72);
+    assert.equal(corpus.moduleCount, 113);
     assert.equal(corpus.sourceHash, committed.generator.sourceHash);
     assert.equal(corpus.closureCount, committed.generator.closureCount);
-    assert.equal(corpus.modules.length, 72);
+    assert.equal(corpus.modules.length, 113);
 });
 
 test('the library version comes from the ROOT manifest, not the generated one', () => {
@@ -67,7 +67,7 @@ test('lookup by module name is exact — and misses are misses', () => {
     const corpus = loadCorpus();
 
     assert.equal(corpus.moduleByName('button').name, 'button');
-    assert.equal(corpus.moduleByName('carousel'), undefined, 'carousel is in the attic, not the closure');
+    assert.equal(corpus.moduleByName('picklist'), undefined, 'picklist is in the attic, not the closure');
     assert.equal(corpus.moduleByName('Button'), undefined, 'lookup must not be case-insensitive by accident');
 });
 
