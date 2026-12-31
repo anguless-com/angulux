@@ -1,21 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { InputGroup } from './inputgroup';
-import { InputGroupAddon } from 'primeng/inputgroupaddon';
-import { providePrimeNG } from 'primeng/config';
+import { InputGroupAddon } from '@anguless/angulux/inputgroupaddon';
+import { provideAngulux } from '@anguless/angulux/config';
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [InputGroup, InputGroupAddon, FormsModule],
     template: `
-        <p-inputgroup>
-            <p-inputgroup-addon>
+        <agl-inputgroup>
+            <agl-inputgroup-addon>
                 <i class="pi pi-user"></i>
-            </p-inputgroup-addon>
+            </agl-inputgroup-addon>
             <input type="text" [(ngModel)]="username" placeholder="Username" />
-        </p-inputgroup>
+        </agl-inputgroup>
     `
 })
 class TestBasicInputGroupComponent {
@@ -23,34 +23,34 @@ class TestBasicInputGroupComponent {
 }
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [InputGroup, InputGroupAddon, FormsModule],
     template: `
-        <p-inputgroup [styleClass]="customClass">
-            <p-inputgroup-addon>$</p-inputgroup-addon>
+        <agl-inputgroup [styleClass]="customClass">
+            <agl-inputgroup-addon>$</agl-inputgroup-addon>
             <input type="number" [(ngModel)]="price" placeholder="Price" />
-            <p-inputgroup-addon>.00</p-inputgroup-addon>
-        </p-inputgroup>
+            <agl-inputgroup-addon>.00</agl-inputgroup-addon>
+        </agl-inputgroup>
     `
 })
 class TestStyledInputGroupComponent {
-    price: number | null = null as any;
+    price: number | null = null;
     customClass: string = 'custom-input-group';
 }
 
 @Component({
-    standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [InputGroup, InputGroupAddon, FormsModule],
     template: `
-        <p-inputgroup>
-            <p-inputgroup-addon [style]="addonStyle" [styleClass]="addonClass"> www </p-inputgroup-addon>
+        <agl-inputgroup>
+            <agl-inputgroup-addon [style]="addonStyle" [styleClass]="addonClass"> www </agl-inputgroup-addon>
             <input type="text" [(ngModel)]="website" placeholder="Website" />
-        </p-inputgroup>
+        </agl-inputgroup>
     `
 })
 class TestAddonStyledComponent {
     website: string = '';
-    addonStyle: { [key: string]: any } = { 'background-color': '#f0f0f0' };
+    addonStyle: { [key: string]: string } = { 'background-color': '#f0f0f0' };
     addonClass: string = 'custom-addon';
 }
 
@@ -212,7 +212,7 @@ describe('InputGroup', () => {
 
         it('should work without input value', () => {
             const inputElement = fixture.debugElement.query(By.css('input'));
-            expect(inputElement.nativeElement.value).toBe('' as any);
+            expect(inputElement.nativeElement.value).toBe('');
         });
 
         it('should update input value when model changes', async () => {
@@ -243,13 +243,13 @@ describe('InputGroup', () => {
         it('should handle empty addon content', () => {
             // Create a component with empty addon
             @Component({
-                standalone: true,
+                changeDetection: ChangeDetectionStrategy.Eager,
                 imports: [InputGroup, InputGroupAddon, FormsModule],
                 template: `
-                    <p-inputgroup>
-                        <p-inputgroup-addon></p-inputgroup-addon>
+                    <agl-inputgroup>
+                        <agl-inputgroup-addon></agl-inputgroup-addon>
                         <input type="text" [(ngModel)]="value" />
-                    </p-inputgroup>
+                    </agl-inputgroup>
                 `
             })
             class TestEmptyAddonComponent {
@@ -261,12 +261,12 @@ describe('InputGroup', () => {
 
             const addonElement = emptyFixture.debugElement.query(By.directive(InputGroupAddon));
             expect(addonElement).toBeTruthy();
-            expect(addonElement.nativeElement.textContent.trim()).toBe('' as any);
+            expect(addonElement.nativeElement.textContent.trim()).toBe('');
         });
 
         it('should handle undefined styleClass', async () => {
             const inputGroupInstance = fixture.debugElement.query(By.directive(InputGroup)).componentInstance;
-            inputGroupInstance.styleClass = undefined as any;
+            inputGroupInstance.styleClass = undefined;
             fixture.changeDetectorRef.markForCheck();
             await fixture.whenStable();
 
@@ -353,7 +353,7 @@ describe('InputGroup PassThrough Tests', () => {
     describe('PT Case 4: Instance variables', () => {
         it('should access instance variables in PT function', () => {
             fixture.componentRef.setInput('pt', {
-                root: ({ instance }: any) => ({
+                root: ({ instance }: { instance?: InputGroup }) => ({
                     class: instance ? 'HAS_INSTANCE' : ''
                 })
             });
@@ -365,7 +365,7 @@ describe('InputGroup PassThrough Tests', () => {
         it('should use styleClass from instance in PT function', () => {
             fixture.componentRef.setInput('styleClass', 'custom-class');
             fixture.componentRef.setInput('pt', {
-                root: ({ instance }: any) => ({
+                root: ({ instance }: { instance?: InputGroup }) => ({
                     class: instance?.styleClass ? 'WITH_STYLE' : 'NO_STYLE'
                 })
             });
@@ -393,14 +393,14 @@ describe('InputGroup PassThrough Tests', () => {
         });
     });
 
-    describe('PT Case 6: Global PT from PrimeNGConfig', () => {
+    describe('PT Case 6: Global PT from the configuration', () => {
         it('should apply global PT configuration', async () => {
             TestBed.resetTestingModule();
             await TestBed.configureTestingModule({
                 imports: [InputGroup, FormsModule],
                 providers: [
                     provideZonelessChangeDetection(),
-                    providePrimeNG({
+                    provideAngulux({
                         pt: {
                             inputGroup: {
                                 host: { 'aria-label': 'GLOBAL_LABEL' },
@@ -428,7 +428,7 @@ describe('InputGroup PassThrough Tests', () => {
                 imports: [InputGroup, FormsModule],
                 providers: [
                     provideZonelessChangeDetection(),
-                    providePrimeNG({
+                    provideAngulux({
                         pt: {
                             inputGroup: {
                                 hooks: {

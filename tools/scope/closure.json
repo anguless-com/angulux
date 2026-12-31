@@ -1,8 +1,8 @@
 {
     "_comment": "GENERATED — do not edit by hand. Source: tools/scope/gen-closure.mjs",
     "generatedFrom": "packages/angulux/src",
-    "seedCount": 48,
-    "closureCount": 69,
+    "seedCount": 50,
+    "closureCount": 71,
     "outOfScopeCount": 0,
     "seeds": [
         "api",
@@ -51,6 +51,8 @@
         "accordion",
         "breadcrumb",
         "iftalabel",
+        "inputgroup",
+        "inputgroupaddon",
         "panel",
         "slider"
     ],
@@ -110,6 +112,8 @@
         "iconfield",
         "icons",
         "iftalabel",
+        "inputgroup",
+        "inputgroupaddon",
         "inputicon",
         "inputnumber",
         "inputtext",

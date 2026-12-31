@@ -262,7 +262,7 @@ export class AppComponent {
 
         // Declared to Angular, not merely started. Prerendering serialises as soon as the
         // application is stable, and a bare promise is invisible to that check — the nav would
-        // be rendered empty into every one of the 69 pages.
+        // be rendered empty into every one of the 71 pages.
         const pending = inject(PendingTasks);
 
         pending.run(async () => this.modulesAll.set(await loadApiIndex()));

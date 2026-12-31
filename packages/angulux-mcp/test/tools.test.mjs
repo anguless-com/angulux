@@ -32,10 +32,10 @@ test('every tool returns a payload its own contract accepts', () => {
 });
 
 test('list_modules covers the whole warranted closure, and can hide the empty ones', () => {
-    assert.equal(call('list_modules').modules.length, 69);
+    assert.equal(call('list_modules').modules.length, 71);
 
     const withApi = call('list_modules', { withApiOnly: true }).modules;
-    assert.ok(withApi.length > 0 && withApi.length < 69);
+    assert.ok(withApi.length > 0 && withApi.length < 71);
     assert.ok(withApi.every((m) => m.declarationCount > 0));
 });
 
@@ -267,7 +267,7 @@ test('corpus_info reports the provenance a caller needs to spot a stale server',
 
     assert.equal(info.sourceHash, corpus.sourceHash);
     assert.equal(info.libraryVersion, corpus.libraryVersion);
-    assert.equal(info.closureCount, 69);
+    assert.equal(info.closureCount, 71);
 });
 
 test('corpus_info says the version trails npm on purpose, so nobody reads it as staleness', () => {

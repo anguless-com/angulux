@@ -592,6 +592,40 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             load: () => import('./iconfield/position-doc').then((m) => m.PositionDoc)
         }
     ],
+    inputgroup: [
+        {
+            id: 'inputgroup-basic',
+            label: 'Basic',
+            description: 'A field and the text that belongs to it, drawn as one. The text is not the name of the field: say the unit in its label too.',
+            load: () => import('./inputgroup/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'inputgroup-button',
+            label: 'With buttons',
+            description: 'A button stands in the group next to the field, without an addon around it. It is as high as the field, and only the ends of the group are rounded.',
+            load: () => import('./inputgroup/button-doc').then((m) => m.ButtonDoc)
+        },
+        {
+            id: 'inputgroup-fields',
+            label: 'Other fields',
+            description: 'InputNumber, Select, MultiSelect, DatePicker, Password and Textarea stand in a group as InputText does, and two of them can share one.',
+            load: () => import('./inputgroup/fields-doc').then((m) => m.FieldsDoc)
+        }
+    ],
+    inputgroupaddon: [
+        {
+            id: 'inputgroupaddon-basic',
+            label: 'Basic',
+            description: 'InputGroupAddon is the part of an InputGroup that is not a field: a unit, a prefix or an icon, before the field or after it.',
+            load: () => import('./inputgroupaddon/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'inputgroupaddon-control',
+            label: 'With a control',
+            description: 'A checkbox, a radio button or a quiet button can stand in the addon. Give it a name of its own, since the text beside it is not one.',
+            load: () => import('./inputgroupaddon/control-doc').then((m) => m.ControlDoc)
+        }
+    ],
     inputicon: [
         {
             id: 'inputicon-basic',
