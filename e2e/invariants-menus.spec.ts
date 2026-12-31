@@ -103,9 +103,9 @@ test('menus — a menu of columns goes down, across and on', async ({ page }) =>
     expect(second.x).toBeGreaterThanOrEqual(first.x + first.width - 1);
     expect(second.y).toBe(first.y);
     await page.keyboard.press('ArrowDown');
-    expect(await marked(page)).toBe('Rake');
+    await expect.poll(() => marked(page)).toBe('Rake');
     await page.keyboard.press('ArrowRight');
-    expect(await marked(page)).toBe('Peas');
+    await expect.poll(() => marked(page)).toBe('Peas');
     await page.keyboard.press('ArrowRight');
     await expect.poll(() => marked(page)).toBe('Wok');
     await item(mega, 'Grill').click();
@@ -145,8 +145,9 @@ test('menus — a right click opens a menu at the pointer, near an edge too', as
 
     await area.click({ button: 'right', position: { x: 20, y: 20 } });
     await expect(layer).not.toHaveAttribute('data-phase', /./);
+    // The border of the area is one of them.
     const at = await box(layer);
-    expect([Math.round(at.x - x - 20), Math.round(at.y - y - 20)]).toEqual([1, 1]);
+    expect([Math.round(at.x - x - 20), Math.round(at.y - y - 20)]).toEqual([2, 2]);
     await item(page, 'Share').hover();
     await item(page, 'By mail').click();
     await expect(events(page)).toContainText('["By mail"]');
