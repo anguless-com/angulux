@@ -13,7 +13,7 @@ import { InputTextModule } from '@anguless/angulux/inputtext';
                 </ng-template>
                 <ng-template #list let-items>
                     @for (city of items; track city.name) {
-                        <div style="padding: 0.75rem 0">{{ city.name }}</div>
+                        <div style="padding: 0.75rem 1rem">{{ city.name }}</div>
                     }
                 </ng-template>
             </agl-dataview>

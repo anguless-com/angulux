@@ -437,3 +437,13 @@ test('from right to left — the button, the lists and the arrows are turned rou
     await page.keyboard.press('ArrowRight');
     await expect(page.getByRole('button', { name: 'Remove Ho Chi Minh City' })).toBeFocused();
 });
+
+test('tree — a node is 4px shorter in Lux Compact, as an option of a list is', async ({ page }) => {
+    const heights: number[] = [];
+
+    for (const preset of ['lux', 'compact']) {
+        await page.goto(`/lux-choose?preset=${preset}`);
+        heights.push((await box(page.locator('#files [role=treeitem]').first())).height);
+    }
+    expect(heights[0] - heights[1]).toBeCloseTo(4, 1);
+});

@@ -14,14 +14,14 @@ import { SelectButtonModule } from '@anguless/angulux/selectbutton';
                 </ng-template>
                 <ng-template #list let-items>
                     @for (product of items; track product.name) {
-                        <div style="display: flex; justify-content: space-between; padding: 0.75rem 0">
+                        <div style="display: flex; justify-content: space-between; padding: 0.75rem 1rem">
                             <span>{{ product.name }}</span>
                             <span>{{ product.price }} €</span>
                         </div>
                     }
                 </ng-template>
                 <ng-template #grid let-items>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem; padding: 0.75rem 0">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem; padding: 0.75rem 1rem">
                         @for (product of items; track product.name) {
                             <div>
                                 <b>{{ product.name }}</b>

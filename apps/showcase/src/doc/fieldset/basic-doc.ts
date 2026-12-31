@@ -8,8 +8,10 @@ import { InputTextModule } from '@anguless/angulux/inputtext';
     template: `
         <div class="card card-block">
             <agl-fieldset legend="Delivery address">
-                <input aglInputText aria-label="Street" placeholder="Street" />
-                <input aglInputText aria-label="City" placeholder="City" />
+                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+                    <input aglInputText aria-label="Street" placeholder="Street" />
+                    <input aglInputText aria-label="City" placeholder="City" />
+                </div>
             </agl-fieldset>
         </div>
     `

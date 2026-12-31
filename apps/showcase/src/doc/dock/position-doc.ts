@@ -8,9 +8,11 @@ import { SelectButtonModule } from '@anguless/angulux/selectbutton';
     selector: 'agl-dock-position-doc',
     imports: [DockModule, FormsModule, SelectButtonModule],
     template: `
-        <div class="card" style="position: relative; height: 16rem">
+        <div class="card card-block">
             <agl-selectbutton aria-label="Side" [options]="sides" [(ngModel)]="side" [allowEmpty]="false" />
-            <agl-dock ariaLabel="Places" [position]="side" [model]="places" />
+            <div style="position: relative; height: 14rem; margin-top: 1rem">
+                <agl-dock ariaLabel="Places" [position]="side" [model]="places" />
+            </div>
         </div>
     `
 })

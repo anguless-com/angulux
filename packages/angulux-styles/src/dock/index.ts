@@ -52,6 +52,13 @@ export const style = /*css*/ `
         height: dt('dock.item.size');
     }
 
+    /* In the corner, so that a picture with a badge stands in line with the others. */
+    .p-dock-item-link .p-badge {
+        position: absolute;
+        top: 0;
+        inset-inline-end: 0;
+    }
+
     .p-dock-top {
         left: 0;
         top: 0;

@@ -144,6 +144,11 @@ test('ask — a dock is a menu that one Tab goes to, with a ring around the item
     await open(page);
     const menu = page.getByRole('menu', { name: 'Programs' });
 
+    // The picture with a badge stands in line with the others.
+    const middles = await menu.locator('.p-dock-item-icon').evaluateAll((icons) => icons.map((icon) => icon.getBoundingClientRect()).map(({ top, height }) => Math.round(top + height / 2)));
+
+    expect(middles).toHaveLength(4);
+    expect(new Set(middles).size).toBe(1);
     await menu.focus();
     await page.keyboard.press('ArrowRight');
     await expect(menu.getByRole('menuitem', { name: 'Mail' })).toHaveClass(/p-focus/);
