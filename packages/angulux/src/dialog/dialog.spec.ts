@@ -1437,7 +1437,7 @@ describe('Dialog', () => {
 
         it('should let the text of the page be selected again when it closes in the middle of a drag or a resize', async () => {
             component.draggable = component.resizable = true;
-            for (const start of ['.p-dialog-header', '.p-resizable-handle']) {
+            for (const start of ['div.p-dialog-header', 'div.p-resizable-handle']) {
                 component.visible = true;
                 fixture.changeDetectorRef.markForCheck();
                 await settled(fixture);
@@ -1446,7 +1446,7 @@ describe('Dialog', () => {
 
                 component.visible = false;
                 fixture.changeDetectorRef.markForCheck();
-                await waitUntil(() => !document.querySelector('.p-dialog'), fixture);
+                await waitUntil(() => !document.querySelector('div.p-dialog'), fixture);
                 expect(document.body.style.userSelect).withContext(start).toBe('');
                 expect(document.body.hasAttribute('data-p-unselectable-text')).withContext(start).toBeFalse();
             }
