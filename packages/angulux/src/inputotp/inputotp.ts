@@ -5,7 +5,7 @@ import { SharedModule } from '@anguless/angulux/api';
 import { AutoFocus } from '@anguless/angulux/autofocus';
 import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseEditableHolder } from '@anguless/angulux/baseeditableholder';
-import { Bind, BindModule } from '@anguless/angulux/bind';
+import { Bind } from '@anguless/angulux/bind';
 import { InputText } from '@anguless/angulux/inputtext';
 import type { InputOtpChangeEvent, InputOtpInputTemplateContext, InputOtpPassThrough, InputOtpTemplateEvents } from '@anguless/angulux/types/inputotp';
 import { InputOtpStyle } from './style/inputotpstyle';
@@ -25,7 +25,7 @@ export const INPUT_OTP_VALUE_ACCESSOR: Provider = {
  */
 @Component({
     selector: 'agl-inputOtp, agl-inputotp, agl-input-otp',
-    imports: [NgTemplateOutlet, InputText, AutoFocus, BindModule],
+    imports: [NgTemplateOutlet, InputText, AutoFocus],
     template: `
         @for (index of range(); track index) {
             @if (inputTemplate(); as template) {
