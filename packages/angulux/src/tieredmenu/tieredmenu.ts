@@ -103,7 +103,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                         [tooltipOptions]="getItemProp(processedItem, 'tooltipOptions')"
                         [pTooltipUnstyled]="unstyled()"
                     >
-                        <div [class]="cx('itemContent')" [aglBind]="getPTOptions(processedItem, index, 'itemContent')" (click)="onItemClick($event, processedItem)" (mouseenter)="onItemMouseEnter({ $event, processedItem })">
+                        <div [class]="cx('itemContent')" [aglBind]="getPTOptions(processedItem, index, 'itemContent')" (click)="onItemClick($event, processedItem)" (pointermove)="onItemMouseEnter({ $event, processedItem })">
                             <ng-container *ngIf="!itemTemplate">
                                 <a
                                     *ngIf="!getItemProp(processedItem, 'routerLink')"
@@ -861,10 +861,14 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
         }
     }
 
+    /** On each move of the pointer, not on entering: a menu that comes under a pointer at rest took the mark from the keyboard. */
     onItemMouseEnter(event: any) {
+        const { processedItem } = event;
+        const isThere = this.focusedItemInfo()?.item === processedItem?.item && (isEmpty(processedItem?.items) || this.activeItemPath().includes(processedItem));
+
         // A finger has no hover: the browser says it entered the item right before the click. That opened the
         // submenu and the click closed it, on every touch screen wider than the breakpoint (upstream).
-        if (this.dirty && this.pointer !== 'touch') {
+        if (this.dirty && !isThere && this.pointer !== 'touch') {
             this.onItemChange(event, 'hover');
         }
     }

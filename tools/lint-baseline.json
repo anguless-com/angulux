@@ -698,7 +698,7 @@
             "@angular-eslint/template/prefer-class-binding": 4,
             "@angular-eslint/template/prefer-control-flow": 18,
             "@angular-eslint/template/prefer-style-binding": 1,
-            "@typescript-eslint/no-explicit-any": 31,
+            "@typescript-eslint/no-explicit-any": 30,
             "no-restricted-imports": 1,
             "no-restricted-syntax/redundant-onpush": 1,
             "no-restricted-syntax/redundant-standalone": 1
@@ -957,7 +957,7 @@
             "no-restricted-imports": 1
         },
         "packages/angulux/src/table/table.ts": {
-            "@angular-eslint/prefer-host-metadata-property": 25,
+            "@angular-eslint/prefer-host-metadata-property": 24,
             "@angular-eslint/prefer-inject": 40,
             "@angular-eslint/prefer-standalone": 25,
             "@angular-eslint/template/interactive-supports-focus": 1,

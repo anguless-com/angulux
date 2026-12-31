@@ -61,6 +61,7 @@ const DRAWER_INSTANCE = new InjectionToken<Drawer>('DRAWER_INSTANCE');
                 [aglMotionOptions]="computedMotionOptions()"
                 (aglMotionOnBeforeEnter)="onBeforeEnter($event)"
                 (aglMotionOnAfterEnter)="onAfterEnter()"
+                (aglMotionOnBeforeLeave)="onBeforeLeave()"
                 (aglMotionOnAfterLeave)="onAfterLeave($event)"
                 [class]="cn(cx('root'), styleClass)"
                 [style]="style"
@@ -604,6 +605,13 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
         this.releasePresses?.();
         if (this.focusOnShow ?? this.modal) {
             this.focusIn();
+        }
+    }
+
+    /** The mask goes with the drawer. Closed from code, it stayed until the drawer was gone, and faded only then. */
+    protected onBeforeLeave() {
+        if (this.modal) {
+            this.disableModality();
         }
     }
 

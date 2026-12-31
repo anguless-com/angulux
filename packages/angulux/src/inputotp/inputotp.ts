@@ -235,10 +235,13 @@ export class InputOtp extends BaseEditableHolder<InputOtpPassThrough> {
     }
 
     protected onPaste(event: ClipboardEvent) {
+        const pasted = event.clipboardData?.getData('text');
+
+        if (!pasted) return;
         event.preventDefault();
 
         if (!this.$disabled() && !this.readonly) {
-            const text = this.clean(event.clipboardData?.getData('text') ?? '');
+            const text = this.clean(pasted);
 
             if (text) {
                 this.tokens.set([]);

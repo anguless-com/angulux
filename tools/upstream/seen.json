@@ -2,6 +2,66 @@
     "_comment": "Upstream changelog entries already triaged, keyed by release, scope and a digest of the entry. The sentences themselves are deliberately not stored: primeng.dev content is outside the MIT grant (CONTRIBUTING.md), so this file records OUR decisions, not their prose. Regenerate with: npm run watch:upstream -- --record",
     "source": "https://primeng.dev/changelog",
     "entries": {
+        "22.1.7 · Breadcrumb · b46f82616874": {
+            "verdict": "follow",
+            "module": "breadcrumb",
+            "note": "Does not reproduce 2027-01-01: the landmark has had a name since the module shipped, `aria.breadcrumb` of the translation or the `ariaLabel` input (unit)."
+        },
+        "22.1.7 · DatePicker · fd47160a419f": {
+            "verdict": "follow",
+            "module": "datepicker",
+            "note": "No error, but the code beside it REPRODUCED another defect 2027-01-01: with nothing chosen, one press on the hour chose two dates of today, in a range and in a list of dates. FIXED: the date whose time changes is asked for in one place, and nothing is written into the value first (e2e/upstream-repro-22-1-7.spec.ts)."
+        },
+        "22.1.7 · DatePicker · 89e1398fe477": {
+            "verdict": "follow",
+            "module": "datepicker",
+            "note": "REPRODUCED 2027-01-01: under a calendar that shows March 2030 the hour buttons chose today, and before a `minDate` still to come a day that cannot be chosen. FIXED without a new input: the day is that of `defaultDate`, else today, kept between `minDate` and `maxDate`. A `timeOnly` picker shows no day and keeps today (e2e/upstream-repro-22-1-7.spec.ts)."
+        },
+        "22.1.7 · DatePicker · d5acf1c0abfd": {
+            "verdict": "follow",
+            "module": "datepicker",
+            "note": "Does not reproduce with the key events of a phone keyboard (229, sent through the protocol of Chromium), but the same loss REPRODUCED 2027-01-01 for text that comes with no key at all: pasted with the mouse, dictated, filled in by the browser. FIXED: the field no longer waits for a `keydown`, a guard for IE 11 (e2e/upstream-repro-22-1-7.spec.ts). Not measured on an Android device."
+        },
+        "22.1.7 · Dialog · 1647aa3d75dd": {
+            "verdict": "follow",
+            "module": "dialog",
+            "note": "Does not reproduce 2027-01-01, with a mask and without one, by Tab and by a press: the opening focus is given up when focus is in the dialog already (e2e/upstream-repro-22-1-7.spec.ts)."
+        },
+        "22.1.7 · Drawer · 9fd760d8ca2d": {
+            "verdict": "follow",
+            "module": "drawer",
+            "note": "REPRODUCED 2027-01-01: closed from code the mask stayed whole until the drawer had left and faded only then, 0.3s longer than the drawer and 0.8s in all, with the page out of reach. FIXED: it goes as soon as the drawer begins to leave, whatever closed it (e2e/upstream-repro-22-1-7.spec.ts)."
+        },
+        "22.1.7 · InputNumber · 891da75064f6": {
+            "verdict": "follow",
+            "module": "inputnumber",
+            "note": "REPRODUCED 2027-01-01, with a TypeError when the event has no clipboard, and in InputOtp too. FIXED in both: a paste is taken over only when it brings text (e2e/upstream-repro-22-1-7.spec.ts)."
+        },
+        "22.1.7 · InputNumber · c0ba92b86d17": {
+            "verdict": "follow",
+            "module": "inputnumber",
+            "note": "REPRODUCED 2027-01-01, for a deleted number and for the clear button; Select and MultiSelect do not have it. FIXED: what the label goes by follows what is typed (e2e/upstream-repro-22-1-7.spec.ts)."
+        },
+        "22.1.7 · Table · 22966f5d87cd": {
+            "verdict": "follow",
+            "module": "table",
+            "note": "REPRODUCED 2027-01-01 when a column comes, goes or changes places and the frozen one keeps its width. FIXED: the row is watched, and all cells are measured before the first is moved; drawing 500 rows with three frozen columns went from 485ms to 77ms of work (e2e/upstream-repro-22-1-7.spec.ts)."
+        },
+        "22.1.7 · Table · b9ce4101c6a7": {
+            "verdict": "follow",
+            "module": "table",
+            "note": "REPRODUCED 2027-01-01, in TreeTable too: the listener named the key alone, which a modifier rules out. FIXED in both, for Space in Table as well (e2e/upstream-repro-22-1-7.spec.ts)."
+        },
+        "22.1.7 · Table · b5cc3a0dc901": {
+            "verdict": "follow",
+            "module": "table",
+            "note": "Does not reproduce 2027-01-01: a picked day filters, with the menu of the filter and without it. A date that the browser filled in did not, for the reason noted at DatePicker, and does now (e2e/upstream-repro-22-1-7.spec.ts)."
+        },
+        "22.1.7 · Table · c0ff46565331": {
+            "verdict": "follow",
+            "module": "table",
+            "note": "REPRODUCED 2027-01-01: with a second element of the role `dialog` in the page no press outside closed the menu. FIXED: only a press on something that lies over the menu is taken for one in it (e2e/upstream-repro-22-1-7.spec.ts)."
+        },
         "22.1.7 · InputOtp · a0c512847113": {
             "verdict": "follow",
             "module": "inputotp",

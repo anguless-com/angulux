@@ -1999,8 +1999,6 @@ describe('DatePicker', () => {
         }
 
         function type(picker: DatePicker, text: string) {
-            // What a keystroke does: keydown arms onUserInput(), which then parses the field.
-            picker.isKeydown = true;
             picker.onUserInput({ target: { value: text } });
         }
 
