@@ -14,10 +14,11 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
  * Constitution P3.c. Of the twelve sentences eight reproduce, in their own words or in the code beside
  * them, and four do not: the name of the breadcrumb, the keyboard of a phone (text that comes with no
  * key at all was lost instead), focus in an opening dialog, and a day picked in a row of filters.
- * Those tests were green from the start and stay as guards. The last group is not from upstream: the
- * lists that were written anew in December take the mark on a move of the pointer, and three older ones
- * still took it when they came, or scrolled, under a pointer at rest. The numbers are in
- * tools/upstream/seen.json.
+ * Those tests were green from the start and stay as guards. The last group is not from upstream: three
+ * older lists took the mark when they came, or scrolled, under a pointer at rest. Its first repair, to
+ * mark on `pointermove`, was red in WebKit on a slow runner, and rightly: Safari sends that event, of no
+ * distance, a moment after a list has scrolled. AutoComplete and the menus of December had the same. The
+ * numbers are in tools/upstream/seen.json.
  */
 
 /** A silent runtime error is still a failure — same rule as the mandatory gate. */
@@ -340,28 +341,38 @@ test.describe('table — the filter of a column', () => {
 
 test.describe('a pointer at rest does not take the mark from the keyboard (found beside them)', () => {
     /** Where the pointer lies when the list comes: over the option of that name, seen in a first opening. */
-    async function rest(page: Page, on: Locator): Promise<void> {
+    async function rest(page: Page, on: Locator): Promise<[number, number]> {
         const box = (await on.boundingBox())!;
 
         await page.keyboard.press('Escape');
         await expect(on).toBeHidden();
-        await page.mouse.move(box.x + 30, box.y + box.height / 2);
+        // Below the middle, so that it is over an option and not between two once the list has scrolled.
+        await page.mouse.move(box.x + 30, box.y + box.height / 2 + 8);
+
+        return [box.x + 30, box.y + box.height / 2 + 8];
     }
 
-    for (const id of ['#one', '#more']) {
+    for (const id of ['#one', '#more', '#suggest']) {
         test(`${id}: the list opens, and scrolls, under the pointer`, async ({ page }) => {
             const option = (name: string) => page.getByRole('option', { name, exact: true });
-            const marked = () => page.locator('[role=option][data-p-focused=true]');
+            const marked = () => page.locator('[role=option]:is([data-p-focused=true], .p-focus)');
+
+            const list = async () => {
+                await page.locator(id).focus();
+                if (id === '#suggest') await page.keyboard.type('O');
+                else await page.keyboard.press('ArrowDown');
+                await expect(option('Option 1')).toBeVisible();
+            };
 
             await open(page, 'pointer');
-            await page.locator(id).focus();
-            await page.keyboard.press('ArrowDown');
-            await expect(option('Option 1')).toBeVisible();
-            await rest(page, option('Option 1'));
-            await page.locator(id).focus();
-            await page.keyboard.press('ArrowDown');
-            await expect(option('Option 1')).toBeVisible();
+            await list();
+            const at = await rest(page, option('Option 1'));
+            await list();
             await page.waitForTimeout(400);
+            if (id === '#suggest') {
+                for (let press = 0; press < 4; press++) await page.keyboard.press('ArrowDown');
+                await expect(marked()).toHaveText('Option 3');
+            }
 
             const start = Number((await marked().textContent())!.replace(/\D/g, ''));
 
@@ -370,9 +381,19 @@ test.describe('a pointer at rest does not take the mark from the keyboard (found
                 await page.keyboard.press('ArrowDown');
                 await page.waitForTimeout(40);
             }
+            // Safari says that the pointer moved, by nothing, a moment after the list stands still.
+            await page.waitForTimeout(400);
             await expect(marked()).toHaveText(`Option ${start + 12}`);
 
-            // A pointer that moves does take it.
+            // A pointer that moves does take it, also on the option that came under it. It may rest between two.
+            const [y, under] = await page.evaluate(([x, y]) => {
+                const names = [y, y + 4].map((at): [number, string] => [at, document.elementFromPoint(x, at)!.closest('[role=option]')?.textContent?.trim() ?? '']);
+
+                return names.find(([, name]) => name)!;
+            }, at);
+
+            await page.mouse.move(at[0] + 3, y);
+            await expect(marked()).toHaveText(under);
             const other = (await option('Option 13').boundingBox())!;
 
             await page.mouse.move(other.x + 40, other.y + other.height / 2, { steps: 3 });

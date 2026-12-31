@@ -30,7 +30,7 @@ import { absolutePosition, addStyle, appendChild, findLastIndex, findSingle, foc
 import { MenuItem, OverlayService, SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
-import { ConnectedOverlayScrollHandler, ɵisKeyboardFocus, ɵnestedPosition } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler, ɵisKeyboardFocus, ɵnestedPosition, ɵwhenPointerMoves } from '@anguless/angulux/dom';
 import { AngleRightIcon } from '@anguless/angulux/icons';
 import { MotionModule } from '@anguless/angulux/motion';
 import { Ripple } from '@anguless/angulux/ripple';
@@ -103,7 +103,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                         [tooltipOptions]="getItemProp(processedItem, 'tooltipOptions')"
                         [pTooltipUnstyled]="unstyled()"
                     >
-                        <div [class]="cx('itemContent')" [aglBind]="getPTOptions(processedItem, index, 'itemContent')" (click)="onItemClick($event, processedItem)" (pointermove)="onItemMouseEnter({ $event, processedItem })">
+                        <div [class]="cx('itemContent')" [aglBind]="getPTOptions(processedItem, index, 'itemContent')" (click)="onItemClick($event, processedItem)" (pointerenter)="onItemMouseEnter({ event: $event, processedItem })">
                             <ng-container *ngIf="!itemTemplate">
                                 <a
                                     *ngIf="!getItemProp(processedItem, 'routerLink')"
@@ -415,7 +415,10 @@ export class TieredMenuSub extends BaseComponent<TieredMenuPassThrough> {
     onItemMouseEnter(param: any) {
         if (this.autoDisplay) {
             const { event, processedItem } = param;
-            this.itemMouseEnter.emit({ originalEvent: event, processedItem });
+
+            if (event) ɵwhenPointerMoves(event, () => this.itemMouseEnter.emit({ originalEvent: event, processedItem }));
+            // Of an item in a submenu, which has seen to that.
+            else this.itemMouseEnter.emit(param);
         }
     }
 
@@ -456,7 +459,6 @@ export class TieredMenuSub extends BaseComponent<TieredMenuPassThrough> {
                 [ngStyle]="style"
                 [aglBind]="ptm('root')"
                 (click)="onOverlayClick($event)"
-                (pointerover)="pointer = $event.pointerType"
                 [aglMotion]="visible || !popup"
                 [aglMotionName]="'p-anchored-overlay'"
                 [aglMotionAppear]="true"
@@ -677,9 +679,6 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
 
     public queryMatches = signal<boolean>(false);
 
-    /** What was last over the menu: a mouse, a pen or a finger. */
-    protected pointer = '';
-
     /** Whether the screen has less height than the popup, or than one of its submenus. */
     private readonly tooTall = signal(false);
 
@@ -861,14 +860,10 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
         }
     }
 
-    /** On each move of the pointer, not on entering: a menu that comes under a pointer at rest took the mark from the keyboard. */
     onItemMouseEnter(event: any) {
-        const { processedItem } = event;
-        const isThere = this.focusedItemInfo()?.item === processedItem?.item && (isEmpty(processedItem?.items) || this.activeItemPath().includes(processedItem));
-
-        // A finger has no hover: the browser says it entered the item right before the click. That opened the
-        // submenu and the click closed it, on every touch screen wider than the breakpoint (upstream).
-        if (this.dirty && !isThere && this.pointer !== 'touch') {
+        // Not for a finger, which enters the item right before the click: that opened the submenu and the click
+        // closed it, on every touch screen wider than the breakpoint (upstream).
+        if (this.dirty) {
             this.onItemChange(event, 'hover');
         }
     }

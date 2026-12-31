@@ -32,7 +32,7 @@ import { AutoFocus } from '@anguless/angulux/autofocus';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseInput } from '@anguless/angulux/baseinput';
 import { Bind, BindModule } from '@anguless/angulux/bind';
-import { unblockBodyScroll, ɵgetFocusableElements } from '@anguless/angulux/dom';
+import { unblockBodyScroll, ɵgetFocusableElements, ɵwhenPointerMoves } from '@anguless/angulux/dom';
 import { IconField } from '@anguless/angulux/iconfield';
 import { BlankIcon, CheckIcon, ChevronDownIcon, SearchIcon, SpinnerIcon, TimesIcon } from '@anguless/angulux/icons';
 import { InputIcon } from '@anguless/angulux/inputicon';
@@ -76,7 +76,7 @@ export const SELECT_VALUE_ACCESSOR: any = {
             [id]="id"
             [aglBind]="getPTOptions()"
             (click)="onOptionClick($event)"
-            (pointermove)="onOptionMouseEnter($event)"
+            (pointerenter)="onOptionMouseEnter($event)"
             role="option"
             aglRipple
             [attr.aria-label]="template ? null : label"
@@ -147,7 +147,7 @@ export class SelectItem extends BaseComponent {
     }
 
     onOptionMouseEnter(event: Event) {
-        this.onMouseEnter.emit(event);
+        ɵwhenPointerMoves(event as PointerEvent, () => this.onMouseEnter.emit(event));
     }
 
     /**
@@ -1185,9 +1185,8 @@ export class Select extends BaseInput<SelectPassThrough> implements AfterViewIni
         }
     }
 
-    /** On a move of the pointer, not on entering: a list that comes, or scrolls, under a pointer at rest took the mark from the keyboard. */
     onOptionMouseEnter(event, index) {
-        if (this.focusOnHover && event?.pointerType !== 'touch') {
+        if (this.focusOnHover) {
             this.focusByKey.set(false);
             this.changeFocusedOptionIndex(event, index);
         }

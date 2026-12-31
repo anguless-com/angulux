@@ -6,7 +6,7 @@ import { MenuItem, SharedModule, ɵisUsable, ɵMenuNavigation, ɵMenuNode } from
 import { Badge } from '@anguless/angulux/badge';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
-import { ɵisKeyboardFocus, ɵnestedPosition } from '@anguless/angulux/dom';
+import { ɵisKeyboardFocus, ɵnestedPosition, ɵwhenPointerMoves } from '@anguless/angulux/dom';
 import { AngleDownIcon } from '@anguless/angulux/icons/angledown';
 import { AngleRightIcon } from '@anguless/angulux/icons/angleright';
 import { BarsIcon } from '@anguless/angulux/icons/bars';
@@ -162,7 +162,7 @@ import { MenuBarStyle } from './style/menubarstyle';
                 [class]="cx('rootList')"
                 (click)="onClick($event)"
                 (keydown)="onKeyDown($event)"
-                (pointermove)="onPointerMove($event)"
+                (pointerover)="onPointerOver($event)"
                 (focusin)="onFocusIn($event)"
                 (focusout)="onFocusOut($event)"
                 [aglBind]="ptm('rootList')"
@@ -441,13 +441,16 @@ export class Menubar extends BaseComponent<MenubarPassThrough> {
         node.item.command?.({ originalEvent: event, item: node.item });
     }
 
-    protected onPointerMove({ target, pointerType }: PointerEvent): void {
-        const node = this.menu.at(target);
+    protected onPointerOver(event: PointerEvent): void {
+        const node = this.menu.at(event.target);
 
         clearTimeout(this.leaving);
-        if (!node || pointerType === 'touch' || !ɵisUsable(node) || !this.autoDisplay || !this.opened || this.mobile() || this.menu.active() === node) return;
-        this.menu.active.set(node);
-        this.menu.open.set(node.children.length ? node : node.parent);
+        if (!node || !ɵisUsable(node) || !this.autoDisplay) return;
+        ɵwhenPointerMoves(event, () => {
+            if (!this.opened || this.mobile() || this.menu.active() === node) return;
+            this.menu.active.set(node);
+            this.menu.open.set(node.children.length ? node : node.parent);
+        });
     }
 
     protected onPointerLeave(): void {

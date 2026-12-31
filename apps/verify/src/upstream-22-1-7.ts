@@ -201,6 +201,7 @@ const COLUMNS = ['code', 'name', 'city', 'year', 'state'] as const;
                 @case ('pointer') {
                     <agl-select inputId="one" [options]="many" [(ngModel)]="number" [filter]="false" />
                     <agl-multiselect inputId="more" [options]="many" [(ngModel)]="numbers" [filter]="false" [showHeader]="false" />
+                    <agl-autocomplete inputId="suggest" [suggestions]="found()" (completeMethod)="found.set([...many])" [dropdown]="true" />
                     <button id="menu" (click)="menu.toggle($event)">Menu</button>
                     <agl-tieredmenu #menu [popup]="true" [model]="items" />
                     <output id="pressed">{{ said() }}</output>
@@ -232,8 +233,10 @@ export class Upstream2217 {
     readonly city = signal<string | null>('Hue');
     readonly picked = signal<string[] | null>(['Hue']);
 
-    readonly many = Array.from({ length: 40 }, (_, at) => `Option ${at}`);
+    /** With `?v=<n>`, that many options, to time them. */
+    readonly many = Array.from({ length: CASE === 'pointer' && VARIANT ? +VARIANT : 40 }, (_, at) => `Option ${at}`);
     readonly number = signal('Option 3');
+    readonly found = signal<string[]>([]);
     readonly numbers = signal(['Option 3']);
     readonly said = signal('');
     readonly items = [{ label: 'Export', items: ['PDF', 'Word', 'Excel', 'Text'].map((label) => ({ label, command: () => this.said.set(label) })) }, { label: 'Print' }];

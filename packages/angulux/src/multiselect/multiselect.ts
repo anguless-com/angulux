@@ -32,7 +32,7 @@ import { BaseEditableHolder } from '@anguless/angulux/baseeditableholder';
 import { Bind, BindModule } from '@anguless/angulux/bind';
 import { Checkbox } from '@anguless/angulux/checkbox';
 import { Chip } from '@anguless/angulux/chip';
-import { unblockBodyScroll, ɵfocus, ɵgetFocusableElements } from '@anguless/angulux/dom';
+import { unblockBodyScroll, ɵfocus, ɵgetFocusableElements, ɵwhenPointerMoves } from '@anguless/angulux/dom';
 import { Fluid } from '@anguless/angulux/fluid';
 import { IconField } from '@anguless/angulux/iconfield';
 import { CheckIcon, ChevronDownIcon, SearchIcon, SpinnerIcon, TimesIcon } from '@anguless/angulux/icons';
@@ -123,7 +123,7 @@ export const MULTISELECT_VALUE_ACCESSOR: any = {
         '[attr.data-p-disabled]': 'disabled',
         '[attr.aria-checked]': 'selected',
         '(click)': 'onOptionClick($event)',
-        '(pointermove)': 'onOptionMouseEnter($event)',
+        '(pointerenter)': 'onOptionMouseEnter($event)',
         '[class]': "cx('option')"
     }
 })
@@ -185,11 +185,13 @@ export class MultiSelectItem extends BaseComponent {
     }
 
     onOptionMouseEnter(event: Event) {
-        this.onMouseEnter.emit({
-            originalEvent: event,
-            option: this.option,
-            selected: this.selected
-        });
+        ɵwhenPointerMoves(event as PointerEvent, () =>
+            this.onMouseEnter.emit({
+                originalEvent: event,
+                option: this.option,
+                selected: this.selected
+            })
+        );
     }
 }
 
@@ -1937,9 +1939,8 @@ export class MultiSelect extends BaseEditableHolder<MultiSelectPassThrough> {
         focus(focusableEl);
     }
 
-    /** On a move of the pointer, not on entering: a list that comes, or scrolls, under a pointer at rest took the mark from the keyboard. */
     onOptionMouseEnter(event, index) {
-        if (this.focusOnHover && event?.originalEvent?.pointerType !== 'touch') {
+        if (this.focusOnHover) {
             this.focusByKey.set(false);
             this.changeFocusedOptionIndex(event, index);
         }

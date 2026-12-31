@@ -6,7 +6,7 @@ import { appendChild, isIOS, isPrintableCharacter, isRTL, uuid } from '@anguless
 import { MenuItem, OverlayService, SharedModule, ɵisUsable, ɵMenuNavigation, ɵMenuNode } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
-import { ConnectedOverlayScrollHandler, ɵnestedPosition } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler, ɵnestedPosition, ɵwhenPointerMoves } from '@anguless/angulux/dom';
 import { AngleRightIcon } from '@anguless/angulux/icons/angleright';
 import { MotionModule } from '@anguless/angulux/motion';
 import { Ripple } from '@anguless/angulux/ripple';
@@ -149,7 +149,7 @@ const PRESS_TOLERANCE = 10;
                     [class]="cx('rootList')"
                     (click)="onClick($event)"
                     (keydown)="onKeyDown($event)"
-                    (pointermove)="onPointerMove($event)"
+                    (pointerover)="onPointerOver($event)"
                     [aglBind]="ptm('rootList')"
                 >
                     <ng-container *ngTemplateOutlet="items; context: { $implicit: menu.roots() }" />
@@ -540,12 +540,15 @@ export class ContextMenu extends BaseComponent<ContextMenuPassThrough> {
         }
     }
 
-    protected onPointerMove({ target, pointerType }: PointerEvent): void {
-        const node = this.menu.at(target);
+    protected onPointerOver(event: PointerEvent): void {
+        const node = this.menu.at(event.target);
 
-        if (!node || pointerType === 'touch' || !ɵisUsable(node) || this.menu.active() === node) return;
-        this.menu.active.set(node);
-        if (!this.inList()) this.menu.open.set(node.children.length ? node : node.parent);
+        if (!node || !ɵisUsable(node)) return;
+        ɵwhenPointerMoves(event, () => {
+            if (this.menu.active() === node) return;
+            this.menu.active.set(node);
+            if (!this.inList()) this.menu.open.set(node.children.length ? node : node.parent);
+        });
     }
 
     protected onKeyDown(event: KeyboardEvent): void {
