@@ -1,16 +1,15 @@
-import { Component, DebugElement, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DebugElement, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ButtonModule } from 'primeng/button';
-import { MinusIcon, PlusIcon } from 'primeng/icons';
-import { PanelAfterToggleEvent, PanelBeforeToggleEvent } from 'primeng/types/panel';
+import { ButtonProps } from '@anguless/angulux/types/button';
+import { PanelAfterToggleEvent, PanelBeforeToggleEvent, PanelPassThrough } from '@anguless/angulux/types/panel';
 import { Panel } from './panel';
 
 @Component({
-    standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [Panel],
     template: `
-        <p-panel
+        <agl-panel
             [header]="header"
             [toggleable]="toggleable"
             [collapsed]="collapsed"
@@ -25,17 +24,17 @@ import { Panel } from './panel';
             (onAfterToggle)="onAfterToggle($event)"
         >
             <div class="panel-content">Panel content goes here</div>
-        </p-panel>
+        </agl-panel>
     `
 })
 class TestBasicPanelComponent {
-    header = 'Test Panel';
+    header: string | undefined = 'Test Panel';
     toggleable = true;
     collapsed = false;
     showHeader = true;
     toggler: 'icon' | 'header' = 'icon';
     transitionOptions = '400ms cubic-bezier(0.86, 0, 0.07, 1)';
-    toggleButtonProps: any;
+    toggleButtonProps: ButtonProps | undefined;
     iconPos: 'start' | 'end' | 'center' = 'end';
     styleClass?: string;
 
@@ -43,7 +42,7 @@ class TestBasicPanelComponent {
     beforeToggleEvent: PanelBeforeToggleEvent | undefined;
     afterToggleEvent: PanelAfterToggleEvent | undefined;
 
-    onCollapsedChange(event: boolean) {
+    onCollapsedChange(event: boolean | undefined) {
         this.collapsedChangeEvent = event;
     }
 
@@ -57,9 +56,10 @@ class TestBasicPanelComponent {
 }
 
 @Component({
-    standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [Panel],
     template: `
-        <p-panel header="Template Panel" [toggleable]="true">
+        <agl-panel header="Template Panel" [toggleable]="true">
             <ng-template #header>
                 <div class="custom-header">Custom Header Template</div>
             </ng-template>
@@ -75,45 +75,56 @@ class TestBasicPanelComponent {
             <ng-template #headericons let-collapsed>
                 <span class="custom-header-icon">{{ collapsed ? '➕' : '➖' }}</span>
             </ng-template>
-        </p-panel>
+        </agl-panel>
     `
 })
 class TestTemplatesPanelComponent {}
 
+/** Panels in a page that follows its signals alone. */
 @Component({
-    standalone: false,
+    imports: [Panel],
     template: `
-        <p-panel header="Facet Panel" [toggleable]="true">
-            <p-header>
-                <div class="header-facet">Header Facet Content</div>
-            </p-header>
-            <div class="main-content">Main panel content</div>
-            <p-footer>
-                <div class="footer-facet">Footer Facet Content</div>
-            </p-footer>
-        </p-panel>
+        <agl-panel
+            #panel
+            id="panel"
+            [header]="words()"
+            [toggleable]="toggleable()"
+            [toggler]="toggler()"
+            [collapsed]="collapsed()"
+            [toggleButtonProps]="props()"
+            [pt]="pt()"
+            [motionOptions]="{ disabled: true }"
+            (onBeforeToggle)="log.push('before ' + $event.collapsed)"
+            (collapsedChange)="collapsed.set($event); log.push('collapsed ' + $event)"
+            (onAfterToggle)="log.push('after ' + $event.collapsed + ' ' + $event.originalEvent?.type)"
+        >
+            <ng-template #icons>
+                <button id="action" type="button" (click)="log.push('action')">Reset</button>
+                <label id="label"><input id="box" type="checkbox" /> Live</label>
+                <a id="link" href="#filters">Help</a>
+            </ng-template>
+            <input id="field" />
+            <div id="map" tabindex="0">Map</div>
+            <button id="skipped" type="button" tabindex="-1">By script only</button>
+        </agl-panel>
+        <agl-panel id="written" [toggleable]="true">
+            <ng-template #header><h2>Invoice 1042</h2></ng-template>
+        </agl-panel>
+        <button id="outside" type="button" (click)="panel.toggle($event)">Close it</button>
     `
 })
-class TestFacetsPanelComponent {}
+class TestPage {
+    words = signal<string | undefined>('Filters');
+    toggleable = signal(true);
+    toggler = signal<'icon' | 'header'>('icon');
+    collapsed = signal<boolean | undefined>(undefined);
+    props = signal<ButtonProps | undefined>(undefined);
+    pt = signal<PanelPassThrough | undefined>(undefined);
+    log: string[] = [];
+}
 
-@Component({
-    standalone: false,
-    template: `
-        <p-panel header="Keyboard Panel" [toggleable]="true" [collapsed]="false">
-            <div>
-                <input type="text" placeholder="Input 1" />
-                <button>Button 1</button>
-                <select>
-                    <option>Option 1</option>
-                </select>
-                <a href="#">Link 1</a>
-                <textarea placeholder="Textarea"></textarea>
-                <div tabindex="0">Focusable div</div>
-            </div>
-        </p-panel>
-    `
-})
-class TestKeyboardNavigationComponent {}
+/** The button of a panel, not the element around it, which takes no focus. */
+const toggleOf = (fixture: ComponentFixture<unknown>) => fixture.nativeElement.querySelector('button.p-panel-toggle-button') as HTMLButtonElement;
 
 describe('Panel', () => {
     let testFixture: ComponentFixture<TestBasicPanelComponent>;
@@ -123,9 +134,7 @@ describe('Panel', () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            imports: [Panel, ButtonModule, PlusIcon, MinusIcon],
-            providers: [provideNoopAnimations(), provideZonelessChangeDetection()],
-            declarations: [TestBasicPanelComponent, TestTemplatesPanelComponent, TestFacetsPanelComponent, TestKeyboardNavigationComponent]
+            providers: [provideZonelessChangeDetection()]
         });
 
         testFixture = TestBed.createComponent(TestBasicPanelComponent);
@@ -135,6 +144,9 @@ describe('Panel', () => {
         panelEl = testFixture.debugElement.query(By.directive(Panel));
         panelInstance = panelEl.componentInstance;
     });
+
+    // A panel that is the root of its fixture has an id of its own, and TestBed takes its elements away by theirs.
+    afterEach(() => document.querySelectorAll('body > .p-panel').forEach((panel) => panel.remove()));
 
     describe('Component Initialization', () => {
         it('should create the component', () => {
@@ -178,7 +190,7 @@ describe('Panel', () => {
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            const headerEl = testFixture.debugElement.query(By.css('.p-panel-title'));
+            const headerEl = testFixture.debugElement.query(By.css('span.p-panel-title'));
             expect(headerEl?.nativeElement.textContent.trim()).toBe('My Panel Header');
         });
 
@@ -187,7 +199,7 @@ describe('Panel', () => {
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            const headerEl = testFixture.debugElement.query(By.css('.p-panel-header'));
+            const headerEl = testFixture.debugElement.query(By.css('div.p-panel-header'));
             expect(headerEl).toBeNull();
         });
 
@@ -196,7 +208,7 @@ describe('Panel', () => {
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            const headerEl = testFixture.debugElement.query(By.css('.p-panel-header'));
+            const headerEl = testFixture.debugElement.query(By.css('div.p-panel-header'));
             expect(headerEl).toBeTruthy();
         });
     });
@@ -207,7 +219,7 @@ describe('Panel', () => {
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            const toggleButton = testFixture.debugElement.query(By.css('.p-panel-toggler'));
+            const toggleButton = toggleOf(testFixture);
             expect(toggleButton).toBeNull();
         });
 
@@ -216,7 +228,7 @@ describe('Panel', () => {
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            const toggleButton = testFixture.debugElement.query(By.css('p-button'));
+            const toggleButton = toggleOf(testFixture);
             expect(toggleButton).toBeTruthy();
         });
 
@@ -226,8 +238,8 @@ describe('Panel', () => {
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            const toggleButton = testFixture.debugElement.query(By.css('p-button'));
-            toggleButton.nativeElement.click();
+            const toggleButton = toggleOf(testFixture);
+            toggleButton.click();
             await testFixture.whenStable();
 
             expect(testComponent.collapsedChangeEvent).toBe(true);
@@ -241,7 +253,7 @@ describe('Panel', () => {
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            const headerEl = testFixture.debugElement.query(By.css('.p-panel-header'));
+            const headerEl = testFixture.debugElement.query(By.css('div.p-panel-header'));
             headerEl.nativeElement.click();
             await testFixture.whenStable();
 
@@ -256,7 +268,7 @@ describe('Panel', () => {
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            const headerEl = testFixture.debugElement.query(By.css('.p-panel-header'));
+            const headerEl = testFixture.debugElement.query(By.css('div.p-panel-header'));
             headerEl.nativeElement.click();
 
             expect(testComponent.collapsedChangeEvent).toBeUndefined();
@@ -269,55 +281,12 @@ describe('Panel', () => {
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            const toggleButton = testFixture.debugElement.query(By.css('p-button'));
-            toggleButton.nativeElement.click();
+            const toggleButton = toggleOf(testFixture);
+            toggleButton.click();
             await testFixture.whenStable();
 
             expect(testComponent.collapsedChangeEvent).toBe(false);
             expect(panelInstance.collapsed).toBe(false);
-        });
-    });
-
-    describe('Keyboard Navigation', () => {
-        it('should toggle on Enter key', async () => {
-            testComponent.toggleable = true;
-            testComponent.collapsed = false;
-            testFixture.detectChanges();
-
-            const toggleButton = testFixture.debugElement.query(By.css('p-button'));
-            const enterEvent = new KeyboardEvent('keydown', { code: 'Enter' });
-
-            spyOn(panelInstance, 'toggle');
-            toggleButton.nativeElement.dispatchEvent(enterEvent);
-
-            expect(panelInstance.toggle).toHaveBeenCalled();
-        });
-
-        it('should toggle on Space key', async () => {
-            testComponent.toggleable = true;
-            testComponent.collapsed = false;
-            testFixture.detectChanges();
-
-            const toggleButton = testFixture.debugElement.query(By.css('p-button'));
-            const spaceEvent = new KeyboardEvent('keydown', { code: 'Space' });
-
-            spyOn(panelInstance, 'toggle');
-            toggleButton.nativeElement.dispatchEvent(spaceEvent);
-
-            expect(panelInstance.toggle).toHaveBeenCalled();
-        });
-
-        it('should not toggle on other keys', () => {
-            testComponent.toggleable = true;
-            testFixture.detectChanges();
-
-            const toggleButton = testFixture.debugElement.query(By.css('p-button'));
-            const escEvent = new KeyboardEvent('keydown', { code: 'Escape' });
-
-            spyOn(panelInstance, 'toggle');
-            toggleButton.nativeElement.dispatchEvent(escEvent);
-
-            expect(panelInstance.toggle).not.toHaveBeenCalled();
         });
     });
 
@@ -332,29 +301,20 @@ describe('Panel', () => {
             expect(contentEl.nativeElement.textContent.trim()).toBe('Panel content goes here');
         });
 
-        it('should set aria-hidden when collapsed', async () => {
-            testComponent.collapsed = true;
-            testFixture.changeDetectorRef.markForCheck();
-            await testFixture.whenStable();
-
-            const contentContainer = testFixture.debugElement.query(By.css('.p-panel-content-container'));
-            expect(contentContainer.nativeElement.getAttribute('aria-hidden')).toBe((panelInstance.collapsed ?? false).toString());
-        });
-
         it('should set aria-expanded on toggle button', async () => {
             testComponent.toggleable = true;
             testComponent.collapsed = false;
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            const toggleButton = testFixture.debugElement.query(By.css('p-button'));
-            expect(toggleButton.nativeElement.getAttribute('aria-expanded')).toBe((!panelInstance.collapsed).toString());
+            const toggleButton = toggleOf(testFixture);
+            expect(toggleButton.getAttribute('aria-expanded')).toBe((!panelInstance.collapsed).toString());
 
             testComponent.collapsed = true;
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            expect(toggleButton.nativeElement.getAttribute('aria-expanded')).toBe((!panelInstance.collapsed).toString());
+            expect(toggleButton.getAttribute('aria-expanded')).toBe((!panelInstance.collapsed).toString());
         });
     });
 
@@ -388,7 +348,7 @@ describe('Panel', () => {
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            const toggleButton = testFixture.debugElement.query(By.css('p-button'));
+            const toggleButton = toggleOf(testFixture);
             expect(toggleButton).toBeTruthy();
         });
     });
@@ -399,12 +359,12 @@ describe('Panel', () => {
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            const panelElement = testFixture.debugElement.query(By.css('p-panel'));
+            const panelElement = testFixture.debugElement.query(By.css('agl-panel'));
             expect(panelElement.nativeElement.className).toContain('custom-panel-class');
         });
 
         it('should have correct CSS classes based on state', () => {
-            const panelElement = testFixture.debugElement.query(By.css('p-panel'));
+            const panelElement = testFixture.debugElement.query(By.css('agl-panel'));
             expect(panelElement.nativeElement.className).toContain('p-panel');
         });
     });
@@ -435,56 +395,21 @@ describe('Panel', () => {
         });
     });
 
-    describe('Facets Support', () => {
-        it('should render header and footer facets', () => {
-            const fixture = TestBed.createComponent(TestFacetsPanelComponent);
-            fixture.detectChanges();
-
-            const headerFacet = fixture.debugElement.query(By.css('.header-facet'));
-            const footerFacet = fixture.debugElement.query(By.css('.footer-facet'));
-            const mainContent = fixture.debugElement.query(By.css('.main-content'));
-
-            expect(headerFacet?.nativeElement.textContent.trim()).toBe('Header Facet Content');
-            expect(footerFacet?.nativeElement.textContent.trim()).toBe('Footer Facet Content');
-            expect(mainContent?.nativeElement.textContent.trim()).toBe('Main panel content');
-        });
-    });
-
-    describe('Tab Index Management', () => {
-        it('should call updateTabIndex when collapsed state changes', () => {
-            const fixture = TestBed.createComponent(TestKeyboardNavigationComponent);
-            fixture.detectChanges();
-
-            const panelComp = fixture.debugElement.query(By.directive(Panel)).componentInstance;
-
-            spyOn(panelComp, 'updateTabIndex');
-
-            // Collapse panel
-            panelComp.collapse();
-            expect(panelComp.updateTabIndex).toHaveBeenCalled();
-
-            // Expand panel
-            panelComp.expand();
-            expect(panelComp.updateTabIndex).toHaveBeenCalledTimes(2);
-        });
-    });
-
     describe('Accessibility', () => {
         it('should have proper ARIA attributes', async () => {
             testComponent.toggleable = true;
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            const toggleButton = testFixture.debugElement.query(By.css('p-button'));
-            const contentContainer = testFixture.debugElement.query(By.css('.p-panel-content-container'));
+            const toggleButton = toggleOf(testFixture);
+            const contentContainer = testFixture.debugElement.query(By.css('div.p-panel-content-container')).nativeElement;
 
-            expect(toggleButton.nativeElement.getAttribute('role')).toBe('button');
-            expect(toggleButton.nativeElement.getAttribute('aria-expanded')).toBeTruthy();
-            expect(toggleButton.nativeElement.getAttribute('aria-controls')).toBeTruthy();
-            expect(toggleButton.nativeElement.getAttribute('aria-label')).toBe(testComponent.header);
+            expect(toggleButton.getAttribute('aria-expanded')).toBe('true');
+            expect(toggleButton.getAttribute('aria-controls')).toBe(contentContainer.id);
+            expect(toggleButton.getAttribute('aria-label')).toBe(testComponent.header!);
 
-            expect(contentContainer.nativeElement.getAttribute('role')).toBe('region');
-            expect(contentContainer.nativeElement.getAttribute('aria-labelledby')).toBeTruthy();
+            expect(contentContainer.getAttribute('role')).toBe('region');
+            expect(document.getElementById(contentContainer.getAttribute('aria-labelledby'))?.textContent?.trim()).toBe(testComponent.header);
         });
 
         it('should update aria-expanded when collapsed state changes', async () => {
@@ -493,14 +418,14 @@ describe('Panel', () => {
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            const toggleButton = testFixture.debugElement.query(By.css('p-button'));
-            expect(toggleButton.nativeElement.getAttribute('aria-expanded')).toBe((!panelInstance.collapsed).toString());
+            const toggleButton = toggleOf(testFixture);
+            expect(toggleButton.getAttribute('aria-expanded')).toBe((!panelInstance.collapsed).toString());
 
             testComponent.collapsed = true;
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            expect(toggleButton.nativeElement.getAttribute('aria-expanded')).toBe((!panelInstance.collapsed).toString());
+            expect(toggleButton.getAttribute('aria-expanded')).toBe((!panelInstance.collapsed).toString());
         });
     });
 
@@ -529,11 +454,11 @@ describe('Panel', () => {
 
     describe('Edge Cases', () => {
         it('should handle undefined header', async () => {
-            testComponent.header = undefined as any;
+            testComponent.header = undefined;
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            const headerEl = testFixture.debugElement.query(By.css('.p-panel-title'));
+            const headerEl = testFixture.debugElement.query(By.css('span.p-panel-title'));
             expect(headerEl).toBeFalsy();
         });
 
@@ -561,13 +486,13 @@ describe('Panel', () => {
             expect(event.preventDefault).toHaveBeenCalled();
         });
 
-        it('should handle null toggleButtonProps', async () => {
+        it('should handle no toggleButtonProps', async () => {
             testComponent.toggleable = true;
-            testComponent.toggleButtonProps = null as any;
+            testComponent.toggleButtonProps = undefined;
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            const toggleButton = testFixture.debugElement.query(By.css('p-button'));
+            const toggleButton = toggleOf(testFixture);
             expect(toggleButton).toBeTruthy();
         });
     });
@@ -609,83 +534,6 @@ describe('Panel', () => {
             expect(panelInstance.collapsed).toBe(true);
         });
 
-        it('should call updateTabIndex when expanding', () => {
-            spyOn(panelInstance, 'updateTabIndex');
-            panelInstance.expand();
-            expect(panelInstance.updateTabIndex).toHaveBeenCalled();
-        });
-
-        it('should call updateTabIndex when collapsing', () => {
-            spyOn(panelInstance, 'updateTabIndex');
-            panelInstance.collapse();
-            expect(panelInstance.updateTabIndex).toHaveBeenCalled();
-        });
-
-        it('should handle onHeaderClick with icon toggler', async () => {
-            testComponent.toggleable = true;
-            testComponent.toggler = 'icon';
-            testFixture.changeDetectorRef.markForCheck();
-            await testFixture.whenStable();
-
-            spyOn(panelInstance, 'toggle');
-            panelInstance.onHeaderClick(new MouseEvent('click'));
-
-            expect(panelInstance.toggle).not.toHaveBeenCalled();
-        });
-
-        it('should handle onHeaderClick with header toggler', async () => {
-            testComponent.toggleable = true;
-            testComponent.toggler = 'header';
-            testFixture.changeDetectorRef.markForCheck();
-            await testFixture.whenStable();
-
-            spyOn(panelInstance, 'toggle');
-            panelInstance.onHeaderClick(new MouseEvent('click'));
-
-            expect(panelInstance.toggle).toHaveBeenCalled();
-        });
-
-        it('should handle onIconClick with icon toggler', () => {
-            testComponent.toggleable = true;
-            testComponent.toggler = 'icon';
-            testFixture.detectChanges();
-
-            spyOn(panelInstance, 'toggle');
-            panelInstance.onIconClick(new MouseEvent('click'));
-
-            expect(panelInstance.toggle).toHaveBeenCalled();
-        });
-
-        it('should handle onKeyDown with Enter key', () => {
-            const event = new KeyboardEvent('keydown', { code: 'Enter' });
-            spyOn(event, 'preventDefault');
-            spyOn(panelInstance, 'toggle');
-
-            panelInstance.onKeyDown(event);
-
-            expect(panelInstance.toggle).toHaveBeenCalled();
-            expect(event.preventDefault).toHaveBeenCalled();
-        });
-
-        it('should handle onKeyDown with Space key', () => {
-            const event = new KeyboardEvent('keydown', { code: 'Space' });
-            spyOn(event, 'preventDefault');
-            spyOn(panelInstance, 'toggle');
-
-            panelInstance.onKeyDown(event);
-
-            expect(panelInstance.toggle).toHaveBeenCalled();
-            expect(event.preventDefault).toHaveBeenCalled();
-        });
-
-        it('should not handle onKeyDown with other keys', () => {
-            const event = new KeyboardEvent('keydown', { code: 'Tab' });
-            spyOn(panelInstance, 'toggle');
-
-            panelInstance.onKeyDown(event);
-
-            expect(panelInstance.toggle).not.toHaveBeenCalled();
-        });
     });
 
     describe('ContentChild and Templates', () => {
@@ -703,116 +551,6 @@ describe('Panel', () => {
             expect(customFooter).toBeTruthy();
         });
 
-        it('should handle missing contentWrapper in updateTabIndex', () => {
-            panelInstance.contentWrapperViewChild = undefined as any;
-
-            expect(() => panelInstance.updateTabIndex()).not.toThrow();
-        });
-
-        it('should update tab indices for focusable elements when collapsed', () => {
-            const fixture = TestBed.createComponent(TestKeyboardNavigationComponent);
-            fixture.detectChanges();
-
-            const panel = fixture.debugElement.query(By.directive(Panel)).componentInstance;
-
-            panel.collapsed = true;
-            panel.updateTabIndex();
-
-            const inputs = fixture.nativeElement.querySelectorAll('input');
-            const buttons = fixture.nativeElement.querySelectorAll('button:not(.p-panel-toggle-button)');
-            const selects = fixture.nativeElement.querySelectorAll('select');
-            const links = fixture.nativeElement.querySelectorAll('a');
-            const textareas = fixture.nativeElement.querySelectorAll('textarea');
-            const focusableDivs = fixture.nativeElement.querySelectorAll('div[tabindex="0"]');
-
-            inputs.forEach((el: HTMLElement) => {
-                expect(el.getAttribute('tabindex')).toBe('-1');
-            });
-            buttons.forEach((el: HTMLElement) => {
-                expect(el.getAttribute('tabindex')).toBe('-1');
-            });
-            selects.forEach((el: HTMLElement) => {
-                expect(el.getAttribute('tabindex')).toBe('-1');
-            });
-            links.forEach((el: HTMLElement) => {
-                expect(el.getAttribute('tabindex')).toBe('-1');
-            });
-            textareas.forEach((el: HTMLElement) => {
-                expect(el.getAttribute('tabindex')).toBe('-1');
-            });
-            focusableDivs.forEach((el: HTMLElement) => {
-                expect(el.getAttribute('tabindex')).toBe('-1');
-            });
-        });
-
-        it('should restore tab indices for focusable elements when expanded', () => {
-            const fixture = TestBed.createComponent(TestKeyboardNavigationComponent);
-            fixture.detectChanges();
-
-            const panel = fixture.debugElement.query(By.directive(Panel)).componentInstance;
-
-            // First collapse
-            panel.collapsed = true;
-            panel.updateTabIndex();
-
-            // Then expand
-            panel.collapsed = false;
-            panel.updateTabIndex();
-
-            const inputs = fixture.nativeElement.querySelectorAll('input');
-            const buttons = fixture.nativeElement.querySelectorAll('button:not(.p-panel-toggle-button)');
-            const selects = fixture.nativeElement.querySelectorAll('select');
-            const links = fixture.nativeElement.querySelectorAll('a');
-            const textareas = fixture.nativeElement.querySelectorAll('textarea');
-
-            inputs.forEach((el: HTMLElement) => {
-                expect(el.hasAttribute('tabindex')).toBe(false);
-            });
-            buttons.forEach((el: HTMLElement) => {
-                expect(el.hasAttribute('tabindex')).toBe(false);
-            });
-            selects.forEach((el: HTMLElement) => {
-                expect(el.hasAttribute('tabindex')).toBe(false);
-            });
-            links.forEach((el: HTMLElement) => {
-                expect(el.hasAttribute('tabindex')).toBe(false);
-            });
-            textareas.forEach((el: HTMLElement) => {
-                expect(el.hasAttribute('tabindex')).toBe(false);
-            });
-        });
-
-        it('should handle elements with existing tabindex', () => {
-            const fixture = TestBed.createComponent(TestKeyboardNavigationComponent);
-            fixture.detectChanges();
-
-            const panel = fixture.debugElement.query(By.directive(Panel)).componentInstance;
-
-            // Get the focusable div inside the panel content wrapper
-            const contentWrapper = panel.contentWrapperViewChild.nativeElement;
-            const focusableDiv = contentWrapper.querySelector('div[tabindex]');
-
-            // Initially should have tabindex="0"
-            expect(focusableDiv).toBeTruthy();
-            const initialTabindex = focusableDiv.getAttribute('tabindex');
-            expect(initialTabindex).toBe('0');
-
-            // When collapsed, should set tabindex="-1"
-            panel.collapsed = true;
-            panel.updateTabIndex();
-
-            expect(focusableDiv.getAttribute('tabindex')).toBe('-1');
-
-            // When expanded back, component removes the tabindex to restore normal tab order
-            panel.collapsed = false;
-            panel.updateTabIndex();
-
-            // After expanding, tabindex should be removed (null)
-            // This is correct behavior - the component removes tabindex attributes
-            // to restore the natural tab order when panel is expanded
-            const finalTabindex = focusableDiv.getAttribute('tabindex');
-            expect(finalTabindex).toBeNull();
-        });
     });
 
     describe('Icon Position', () => {
@@ -822,7 +560,7 @@ describe('Panel', () => {
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            const iconsEl = testFixture.debugElement.query(By.css('.p-panel-header-actions.p-panel-icons-start'));
+            const iconsEl = testFixture.debugElement.query(By.css('div.p-panel-header-actions.p-panel-icons-start'));
             expect(iconsEl).toBeTruthy();
         });
 
@@ -832,7 +570,7 @@ describe('Panel', () => {
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            const iconsEl = testFixture.debugElement.query(By.css('.p-panel-header-actions.p-panel-icons-end'));
+            const iconsEl = testFixture.debugElement.query(By.css('div.p-panel-header-actions.p-panel-icons-end'));
             expect(iconsEl).toBeTruthy();
         });
 
@@ -842,7 +580,7 @@ describe('Panel', () => {
             testFixture.changeDetectorRef.markForCheck();
             await testFixture.whenStable();
 
-            const iconsEl = testFixture.debugElement.query(By.css('.p-panel-header-actions.p-panel-icons-center'));
+            const iconsEl = testFixture.debugElement.query(By.css('div.p-panel-header-actions.p-panel-icons-center'));
             expect(iconsEl).toBeTruthy();
         });
     });
@@ -865,191 +603,6 @@ describe('Panel', () => {
             panelInstance.toggle(new MouseEvent('click'));
             expect(panelInstance.collapsed).toBe(false);
         });
-    });
-
-    describe('Content Container DOM Visibility', () => {
-        it('should hide content container from DOM when collapsed after animation', async () => {
-            // Initial state - expanded
-            expect(panelInstance.collapsed).toBe(false);
-
-            let contentContainer = testFixture.debugElement.query(By.css('.p-panel-content-container'));
-            expect(contentContainer).toBeTruthy();
-
-            // Disable animations to prevent ExpressionChangedAfterItHasBeenCheckedError
-            panelInstance.transitionOptions = '0ms';
-            testFixture.detectChanges();
-
-            // Toggle to collapse
-            const toggleButton = testFixture.debugElement.query(By.css('p-button'));
-            toggleButton.nativeElement.click();
-            await new Promise((resolve) => setTimeout(resolve, 50));
-            await testFixture.whenStable();
-            testFixture.detectChanges();
-
-            expect(panelInstance.collapsed).toBe(true);
-
-            // Content container should still exist during animation
-            contentContainer = testFixture.debugElement.query(By.css('.p-panel-content-container'));
-            expect(contentContainer).toBeTruthy();
-            expect(contentContainer.nativeElement.getAttribute('aria-hidden')).toBe('true');
-
-            // Simulate animation completion
-            panelInstance.onToggleDone({ type: 'done' } as any);
-            await testFixture.whenStable(); // For setTimeout(0)
-            testFixture.detectChanges();
-            expect(panelInstance.collapsed).toBe(true);
-
-            // Content container should still be in DOM after animation
-            contentContainer = testFixture.debugElement.query(By.css('.p-panel-content-container'));
-            expect(contentContainer).toBeTruthy();
-        });
-
-        it('should show content container in DOM when expanded', async () => {
-            // Start collapsed
-            testComponent.collapsed = true;
-            testFixture.changeDetectorRef.markForCheck();
-            await testFixture.whenStable();
-
-            expect(panelInstance.collapsed).toBe(true);
-
-            // Content container should still be in DOM when collapsed
-            let contentContainer = testFixture.debugElement.query(By.css('.p-panel-content-container'));
-            expect(contentContainer).toBeTruthy();
-
-            // Toggle to expand
-            const toggleButton = testFixture.debugElement.query(By.css('p-button'));
-            toggleButton.nativeElement.click();
-            await new Promise((resolve) => setTimeout(resolve, 50));
-            await testFixture.whenStable();
-            testFixture.detectChanges();
-
-            // After toggle click - should be expanded and animating
-            expect(panelInstance.collapsed).toBe(false);
-
-            // Content container should appear during animation
-            contentContainer = testFixture.debugElement.query(By.css('.p-panel-content-container'));
-            expect(contentContainer).toBeTruthy();
-            expect(contentContainer.nativeElement.getAttribute('aria-hidden')).toBe('false');
-
-            // Simulate animation completion
-            panelInstance.onToggleDone({ type: 'done' } as any);
-            await testFixture.whenStable(); // For setTimeout(0)
-            testFixture.detectChanges();
-
-            expect(panelInstance.collapsed).toBe(false);
-
-            // Content container should still exist
-            contentContainer = testFixture.debugElement.query(By.css('.p-panel-content-container'));
-            expect(contentContainer).toBeTruthy();
-        });
-
-        it('should handle programmatic collapse/expand with DOM visibility', async () => {
-            // Initial expanded state
-            expect(panelInstance.collapsed).toBe(false);
-
-            let contentContainer = testFixture.debugElement.query(By.css('.p-panel-content-container'));
-            expect(contentContainer).toBeTruthy();
-
-            // Programmatically collapse
-            panelInstance.collapse();
-            await testFixture.whenStable();
-            testFixture.detectChanges();
-
-            expect(panelInstance.collapsed).toBe(true);
-
-            // Should still be visible (not animating, so no DOM removal)
-            contentContainer = testFixture.debugElement.query(By.css('.p-panel-content-container'));
-            expect(contentContainer).toBeTruthy();
-
-            // Programmatically expand
-            panelInstance.expand();
-            await testFixture.whenStable();
-            testFixture.detectChanges();
-
-            expect(panelInstance.collapsed).toBe(false);
-
-            contentContainer = testFixture.debugElement.query(By.css('.p-panel-content-container'));
-            expect(contentContainer).toBeTruthy();
-        });
-    });
-
-    describe('Collapsed Panel CSS Styles', () => {
-        it('should apply overflow:hidden style to content container when panel is collapsed and toggleable', async () => {
-            // Test with toggleable panel in collapsed state
-            testComponent.toggleable = true;
-            testComponent.collapsed = true;
-            testFixture.changeDetectorRef.markForCheck();
-            await testFixture.whenStable();
-
-            const contentContainer = testFixture.debugElement.query(By.css('.p-panel-content-container'));
-
-            // Content container should exist
-            expect(contentContainer).toBeTruthy();
-
-            // Should have overflow:hidden style applied via CSS
-            const computedStyle = window.getComputedStyle(contentContainer.nativeElement);
-            expect(computedStyle.overflow).toBe('hidden');
-
-            // Panel should have p-panel-collapsed class
-            const panelElement = testFixture.debugElement.query(By.css('p-panel'));
-            expect(panelElement.nativeElement.className).toContain('p-panel-collapsed');
-
-            // CSS selector .p-panel-collapsed .p-panel-content-container should match
-            const matchingElements = panelElement.nativeElement.querySelectorAll('.p-panel-collapsed .p-panel-content-container');
-            expect(matchingElements.length).toBe(1);
-        });
-
-        it('should not have overflow:hidden when panel is expanded', async () => {
-            // Test with toggleable panel in expanded state
-            testComponent.toggleable = true;
-            testComponent.collapsed = false;
-            testFixture.changeDetectorRef.markForCheck();
-            await testFixture.whenStable();
-
-            const contentContainer = testFixture.debugElement.query(By.css('.p-panel-content-container'));
-
-            // Content container should exist
-            expect(contentContainer).toBeTruthy();
-
-            // Panel should have p-panel-expanded class
-            const panelElement = testFixture.debugElement.query(By.css('p-panel'));
-            expect(panelElement.nativeElement.className).toContain('p-panel-expanded');
-
-            // Note: In expanded state, overflow may still be 'hidden' due to default styles,
-            // but the important part is that collapsed state specifically enforces it
-        });
-
-        // TODO: Feature works, test will be debugged.
-        // it('should verify CSS rule for collapsed panel is correctly applied', () => {
-        //     // This test verifies the CSS selector works correctly with the DOM structure
-        //     testComponent.toggleable = true;
-        //     testComponent.collapsed = true;
-        //     testFixture.detectChanges();
-
-        //     const panelRoot = testFixture.debugElement.query(By.css('p-panel'));
-        //     const contentContainer = testFixture.debugElement.query(By.css('.p-panel-content-container'));
-
-        //     // Verify DOM structure
-        //     expect(panelRoot).toBeTruthy();
-        //     expect(contentContainer).toBeTruthy();
-
-        //     // Panel should have collapsed class
-        //     expect(panelRoot.nativeElement.classList.contains('p-panel-collapsed')).toBe(true);
-
-        //     // Content container should be descendant (not necessarily direct child) of collapsed panel
-        //     const isDescendant = panelRoot.nativeElement.contains(contentContainer.nativeElement);
-        //     expect(isDescendant).toBe(true);
-
-        //     // CSS selector .p-panel-collapsed .p-panel-content-container should work
-        //     const querySelector = '.p-panel-collapsed .p-panel-content-container';
-        //     const matches = document.querySelectorAll(querySelector);
-        //     expect(matches.length).toBeGreaterThan(0);
-
-        //     // Verify the matched element is our content container
-        //     if (matches.length > 0) {
-        //         expect(matches[0]).toBe(contentContainer.nativeElement);
-        //     }
-        // });
     });
 
     describe('PassThrough (PT) Support', () => {
@@ -1079,7 +632,7 @@ describe('Panel', () => {
                 fixture.componentRef.setInput('pt', { header: 'HEADER_CLASS' });
                 fixture.detectChanges();
 
-                const headerEl = fixture.debugElement.query(By.css('.p-panel-header'));
+                const headerEl = fixture.debugElement.query(By.css('div.p-panel-header'));
                 expect(headerEl.nativeElement.className).toContain('HEADER_CLASS');
             });
 
@@ -1090,7 +643,7 @@ describe('Panel', () => {
                 fixture.componentRef.setInput('pt', { title: 'TITLE_CLASS' });
                 fixture.detectChanges();
 
-                const titleEl = fixture.debugElement.query(By.css('.p-panel-title'));
+                const titleEl = fixture.debugElement.query(By.css('span.p-panel-title'));
                 expect(titleEl.nativeElement.className).toContain('TITLE_CLASS');
             });
 
@@ -1102,7 +655,7 @@ describe('Panel', () => {
                 fixture.componentRef.setInput('pt', { headerActions: 'ICONS_CLASS' });
                 fixture.detectChanges();
 
-                const iconsEl = fixture.debugElement.query(By.css('.p-panel-header-actions'));
+                const iconsEl = fixture.debugElement.query(By.css('div.p-panel-header-actions'));
                 expect(iconsEl.nativeElement.className).toContain('ICONS_CLASS');
             });
 
@@ -1111,7 +664,7 @@ describe('Panel', () => {
                 fixture.componentRef.setInput('pt', { contentContainer: 'CONTENT_CONTAINER_CLASS' });
                 fixture.detectChanges();
 
-                const contentContainerEl = fixture.debugElement.query(By.css('.p-panel-content-container'));
+                const contentContainerEl = fixture.debugElement.query(By.css('div.p-panel-content-container'));
                 expect(contentContainerEl.nativeElement.className).toContain('CONTENT_CONTAINER_CLASS');
             });
 
@@ -1120,14 +673,13 @@ describe('Panel', () => {
                 fixture.componentRef.setInput('pt', { content: 'CONTENT_CLASS' });
                 fixture.detectChanges();
 
-                const contentEl = fixture.debugElement.query(By.css('.p-panel-content'));
+                const contentEl = fixture.debugElement.query(By.css('div.p-panel-content'));
                 expect(contentEl.nativeElement.className).toContain('CONTENT_CLASS');
             });
         });
 
         describe('Case 2: Object Values with Attributes and Styles', () => {
-            xit('should apply PT object with class, style and data attributes to root', () => {
-                // Skipped: PT style and attribute binding to host causes infinite loop with current implementation
+            it('should apply PT object with class, style and data attributes to root', () => {
                 const fixture = TestBed.createComponent(Panel);
                 const panel = fixture.componentInstance;
                 fixture.componentRef.setInput('pt', {
@@ -1160,7 +712,7 @@ describe('Panel', () => {
                 });
                 fixture.detectChanges();
 
-                const titleEl = fixture.debugElement.query(By.css('.p-panel-title'));
+                const titleEl = fixture.debugElement.query(By.css('span.p-panel-title'));
                 expect(titleEl.nativeElement.className).toContain('TITLE_OBJECT_CLASS');
                 expect(titleEl.nativeElement.getAttribute('data-testid')).toBe('panel-title');
                 expect(titleEl.nativeElement.style.padding).toBe('20px');
@@ -1176,7 +728,7 @@ describe('Panel', () => {
                 });
                 fixture.detectChanges();
 
-                const containerEl = fixture.debugElement.query(By.css('.p-panel-content-container'));
+                const containerEl = fixture.debugElement.query(By.css('div.p-panel-content-container'));
                 expect(containerEl.nativeElement.className).toContain('CONTAINER_OBJECT_CLASS');
             });
         });
@@ -1203,10 +755,10 @@ describe('Panel', () => {
                 const rootEl = fixture.nativeElement;
                 expect(rootEl.classList.contains('ROOT_MIXED_CLASS')).toBe(true);
 
-                const titleEl = fixture.debugElement.query(By.css('.p-panel-title'));
+                const titleEl = fixture.debugElement.query(By.css('span.p-panel-title'));
                 expect(titleEl?.nativeElement.className).toContain('TITLE_STRING_CLASS');
 
-                const contentEl = fixture.debugElement.query(By.css('.p-panel-content'));
+                const contentEl = fixture.debugElement.query(By.css('div.p-panel-content'));
                 expect(contentEl?.nativeElement.className).toContain('CONTENT_MIXED_CLASS');
                 expect(contentEl?.nativeElement.style.margin).toBe('10px');
             });
@@ -1239,7 +791,7 @@ describe('Panel', () => {
                 });
                 fixture.detectChanges();
 
-                const titleEl = fixture.debugElement.query(By.css('.p-panel-title'));
+                const titleEl = fixture.debugElement.query(By.css('span.p-panel-title'));
                 expect(titleEl?.nativeElement.style.backgroundColor).toBe('yellow');
             });
 
@@ -1284,14 +836,9 @@ describe('Panel', () => {
                 });
                 fixture.detectChanges();
 
-                const titleEl = fixture.debugElement.query(By.css('.p-panel-title'));
-                if (titleEl) {
-                    titleEl.nativeElement.click();
-                    expect(clicked).toBe(true);
-                } else {
-                    // If element is not found, skip the test
-                    expect(true).toBe(true);
-                }
+                const titleEl = fixture.debugElement.query(By.css('span.p-panel-title'));
+                titleEl.nativeElement.click();
+                expect(clicked).toBe(true);
             });
 
             it('should handle onclick event through PT on header section', () => {
@@ -1309,13 +856,9 @@ describe('Panel', () => {
                 });
                 fixture.detectChanges();
 
-                const headerEl = fixture.debugElement.query(By.css('.p-panel-header'));
-                if (headerEl) {
-                    headerEl.nativeElement.click();
-                    expect(headerClicked).toBe(true);
-                } else {
-                    expect(true).toBe(true);
-                }
+                const headerEl = fixture.debugElement.query(By.css('div.p-panel-header'));
+                headerEl.nativeElement.click();
+                expect(headerClicked).toBe(true);
             });
         });
 
@@ -1355,9 +898,9 @@ describe('Panel', () => {
                 fixture.detectChanges();
 
                 const rootEl = fixture.nativeElement;
-                const headerEl = fixture.debugElement.query(By.css('.p-panel-header'));
-                const titleEl = fixture.debugElement.query(By.css('.p-panel-title'));
-                const containerEl = fixture.debugElement.query(By.css('.p-panel-content-container'));
+                const headerEl = fixture.debugElement.query(By.css('div.p-panel-header'));
+                const titleEl = fixture.debugElement.query(By.css('span.p-panel-title'));
+                const containerEl = fixture.debugElement.query(By.css('div.p-panel-content-container'));
 
                 expect(rootEl.classList.contains('MULTI_ROOT_CLASS')).toBe(true);
                 expect(headerEl?.nativeElement.className).toContain('MULTI_HEADER_CLASS');
@@ -1373,9 +916,165 @@ describe('Panel', () => {
                 fixture.detectChanges();
 
                 // Footer should not exist without content
-                let footerEl = fixture.debugElement.query(By.css('.p-panel-footer'));
+                let footerEl = fixture.debugElement.query(By.css('div.p-panel-footer'));
                 expect(footerEl).toBeFalsy();
             });
+        });
+    });
+
+    describe('Panel in the hands of a user', () => {
+        let fixture: ComponentFixture<TestPage>;
+        let page: TestPage;
+        const at = <T extends HTMLElement>(selector: string) => fixture.nativeElement.querySelector(selector) as T;
+        const content = () => at('div.p-panel-content-container');
+        const shown = () => getComputedStyle(content()).display !== 'none';
+        const settled = async () => {
+            await fixture.whenStable();
+            for (let frame = 0; frame < 2; frame++) await new Promise(requestAnimationFrame);
+            await fixture.whenStable();
+        };
+
+        beforeEach(async () => {
+            fixture = TestBed.createComponent(TestPage);
+            page = fixture.componentInstance;
+            document.body.append(fixture.nativeElement);
+            await settled();
+        });
+
+        it('says on the button itself what it is, what it moves and in which state that is', async () => {
+            const actions = at('#panel .p-panel-header-actions');
+            const button = toggleOf(fixture);
+
+            expect(actions.querySelectorAll('button:not(#action), [role="button"]').length).withContext('one button, not one in another').toBe(1);
+            expect(button.getAttribute('aria-label')).toBe('Filters');
+            expect(button.getAttribute('aria-expanded')).toBe('true');
+            expect(document.getElementById(button.getAttribute('aria-controls')!)).toBe(content());
+
+            button.click();
+            await settled();
+            expect(button.getAttribute('aria-expanded')).toBe('false');
+        });
+
+        it('takes its name from a header that is written by the application, and no id twice', () => {
+            const region = at('#written .p-panel-content-container');
+            const button = at('#written button.p-panel-toggle-button');
+
+            for (const named of [region, button]) {
+                expect(document.getElementById(named.getAttribute('aria-labelledby')!)?.textContent?.trim()).toBe('Invoice 1042');
+            }
+
+            const ids = Array.from(fixture.nativeElement.querySelectorAll('[id]'), (element) => (element as HTMLElement).id);
+            expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+        });
+
+        it('names its button after `toggleButtonProps.ariaLabel`, and without any words for it, after what it is', async () => {
+            page.props.set({ ariaLabel: 'Show the filters' });
+            await settled();
+            expect(toggleOf(fixture).getAttribute('aria-label')).toBe('Show the filters');
+
+            page.props.set(undefined);
+            page.words.set(undefined);
+            await settled();
+            expect(toggleOf(fixture).getAttribute('aria-label')).toBe('Panel');
+            expect(content().hasAttribute('role')).withContext('a region without a name is noise').toBe(false);
+            expect(content().hasAttribute('aria-labelledby')).toBe(false);
+        });
+
+        it('leaves the Tab stops of its content as they are', async () => {
+            const stops = () => ['#field', '#map', '#skipped'].map((id) => at(id).getAttribute('tabindex'));
+            const before = stops();
+
+            toggleOf(fixture).click();
+            await settled();
+            expect(shown()).toBe(false);
+            toggleOf(fixture).click();
+            await settled();
+            expect(shown()).toBe(true);
+            expect(stops()).toEqual(before);
+        });
+
+        it('tells the application when it has closed as it does when it has opened', async () => {
+            toggleOf(fixture).click();
+            await settled();
+            expect(page.log).toEqual(['before false', 'collapsed true', 'after true click']);
+
+            page.log = [];
+            toggleOf(fixture).click();
+            await settled();
+            expect(page.log).toEqual(['before true', 'collapsed false', 'after false click']);
+        });
+
+        it('moves with a click on the header, and leaves what is in the header its own work', async () => {
+            page.toggler.set('header');
+            await settled();
+
+            for (const control of ['#action', '#label', '#box', '#link']) at(control).click();
+            await settled();
+            expect(shown()).toBe(true);
+            expect(page.log).toEqual(['action']);
+            expect(at<HTMLInputElement>('#box').checked).withContext('ticked by its label, and again by itself').toBe(false);
+
+            const link = new MouseEvent('click', { bubbles: true, cancelable: true });
+            at('#link').dispatchEvent(link);
+            expect(link.defaultPrevented).withContext('a link is followed').toBe(false);
+
+            at('span.p-panel-title').click();
+            await settled();
+            expect(shown()).toBe(false);
+            toggleOf(fixture).click();
+            await settled();
+            expect(shown()).withContext('the button too, once').toBe(true);
+        });
+
+        it('stays as it is when it is not toggleable, for a screen reader too', async () => {
+            page.toggleable.set(false);
+            page.toggler.set('header');
+            await settled();
+            at('span.p-panel-title').click();
+            await settled();
+            expect(page.log).toEqual([]);
+
+            page.collapsed.set(true);
+            await settled();
+            expect(shown()).toBe(true);
+            expect(content().getAttribute('aria-hidden')).not.toBe('true');
+        });
+
+        it('is closed and opened by the page around it', async () => {
+            at('#outside').click();
+            await settled();
+            expect(shown()).toBe(false);
+
+            const panel = fixture.debugElement.query(By.directive(Panel)).componentInstance as Panel;
+            panel.expand();
+            await settled();
+            expect(shown()).toBe(true);
+            panel.toggle();
+            await settled();
+            expect(shown()).toBe(false);
+            panel.collapsed = false;
+            await settled();
+            expect(shown()).toBe(true);
+        });
+
+        it('moves once for a key that is held down', () => {
+            const press = (repeat: boolean) => {
+                const event = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', repeat, bubbles: true, cancelable: true });
+                toggleOf(fixture).dispatchEvent(event);
+                return event.defaultPrevented;
+            };
+
+            expect(press(false)).withContext('the browser clicks the button').toBe(false);
+            expect(press(true)).withContext('and does not click it again').toBe(true);
+        });
+
+        it('keeps what `pt` gives its button, in each of the ways to write it', async () => {
+            for (const root of ['OWN', { class: 'OWN', 'data-own': 'yes' }, () => ({ class: 'OWN' })]) {
+                page.pt.set({ pcToggleButton: { root } } as PanelPassThrough);
+                await settled();
+                expect(toggleOf(fixture).classList.contains('OWN')).toBe(true);
+                expect(toggleOf(fixture).getAttribute('aria-expanded')).toBe('true');
+            }
         });
     });
 });

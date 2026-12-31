@@ -1,3 +1,4 @@
+import { isPlatformServer } from '@angular/common';
 import { afterRenderEffect, computed, Directive, effect, inject, InjectionToken, input, output, untracked } from '@angular/core';
 import { createMotion, resolveDuration, type ClassNameOptions, type MotionEvent, type MotionInstance, type MotionOptions, type MotionPhase } from '@anguless/angulux-motion';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
@@ -226,6 +227,15 @@ export class MotionDirective extends BaseComponent {
 
     constructor() {
         super();
+
+        // Nothing moves on the server, and it has no render to hide after: what begins hidden was drawn there, until the browser came.
+        if (isPlatformServer(this.platformId)) {
+            effect(() => {
+                if (!this.visible()) applyHiddenStyles(this.$el, this.hideStrategy(), true);
+            });
+
+            return;
+        }
 
         effect(() => {
             if (!this.motion) {

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { style } from '@primeuix/styles/panel';
-import { BaseStyle } from 'primeng/base';
+import { style } from '@anguless/angulux-styles/panel';
+import { BaseStyle } from '@anguless/angulux/base';
 
 const classes = {
     root: ({ instance }) => [
@@ -39,8 +39,6 @@ export class PanelStyle extends BaseStyle {
 /**
  *
  * Panel is a container with the optional content toggle feature.
- *
- * [Live Demo](https://www.primeng.org/panel/)
  *
  * @module panelstyle
  *

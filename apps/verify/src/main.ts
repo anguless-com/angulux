@@ -69,7 +69,7 @@ if (path.startsWith('/upstream-zone')) {
             })
         )
         .catch((err) => console.error(err));
-} else if (path.startsWith('/lux-shape') || path.startsWith('/lux-layers') || path.startsWith('/lux-invalid') || path.startsWith('/lux-disabled') || path.startsWith('/lux-hover') || path.startsWith('/lux-table') || path.startsWith('/lux-level') || path.startsWith('/lux-size') || path.startsWith('/lux-badge') || path.startsWith('/lux-paginator') || path.startsWith('/lux-font') || path.startsWith('/lux-phone') || path.startsWith('/lux-slider') || path.startsWith('/lux-accordion') || path.startsWith('/lux-breadcrumb')) {
+} else if (path.startsWith('/lux-shape') || path.startsWith('/lux-layers') || path.startsWith('/lux-invalid') || path.startsWith('/lux-disabled') || path.startsWith('/lux-hover') || path.startsWith('/lux-table') || path.startsWith('/lux-level') || path.startsWith('/lux-size') || path.startsWith('/lux-badge') || path.startsWith('/lux-paginator') || path.startsWith('/lux-font') || path.startsWith('/lux-phone') || path.startsWith('/lux-slider') || path.startsWith('/lux-accordion') || path.startsWith('/lux-breadcrumb') || path.startsWith('/lux-panel')) {
     /* The shape of a preset, measured, in the preset `?preset=` names: the upstream one Lux was
        derived from, Lux, or Lux Compact. /lux-shape is a page of ordinary UI (lux-shape.ts,
        e2e/lux-shape.spec.ts); /lux-layers is one floating layer at a time (lux-layers.ts,
@@ -86,7 +86,8 @@ if (path.startsWith('/upstream-zone')) {
        screen of a phone (lux-phone.ts, e2e/invariants-phone-panels.spec.ts); /lux-slider is a slider in each of its states
        (lux-slider.ts, e2e/invariants-slider.spec.ts); /lux-accordion is an accordion as applications write it
        (lux-accordion.ts, e2e/invariants-accordion.spec.ts); /lux-breadcrumb is a trail in each of its states, with a router
-       that takes any address (lux-breadcrumb.ts, e2e/invariants-breadcrumb.spec.ts). `lux-large` is a preset an application built on Lux, with fields of
+       that takes any address (lux-breadcrumb.ts, e2e/invariants-breadcrumb.spec.ts); /lux-panel is a panel as applications write it
+       (lux-panel.ts, e2e/invariants-panel.spec.ts). `lux-large` is a preset an application built on Lux, with fields of
        18px (e2e/invariants-touch-field-size.spec.ts). */
     const loadPreset = (): Promise<unknown> => {
         switch (new URLSearchParams(location.search).get('preset')) {
@@ -116,6 +117,7 @@ if (path.startsWith('/upstream-zone')) {
         if (path.startsWith('/lux-slider')) return import('./lux-slider').then((m) => m.LuxSlider);
         if (path.startsWith('/lux-accordion')) return import('./lux-accordion').then((m) => m.LuxAccordion);
         if (path.startsWith('/lux-breadcrumb')) return import('./lux-breadcrumb').then((m) => m.LuxBreadcrumb);
+        if (path.startsWith('/lux-panel')) return import('./lux-panel').then((m) => m.LuxPanel);
         if (path.startsWith('/lux-badge')) return import('./lux-badge').then((m) => m.LuxBadge);
 
         return import('./lux-shape').then((m) => m.LuxShape);

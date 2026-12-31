@@ -150,4 +150,6 @@ export interface Aria {
     breadcrumb?: string;
     /** The first item of a Breadcrumb, when it has only an icon and homeAriaLabel does not name it. Without it: 'Home'. */
     home?: string;
+    /** The button of a Panel, when nothing in the header says what the panel is and toggleButtonProps.ariaLabel does not name it. Without it: 'Panel'. */
+    panel?: string;
 }

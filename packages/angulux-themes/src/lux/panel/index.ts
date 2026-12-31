@@ -17,7 +17,7 @@ export const header: PanelTokenSections.Header = {
 };
 
 export const toggleableHeader: PanelTokenSections.ToggleableHeader = {
-    padding: '0.375rem 1.125rem'
+    padding: '1.125rem'
 };
 
 export const title: PanelTokenSections.Title = {

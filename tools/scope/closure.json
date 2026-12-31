@@ -1,8 +1,8 @@
 {
     "_comment": "GENERATED — do not edit by hand. Source: tools/scope/gen-closure.mjs",
     "generatedFrom": "packages/angulux/src",
-    "seedCount": 47,
-    "closureCount": 68,
+    "seedCount": 48,
+    "closureCount": 69,
     "outOfScopeCount": 0,
     "seeds": [
         "api",
@@ -51,6 +51,7 @@
         "accordion",
         "breadcrumb",
         "iftalabel",
+        "panel",
         "slider"
     ],
     "infrastructurePulledIn": [
@@ -118,6 +119,7 @@
         "multiselect",
         "overlay",
         "paginator",
+        "panel",
         "password",
         "popover",
         "progressbar",

@@ -315,6 +315,33 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             load: () => import('./breadcrumb/separator-doc').then((m) => m.SeparatorDoc)
         }
     ],
+    panel: [
+        {
+            id: 'panel-basic',
+            label: 'Basic',
+            description: 'A box of content under a header. The header also names the content for a screen reader.',
+            load: () => import('./panel/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'panel-toggleable',
+            label: 'Toggleable',
+            description:
+                'toggleable adds a button that closes the content and opens it. collapsed is the state: give it a value to begin closed, and follow it with collapsedChange. What is in a closed panel stays as it was, a half filled form too.',
+            load: () => import('./panel/toggleable-doc').then((m) => m.ToggleableDoc)
+        },
+        {
+            id: 'panel-header',
+            label: 'Whole header',
+            description: 'With toggler set to header, a click anywhere in the header does what the button does. A control that the icons template puts there keeps its own work.',
+            load: () => import('./panel/header-doc').then((m) => m.HeaderDoc)
+        },
+        {
+            id: 'panel-template',
+            label: 'Templates',
+            description: 'The header template takes a real heading, so that the panel is in the outline of the page. The footer template stands under the content and is closed with it.',
+            load: () => import('./panel/template-doc').then((m) => m.TemplateDoc)
+        }
+    ],
     tabs: [
         {
             id: 'tabs-basic',
