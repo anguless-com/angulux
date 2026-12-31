@@ -16,7 +16,7 @@ export interface SplitterPassThroughOptions<I = unknown> {
     /**
      * Used to pass attributes to the panel's DOM element.
      */
-    panel: PassThroughOption<HTMLDivElement, I>;
+    panel?: PassThroughOption<HTMLDivElement, I>;
     /**
      * Used to pass attributes to the gutter's DOM element.
      */
@@ -44,7 +44,7 @@ export interface SplitterResizeStartEvent {
     /**
      * Browser event.
      */
-    originalEvent: TouchEvent | MouseEvent;
+    originalEvent: Event;
     /**
      * Sizes of the panels, can be percentages, pixels, rem, or other CSS units.
      */

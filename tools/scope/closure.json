@@ -3,7 +3,7 @@
     "generatedFrom": "packages/angulux/src",
     "seedCount": 61,
     "closureCount": 82,
-    "outOfScopeCount": 0,
+    "outOfScopeCount": 10,
     "seeds": [
         "api",
         "avatar",
@@ -174,5 +174,16 @@
         "usestyle",
         "utils"
     ],
-    "outOfScope": []
+    "outOfScope": [
+        "animateonscroll",
+        "classnames",
+        "imagecompare",
+        "inputotp",
+        "knob",
+        "metergroup",
+        "scrollpanel",
+        "splitter",
+        "styleclass",
+        "terminal"
+    ]
 }

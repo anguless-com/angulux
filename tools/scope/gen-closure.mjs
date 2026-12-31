@@ -41,9 +41,11 @@ const SEEDS = [
     // panel, inputgroup, inputgroupaddon and stepper on 2026-12-31). Not measured app
     // imports like the rest: they are here because the library now ships them, and the closure
     // is what the library warrants.
-    'accordion', 'blockui', 'breadcrumb', 'buttongroup', 'fieldset', 'floatlabel', 'iftalabel',
-    'inplace', 'inputgroup', 'inputgroupaddon', 'keyfilter', 'overlaybadge', 'panel', 'rating',
-    'scrolltop', 'slider', 'stepper', 'toolbar'
+    'accordion', 'animateonscroll', 'blockui', 'breadcrumb', 'buttongroup', 'classnames',
+    'fieldset', 'floatlabel', 'iftalabel', 'imagecompare', 'inplace', 'inputgroup',
+    'inputgroupaddon', 'inputotp', 'keyfilter', 'knob', 'metergroup', 'overlaybadge', 'panel',
+    'rating', 'scrollpanel', 'scrolltop', 'slider', 'splitter', 'stepper', 'styleclass',
+    'terminal', 'toolbar'
 ];
 
 function resolveSrc() {
