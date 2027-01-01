@@ -145,7 +145,17 @@ describe('Listbox', () => {
     }
 
     describe('choosing', () => {
-        it('is a list with a name, and an option that is clicked is its value', async () => {
+        it('takes a value from the application as it takes one from a user', async () => {
+        const { fixture, host, chosen } = await setup();
+
+        host.lists()[0].updateModel('HU');
+        await fixture.whenStable();
+        expect(host.control.value).toBe('HU');
+        expect(chosen()).toEqual(['Hue']);
+        expect(host.log).toEqual(['change']);
+    });
+
+    it('is a list with a name, and an option that is clicked is its value', async () => {
             const { host, list, option, click, chosen } = await setup();
 
             expect(list().getAttribute('role')).toBe('listbox');

@@ -1,12 +1,12 @@
 import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { InputOtp } from './inputotp';
+import { InputOtp, type InputOtpChangeEvent } from './inputotp';
 
 @Component({
     imports: [FormsModule, InputOtp],
     template: `
-        <agl-inputotp aria-label="Code" [(ngModel)]="value" [length]="length()" [integerOnly]="integerOnly()" [mask]="mask()" [readonly]="readonly()" [disabled]="disabled()" (onChange)="changes.push($event.value)">
+        <agl-inputotp aria-label="Code" [(ngModel)]="value" [length]="length()" [integerOnly]="integerOnly()" [mask]="mask()" [readonly]="readonly()" [disabled]="disabled()" (onChange)="changed($event)">
             @if (template()) {
                 <ng-template #input let-token let-events="events" let-index="index">
                     <input class="own" [value]="token" [attr.data-index]="index" (input)="events.input($event)" (keydown)="events.keydown($event)" (focus)="events.focus($event)" (blur)="events.blur($event)" (paste)="events.paste($event)" />
@@ -24,6 +24,10 @@ class Host {
     disabled = signal(false);
     template = signal(false);
     changes: string[] = [];
+
+    changed(event: InputOtpChangeEvent) {
+        this.changes.push(event.value);
+    }
 }
 
 @Component({

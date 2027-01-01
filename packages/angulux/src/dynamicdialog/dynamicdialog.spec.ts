@@ -49,6 +49,7 @@ describe('DynamicDialog', () => {
         expect(document.getElementById(dialog().getAttribute('aria-labelledby') ?? '')?.textContent).toBe('Form');
         expect(dialog().offsetWidth).toBe(300);
         expect(service.getInstance(ref)?.childComponentType).toBe(Form);
+        expect(service.getInstance(ref)?.data).toEqual({ id: 4 });
         ref.close();
         await gone();
         expect(service.getInstance(ref)).toBeUndefined();
@@ -79,6 +80,18 @@ describe('DynamicDialog', () => {
             await gone();
             expect(results).toEqual([undefined]);
         }
+    });
+
+    it('says when it takes the whole screen, and when it does not any more', async () => {
+        const { dialog, open, gone } = await setup();
+        const ref = await open({ maximizable: true });
+        const log: boolean[] = [];
+
+        ref.onMaximize.subscribe(({ maximized }) => log.push(maximized));
+        for (let i = 0; i < 2; i++) (dialog().querySelector('[class~=p-dialog-maximize-button]') as HTMLElement).click();
+        expect(log).toEqual([true, false]);
+        ref.close();
+        await gone();
     });
 
     it('gives the component that it opened', async () => {

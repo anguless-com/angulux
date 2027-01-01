@@ -875,7 +875,11 @@ export class Listbox<T = unknown> extends BaseEditableHolder<ListBoxPassThrough>
         return this.selectAll ?? (options.length > 0 && options.every((option) => this.isSelected(option)));
     }
 
-    private update(value: unknown, originalEvent: Event): void {
+    /**
+     * Updates the model value.
+     * @group Method
+     */
+    updateModel(value: unknown, originalEvent = new Event('change')): void {
         this.writeModelValue(value);
         this.onModelChange(value);
         this.onChange.emit({ originalEvent, value });
@@ -896,9 +900,9 @@ export class Listbox<T = unknown> extends BaseEditableHolder<ListBoxPassThrough>
         if (this.multiple) {
             const others = replaces ? [] : this.values.filter((other) => !this.same(other, value));
 
-            this.update(selected && !replaces ? others : [...others, value], event);
+            this.updateModel(selected && !replaces ? others : [...others, value], event);
         } else if (!selected || !replaces) {
-            this.update(selected ? null : value, event);
+            this.updateModel(selected ? null : value, event);
         }
         this.anchor = at;
     }
@@ -909,7 +913,7 @@ export class Listbox<T = unknown> extends BaseEditableHolder<ListBoxPassThrough>
 
         const rows = this.rows().slice(Math.min(from, to), Math.max(from, to) + 1);
 
-        this.update(
+        this.updateModel(
             rows.filter(({ option, group }) => !group && !this.isDisabled(option)).map(({ option }) => this.valueOf(option)),
             event
         );
@@ -922,7 +926,7 @@ export class Listbox<T = unknown> extends BaseEditableHolder<ListBoxPassThrough>
         const seen = this.visibleOptions.filter((option) => !this.isDisabled(option)).map((option) => this.valueOf(option));
         const others = this.values.filter((value) => !seen.some((other) => this.same(value, other)));
 
-        this.update(select ? [...others, ...seen] : others, event);
+        this.updateModel(select ? [...others, ...seen] : others, event);
     }
 
     protected toggleAll(originalEvent: Event): void {
@@ -1147,7 +1151,7 @@ export class Listbox<T = unknown> extends BaseEditableHolder<ListBoxPassThrough>
     /** Chooses an option without a press on it. */
     private pick({ option, at }: ListboxRow, event: Event): void {
         if (this.$disabled() || this.readonly) return;
-        this.update(this.valueOf(option), event);
+        this.updateModel(this.valueOf(option), event);
         this.anchor = at;
     }
 
