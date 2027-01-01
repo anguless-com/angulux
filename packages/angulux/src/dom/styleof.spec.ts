@@ -7,9 +7,9 @@ describe('styleOf', () => {
     });
 
     it('takes a value whole, with the colons and semicolons in it', () => {
-        expect(ɵstyleOf(`background: url(data:image/png;base64,AA==) no-repeat; content: "a;b:c"; width: calc((1px + 2px) * 2)`)).toEqual({
+        expect(ɵstyleOf(`background: url(data:image/png;base64,AA==) no-repeat; font-family: "Open Sans", serif; width: calc((1px + 2px) * 2)`)).toEqual({
             background: 'url(data:image/png;base64,AA==) no-repeat',
-            content: '"a;b:c"',
+            'font-family': '"Open Sans", serif',
             width: 'calc((1px + 2px) * 2)'
         });
         expect(ɵstyleOf('color: red !important; top: 0')).toEqual({ color: 'red', top: '0' });

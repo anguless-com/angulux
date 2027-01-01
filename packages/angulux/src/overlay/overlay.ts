@@ -22,7 +22,7 @@ import { absolutePosition, addClass, appendChild, focus, getOuterWidth, getTarge
 import { OverlayModeType, OverlayOnBeforeHideEvent, OverlayOnBeforeShowEvent, OverlayOnHideEvent, OverlayOnShowEvent, OverlayOptions, OverlayService, ResponsiveOverlayOptions, SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
-import { ConnectedOverlayScrollHandler, ɵstyleOf } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler } from '@anguless/angulux/dom';
 import { MotionModule } from '@anguless/angulux/motion';
 import { Subscription } from 'rxjs';
 import { VoidListener } from '@anguless/angulux/ts-helpers';
@@ -109,7 +109,7 @@ export class Overlay extends BaseComponent {
      * @defaultValue null
      * @group Props
      */
-    @Input({ transform: ɵstyleOf }) get style(): { [klass: string]: any } | null | undefined {
+    @Input() get style(): { [klass: string]: any } | null | undefined {
         return ɵmerge(this._style, this.modal ? this.overlayResponsiveOptions?.style : this.overlayOptions?.style);
     }
     set style(value: { [klass: string]: any } | null | undefined) {
@@ -131,7 +131,7 @@ export class Overlay extends BaseComponent {
      * @defaultValue null
      * @group Props
      */
-    @Input({ transform: ɵstyleOf }) get contentStyle(): { [klass: string]: any } | null | undefined {
+    @Input() get contentStyle(): { [klass: string]: any } | null | undefined {
         return ɵmerge(this._contentStyle, this.modal ? this.overlayResponsiveOptions?.contentStyle : this.overlayOptions?.contentStyle);
     }
     set contentStyle(value: { [klass: string]: any } | null | undefined) {

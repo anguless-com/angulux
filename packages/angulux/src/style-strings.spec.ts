@@ -187,10 +187,10 @@ describe('A style written as a string', () => {
 
     for (const [type, markup, open] of MENUS) {
         it(`goes where an object goes in an item of ${markup}`, async () => {
-            const object = await draw(type, markup.replace('*', '[model]="asObject"'), open);
+            const object = await draw(type, markup.replace(' *', ' [model]="asObject"'), open);
 
             expect(object.join()).toMatch(/^[^:]+$/);
-            expect(await draw(type, markup.replace('*', '[model]="asString"'), open)).toEqual(object);
+            expect(await draw(type, markup.replace(' *', ' [model]="asString"'), open)).toEqual(object);
         });
     }
 

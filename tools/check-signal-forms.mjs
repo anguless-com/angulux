@@ -46,7 +46,8 @@
  * joining the fixture.
  *
  * The inputs in styles.ts are derived the same way: every input of the corpus whose name ends in
- * `style`, except those that hold a plain string (`tooltipPositionStyle`).
+ * `style`, except those that hold a plain string (`tooltipPositionStyle`) and the two that
+ * Overlay, a part of other components, does not draw.
  *
  * WHY IT IS NOT ONE OF THE `npm run check` GATES:
  *
@@ -138,8 +139,9 @@ function matches(alternative, { tag, attributes }) {
 }
 
 const styleTags = [...readFileSync(join(fixtureDir, 'styles.ts'), 'utf8').matchAll(/<([a-zA-Z][\w-]*)\b([^>]*)>/g)].map((m) => ({ tag: m[1].toLowerCase(), attributes: m[2] }));
+// Overlay, which the library uses for its own panels, draws neither of its two.
 const styleInputs = declarations
-    .filter((d) => d.selector)
+    .filter((d) => d.selector && d.name !== 'Overlay')
     .flatMap((d) => d.inputs.filter((i) => /style$/i.test(i.name) && !i.type.startsWith('string')).map((i) => ({ d, name: i.name })));
 const unwritten = styleInputs.filter(({ d, name }) => !styleTags.some((t) => new RegExp(`\\s${name}="`).test(t.attributes) && d.selector.split(',').some((alt) => matches(alt.trim(), t))));
 

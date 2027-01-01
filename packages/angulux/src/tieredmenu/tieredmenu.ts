@@ -96,7 +96,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                         [attr.aria-expanded]="isItemGroup(processedItem) ? isItemActive(processedItem) : undefined"
                         [attr.aria-setsize]="getAriaSetSize()"
                         [attr.aria-posinset]="getAriaPosInset(index)"
-                        [ngStyle]="styleOf(getItemProp(processedItem, 'style'))"
+                        [ngStyle]="getItemProp(processedItem, 'style')"
                         [class]="cn(cx('item', { processedItem }), getItemProp(processedItem, 'styleClass'))"
                         [aglBind]="getPTOptions(processedItem, index, 'item')"
                         [aglTooltip]="getItemProp(processedItem, 'tooltip')"
@@ -112,7 +112,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                                     [attr.title]="getItemProp(processedItem, 'title')"
                                     [attr.target]="getItemProp(processedItem, 'target')"
                                     [class]="cn(cx('itemLink'), getItemProp(processedItem, 'linkClass'))"
-                                    [ngStyle]="styleOf(getItemProp(processedItem, 'linkStyle'))"
+                                    [ngStyle]="getItemProp(processedItem, 'linkStyle')"
                                     [attr.tabindex]="-1"
                                     [aglBind]="getPTOptions(processedItem, index, 'itemLink')"
                                     aglRipple
@@ -123,7 +123,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                                     <span
                                         *ngIf="getItemProp(processedItem, 'icon')"
                                         [class]="cn(cx('itemIcon'), getItemProp(processedItem, 'icon'), getItemProp(processedItem, 'iconClass'))"
-                                        [ngStyle]="styleOf(getItemProp(processedItem, 'iconStyle'))"
+                                        [ngStyle]="getItemProp(processedItem, 'iconStyle')"
                                         [aglBind]="getPTOptions(processedItem, index, 'itemIcon')"
                                         [attr.aria-hidden]="true"
                                         [attr.tabindex]="-1"
@@ -132,7 +132,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                                     <span
                                         *ngIf="getItemProp(processedItem, 'escape'); else htmlLabel"
                                         [class]="cn(cx('itemLabel'), getItemProp(processedItem, 'labelClass'))"
-                                        [ngStyle]="styleOf(getItemProp(processedItem, 'labelStyle'))"
+                                        [ngStyle]="getItemProp(processedItem, 'labelStyle')"
                                         [aglBind]="getPTOptions(processedItem, index, 'itemLabel')"
                                     >
                                         {{ getItemLabel(processedItem) }}
@@ -140,7 +140,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                                     <ng-template #htmlLabel>
                                         <span
                                             [class]="cn(cx('itemLabel'), getItemProp(processedItem, 'labelClass'))"
-                                            [ngStyle]="styleOf(getItemProp(processedItem, 'labelStyle'))"
+                                            [ngStyle]="getItemProp(processedItem, 'labelStyle')"
                                             [innerHTML]="getItemLabel(processedItem)"
                                             [aglBind]="getPTOptions(processedItem, index, 'itemLabel')"
                                         ></span>
@@ -169,7 +169,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                                     [routerLinkActiveOptions]="getItemProp(processedItem, 'routerLinkActiveOptions') || { exact: false }"
                                     [target]="getItemProp(processedItem, 'target')"
                                     [class]="cn(cx('itemLink'), getItemProp(processedItem, 'linkClass'))"
-                                    [ngStyle]="styleOf(getItemProp(processedItem, 'linkStyle'))"
+                                    [ngStyle]="getItemProp(processedItem, 'linkStyle')"
                                     [fragment]="getItemProp(processedItem, 'fragment')"
                                     [queryParamsHandling]="getItemProp(processedItem, 'queryParamsHandling')"
                                     [preserveFragment]="getItemProp(processedItem, 'preserveFragment')"
@@ -182,7 +182,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                                     <span
                                         *ngIf="getItemProp(processedItem, 'icon')"
                                         [class]="cn(cx('itemIcon'), getItemProp(processedItem, 'icon'), getItemProp(processedItem, 'iconClass'))"
-                                        [ngStyle]="styleOf(getItemProp(processedItem, 'iconStyle'))"
+                                        [ngStyle]="getItemProp(processedItem, 'iconStyle')"
                                         [aglBind]="getPTOptions(processedItem, index, 'itemIcon')"
                                         [attr.aria-hidden]="true"
                                         [attr.tabindex]="-1"
@@ -191,7 +191,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                                     <span
                                         *ngIf="getItemProp(processedItem, 'escape'); else htmlLabel"
                                         [class]="cn(cx('itemLabel'), getItemProp(processedItem, 'labelClass'))"
-                                        [ngStyle]="styleOf(getItemProp(processedItem, 'labelStyle'))"
+                                        [ngStyle]="getItemProp(processedItem, 'labelStyle')"
                                         [aglBind]="getPTOptions(processedItem, index, 'itemLabel')"
                                     >
                                         {{ getItemLabel(processedItem) }}
@@ -199,7 +199,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                                     <ng-template #htmlLabel>
                                         <span
                                             [class]="cn(cx('itemLabel'), getItemProp(processedItem, 'labelClass'))"
-                                            [ngStyle]="styleOf(getItemProp(processedItem, 'labelStyle'))"
+                                            [ngStyle]="getItemProp(processedItem, 'labelStyle')"
                                             [innerHTML]="getItemLabel(processedItem)"
                                             [aglBind]="getPTOptions(processedItem, index, 'itemLabel')"
                                         ></span>
@@ -253,8 +253,6 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
     hostDirectives: [Bind]
 })
 export class TieredMenuSub extends BaseComponent<TieredMenuPassThrough> {
-    protected readonly styleOf = ɵstyleOf;
-
     @Input() get visible(): boolean {
         return this._visible;
     }
@@ -343,7 +341,9 @@ export class TieredMenuSub extends BaseComponent<TieredMenuPassThrough> {
     }
 
     getItemProp(processedItem: any, name: string, params: any | null = null): any {
-        return processedItem && processedItem.item ? resolve(processedItem.item[name], params) : undefined;
+        const value = processedItem?.item ? resolve(processedItem.item[name], params) : undefined;
+
+        return /style$/i.test(name) ? ɵstyleOf(value as string) : value;
     }
 
     getItemId(processedItem: any): string {

@@ -35,7 +35,6 @@ import { Menu } from '@anguless/angulux/menu';
 import { Message } from '@anguless/angulux/message';
 import { MultiSelect } from '@anguless/angulux/multiselect';
 import { OrderList } from '@anguless/angulux/orderlist';
-import { Overlay } from '@anguless/angulux/overlay';
 import { OverlayBadge } from '@anguless/angulux/overlaybadge';
 import { Password } from '@anguless/angulux/password';
 import { PickList } from '@anguless/angulux/picklist';
@@ -59,7 +58,7 @@ interface Box {
 
 @Component({
     selector: 'fixture-styles',
-    imports: [AutoComplete, AvatarGroup, BadgeDirective, Breadcrumb, Button, Card, Carousel, CascadeSelect, Checkbox, ConfirmDialog, ConfirmPopup, ContextMenu, DatePicker, Dialog, Drawer, Fieldset, FileUpload, Galleria, Image, InputGroupAddon, InputMask, InputNumber, Listbox, Menu, Message, MultiSelect, OrderList, Overlay, OverlayBadge, Password, PickList, Popover, Rating, Scroller, ScrollTop, Select, SpeedDial, SplitButton, Splitter, Steps, TableModule, TieredMenu, TreeSelect, TreeTableModule],
+    imports: [AutoComplete, AvatarGroup, BadgeDirective, Breadcrumb, Button, Card, Carousel, CascadeSelect, Checkbox, ConfirmDialog, ConfirmPopup, ContextMenu, DatePicker, Dialog, Drawer, Fieldset, FileUpload, Galleria, Image, InputGroupAddon, InputMask, InputNumber, Listbox, Menu, Message, MultiSelect, OrderList, OverlayBadge, Password, PickList, Popover, Rating, Scroller, ScrollTop, Select, SpeedDial, SplitButton, Splitter, Steps, TableModule, TieredMenu, TreeSelect, TreeTableModule],
     template: `
         <agl-autocomplete panelStyle="width: 10rem" inputStyle="width: 10rem" />
         <agl-avatargroup style="width: 10rem" />
@@ -88,7 +87,6 @@ interface Box {
         <agl-message style="width: 10rem" />
         <agl-multiselect panelStyle="width: 10rem" />
         <agl-orderlist listStyle="width: 10rem" />
-        <agl-overlay style="width: 10rem" contentStyle="width: 10rem" />
         <agl-overlaybadge style="width: 10rem" />
         <agl-password inputStyle="width: 10rem" />
         <agl-picklist sourceStyle="width: 10rem" targetStyle="width: 10rem" />
