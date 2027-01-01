@@ -10,6 +10,8 @@ import { InputText } from '@anguless/angulux/inputtext';
 import type { InputOtpChangeEvent, InputOtpInputTemplateContext, InputOtpPassThrough, InputOtpTemplateEvents } from '@anguless/angulux/types/inputotp';
 import { InputOtpStyle } from './style/inputotpstyle';
 
+export type { InputOtpChangeEvent, InputOtpInputTemplateContext, InputOtpTemplateEvents } from '@anguless/angulux/types/inputotp';
+
 export const INPUT_OTP_VALUE_ACCESSOR: Provider = {
     provide: NG_VALUE_ACCESSOR,
     useExisting: forwardRef(() => InputOtp),

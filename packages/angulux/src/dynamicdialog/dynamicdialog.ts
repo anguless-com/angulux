@@ -102,6 +102,11 @@ export class DynamicDialog extends BaseComponent<DialogPassThrough> implements A
 
     private readonly child = viewChild.required<NgComponentOutlet<unknown>>('child');
 
+    /** What the component in the dialog was given, `data` of the configuration. */
+    get data() {
+        return this.ddconfig.data;
+    }
+
     onAfterViewChecked(): void {
         this.bindDirectiveInstance.setAttrs(this.ptms(['host', 'root']));
     }
