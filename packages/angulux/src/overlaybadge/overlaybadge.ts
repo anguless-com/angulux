@@ -3,6 +3,7 @@ import { SharedModule } from '@anguless/angulux/api';
 import { BadgeModule } from '@anguless/angulux/badge';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import type { OverlayBadgePassThrough } from '@anguless/angulux/types/overlaybadge';
 import { OverlayBadgeStyle } from './style/overlaybadgestyle';
 
@@ -46,7 +47,7 @@ export class OverlayBadge extends BaseComponent<OverlayBadgePassThrough> {
      * Inline style of the badge.
      * @group Props
      */
-    @Input() style: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) style: { [klass: string]: unknown } | null | undefined;
     /**
      * Size of the badge.
      * @group Props

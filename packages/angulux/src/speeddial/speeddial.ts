@@ -5,6 +5,7 @@ import { MenuItem, SharedModule, TooltipOptions } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { ButtonDirective, ButtonIcon, ButtonProps } from '@anguless/angulux/button';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import { PlusIcon } from '@anguless/angulux/icons/plus';
 import { Ripple } from '@anguless/angulux/ripple';
 import { TooltipModule } from '@anguless/angulux/tooltip';
@@ -133,7 +134,7 @@ export class SpeedDial extends BaseComponent<SpeedDialPassThrough> {
      * Inline style of the button with its actions.
      * @group Props
      */
-    @Input() style: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) style: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the button with its actions.
      * @group Props
@@ -185,7 +186,7 @@ export class SpeedDial extends BaseComponent<SpeedDialPassThrough> {
      * Inline style of the button.
      * @group Props
      */
-    @Input() buttonStyle: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) buttonStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the button.
      * @group Props
@@ -195,7 +196,7 @@ export class SpeedDial extends BaseComponent<SpeedDialPassThrough> {
      * Inline style of the layer.
      * @group Props
      */
-    @Input() maskStyle: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) maskStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the layer.
      * @group Props

@@ -8,7 +8,7 @@ import { AutoFocus } from '@anguless/angulux/autofocus';
 import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseEditableHolder } from '@anguless/angulux/baseeditableholder';
 import { Bind } from '@anguless/angulux/bind';
-import { ɵnestedPosition, ɵwhenPointerMoves } from '@anguless/angulux/dom';
+import { ɵnestedPosition, ɵstyleOf, ɵwhenPointerMoves } from '@anguless/angulux/dom';
 import { Fluid } from '@anguless/angulux/fluid';
 import { AngleRightIcon } from '@anguless/angulux/icons/angleright';
 import { ChevronDownIcon } from '@anguless/angulux/icons/chevrondown';
@@ -351,7 +351,7 @@ export class CascadeSelect extends BaseEditableHolder<CascadeSelectPassThrough> 
      * Inline style of the panel.
      * @group Props
      */
-    @Input() panelStyle: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) panelStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Options of the panel.
      * @group Props

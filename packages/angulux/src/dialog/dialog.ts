@@ -30,7 +30,7 @@ import { OverlayService, SharedModule, TranslationKeys } from '@anguless/angulux
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { Button, ButtonProps } from '@anguless/angulux/button';
-import { blockBodyScroll, unblockBodyScroll, ɵfocusedOrPressed, ɵfocusFirst, ɵfocusText, ɵgetFocusableElements } from '@anguless/angulux/dom';
+import { blockBodyScroll, unblockBodyScroll, ɵfocusedOrPressed, ɵfocusFirst, ɵfocusText, ɵgetFocusableElements, ɵstyleOf } from '@anguless/angulux/dom';
 import { FocusTrap, ɵholdPressesBehind } from '@anguless/angulux/focustrap';
 import { TimesIcon, WindowMaximizeIcon, WindowMinimizeIcon } from '@anguless/angulux/icons';
 import { MotionModule } from '@anguless/angulux/motion';
@@ -211,7 +211,7 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
      * Style of the content section.
      * @group Props
      */
-    @Input() contentStyle: any;
+    @Input({ transform: ɵstyleOf }) contentStyle: any;
     /**
      * Style class of the content.
      * @group Props
@@ -261,7 +261,7 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
      * Style of the mask.
      * @group Props
      */
-    @Input() maskStyle: { [klass: string]: any } | null | undefined;
+    @Input({ transform: ɵstyleOf }) maskStyle: { [klass: string]: any } | null | undefined;
     /**
      * Whether to show the header or not.
      * @group Props
@@ -414,7 +414,7 @@ export class Dialog extends BaseComponent<DialogPassThrough> implements OnInit, 
      * Inline style of the component.
      * @group Props
      */
-    @Input() get style(): any {
+    @Input({ transform: ɵstyleOf }) get style(): any {
         return this._style;
     }
     set style(value: any) {

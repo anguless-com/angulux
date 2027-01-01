@@ -6,7 +6,7 @@ import { appendChild, isIOS, isPrintableCharacter, isRTL, uuid } from '@anguless
 import { MenuItem, OverlayService, SharedModule, ɵisUsable, ɵMenuNavigation, ɵMenuNode } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
-import { ConnectedOverlayScrollHandler, ɵnestedPosition, ɵwhenPointerMoves } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler, ɵnestedPosition, ɵstyleOf, ɵwhenPointerMoves } from '@anguless/angulux/dom';
 import { AngleRightIcon } from '@anguless/angulux/icons/angleright';
 import { MotionModule } from '@anguless/angulux/motion';
 import { Ripple } from '@anguless/angulux/ripple';
@@ -199,7 +199,7 @@ export class ContextMenu extends BaseComponent<ContextMenuPassThrough> {
      * Inline style of the menu.
      * @group Props
      */
-    @Input() style: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) style: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the menu.
      * @group Props

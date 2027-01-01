@@ -30,7 +30,7 @@ import { absolutePosition, addStyle, appendChild, findLastIndex, findSingle, foc
 import { MenuItem, OverlayService, SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
-import { ConnectedOverlayScrollHandler, ɵisKeyboardFocus, ɵnestedPosition, ɵwhenPointerMoves } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler, ɵisKeyboardFocus, ɵnestedPosition, ɵstyleOf, ɵwhenPointerMoves } from '@anguless/angulux/dom';
 import { AngleRightIcon } from '@anguless/angulux/icons';
 import { MotionModule } from '@anguless/angulux/motion';
 import { Ripple } from '@anguless/angulux/ripple';
@@ -96,7 +96,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                         [attr.aria-expanded]="isItemGroup(processedItem) ? isItemActive(processedItem) : undefined"
                         [attr.aria-setsize]="getAriaSetSize()"
                         [attr.aria-posinset]="getAriaPosInset(index)"
-                        [ngStyle]="getItemProp(processedItem, 'style')"
+                        [ngStyle]="styleOf(getItemProp(processedItem, 'style'))"
                         [class]="cn(cx('item', { processedItem }), getItemProp(processedItem, 'styleClass'))"
                         [aglBind]="getPTOptions(processedItem, index, 'item')"
                         [aglTooltip]="getItemProp(processedItem, 'tooltip')"
@@ -112,7 +112,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                                     [attr.title]="getItemProp(processedItem, 'title')"
                                     [attr.target]="getItemProp(processedItem, 'target')"
                                     [class]="cn(cx('itemLink'), getItemProp(processedItem, 'linkClass'))"
-                                    [ngStyle]="getItemProp(processedItem, 'linkStyle')"
+                                    [ngStyle]="styleOf(getItemProp(processedItem, 'linkStyle'))"
                                     [attr.tabindex]="-1"
                                     [aglBind]="getPTOptions(processedItem, index, 'itemLink')"
                                     aglRipple
@@ -123,7 +123,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                                     <span
                                         *ngIf="getItemProp(processedItem, 'icon')"
                                         [class]="cn(cx('itemIcon'), getItemProp(processedItem, 'icon'), getItemProp(processedItem, 'iconClass'))"
-                                        [ngStyle]="getItemProp(processedItem, 'iconStyle')"
+                                        [ngStyle]="styleOf(getItemProp(processedItem, 'iconStyle'))"
                                         [aglBind]="getPTOptions(processedItem, index, 'itemIcon')"
                                         [attr.aria-hidden]="true"
                                         [attr.tabindex]="-1"
@@ -132,7 +132,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                                     <span
                                         *ngIf="getItemProp(processedItem, 'escape'); else htmlLabel"
                                         [class]="cn(cx('itemLabel'), getItemProp(processedItem, 'labelClass'))"
-                                        [ngStyle]="getItemProp(processedItem, 'labelStyle')"
+                                        [ngStyle]="styleOf(getItemProp(processedItem, 'labelStyle'))"
                                         [aglBind]="getPTOptions(processedItem, index, 'itemLabel')"
                                     >
                                         {{ getItemLabel(processedItem) }}
@@ -140,7 +140,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                                     <ng-template #htmlLabel>
                                         <span
                                             [class]="cn(cx('itemLabel'), getItemProp(processedItem, 'labelClass'))"
-                                            [ngStyle]="getItemProp(processedItem, 'labelStyle')"
+                                            [ngStyle]="styleOf(getItemProp(processedItem, 'labelStyle'))"
                                             [innerHTML]="getItemLabel(processedItem)"
                                             [aglBind]="getPTOptions(processedItem, index, 'itemLabel')"
                                         ></span>
@@ -169,7 +169,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                                     [routerLinkActiveOptions]="getItemProp(processedItem, 'routerLinkActiveOptions') || { exact: false }"
                                     [target]="getItemProp(processedItem, 'target')"
                                     [class]="cn(cx('itemLink'), getItemProp(processedItem, 'linkClass'))"
-                                    [ngStyle]="getItemProp(processedItem, 'linkStyle')"
+                                    [ngStyle]="styleOf(getItemProp(processedItem, 'linkStyle'))"
                                     [fragment]="getItemProp(processedItem, 'fragment')"
                                     [queryParamsHandling]="getItemProp(processedItem, 'queryParamsHandling')"
                                     [preserveFragment]="getItemProp(processedItem, 'preserveFragment')"
@@ -182,7 +182,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                                     <span
                                         *ngIf="getItemProp(processedItem, 'icon')"
                                         [class]="cn(cx('itemIcon'), getItemProp(processedItem, 'icon'), getItemProp(processedItem, 'iconClass'))"
-                                        [ngStyle]="getItemProp(processedItem, 'iconStyle')"
+                                        [ngStyle]="styleOf(getItemProp(processedItem, 'iconStyle'))"
                                         [aglBind]="getPTOptions(processedItem, index, 'itemIcon')"
                                         [attr.aria-hidden]="true"
                                         [attr.tabindex]="-1"
@@ -191,7 +191,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                                     <span
                                         *ngIf="getItemProp(processedItem, 'escape'); else htmlLabel"
                                         [class]="cn(cx('itemLabel'), getItemProp(processedItem, 'labelClass'))"
-                                        [ngStyle]="getItemProp(processedItem, 'labelStyle')"
+                                        [ngStyle]="styleOf(getItemProp(processedItem, 'labelStyle'))"
                                         [aglBind]="getPTOptions(processedItem, index, 'itemLabel')"
                                     >
                                         {{ getItemLabel(processedItem) }}
@@ -199,7 +199,7 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
                                     <ng-template #htmlLabel>
                                         <span
                                             [class]="cn(cx('itemLabel'), getItemProp(processedItem, 'labelClass'))"
-                                            [ngStyle]="getItemProp(processedItem, 'labelStyle')"
+                                            [ngStyle]="styleOf(getItemProp(processedItem, 'labelStyle'))"
                                             [innerHTML]="getItemLabel(processedItem)"
                                             [aglBind]="getPTOptions(processedItem, index, 'itemLabel')"
                                         ></span>
@@ -253,6 +253,8 @@ const TIEREDMENUSUB_INSTANCE = new InjectionToken<TieredMenuSub>('TIEREDMENUSUB_
     hostDirectives: [Bind]
 })
 export class TieredMenuSub extends BaseComponent<TieredMenuPassThrough> {
+    protected readonly styleOf = ɵstyleOf;
+
     @Input() get visible(): boolean {
         return this._visible;
     }
@@ -524,7 +526,7 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
      * Inline style of the component.
      * @group Props
      */
-    @Input() style: { [klass: string]: any } | null | undefined;
+    @Input({ transform: ɵstyleOf }) style: { [klass: string]: any } | null | undefined;
     /**
      * Style class of the component.
      * @group Props

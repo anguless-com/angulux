@@ -28,6 +28,7 @@ import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent'
 import { Bind } from '@anguless/angulux/bind';
 import { Button } from '@anguless/angulux/button';
 import { Dialog } from '@anguless/angulux/dialog';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import { Nullable } from '@anguless/angulux/ts-helpers';
 import { ConfirmDialogHeadlessTemplateContext, ConfirmDialogMessageTemplateContext, ConfirmDialogPassThrough } from '@anguless/angulux/types/confirmdialog';
 import { Subscription } from 'rxjs';
@@ -185,7 +186,7 @@ export class ConfirmDialog extends BaseComponent<ConfirmDialogPassThrough> imple
      * Inline style of the element.
      * @group Props
      */
-    @Input() get style(): { [klass: string]: any } | null | undefined {
+    @Input({ transform: ɵstyleOf }) get style(): { [klass: string]: any } | null | undefined {
         return this._style;
     }
     set style(value: { [klass: string]: any } | null | undefined) {

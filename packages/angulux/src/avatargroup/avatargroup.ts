@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, HostBinding, inject, InjectionToken
 import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import { AvatarGroupPassThrough } from '@anguless/angulux/types/avatargroup';
 import { AvatarGroupStyle } from './style/avatargroupstyle';
 
@@ -45,7 +46,7 @@ export class AvatarGroup extends BaseComponent<AvatarGroupPassThrough> {
      * Inline style of the component.
      * @group Props
      */
-    @Input() style: { [klass: string]: any } | null | undefined;
+    @Input({ transform: ɵstyleOf }) style: { [klass: string]: any } | null | undefined;
 
     @HostBinding('style') get hostStyle() {
         return this.style;

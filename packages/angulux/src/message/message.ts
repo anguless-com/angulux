@@ -4,6 +4,7 @@ import { MotionOptions } from '@anguless/angulux-motion';
 import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import { TimesIcon } from '@anguless/angulux/icons';
 import { Ripple } from '@anguless/angulux/ripple';
 import { MessageContainerTemplateContext, MessagePassThrough } from '@anguless/angulux/types/message';
@@ -71,6 +72,7 @@ const MESSAGE_INSTANCE = new InjectionToken<Message>('MESSAGE_INSTANCE');
         role: 'alert',
         'aria-live': 'polite',
         '[class]': 'cn(cx("root"), styleClass)',
+        '[style]': 'style',
         '[animate.enter]': '"p-message-enter-active"',
         '[animate.leave]': '"p-message-leave-active"',
         '[class.p-message-leave-active]': '!visible()',
@@ -114,7 +116,7 @@ export class Message extends BaseComponent<MessagePassThrough> {
      * Inline style of the component.
      * @group Props
      */
-    @Input() style: { [klass: string]: any } | null | undefined;
+    @Input({ transform: ɵstyleOf }) style: { [klass: string]: any } | null | undefined;
     /**
      * Style class of the component.
      * @group Props

@@ -6,7 +6,7 @@ import { appendChild } from '@anguless/angulux-utils';
 import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
-import { blockBodyScroll, unblockBodyScroll } from '@anguless/angulux/dom';
+import { blockBodyScroll, unblockBodyScroll, ɵstyleOf } from '@anguless/angulux/dom';
 import { FocusTrap } from '@anguless/angulux/focustrap';
 import { EyeIcon } from '@anguless/angulux/icons/eye';
 import { RefreshIcon } from '@anguless/angulux/icons/refresh';
@@ -150,7 +150,7 @@ export class Image extends BaseComponent<ImagePassThrough> {
      * Inline style of the image.
      * @group Props
      */
-    @Input() imageStyle: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) imageStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the element.
      * @deprecated since v20.0.0, use `class` instead.

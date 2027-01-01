@@ -25,6 +25,7 @@ import { AutoFocus } from '@anguless/angulux/autofocus';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { ButtonDirective } from '@anguless/angulux/button';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import { ChevronDownIcon } from '@anguless/angulux/icons';
 import { Ripple } from '@anguless/angulux/ripple';
 import { TieredMenu } from '@anguless/angulux/tieredmenu';
@@ -231,7 +232,7 @@ export class SplitButton extends BaseComponent<SplitButtonPassThrough> {
      * Inline style of the overlay menu.
      * @group Props
      */
-    @Input() menuStyle: { [klass: string]: any } | null | undefined;
+    @Input({ transform: ɵstyleOf }) menuStyle: { [klass: string]: any } | null | undefined;
     /**
      * Style class of the overlay menu.
      * @group Props

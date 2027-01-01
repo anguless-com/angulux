@@ -16,7 +16,7 @@
  *
  * WHAT IT COMPILES:
  *
- * Three files under `tools/signal-forms/`, as ONE program, against the built declarations in
+ * Four files under `tools/signal-forms/`, as ONE program, against the built declarations in
  * `packages/angulux/dist` (the same `paths` rule check-dts writes out), strict and with
  * `strictTemplates` on — a consumer's program, reproduced:
  *
@@ -24,6 +24,7 @@
  *                   string | null, object, string[] and boolean fields. Must be clean.
  *   attributes.ts   the Reactive Forms, ngModel and attribute bindings users already write.
  *                   Must be clean — widening an input must not break the old spellings.
+ *   styles.ts       a style written as a string on every input that takes a style. Must be clean.
  *   poison.ts       the negative control. Must fail, with exactly the errors listed below.
  *
  * THE NEGATIVE CONTROL, AND WHY IT IS NOT OPTIONAL:
@@ -44,6 +45,9 @@
  * this fails naming it. A module promoted out of the attic cannot join the package without
  * joining the fixture.
  *
+ * The inputs in styles.ts are derived the same way: every input of the corpus whose name ends in
+ * `style`, except those that hold a plain string (`tooltipPositionStyle`).
+ *
  * WHY IT IS NOT ONE OF THE `npm run check` GATES:
  *
  * The same reason as check:dts and check:publishable: it inspects the build output, so it has
@@ -63,7 +67,7 @@ const typesDir = join(repoRoot, 'packages/angulux/dist/types');
 const fixtureDir = join(repoRoot, 'tools/signal-forms');
 const corpusPath = join(repoRoot, 'corpus/corpus.json');
 
-const CLEAN = ['form-field.ts', 'attributes.ts'];
+const CLEAN = ['form-field.ts', 'attributes.ts', 'styles.ts'];
 const POISON = 'poison.ts';
 
 const fail = (headline, ...detail) => {
@@ -133,6 +137,21 @@ function matches(alternative, { tag, attributes }) {
     return alternative.toLowerCase() === tag;
 }
 
+const styleTags = [...readFileSync(join(fixtureDir, 'styles.ts'), 'utf8').matchAll(/<([a-zA-Z][\w-]*)\b([^>]*)>/g)].map((m) => ({ tag: m[1].toLowerCase(), attributes: m[2] }));
+const styleInputs = declarations
+    .filter((d) => d.selector)
+    .flatMap((d) => d.inputs.filter((i) => /style$/i.test(i.name) && !i.type.startsWith('string')).map((i) => ({ d, name: i.name })));
+const unwritten = styleInputs.filter(({ d, name }) => !styleTags.some((t) => new RegExp(`\\s${name}="`).test(t.attributes) && d.selector.split(',').some((alt) => matches(alt.trim(), t))));
+
+if (styleInputs.length === 0 || unwritten.length) {
+    fail(
+        styleInputs.length === 0 ? 'the corpus names no input for a style at all' : `${unwritten.length} input(s) for a style are not written as a string in tools/signal-forms/styles.ts`,
+        ...unwritten.map(({ d, name }) => `${d.module}: ${d.name}.${name}  (${d.selector})`),
+        '',
+        'Add each one there, and to packages/angulux/src/style-strings.spec.ts.'
+    );
+}
+
 const uncovered = controls.filter((d) => !d.selector.split(',').some((alt) => boundTags.some((t) => matches(alt.trim(), t))));
 
 if (uncovered.length) {
@@ -146,7 +165,7 @@ if (uncovered.length) {
 }
 
 // ---------------------------------------------------------------------------
-// 3. The consumer's program: strict, strictTemplates, the built package, all three files.
+// 3. The consumer's program: strict, strictTemplates, the built package, all four files.
 // ---------------------------------------------------------------------------
 
 const rel = (p) => join(repoRoot, p);
@@ -275,6 +294,6 @@ if (shipped === 0) {
 
 console.log(
     `✓ check-signal-forms: ${boundTags.length} [formField] binding(s) covering all ${controls.length} form controls, ` +
-        `plus the attribute fixture, compile clean under strictTemplates against ${shipped} shipped .d.ts; ` +
+        `plus the attribute fixture and ${styleInputs.length} styles written as a string, compile clean under strictTemplates against ${shipped} shipped .d.ts; ` +
         `the negative control was rejected with its ${expected.length} expected TS2322.`
 );

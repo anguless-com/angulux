@@ -9,7 +9,7 @@ import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseInput } from '@anguless/angulux/baseinput';
 import { Bind } from '@anguless/angulux/bind';
 import { Chip } from '@anguless/angulux/chip';
-import { ɵwhenPointerMoves } from '@anguless/angulux/dom';
+import { ɵstyleOf, ɵwhenPointerMoves } from '@anguless/angulux/dom';
 import { ChevronDownIcon } from '@anguless/angulux/icons/chevrondown';
 import { SpinnerIcon } from '@anguless/angulux/icons/spinner';
 import { TimesIcon } from '@anguless/angulux/icons/times';
@@ -327,7 +327,7 @@ export class AutoComplete extends BaseInput<AutoCompletePassThrough> {
      * Inline style of the panel.
      * @group Props
      */
-    @Input() panelStyle: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) panelStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the component.
      * @deprecated since v20.0.0, use `class` instead.
@@ -343,7 +343,7 @@ export class AutoComplete extends BaseInput<AutoCompletePassThrough> {
      * Inline style of the field.
      * @group Props
      */
-    @Input() inputStyle: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) inputStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Id of the field, for a label.
      * @group Props

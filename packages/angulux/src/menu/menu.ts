@@ -32,7 +32,7 @@ import { MenuItem, OverlayService, SharedModule } from '@anguless/angulux/api';
 import { BadgeModule } from '@anguless/angulux/badge';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
-import { ConnectedOverlayScrollHandler, ɵisKeyboardFocus } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler, ɵisKeyboardFocus, ɵstyleOf } from '@anguless/angulux/dom';
 import { MotionModule } from '@anguless/angulux/motion';
 import { Ripple } from '@anguless/angulux/ripple';
 import { TooltipModule } from '@anguless/angulux/tooltip';
@@ -76,7 +76,7 @@ export class SafeHtmlPipe implements PipeTransform {
                 [attr.data-automationid]="item.automationId"
                 [attr.tabindex]="-1"
                 [class]="cn(cx('itemLink'), item?.linkClass)"
-                [ngStyle]="item?.linkStyle"
+                [ngStyle]="styleOf(item?.linkStyle)"
                 [attr.target]="item.target"
                 [aglBind]="getPTOptions('itemLink')"
                 aglRipple
@@ -93,7 +93,7 @@ export class SafeHtmlPipe implements PipeTransform {
                 routerLinkActive="p-menu-item-link-active"
                 [routerLinkActiveOptions]="item.routerLinkActiveOptions || { exact: false }"
                 [class]="cn(cx('itemLink'), item?.linkClass)"
-                [ngStyle]="item?.linkStyle"
+                [ngStyle]="styleOf(item?.linkStyle)"
                 [target]="item.target"
                 [fragment]="item.fragment"
                 [queryParamsHandling]="item.queryParamsHandling"
@@ -115,9 +115,9 @@ export class SafeHtmlPipe implements PipeTransform {
         <ng-template #itemContent>
             <!-- Decoration beside the label: its icon-font glyph is generated content, which a screen
                  reader read out as part of the item (TieredMenu hides its item icons the same way). -->
-            <span [class]="cn(cx('itemIcon', { item }), item.iconClass)" [aglBind]="getPTOptions('itemIcon')" *ngIf="item.icon" [ngStyle]="item.iconStyle" [attr.data-pc-section]="'itemicon'" [attr.aria-hidden]="true"></span>
-            <span [class]="cn(cx('itemLabel'), item.labelClass)" [ngStyle]="item.labelStyle" [aglBind]="getPTOptions('itemLabel')" [attr.data-pc-section]="'itemlabel'" *ngIf="item.escape !== false; else htmlLabel">{{ item.label }}</span>
-            <ng-template #htmlLabel><span [class]="cn(cx('itemLabel'), item.labelClass)" [ngStyle]="item.labelStyle" [attr.data-pc-section]="'itemlabel'" [innerHTML]="item.label | safeHtml" [aglBind]="getPTOptions('itemLabel')"></span></ng-template>
+            <span [class]="cn(cx('itemIcon', { item }), item.iconClass)" [aglBind]="getPTOptions('itemIcon')" *ngIf="item.icon" [ngStyle]="styleOf(item.iconStyle)" [attr.data-pc-section]="'itemicon'" [attr.aria-hidden]="true"></span>
+            <span [class]="cn(cx('itemLabel'), item.labelClass)" [ngStyle]="styleOf(item.labelStyle)" [aglBind]="getPTOptions('itemLabel')" [attr.data-pc-section]="'itemlabel'" *ngIf="item.escape !== false; else htmlLabel">{{ item.label }}</span>
+            <ng-template #htmlLabel><span [class]="cn(cx('itemLabel'), item.labelClass)" [ngStyle]="styleOf(item.labelStyle)" [attr.data-pc-section]="'itemlabel'" [innerHTML]="item.label | safeHtml" [aglBind]="getPTOptions('itemLabel')"></span></ng-template>
             <agl-badge *ngIf="item.badge" [styleClass]="item.badgeStyleClass" [value]="item.badge" [pt]="getPTOptions('pcBadge')" [unstyled]="unstyled()" />
         </ng-template>
     </div>`,
@@ -125,6 +125,8 @@ export class SafeHtmlPipe implements PipeTransform {
     providers: [MenuStyle]
 })
 export class MenuItemContent extends BaseComponent {
+    protected readonly styleOf = ɵstyleOf;
+
     @Input('aglMenuItemContent') item: MenuItem | undefined;
 
     @Input() itemTemplate: any | undefined;
@@ -255,7 +257,7 @@ export class MenuItemContent extends BaseComponent {
                             [itemTemplate]="itemTemplate()"
                             [idx]="i"
                             [menuitemId]="menuitemId(item, id, i)"
-                            [ngStyle]="item.style"
+                            [ngStyle]="styleOf(item.style)"
                             (onMenuItemClick)="itemClick($event, menuitemId(item, id, i))"
                             aglTooltip
                             [tooltipOptions]="item.tooltipOptions"
@@ -283,6 +285,8 @@ export class MenuItemContent extends BaseComponent {
     hostDirectives: [Bind]
 })
 export class Menu extends BaseComponent<MenuPassThrough> {
+    protected readonly styleOf = ɵstyleOf;
+
     componentName = 'Menu';
 
     /**
@@ -299,7 +303,7 @@ export class Menu extends BaseComponent<MenuPassThrough> {
      * Inline style of the component.
      * @group Props
      */
-    @Input() style: { [klass: string]: any } | null | undefined;
+    @Input({ transform: ɵstyleOf }) style: { [klass: string]: any } | null | undefined;
     /**
      * Style class of the component.
      * @group Props

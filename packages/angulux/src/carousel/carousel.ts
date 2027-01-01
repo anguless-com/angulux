@@ -5,7 +5,7 @@ import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { ButtonDirective, ButtonIcon } from '@anguless/angulux/button';
-import { ɵwatchBreakpoints } from '@anguless/angulux/dom';
+import { ɵstyleOf, ɵwatchBreakpoints } from '@anguless/angulux/dom';
 import { ChevronDownIcon } from '@anguless/angulux/icons/chevrondown';
 import { ChevronLeftIcon } from '@anguless/angulux/icons/chevronleft';
 import { ChevronRightIcon } from '@anguless/angulux/icons/chevronright';
@@ -221,7 +221,7 @@ export class Carousel extends BaseComponent<CarouselPassThrough> {
      * Inline style of the list of dots.
      * @group Props
      */
-    @Input() indicatorsContentStyle: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) indicatorsContentStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of a dot.
      * @group Props
@@ -231,7 +231,7 @@ export class Carousel extends BaseComponent<CarouselPassThrough> {
      * Inline style of a dot.
      * @group Props
      */
-    @Input() indicatorStyle: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) indicatorStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * The items.
      * @group Props

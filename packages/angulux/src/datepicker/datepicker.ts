@@ -28,7 +28,7 @@ import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseInput } from '@anguless/angulux/baseinput';
 import { Bind, BindModule } from '@anguless/angulux/bind';
 import { Button } from '@anguless/angulux/button';
-import { blockBodyScroll, ConnectedOverlayScrollHandler, unblockBodyScroll, ɵgetFocusableElements, ɵisVisible } from '@anguless/angulux/dom';
+import { blockBodyScroll, ConnectedOverlayScrollHandler, unblockBodyScroll, ɵgetFocusableElements, ɵisVisible, ɵstyleOf } from '@anguless/angulux/dom';
 import { CalendarIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ChevronUpIcon, TimesIcon } from '@anguless/angulux/icons';
 import { InputText } from '@anguless/angulux/inputtext';
 import { MotionModule } from '@anguless/angulux/motion';
@@ -603,7 +603,7 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
      * Inline style of the input field.
      * @group Props
      */
-    @Input() inputStyle: { [klass: string]: any } | null | undefined;
+    @Input({ transform: ɵstyleOf }) inputStyle: { [klass: string]: any } | null | undefined;
     /**
      * Identifier of the focus input to match a label defined for the component.
      * @group Props
@@ -812,7 +812,7 @@ export class DatePicker extends BaseInput<DatePickerPassThrough> {
      * Inline style of the datetimepicker container element.
      * @group Props
      */
-    @Input() panelStyle: any;
+    @Input({ transform: ɵstyleOf }) panelStyle: any;
     /**
      * Keep invalid value when input blur.
      * @group Props

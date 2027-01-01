@@ -20,6 +20,7 @@ import { findSingle, getHeight, getWidth, isTouchDevice, isVisible } from '@angu
 import { ScrollerOptions, SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import { SpinnerIcon } from '@anguless/angulux/icons';
 import { Nullable, VoidListener } from '@anguless/angulux/ts-helpers';
 import {
@@ -117,7 +118,7 @@ export class Scroller extends BaseComponent<VirtualScrollerPassThrough> {
      * Inline style of the component.
      * @group Props
      */
-    @Input() get style(): any {
+    @Input({ transform: ɵstyleOf }) get style(): any {
         return this._style;
     }
     set style(val: any) {

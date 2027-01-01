@@ -37,7 +37,7 @@ import { Bind, BindModule } from '@anguless/angulux/bind';
 import { Button, ButtonModule } from '@anguless/angulux/button';
 import { CheckboxChangeEvent, CheckboxModule } from '@anguless/angulux/checkbox';
 import { DatePicker } from '@anguless/angulux/datepicker';
-import { ConnectedOverlayScrollHandler, ɵaddClass, ɵclearSelection, ɵfind, ɵfindSingle, ɵfocus, ɵgetAttribute, ɵgetFirstFocusableElement, ɵgetHiddenElementOuterHeight, ɵgetHiddenElementOuterWidth, ɵgetOffset, ɵgetOuterHeight, ɵgetOuterWidth, ɵindex, ɵindexWithinGroup, ɵinvokeElementMethod, ɵisTouchDevice, ɵkeepScrollReachable, ɵremoveClass, ɵsetAttribute } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler, ɵaddClass, ɵclearSelection, ɵfind, ɵfindSingle, ɵfocus, ɵgetAttribute, ɵgetFirstFocusableElement, ɵgetHiddenElementOuterHeight, ɵgetHiddenElementOuterWidth, ɵgetOffset, ɵgetOuterHeight, ɵgetOuterWidth, ɵindex, ɵindexWithinGroup, ɵinvokeElementMethod, ɵisTouchDevice, ɵkeepScrollReachable, ɵremoveClass, ɵsetAttribute, ɵstyleOf } from '@anguless/angulux/dom';
 import { FocusTrap } from '@anguless/angulux/focustrap';
 import { ArrowDownIcon } from '@anguless/angulux/icons/arrowdown';
 import { ArrowUpIcon } from '@anguless/angulux/icons/arrowup';
@@ -451,7 +451,7 @@ export class Table<RowData = any> extends BaseComponent<TablePassThrough> implem
      * Inline style of the table.
      * @group Props
      */
-    @Input() tableStyle: { [klass: string]: any } | null | undefined;
+    @Input({ transform: ɵstyleOf }) tableStyle: { [klass: string]: any } | null | undefined;
     /**
      * Style class of the table.
      * @group Props

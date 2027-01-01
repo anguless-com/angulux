@@ -26,6 +26,7 @@ import { AutoFocus } from '@anguless/angulux/autofocus';
 import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseInput } from '@anguless/angulux/baseinput';
 import { Bind, BindModule } from '@anguless/angulux/bind';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import { AngleDownIcon, AngleUpIcon, TimesIcon } from '@anguless/angulux/icons';
 import { InputText } from '@anguless/angulux/inputtext';
 import { Nullable } from '@anguless/angulux/ts-helpers';
@@ -376,7 +377,7 @@ export class InputNumber extends BaseInput<InputNumberPassThrough> {
      * Inline style of the input field.
      * @group Props
      */
-    @Input() inputStyle: any;
+    @Input({ transform: ɵstyleOf }) inputStyle: any;
     /**
      * Style class of the input field.
      * @group Props

@@ -4,6 +4,7 @@ import { isRTL } from '@anguless/angulux-utils';
 import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import type { SplitterPassThrough, SplitterResizeEndEvent, SplitterResizeStartEvent } from '@anguless/angulux/types/splitter';
 import { SplitterStyle } from './style/splitterstyle';
 
@@ -84,7 +85,7 @@ export class Splitter extends BaseComponent<SplitterPassThrough> {
      * Inline style of the panels.
      * @group Props
      */
-    @Input() panelStyle: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) panelStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Where the sizes are kept for a `stateKey`: 'session' for sessionStorage, 'local' for localStorage.
      * @defaultValue session

@@ -34,7 +34,7 @@ import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseEditableHolder } from '@anguless/angulux/baseeditableholder';
 import { BaseInput } from '@anguless/angulux/baseinput';
 import { Bind, BindModule } from '@anguless/angulux/bind';
-import { ConnectedOverlayScrollHandler, ɵnextZIndex } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler, ɵnextZIndex, ɵstyleOf } from '@anguless/angulux/dom';
 import { Fluid } from '@anguless/angulux/fluid';
 import { EyeIcon, EyeSlashIcon, TimesIcon } from '@anguless/angulux/icons';
 import { InputText } from '@anguless/angulux/inputtext';
@@ -621,7 +621,7 @@ export class Password extends BaseInput<PasswordPassThrough> {
      * Inline style of the input field.
      * @group Props
      */
-    @Input() inputStyle: { [klass: string]: any } | null | undefined;
+    @Input({ transform: ɵstyleOf }) inputStyle: { [klass: string]: any } | null | undefined;
     /**
      * Transition options of the show animation.
      * @group Props

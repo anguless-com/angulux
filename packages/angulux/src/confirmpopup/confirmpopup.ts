@@ -8,7 +8,7 @@ import { Confirmation, ConfirmationService, ConfirmEventType, OverlayService, Sh
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { Button } from '@anguless/angulux/button';
-import { ConnectedOverlayScrollHandler } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler, ɵstyleOf } from '@anguless/angulux/dom';
 import { FocusTrap } from '@anguless/angulux/focustrap';
 import { MotionModule } from '@anguless/angulux/motion';
 import type { ConfirmPopupContentTemplateContext, ConfirmPopupHeadlessTemplateContext, ConfirmPopupPassThrough } from '@anguless/angulux/types/confirmpopup';
@@ -151,7 +151,7 @@ export class ConfirmPopup extends BaseComponent<ConfirmPopupPassThrough> {
      * Inline style of the popup.
      * @group Props
      */
-    @Input() style: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) style: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the popup.
      * @group Props

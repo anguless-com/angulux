@@ -24,6 +24,7 @@ import { AutoFocus } from '@anguless/angulux/autofocus';
 import { BadgeModule } from '@anguless/angulux/badge';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import { Fluid } from '@anguless/angulux/fluid';
 import { SpinnerIcon } from '@anguless/angulux/icons';
 import { Ripple } from '@anguless/angulux/ripple';
@@ -589,7 +590,7 @@ export class ButtonDirective extends BaseComponent {
         <button
             [attr.type]="type || buttonProps?.type"
             [attr.aria-label]="ariaLabel || buttonProps?.ariaLabel"
-            [ngStyle]="style || buttonProps?.style"
+            [ngStyle]="style || styleOf(buttonProps?.style)"
             [disabled]="disabled || loading || buttonProps?.disabled"
             [class]="cn(cx('root'), styleClass, buttonProps?.styleClass)"
             (click)="onClick.emit($event)"
@@ -641,6 +642,8 @@ export class ButtonDirective extends BaseComponent {
     hostDirectives: [Bind]
 })
 export class Button extends BaseComponent<ButtonPassThrough> {
+    protected readonly styleOf = ɵstyleOf;
+
     componentName = 'Button';
 
     @Input() hostName: any = '';
@@ -731,7 +734,7 @@ export class Button extends BaseComponent<ButtonPassThrough> {
      * Inline style of the element.
      * @group Props
      */
-    @Input() style: { [klass: string]: any } | null | undefined;
+    @Input({ transform: ɵstyleOf }) style: { [klass: string]: any } | null | undefined;
 
     /**
      * Class of the element.

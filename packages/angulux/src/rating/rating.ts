@@ -7,6 +7,7 @@ import { AutoFocus } from '@anguless/angulux/autofocus';
 import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseEditableHolder } from '@anguless/angulux/baseeditableholder';
 import { Bind, BindModule } from '@anguless/angulux/bind';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import { StarFillIcon, StarIcon } from '@anguless/angulux/icons';
 import type { RatingIconTemplateContext, RatingPassThrough, RatingRateEvent } from '@anguless/angulux/types/rating';
 import { RatingStyle } from './style/ratingstyle';
@@ -113,7 +114,7 @@ export class Rating extends BaseEditableHolder<RatingPassThrough> {
      * Inline style of the icon of a star that is given.
      * @group Props
      */
-    @Input() iconOnStyle: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) iconOnStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the icon of a star that is not given.
      * @group Props
@@ -123,7 +124,7 @@ export class Rating extends BaseEditableHolder<RatingPassThrough> {
      * Inline style of the icon of a star that is not given.
      * @group Props
      */
-    @Input() iconOffStyle: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) iconOffStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Whether the rating gets focus when it is drawn.
      * @group Props

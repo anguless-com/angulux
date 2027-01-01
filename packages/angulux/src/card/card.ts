@@ -5,6 +5,7 @@ import { BlockableUI, SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
 import { CardStyle } from './style/cardstyle';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import { CardPassThrough } from '@anguless/angulux/types/card';
 
 const CARD_INSTANCE = new InjectionToken<Card>('CARD_INSTANCE');
@@ -74,7 +75,7 @@ export class Card extends BaseComponent<CardPassThrough> implements BlockableUI 
      * Inline style of the element.
      * @group Props
      */
-    @Input() set style(value: { [klass: string]: any } | null | undefined) {
+    @Input({ transform: ɵstyleOf }) set style(value: { [klass: string]: any } | null | undefined) {
         if (!equals(this._style(), value)) {
             this._style.set(value);
             // Apply style directly to avoid infinite loop in host binding
