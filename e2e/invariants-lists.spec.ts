@@ -143,6 +143,17 @@ test('listbox — Escape brings an option back, and the click that ends a drag c
     await carry(page, option(page, 'Number', 'Number 0'), option(page, 'Number', 'Number 0'), 0.9);
     await page.mouse.up();
     await expect(option(page, 'Number', 'Number 0')).toHaveAttribute('aria-selected', 'false');
+    // The button is let go long after Escape, on the option it was pressed on: for the browser that is a click
+    await carry(page, option(page, 'Number', 'Number 0'), option(page, 'Number', 'Number 0'), 0.9);
+    await page.keyboard.press('Escape');
+    await expect(preview(page)).toHaveCount(0);
+    await page.waitForTimeout(100);
+    await page.mouse.up();
+    await page.waitForTimeout(100);
+    await expect(option(page, 'Number', 'Number 0')).toHaveAttribute('aria-selected', 'false');
+    // And the next one is a click like any other
+    await option(page, 'Number', 'Number 0').click();
+    await expect(option(page, 'Number', 'Number 0')).toHaveAttribute('aria-selected', 'true');
 });
 
 test('listbox — a list of a thousand scrolls while an option is held at its edge', async ({ page }) => {

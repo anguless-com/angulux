@@ -591,6 +591,11 @@ describe('Listbox', () => {
             await fixture.whenStable();
             expect(root.querySelector('div.p-listbox-drag-preview')).toBeNull();
             expect(texts()[0]).toBe('Hanoi');
+            // The button is let go later, and the browser makes a click of that
+            await timersDue();
+            await point('pointerup', window, at(option('Hanoi')));
+            await click(option('Hanoi'));
+            expect(host.control.value).toBeNull();
 
             const from = at(option('Hue'));
 
@@ -600,6 +605,20 @@ describe('Listbox', () => {
             await click(option('Hue'));
             expect(host.control.value).toBe('HU');
             expect(host.dropped).toEqual([]);
+        });
+
+        it('leaves the clicks of the page alone once the list is gone', async () => {
+            const { fixture, option } = await setup(drags);
+            const button = document.body.appendChild(document.createElement('button'));
+            const clicked = jasmine.createSpy('click');
+
+            await drag(option('Hanoi'), option('Dalat'), 0.8);
+            window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+            fixture.destroy();
+            button.addEventListener('click', clicked);
+            button.click();
+            button.remove();
+            expect(clicked).toHaveBeenCalledTimes(1);
         });
 
         it('waits for a finger to rest, and leaves the page to scroll until then', async () => {

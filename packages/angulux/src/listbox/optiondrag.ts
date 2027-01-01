@@ -37,9 +37,9 @@ const listen = (target: EventTarget, type: string, listener: (event: Event) => v
 export class OptionDrag<T> {
     private readonly window: Window;
 
-    private readonly stops: (() => void)[];
+    private stops: (() => void)[];
 
-    private readonly timer: ReturnType<typeof setTimeout> | undefined;
+    private timer: ReturnType<typeof setTimeout> | undefined;
 
     private preview: HTMLElement | undefined;
 
@@ -184,15 +184,32 @@ export class OptionDrag<T> {
         this.stop();
         if (!preview) return;
 
-        // The option that is let go is not also chosen.
-        const forget = listen(this.window, 'click', (click) => {
-            click.preventDefault();
-            click.stopImmediatePropagation();
-        });
-
-        setTimeout(forget);
+        this.leaveClick(event);
         if (drops && over) this.end(event, over.owner, place);
         else this.end(event);
+    }
+
+    /**
+     * The option that is let go is not also chosen: what the browser makes of it, one click, goes nowhere. It comes with the
+     * release of the button, which after Escape may be much later. A new press or a key is the start of something else.
+     */
+    private leaveClick({ type }: Event): void {
+        const { window } = this;
+        const stop = () => this.stop();
+        // A finger has its click a moment after it is lifted.
+        const soon = () => (this.timer = setTimeout(stop, 50));
+
+        this.stops = [
+            listen(window, 'click', (click) => {
+                click.preventDefault();
+                click.stopImmediatePropagation();
+                stop();
+            }),
+            listen(window, 'pointerdown', stop),
+            listen(window, 'keydown', (event) => (event as KeyboardEvent).repeat || stop()),
+            listen(window, 'pointerup', soon)
+        ];
+        if (/up|cancel/.test(type)) soon();
     }
 
     /** Forgets it, wherever it is. */
@@ -202,6 +219,6 @@ export class OptionDrag<T> {
         this.stops.forEach((stop) => stop());
         this.over?.mark(null);
         this.preview?.remove();
-        this.preview = undefined;
+        this.over = this.preview = undefined;
     }
 }
