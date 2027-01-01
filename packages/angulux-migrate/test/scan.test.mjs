@@ -52,7 +52,12 @@ test('finds element selectors in both .html and inline templates', () => {
 test('finds attribute selectors', () => {
     const f = of(scan(FIXTURE), 'attribute');
     const names = [...new Set(f.map((h) => h.from))].sort();
-    assert.deepEqual(names, ['pButton', 'pSortableColumn', 'pTemplate', 'pTooltip']);
+    assert.deepEqual(names, ['pButton', 'pSortableColumn', 'pTooltip']);
+});
+
+test('finds a pTemplate, and says the name it becomes', () => {
+    const [f, ...rest] = of(scan(FIXTURE), 'template');
+    assert.deepEqual([f.from, f.to, rest.length], ['pTemplate="header"', '#header', 0]);
 });
 
 test('NEVER reports a .p-* CSS class — the fork keeps those unchanged', () => {

@@ -14,20 +14,26 @@ const source = JSON.parse(readFileSync(resolve(repoRoot, 'tools/codemod/selector
 const aglElem = (s) => 'agl-' + s.slice(2);
 const aglAttr = (s) => 'agl' + s.slice(1);
 
+// The library renamed these and then took them out: a template has one route, <ng-template #name>. A project
+// that still writes them gets that (rewrite.test.mjs), not a name that nothing reads.
+const RETIRED_ELEMENTS = ['p-header', 'p-footer'];
+const elements = source.elementSelectors.filter((s) => !RETIRED_ELEMENTS.includes(s));
+const attributes = source.attributeSelectors.filter((s) => s !== 'pTemplate');
+
 test('the shipped map is exactly the inverse the library rename produced', () => {
     // Derived, not hand-copied. The package cannot read selectors.json at run time (it is
     // not shipped), so the data lives in src/ — and this test is what keeps the copy honest.
     // If someone adds a selector to the library and not here, migrate would silently leave
     // that component un-migrated in a stranger's project.
-    const expectedElements = Object.fromEntries(source.elementSelectors.map((s) => [s, aglElem(s)]));
-    const expectedAttributes = Object.fromEntries(source.attributeSelectors.map((s) => [s, aglAttr(s)]));
+    const expectedElements = Object.fromEntries(elements.map((s) => [s, aglElem(s)]));
+    const expectedAttributes = Object.fromEntries(attributes.map((s) => [s, aglAttr(s)]));
     assert.deepEqual(ELEMENTS, expectedElements);
     assert.deepEqual(ATTRIBUTES, expectedAttributes);
 });
 
 test('covers every selector the library knows about', () => {
-    assert.equal(Object.keys(ELEMENTS).length, source.elementSelectors.length);
-    assert.equal(Object.keys(ATTRIBUTES).length, source.attributeSelectors.length);
+    assert.equal(Object.keys(ELEMENTS).length, elements.length);
+    assert.equal(Object.keys(ATTRIBUTES).length, attributes.length);
 });
 
 test('spot-checks the two transformations by hand', () => {
