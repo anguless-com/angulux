@@ -1,8 +1,7 @@
 import { readFileSync, readdirSync, lstatSync, existsSync } from 'node:fs';
 import { join, relative, extname } from 'node:path';
-import { ELEMENTS, ATTRIBUTES, IMPORT_FROM, IMPORT_TO } from './selector-map.mjs';
-import { rewriteText } from './apply.mjs';
 import { APP_SOURCE, map, namesIn, setsThemePrefix } from './rename-23.mjs';
+import { THEMES, rewrite, rewriteManifestFile } from './rewrite.mjs';
 
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', '.angular', 'coverage', '.next', 'out']);
 const TEMPLATE_EXT = new Set(['.html', '.htm']);
@@ -42,39 +41,6 @@ export function* walk(dir, root = dir) {
     }
 }
 
-const lineOf = (text, index) => text.slice(0, index).split('\n').length;
-
-/**
- * Element selectors, matched ONLY in tag position.
- *
- * The `<` or `</` anchor is what keeps `.p-button` in a stylesheet — or in a `styles: []`
- * block inside a component — from being mistaken for a selector. The fork deliberately kept
- * every `.p-*` CSS class name so themes keep working, so rewriting one would break a
- * consumer's styling in a way nothing would report.
- */
-const ELEMENT_RX = /<\/?([a-zA-Z][a-zA-Z0-9-]*)/g;
-
-/**
- * Attribute selectors, matched only where an attribute can appear: after whitespace, and
- * optionally wrapped in Angular's binding brackets. `pButton`, `[pTooltip]`, `(pSomething)`.
- * The trailing boundary stops `pButton` from matching inside `pButtonish`.
- */
-const ATTRIBUTE_RX = /(?<=\s)[[(]?([a-zA-Z][a-zA-Z0-9]*)[\])]?(?=[\s=>\]/])/g;
-
-/** `from 'primeng'` / `from "primeng/table"` — the quoted specifier, not any mention. */
-const IMPORT_RX = /(['"])(primeng(?:\/[a-zA-Z0-9._-]+)*)\1/g;
-
-function scanTemplate(text, file, findings) {
-    for (const m of text.matchAll(ELEMENT_RX)) {
-        const to = ELEMENTS[m[1]];
-        if (to) findings.push({ category: 'element', file, line: lineOf(text, m.index), from: m[1], to });
-    }
-    for (const m of text.matchAll(ATTRIBUTE_RX)) {
-        const to = ATTRIBUTES[m[1]];
-        if (to) findings.push({ category: 'attribute', file, line: lineOf(text, m.index), from: m[1], to });
-    }
-}
-
 /**
  * Everything migrating a project to angulux would change, with nothing changed.
  *
@@ -90,31 +56,6 @@ function scanTemplate(text, file, findings) {
  */
 export function scan(projectRoot, { target = 22, ts = null, cssVariables = true } = {}) {
     const findings = [];
-
-    const pkgPath = join(projectRoot, 'package.json');
-    if (existsSync(pkgPath)) {
-        const text = readFileSync(pkgPath, 'utf8');
-        let pkg;
-        try {
-            pkg = JSON.parse(text);
-        } catch {
-            pkg = null;
-        }
-        if (pkg) {
-            for (const field of ['dependencies', 'devDependencies', 'peerDependencies']) {
-                if (pkg[field]?.[IMPORT_FROM]) {
-                    const idx = text.indexOf(`"${IMPORT_FROM}"`);
-                    findings.push({
-                        category: 'dependency',
-                        file: relative(projectRoot, pkgPath),
-                        line: idx >= 0 ? lineOf(text, idx) : 1,
-                        from: IMPORT_FROM,
-                        to: IMPORT_TO
-                    });
-                }
-            }
-        }
-    }
 
     for (const full of walk(projectRoot)) {
         const ext = extname(full);
@@ -135,30 +76,27 @@ export function scan(projectRoot, { target = 22, ts = null, cssVariables = true 
             continue;
         }
 
-        if (CODE_EXT.has(ext)) {
-            for (const m of text.matchAll(IMPORT_RX)) {
-                findings.push({
-                    category: 'import',
-                    file,
-                    line: lineOf(text, m.index),
-                    from: m[2],
-                    to: m[2].replace(IMPORT_FROM, IMPORT_TO)
-                });
-            }
-        }
-
-        if (legacy) {
-            // Templates live in .html files and in `template:` blocks inside components; both
-            // are scanned the same way, because the same selectors appear in both.
-            scanTemplate(text, file, findings);
-        }
+        // Templates live in .html files and in the strings of a component. Both are read the same way, by the
+        // rewrite that --write applies, so the list is what it writes.
+        const first = legacy ? rewrite(text, { code: CODE_EXT.has(ext) }) : { text, findings: [] };
+        findings.push(...first.findings.map((finding) => ({ file, ...finding })));
 
         // The 23 names, read in the text the target-22 rewrite leaves, as --write applies both.
-        if (names) findings.push(...namesIn(file, legacy ? rewriteText(text, { code: CODE_EXT.has(ext) }) : text, { ts, cssVariables }).findings);
+        if (names) findings.push(...namesIn(file, first.text, { ts, cssVariables }).findings);
+    }
+
+    // After the files, for what they import decides whether the themes have to be a dependency too.
+    const manifest = join(projectRoot, 'package.json');
+    if (existsSync(manifest)) {
+        const { findings: found } = rewriteManifestFile(readFileSync(manifest, 'utf8'), { target, themes: needsThemes(findings) });
+        findings.unshift(...found.map((finding) => ({ file: 'package.json', ...finding })));
     }
 
     return findings;
 }
+
+/** Whether the files that these findings are of import `@anguless/angulux-themes` once they are written. */
+export const needsThemes = (findings) => findings.some(({ category, to }) => category === 'import' && to === THEMES);
 
 /** The first .ts file whose theme options set the prefix to `p` (spec AC-9: its variables stay `--p-*`), or null. */
 export function themePrefixFile(projectRoot, ts) {

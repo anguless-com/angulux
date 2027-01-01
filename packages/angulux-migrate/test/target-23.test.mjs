@@ -52,7 +52,7 @@ const EXPECTED = {
     ].join('\n'),
     'src/app/demo.component.html': [
         `<agl-table [value]="items" [pt]="{ aglPaginator: { root: 'p-mine' } }">`,
-        '    <ng-template aglTemplate="header">',
+        '    <ng-template #header>',
         '        <tr><th aglSortableColumn="name">Name</th></tr>',
         '    </ng-template>',
         '</agl-table>',
@@ -82,11 +82,11 @@ test('target 23 reports every AC-11 name with file:line, and lists apart what ne
     }
     assert.ok(!findings.some((f) => /^(?:p-4|p-mine)$/.test(f.from)), 'p-4 and .p-mine are not angulux names');
     const manual = findings.filter((f) => f.category === 'manual');
-    assert.deepEqual(manual.map((f) => `${f.file.split('\\').join('/')}:${f.line} ${f.from}`), ['src/app/demo.component.ts:24 p-']);
+    assert.deepEqual(manual.map((f) => `${f.file.split('\\').join('/')}:${f.line} ${f.from}`), ['package.json:7 @angular/core 22', 'src/app/demo.component.ts:24 p-']);
     assert.ok(lines.includes('Target: angulux 23 (--target 23).'), lines.join('\n'));
     assert.ok(lines.includes('At target 23 the DOM names of the components move to agl-: .p-* classes, data-pc-* and'), 'it says what moves');
     assert.ok(!lines.some((line) => /are NOT part of this list and are never changed/.test(line)), 'and not what target 22 says');
-    assert.ok(lines.some((line) => /needs a hand — 1/.test(line)));
+    assert.ok(lines.some((line) => /needs a hand — 2/.test(line)));
     assert.ok(lines.some((line) => /src[\\/]app[\\/]demo\.component\.ts:24 {2}p-: a class built at run time/.test(line)));
 });
 
@@ -103,7 +103,7 @@ test('--write --target 23 writes the 23 names into the PrimeNG fixture app, and 
         assert.match(ts, /<agl-button label="Save"><\/agl-button>/);
         assert.match(ts, /`\.agl-button \{ border-radius: 4px; \}`/);
         assert.match(ts, /el\.classList\.add\('p-' \+ this\.kind\);/, 'what needs a hand is left as written');
-        assert.match(read(dir, 'package.json'), /"@anguless\/angulux": "21\.1\.9"/);
+        assert.match(read(dir, 'package.json'), /"@anguless\/angulux": "\^23\.0\.0"/);
         const again = report(dir, { target: 23 });
         assert.deepEqual(again.findings.filter((f) => f.category !== 'manual'), []);
     } finally {

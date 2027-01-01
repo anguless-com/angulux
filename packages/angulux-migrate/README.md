@@ -1,7 +1,7 @@
 # angulux-migrate
 
 Shows what migrating a PrimeNG project to [angulux](https://github.com/anguless-com/angulux)
-would change — imports, template selectors, the dependency — file by file, line by line.
+would change, file by file and line by line: imports, templates, the dependency.
 
 ```bash
 npx angulux-migrate                # report only — writes nothing
@@ -27,11 +27,22 @@ When it finishes:
 Revert it all with: git checkout -- .
 ```
 
+## From Angular 21
+
+angulux 22 needs Angular 22, and PrimeNG 21 asks for Angular 21. So update Angular first, with `--force`
+past that one objection, and migrate then:
+
+```bash
+npx ng update @angular/core@22 @angular/cli@22 --force    # then commit
+npx angulux-migrate --write
+npm install
+```
+
 ## Target: angulux 22 or 23
 
 The report starts with the target, the angulux major whose names it writes:
 
-- **22** writes what angulux 22 needs (the three changes below), and nothing else.
+- **22** writes what angulux 22 needs (the changes below), and nothing else.
 - **23** also renames the DOM names of the components, because angulux 23 renames them to `agl-`:
   `.p-button` → `.agl-button`, `data-pc-section` → `data-agl-section`, `--p-primary-color` →
   `--agl-primary-color`, the pass-through key `pcOverlay` → `aglOverlay`, the input `pButtonPT` →
@@ -45,35 +56,65 @@ The report starts with the target, the angulux major whose names it writes:
 Without `--target`, the target is 23 once angulux 23 or later is installed in the project, and 22
 otherwise. Moving to angulux 23 from PrimeNG? Pass `--target 23`, so the names are rewritten once.
 
-## What actually changes in a migration
+## What changes in a migration
 
-Less than people expect, and that is the point:
+- **Import paths**: `primeng/button` → `@anguless/angulux/button`
+- **Elements and directives**: `<p-button>` → `<agl-button>`, `pTooltip` → `aglTooltip`, with the
+  inputs that carry the name of their directive: `[pSelectableRowIndex]` → `[aglSelectableRowIndex]`
+- **Templates**: `<ng-template pTemplate="header">` → `<ng-template #header>`, and `<p-header>` in a
+  dialog the same. angulux reads a template by its name alone. Where a name differs, it is the one the
+  component reads: `left` of a toolbar becomes `#start`.
+- **A style written as text on the components that take an object**: `<p-steps style="width: 20rem">` →
+  `<agl-steps [style]="{ width: '20rem' }">`
+- **The names in TypeScript with the old brand in them**, in a file that imports them: `providePrimeNG`
+  → `provideAngulux`, `PrimeNG` → `AnguluxConfig`, `PrimeNGConfigType` → `AnguluxConfigType`,
+  `PRIME_NG_CONFIG` → `ANGULUX_CONFIG`, `PrimeIcons` → `AglIcons`. `PrimeTemplate` leaves the imports.
+- **The functions of a theme**: `updatePreset`, `definePreset`, `$dt` and the others come from
+  `@anguless/angulux-themes` instead of `@primeuix/themes`. From the old package they would change a theme
+  that no component of angulux reads. Your preset stays where it is: angulux takes
+  `@primeuix/themes/aura` and the other three, which are MIT through 2.0.3.
+- **The dependency**: `primeng` → `@anguless/angulux`, with a version of angulux, for angulux begins at
+  22. `@anguless/angulux-themes` is added when your code imports it.
 
-- **Import paths** — `primeng/button` → `@anguless/angulux/button`
-- **Template selectors** — `<p-button>` → `<agl-button>`, `pTooltip` → `aglTooltip`
-- **The dependency** — `primeng` → `@anguless/angulux`
+A project that version 1.0 of this tool migrated can be run through it again: what that version left half
+done is finished, such as `aglTemplate="header"`, which nothing in angulux reads.
 
-## What does NOT change
+## What does not change
 
 - **Your `.p-*` CSS class names, at target 22.** angulux 22 keeps every one of them, so your
   themes, your overrides and your custom styling keep working. At target 22 this tool never reads
   a stylesheet, and never reports one. (At target 23 it renames the ones angulux 23 renames: see
   above.)
-- **Your TypeScript symbols.** `Button`, `ButtonModule`, `MenuItem` and the rest keep their
-  names, and every `@Input` and `@Output` keeps its name and meaning. The fork's own rules
-  forbid redesigning the public API, so your component code is untouched — only the paths it
-  imports from and the tags in your templates move.
+- **Every other name in your TypeScript.** `Button`, `ButtonModule`, `MenuItem` and the rest keep their
+  names, and so do the inputs and outputs of the components.
+- **The name of your CSS layer**, a key of your translations, or any other string that says `primeng`:
+  the word is a module only where a module is named.
+
+## What needs a hand
+
+What the tool cannot decide is listed under **needs a hand**, with its line and what to write, and is
+left as it was:
+
+- `primeng/editor`: the one module of PrimeNG 21 that angulux does not have.
+- A `pTemplate` whose name is an expression, one on a component of your own, and one that angulux has no
+  place for, such as `frozenheader` of a table.
+- Several templates by the type of a node in a tree or an organization chart. angulux draws every node
+  with one template, `#node`: bring them together there, with `@switch (node.type)`.
+- An input that angulux does not have, such as `showTransitionOptions` of an image.
+- A version of `primeng` such as `workspace:*`, and an Angular below the one angulux needs.
 
 ## How the matching works, and why it matters
 
-The rewrite is an **allowlist of known selectors, matched by position** — not a
-`p-` → `agl-` find and replace.
+The rewrite is a **list of known names, matched by position**, not a find and replace of `p-` by `agl-`.
 
-Both halves are load-bearing. Position means `.p-button` in a stylesheet is never mistaken
-for `<p-button>` in a template. The allowlist means your own `<p-widget>` component, which
-PrimeNG never had, is left alone. A pattern-based rename would get both of those wrong, and
-the damage would be silent: the project would still build, and the styling would just be
-gone.
+Position means that `.p-button` in a stylesheet is never mistaken for `<p-button>` in a template, nor the
+word `pTooltip` in a sentence for the directive. The list means that your own `<p-widget>`, which PrimeNG
+never had, is left alone, and your `<p-table-tools>` too: a name counts only when it is whole. A rename by
+pattern would get these wrong in silence: the project would still build, and the styling, or your
+component, would be gone.
+
+The list is held to the source of angulux by tests, and the whole was tried on the pages of PrimeNG 21.1.9's
+own site, compiled with strict templates before and after.
 
 ## Reading the report
 
@@ -83,8 +124,7 @@ gone.
 ```
 
 Every line is one edit at one place. An open tag and its closing tag count separately,
-because they are two edits. At target 23, `DOM name, angulux 23` lists one line per renamed name,
-and `needs a hand` lists what is left to you, with what to write.
+because they are two edits. At target 23, `DOM name, angulux 23` lists one line per renamed name.
 
 ## Scope
 

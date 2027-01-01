@@ -11,7 +11,10 @@
  * and a project's own `p-something` component would be renamed out from under it.
  */
 
-/** Element selectors: `p-button` -> `agl-button` (219). */
+/**
+ * Element selectors: `p-button` -> `agl-button`. Without `p-header` and `p-footer`: angulux has no such
+ * elements, and `rewrite.mjs` makes a template of each.
+ */
 export const ELEMENTS = {
     'p-accordion': 'agl-accordion',
     'p-accordion-content': 'agl-accordion-content',
@@ -81,9 +84,7 @@ export const ELEMENTS = {
     'p-floatLabel': 'agl-floatLabel',
     'p-floatlabel': 'agl-floatlabel',
     'p-fluid': 'agl-fluid',
-    'p-footer': 'agl-footer',
     'p-galleria': 'agl-galleria',
-    'p-header': 'agl-header',
     'p-icon-field': 'agl-icon-field',
     'p-iconField': 'agl-iconField',
     'p-iconfield': 'agl-iconfield',
@@ -243,7 +244,7 @@ export const ELEMENTS = {
     'p-virtualscroller': 'agl-virtualscroller'
 };
 
-/** Attribute selectors / directives: `pButton` -> `aglButton` (47). */
+/** Attribute selectors / directives: `pButton` -> `aglButton`. Without `pTemplate`, which becomes the name of its template. */
 export const ATTRIBUTES = {
     'pAnimateOnScroll': 'aglAnimateOnScroll',
     'pAutoFocus': 'aglAutoFocus',
@@ -287,7 +288,6 @@ export const ATTRIBUTES = {
     'pSortableColumn': 'aglSortableColumn',
     'pStyleClass': 'aglStyleClass',
     'pTableBody': 'aglTableBody',
-    'pTemplate': 'aglTemplate',
     'pTextarea': 'aglTextarea',
     'pTooltip': 'aglTooltip',
     'pTreeTableBody': 'aglTreeTableBody',

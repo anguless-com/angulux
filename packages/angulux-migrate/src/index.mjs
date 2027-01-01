@@ -15,6 +15,8 @@ const CATEGORIES = [
     ['import', 'import path'],
     ['element', 'element selector'],
     ['attribute', 'attribute selector'],
+    ['template', 'template of a component'],
+    ['symbol', 'name in TypeScript'],
     ['name', 'DOM name, angulux 23']
 ];
 
@@ -23,8 +25,8 @@ const MOVED_23 = [
     'At target 23 the DOM names of the components move to agl-: .p-* classes, data-pc-* and',
     'data-p-* attributes, --p-* variables, pc pass-through keys and the p…PT / p…Unstyled inputs.',
     "Names that are not angulux's stay: p-4, your own .p-mine. What is listed under \"needs a hand\"",
-    'is left as written. Your TypeScript symbols do not change: Button, ButtonModule and the rest',
-    'keep their names.'
+    'is left as written. Your TypeScript symbols keep their names, Button, ButtonModule and the rest:',
+    'only the few with the old brand in them change, such as providePrimeNG.'
 ];
 
 /**
@@ -89,8 +91,8 @@ export function report(projectRoot = process.cwd(), { write = false, target: wan
     const kept22 = [
         'Your .p-* CSS class names are NOT part of this list and are never changed —',
         'angulux keeps them so your theming and custom styles keep working.',
-        'Your TypeScript symbols do not change either: Button, ButtonModule and the rest',
-        'keep their names, so only import paths and template selectors move.'
+        'Your TypeScript symbols keep their names too, Button, ButtonModule and the rest: only the',
+        'few with the old brand in them change, such as providePrimeNG.'
     ];
     const kept = target === 23 ? [...MOVED_23] : kept22;
     if (prefixFile) kept.push(`${prefixFile} sets the theme prefix to 'p', so the theme variables stay --p-* in angulux 23: the --p- variables were kept.`);

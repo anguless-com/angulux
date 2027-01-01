@@ -1,8 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
-import { ELEMENTS, ATTRIBUTES, IMPORT_FROM, IMPORT_TO } from './selector-map.mjs';
 import { namesIn } from './rename-23.mjs';
+import { rewrite, rewriteManifestFile } from './rewrite.mjs';
+import { needsThemes } from './scan.mjs';
 
 /**
  * Can we safely write here?
@@ -73,50 +74,11 @@ export function trackedFiles(projectRoot) {
 /** A finding's path as git spells it: project-relative, forward slashes. */
 export const gitPath = (file) => file.split(sep).join('/');
 
-/** Longest first, so `p-avatar-group` is never half-matched by `p-avatar`. */
-const ELEMENT_NAMES = Object.keys(ELEMENTS).sort((a, b) => b.length - a.length);
-const ATTRIBUTE_NAMES = Object.keys(ATTRIBUTES).sort((a, b) => b.length - a.length);
+/** The text of a file as `--write` leaves it. */
+export const rewriteText = (text, options) => rewrite(text, options).text;
 
-const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/**
- * Rewrite one file's text. Positional, exactly as the scanner matches:
- *  - element names only after `<` or `</`
- *  - attribute names only where an attribute can appear
- *  - import specifiers only inside quotes
- *
- * A `.p-button` in a stylesheet or a `styles:` block matches none of these, which is what
- * keeps the fork's promise that CSS class names are untouched.
- */
-export function rewriteText(text, { code = false } = {}) {
-    let out = text;
-
-    if (code) {
-        out = out.replace(
-            new RegExp(`(['"])(${escape(IMPORT_FROM)}(?:\\/[a-zA-Z0-9._-]+)*)\\1`, 'g'),
-            (_m, q, spec) => `${q}${spec.replace(IMPORT_FROM, IMPORT_TO)}${q}`
-        );
-    }
-
-    for (const name of ELEMENT_NAMES) {
-        out = out.replaceAll(`<${name}`, `<${ELEMENTS[name]}`);
-        out = out.replaceAll(`</${name}>`, `</${ELEMENTS[name]}>`);
-    }
-
-    for (const name of ATTRIBUTE_NAMES) {
-        out = out.replace(
-            new RegExp(`(?<=\\s)([[(]?)${escape(name)}([\\])]?)(?=[\\s=>\\]/])`, 'g'),
-            (_m, open, close) => `${open}${ATTRIBUTES[name]}${close}`
-        );
-    }
-
-    return out;
-}
-
-/** Rewrite the dependency key in package.json, preserving formatting elsewhere. */
-export function rewriteManifest(text) {
-    return text.replace(new RegExp(`"${escape(IMPORT_FROM)}"(\\s*):`, 'g'), `"${IMPORT_TO}"$1:`);
-}
+/** package.json with the dependency renamed, and a version of angulux, its formatting kept. */
+export const rewriteManifest = (text, options) => rewriteManifestFile(text, options).text;
 
 /**
  * Apply the migration. At target 23 (`target: 23`, `ts`, `cssVariables`, as `scan` took them) each file
@@ -154,7 +116,7 @@ export function apply(projectRoot, findings, { target: major = 22, ts = null, cs
         const isCode = /\.(ts|js|mjs|tsx|jsx)$/.test(file);
         // A stylesheet has findings only at target 23: the selector rewrite never applies to one.
         const isSheet = /\.(?:css|scss|sass|less)$/.test(file);
-        let after = isManifest ? rewriteManifest(before) : isSheet ? before : rewriteText(before, { code: isCode });
+        let after = isManifest ? rewriteManifest(before, { target: major, themes: needsThemes(findings) }) : isSheet ? before : rewriteText(before, { code: isCode });
         if (major === 23 && !isManifest) after = namesIn(file, after, { ts, cssVariables }).text;
         if (after !== before) {
             writeFileSync(full, after);
