@@ -126,8 +126,8 @@ function templates(text, add, hand, code) {
     const byType = (entry) => {
         const only = entry.types.length === 1 && entry.types[0].type === 'default';
 
-        for (const { attribute, type } of entry.types) {
-            if (only) add('template', attribute.at, attribute.end, '#node');
+        for (const { attribute } of entry.types) {
+            if (only) name(entry.types[0].tag, attribute, 'node');
             else hand(attribute.at, text.slice(attribute.at, attribute.end), `angulux draws every node of ${entry.tag.name} with one template, #node: bring them together there, with @switch (node.type)`);
         }
     };
@@ -199,6 +199,15 @@ function templates(text, add, hand, code) {
         add('attribute', attribute.at, attribute.end, `[${attribute.name}]=${attribute.quote}${object}${attribute.quote}`);
     }
 
+    /** Gives a template its name in the place of its `pTemplate`, or takes that out where the name is there already. */
+    function name(tag, attribute, slotName) {
+        const from = text.slice(attribute.at, attribute.end);
+        const there = tag.attributes.some((other) => other.name === `#${slotName}`);
+        const space = there ? /\s*$/.exec(text.slice(0, attribute.at))[0].length : 0;
+
+        add('template', attribute.at - space, attribute.end, there ? '' : `#${slotName}`, from, `#${slotName}`);
+    }
+
     /** `pTemplate="header"` is read by no directive of angulux, and nothing would say so: a template has its name as `#header`. */
     function slot(tag, attribute, before, component, parent) {
         const given = before ? /^\s*\\?'([\w-]+)\\?'\s*$/.exec(attribute.value ?? '')?.[1] : (attribute.value ?? '').trim();
@@ -208,13 +217,13 @@ function templates(text, add, hand, code) {
         if (tag.name !== 'ng-template' || given === undefined) return hand(attribute.at, from, 'angulux reads a template by its name alone: <ng-template #name>');
         if (!slots) return hand(attribute.at, from, `angulux has no pTemplate: give the template a name, <ng-template #${/^[a-zA-Z]\w*$/.test(given) ? given : 'name'}>, and read it with contentChild()`);
 
-        const name = own(own(SLOT_NAMES, component) ?? {}, given) ?? given;
+        const slotName = own(own(SLOT_NAMES, component) ?? {}, given) ?? given;
 
-        if (slots.includes(name)) return add('template', attribute.at, attribute.end, `#${name}`, from);
-        if (BY_NODE_TYPE.has(component) && given) return void parent.types.push({ attribute, type: given });
-        if (own(GONE_SLOTS, component)?.includes(name) || !own(DEFAULT_SLOT, component)) return hand(attribute.at, from, `${parent.tag.name} of angulux has no such template`);
+        if (slots.includes(slotName)) return name(tag, attribute, slotName);
+        if (BY_NODE_TYPE.has(component) && given) return void parent.types.push({ tag, attribute, type: given });
+        if (own(GONE_SLOTS, component)?.includes(slotName) || !own(DEFAULT_SLOT, component)) return hand(attribute.at, from, `${parent.tag.name} of angulux has no such template`);
 
-        return add('template', attribute.at, attribute.end, `#${DEFAULT_SLOT[component]}`, from);
+        return name(tag, attribute, DEFAULT_SLOT[component]);
     }
 }
 

@@ -43,6 +43,11 @@ test('a pTemplate becomes the name of its template', () => {
     assert.equal(code(String.raw`template: "<p-card><ng-template pTemplate=\"title\">A</ng-template></p-card>"`), 'template: "<agl-card><ng-template #title>A</ng-template></agl-card>"');
 });
 
+test('a template that has the name already keeps it once', () => {
+    assert.equal(html('<p-table><ng-template #header pTemplate="header" let-c><ng-template pTemplate="body" #body><ng-template #mine pTemplate="footer">'), '<agl-table><ng-template #header let-c><ng-template #body><ng-template #mine #footer>');
+    assert.equal(html('<p-tree><ng-template #node\n  pTemplate="default"></ng-template></p-tree>'), '<agl-tree><ng-template #node></ng-template></agl-tree>');
+});
+
 test('a pTemplate takes the name that its component reads', () => {
     assert.equal(html('<p-toolbar><ng-template pTemplate="left">'), '<agl-toolbar><ng-template #start>');
     assert.equal(html('<p-autoComplete><ng-container *ngIf="a"><ng-template let-x pTemplate="selectedItem">'), '<agl-autoComplete><ng-container *ngIf="a"><ng-template let-x #selecteditem>');
