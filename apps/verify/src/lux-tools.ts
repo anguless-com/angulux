@@ -149,10 +149,13 @@ const picture = (color: string, name: string) => `data:image/svg+xml,${encodeURI
                 <agl-metergroup [style]="{ width: '300px' }" labelPosition="start" ariaLabel="Too much" [max]="50" [value]="[{ label: 'Without a color', value: 40 }, { label: 'More than fits', value: 40, color: '#b45309' }]" />
             </div>
 
-            <agl-imagecompare id="images" ariaLabel="Before and after" [style]="{ width: '320px' }">
-                <ng-template #left><img [src]="before" alt="Before" /></ng-template>
-                <ng-template #right><img [src]="after" alt="After" /></ng-template>
-            </agl-imagecompare>
+            <!-- In an element of its own: a grid or a flex box would lay it out as a box whatever it says itself. -->
+            <div>
+                <agl-imagecompare id="images" ariaLabel="Before and after" [style]="{ width: '320px' }">
+                    <ng-template #left><img [src]="before" alt="Before" /></ng-template>
+                    <ng-template #right><img [src]="after" alt="After" /></ng-template>
+                </agl-imagecompare>
+            </div>
 
             <agl-terminal id="terminal" welcomeMessage="Type date or help." prompt="orders $" [style]="{ height: '180px' }" />
 
