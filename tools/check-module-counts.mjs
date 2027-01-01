@@ -91,26 +91,26 @@ const FACTS = { shipped: SHIPPED, attic: ATTIC, total: TOTAL };
  */
 const SITES = [
     // ── the offer, as told to anyone opening an issue ──
-    ['.github/ISSUE_TEMPLATE/bug_report.yml', site('%N% modules sit unbuilt'), 'attic'],
+    ['.github/ISSUE_TEMPLATE/bug_report.yml', site('%N% module sits unbuilt'), 'attic'],
     ['.github/ISSUE_TEMPLATE/config.yml', site("ships %N% of PrimeNG's \\d+ modules"), 'shipped'],
     ['.github/ISSUE_TEMPLATE/config.yml', site("ships \\d+ of PrimeNG's %N% modules"), 'total'],
-    ['.github/ISSUE_TEMPLATE/config.yml', site('The other %N% are carried'), 'attic'],
-    ['.github/ISSUE_TEMPLATE/feature_request.yml', site('%N% modules are already in the repository'), 'attic'],
-    ['.github/ISSUE_TEMPLATE/module_promotion.yml', site('one of the %N% unported modules'), 'attic'],
+    ['.github/ISSUE_TEMPLATE/config.yml', site('The other %N% is carried'), 'attic'],
+    ['.github/ISSUE_TEMPLATE/feature_request.yml', site('%N% module is already in the repository'), 'attic'],
+    ['.github/ISSUE_TEMPLATE/module_promotion.yml', site('the %N% unported module'), 'attic'],
     ['.github/ISSUE_TEMPLATE/module_promotion.yml', site("\\*\\*%N% of PrimeNG's \\d+ modules\\*\\*"), 'shipped'],
     ['.github/ISSUE_TEMPLATE/module_promotion.yml', site("\\*\\*\\d+ of PrimeNG's %N% modules\\*\\*"), 'total'],
-    ['.github/ISSUE_TEMPLATE/module_promotion.yml', site('The other %N% are carried'), 'attic'],
+    ['.github/ISSUE_TEMPLATE/module_promotion.yml', site('The other %N% is carried'), 'attic'],
     ['.github/ISSUE_TEMPLATE/module_promotion.yml', site('"%N% modules with a warranty"'), 'shipped'],
     ['.github/ISSUE_TEMPLATE/module_promotion.yml', site('"%N% modules nobody checks"'), 'total'],
 
     // ── the two workflow comments that justify excluding attic/ from scanning ──
-    ['.github/codeql/codeql-config.yml', site('attic/ holds %N% modules'), 'attic'],
-    ['.github/workflows/codeql.yml', site('those %N% modules are verbatim'), 'attic'],
-    ['.github/workflows/triage.yml', site('one of the %N% modules'), 'attic'],
+    ['.github/codeql/codeql-config.yml', site('attic/ holds %N% module'), 'attic'],
+    ['.github/workflows/codeql.yml', site('that %N% module is verbatim'), 'attic'],
+    ['.github/workflows/triage.yml', site('it may be the %N% module'), 'attic'],
 
     // ── the documents a reader decides on ──
-    ['CONTRIBUTING.md', site('The %N% unported modules'), 'attic'],
-    ['CONTRIBUTING.md', site('is the same %N% sorted'), 'attic'],
+    ['CONTRIBUTING.md', site('The %N% unported module'), 'attic'],
+    ['CONTRIBUTING.md', site('is the same %N% with'), 'attic'],
     // Added 2026-09-05, and it was already wrong: GOVERNANCE said 64 while the closure had
     // been 65 since `9d8a613`. The gate stayed green for five days because a site nobody
     // listed is a site nobody checks — which is the whole premise of this file, and this is
@@ -118,21 +118,21 @@ const SITES = [
     // miss a place; the remedy is to add the place, not to trust the list.
     ['GOVERNANCE.md', site('angulux ships %N% warranted modules'), 'shipped'],
     ['PROVENANCE.md', site('the %N% modules in the transitive closure'), 'shipped'],
-    ['PROVENANCE.md', site('\\| %N% modules outside the closure'), 'attic'],
+    ['PROVENANCE.md', site('\\| %N% module outside the closure'), 'attic'],
     ['PROVENANCE.md', site('drifting from the agreed %N% modules'), 'shipped'],
     ['README.md', site("It ships %N% of PrimeNG's \\d+ modules"), 'shipped'],
     ['README.md', site("It ships \\d+ of PrimeNG's %N% modules"), 'total'],
-    ['README.md', site('all %N% are listed in'), 'attic'],
+    ['README.md', site('is not ported: the %N%\\s+that is left'), 'attic'],
     ['README.md', site('drifting off the %N% warranted modules'), 'shipped'],
     ['README.md', site('### 3\\. %N% warranted modules instead of \\d+'), 'shipped'],
     ['README.md', site('### 3\\. \\d+ warranted modules instead of %N%'), 'total'],
-    ['README.md', site('The other %N% live in'), 'attic'],
+    ['README.md', site('The other %N% lives in'), 'attic'],
     ['README.md', site('%N% of \\d+ modules\\. Missing'), 'shipped'],
     ['README.md', site('\\d+ of %N% modules\\. Missing'), 'total'],
     ['README.md', site('for all %N% modules generated'), 'shipped'],
     ['README.md', site("central claim — \"%N% of PrimeNG's \\d+ modules"), 'shipped'],
-    ['SUPPORT.md', site("%N% of PrimeNG's modules are carried"), 'attic'],
-    ['TRIAGE.md', site('one of the %N% unbuilt modules'), 'attic'],
+    ['SUPPORT.md', site("%N% of PrimeNG's modules is carried"), 'attic'],
+    ['TRIAGE.md', site('the %N% unbuilt module'), 'attic'],
 
     ['packages/angulux/attic/README.md', site("angulux ships %N% of PrimeNG's \\d+ modules"), 'shipped'],
     ['packages/angulux/attic/README.md', site('Hiding the other %N% would'), 'attic'],
@@ -140,7 +140,7 @@ const SITES = [
     // ── the generated cost table. Regenerate it with tools/community/survey-attic.mjs. ──
     ['docs/attic-promotion.md', site("ships \\*\\*%N%\\*\\* of PrimeNG's \\d+ modules"), 'shipped'],
     ['docs/attic-promotion.md', site("ships \\*\\*\\d+\\*\\* of PrimeNG's %N% modules"), 'total'],
-    ['docs/attic-promotion.md', site('The other \\*\\*%N%\\*\\* are inherited'), 'attic'],
+    ['docs/attic-promotion.md', site('The other \\*\\*%N%\\*\\* is inherited'), 'attic'],
     ['docs/attic-promotion.md', site('## All %N%, cheapest first'), 'attic'],
     ['docs/attic-promotion.md', site('\\*\\*\\d+ of %N%\\*\\* drag nothing'), 'attic'],
 
@@ -154,18 +154,18 @@ const SITES = [
     //    agent reads, so a stale count here is published on our behalf, not merely written down.
     ['packages/angulux-mcp/README.md', site('all %N% for a fraction of what one large module costs'), 'shipped'],
     ['packages/angulux-mcp/README.md', site('\\*\\*Only the %N% warranted modules\\.\\*\\*'), 'shipped'],
-    ['packages/angulux-mcp/README.md', site('The other %N% live in the repository'), 'attic'],
+    ['packages/angulux-mcp/README.md', site('The other %N% lives in the repository'), 'attic'],
     ['packages/angulux-mcp/src/tools.mjs', site('this returns all %N% modules for a fraction'), 'shipped'],
     ['packages/angulux-mcp/src/tools.mjs', site('it returns all %N% for less than one large'), 'shipped'],
 
     // ── prose inside tooling and tests. The ASSERTIONS beside these are test:tools' job; the
     //    comments are nobody's, which is the only reason they are listed here.
-    ['tools/check-demo-code.mjs', site('%N% unported modules kept verbatim'), 'attic'],
-    ['tools/community/seed-attic-issues.mjs', site('The %N% modules only become contributable'), 'attic'],
-    ['tools/corpus/test/generate.test.mjs', site('// %N% attic modules must not appear'), 'attic'],
+    ['tools/check-demo-code.mjs', site('%N% unported module kept verbatim'), 'attic'],
+    ['tools/community/seed-attic-issues.mjs', site('The %N% module left only becomes contributable'), 'attic'],
+    ['tools/corpus/test/generate.test.mjs', site('// %N% attic module must not appear'), 'attic'],
     ['tools/corpus/test/module.test.mjs', site('it describes all %N% modules'), 'shipped'],
     ['tools/corpus/test/module.test.mjs', site('declares, across all %N%'), 'shipped'],
-    ['tools/corpus/test/site.test.mjs', site('The %N% out-of-scope modules'), 'attic'],
+    ['tools/corpus/test/site.test.mjs', site('The %N% out-of-scope module'), 'attic'],
     ['tools/corpus/test/site.test.mjs', site('// \\d+ - %N% = \\d+ unported'), 'shipped'],
     ['tools/corpus/test/site.test.mjs', site('// \\d+ - \\d+ = %N% unported'), 'attic'],
     ['tools/corpus/test/site.test.mjs', site('The project ships %N% of \\d+ modules'), 'shipped'],

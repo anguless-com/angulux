@@ -29,8 +29,18 @@ export const style = /*css*/ `
         border-color: dt('listbox.invalid.border.color');
     }
 
+    .p-listbox:focus-within {
+        border-color: dt('form.field.focus.border.color');
+    }
+
     .p-listbox-header {
+        display: flex;
+        align-items: center;
         padding: dt('listbox.list.header.padding');
+    }
+
+    .p-listbox-header > .p-iconfield {
+        flex-grow: 1;
     }
 
     .p-listbox-filter {
@@ -105,6 +115,11 @@ export const style = /*css*/ `
         color: dt('listbox.checkmark.color');
     }
 
+    /* A checkmark stands out to the start, so that the words keep their place. A box is in line with the one over it. */
+    .p-listbox-option-check-icon:where(.p-checkbox) {
+        margin-inline-start: 0;
+    }
+
     .p-listbox-option-group {
         margin: 0;
         padding: dt('listbox.option.group.padding');
@@ -119,5 +134,57 @@ export const style = /*css*/ `
 
     .p-listbox-fluid {
         width: 100%;
+    }
+
+    .p-listbox-draggable .p-listbox-option {
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+    }
+
+    .p-listbox-dragging {
+        cursor: grabbing;
+    }
+
+    .p-listbox-dragging .p-listbox-option {
+        cursor: inherit;
+    }
+
+    .p-listbox-option-dragged {
+        opacity: 0.4;
+    }
+
+    .p-listbox-option-drop-before {
+        box-shadow: inset 0 2px dt('primary.color');
+    }
+
+    .p-listbox-option-drop-after {
+        box-shadow: inset 0 -2px dt('primary.color');
+    }
+
+    .p-listbox-list-drop {
+        box-shadow: inset 0 0 0 2px dt('primary.color');
+    }
+
+    .p-listbox .p-listbox-drag-preview {
+        overflow: visible;
+        background: dt('listbox.background');
+        color: dt('listbox.option.color');
+        border-radius: dt('listbox.option.border.radius');
+        box-shadow: dt('overlay.popover.shadow');
+    }
+
+    .p-listbox-drag-count {
+        position: absolute;
+        inset-block-start: -0.5rem;
+        inset-inline-end: -0.5rem;
+        min-width: 1.25rem;
+        padding: 0 0.25rem;
+        border-radius: 1rem;
+        background: dt('primary.color');
+        color: dt('primary.contrast.color');
+        font-size: 0.75rem;
+        line-height: 1.25rem;
+        text-align: center;
     }
 `;

@@ -1,9 +1,14 @@
 import { Injectable } from '@angular/core';
-import { style } from '@primeuix/styles/picklist';
-import { BaseStyle } from 'primeng/base';
+import { style } from '@anguless/angulux-styles/picklist';
+import { BaseStyle } from '@anguless/angulux/base';
+import type { PickList } from '../picklist';
+
+interface PickListInstance extends Omit<PickList, 'stacked'> {
+    stacked(): boolean;
+}
 
 const classes = {
-    root: () => ['p-picklist p-component'],
+    root: ({ instance }: { instance: PickListInstance }) => ['p-picklist p-component', { 'p-picklist-stacked': instance.stacked() }],
     sourceControls: 'p-picklist-controls p-picklist-source-controls',
     sourceListContainer: 'p-picklist-list-container p-picklist-source-list-container',
     transferControls: 'p-picklist-controls p-picklist-transfer-controls',
@@ -24,12 +29,9 @@ export class PickListStyle extends BaseStyle {
  *
  * PickList is used to reorder items between different lists.
  *
- * [Live Demo](https://www.primeng.org/picklist)
- *
  * @module pickliststyle
  *
  */
-
 export enum PickListClasses {
     /**
      * Class name of the root element

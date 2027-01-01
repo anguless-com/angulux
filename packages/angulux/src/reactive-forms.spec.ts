@@ -14,6 +14,7 @@ import { InputNumber } from '@anguless/angulux/inputnumber';
 import { InputOtp } from '@anguless/angulux/inputotp';
 import { InputText } from '@anguless/angulux/inputtext';
 import { Knob } from '@anguless/angulux/knob';
+import { Listbox } from '@anguless/angulux/listbox';
 import { MultiSelect } from '@anguless/angulux/multiselect';
 import { Password, PasswordDirective } from '@anguless/angulux/password';
 import { RadioButton } from '@anguless/angulux/radiobutton';
@@ -48,7 +49,7 @@ import { TreeSelect } from '@anguless/angulux/treeselect';
 const OPTIONS = ['Rome', 'Paris'];
 
 @Component({
-    imports: [ReactiveFormsModule, InputNumber, DatePicker, Select, MultiSelect, Checkbox, RadioButton, ToggleSwitch, ToggleButton, SelectButton, ColorPicker, Password, PasswordDirective, InputText, Textarea, AutoComplete, CascadeSelect, InputMask, InputOtp, Knob, Rating, Slider, TreeSelect],
+    imports: [ReactiveFormsModule, InputNumber, DatePicker, Select, MultiSelect, Checkbox, RadioButton, ToggleSwitch, ToggleButton, SelectButton, ColorPicker, Password, PasswordDirective, InputText, Textarea, AutoComplete, CascadeSelect, InputMask, InputOtp, Knob, Rating, Slider, TreeSelect, Listbox],
     template: `
         <form [formGroup]="group">
             <agl-inputnumber id="inputnumber" formControlName="inputnumber" />
@@ -73,6 +74,7 @@ const OPTIONS = ['Rome', 'Paris'];
             <agl-rating id="rating" formControlName="rating" />
             <agl-slider id="slider" formControlName="slider" />
             <agl-treeselect id="treeselect" formControlName="treeselect" />
+            <agl-listbox id="listbox" formControlName="listbox" />
         </form>
     `
 })
@@ -100,7 +102,8 @@ class ReactiveHost {
         knob: new FormControl<number | null>(null, Validators.required),
         rating: new FormControl<number | null>(null, Validators.required),
         slider: new FormControl<number | null>(null, Validators.required),
-        treeselect: new FormControl<unknown>(null, Validators.required)
+        treeselect: new FormControl<unknown>(null, Validators.required),
+        listbox: new FormControl<string | null>(null, Validators.required)
     });
 }
 
@@ -131,7 +134,8 @@ const ROWS: [string, string | null, string, [string, string] | null][] = [
     ['knob', null, '[role=slider]', null],
     ['rating', '[class~=p-rating-icon]', ':scope', [':scope', 'aria-required']],
     ['slider', ':scope', '[role=slider]', null],
-    ['treeselect', ':scope', 'input', ['input', 'aria-required']]
+    ['treeselect', ':scope', 'input', ['input', 'aria-required']],
+    ['listbox', ':scope', '[role=listbox]', ['[role=listbox]', 'aria-required']]
 ];
 
 const el = (root: HTMLElement, selector: string) => {

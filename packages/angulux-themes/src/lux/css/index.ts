@@ -40,7 +40,6 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
     li.p-listbox-option,
     li.p-multiselect-option,
     li.p-select-option,
-    li.p-listbox-option,
     div.p-tree-node-content,
     li.p-datatable-filter-constraint,
     .p-datatable .p-datatable-tbody > tr,
@@ -315,8 +314,14 @@ const css = ({ dt }: StyleOptions) => /*css*/ `
     }
 
     /* The box that chooses every option stands in the column of the boxes of the options. */
-    .p-multiselect-header > agl-checkbox {
+    .p-multiselect-header > agl-checkbox,
+    .p-listbox-header > agl-checkbox {
         margin-inline-start: 0.25rem;
+    }
+
+    /* The words over a list stand over the words in it. */
+    .p-listbox-header[id] {
+        padding-inline: 0.75rem;
     }
 
     /* A dialog wider than the screen stops short of its edges, where its corners and its border are seen. Any

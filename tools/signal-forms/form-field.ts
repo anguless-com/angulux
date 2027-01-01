@@ -28,6 +28,7 @@ import { InputNumber } from '@anguless/angulux/inputnumber';
 import { InputOtp } from '@anguless/angulux/inputotp';
 import { InputText } from '@anguless/angulux/inputtext';
 import { Knob } from '@anguless/angulux/knob';
+import { Listbox } from '@anguless/angulux/listbox';
 import { MultiSelect } from '@anguless/angulux/multiselect';
 import { Password, PasswordDirective } from '@anguless/angulux/password';
 import { RadioButton } from '@anguless/angulux/radiobutton';
@@ -71,6 +72,7 @@ interface Rgb {
         InputOtp,
         InputText,
         Knob,
+        Listbox,
         MultiSelect,
         Password,
         PasswordDirective,
@@ -99,6 +101,9 @@ interface Rgb {
 
         <agl-multiselect [formField]="f.cities" [options]="cities" />
         <agl-multiselect [formField]="f.places" [options]="places" optionLabel="label" />
+
+        <agl-listbox [formField]="f.city" [options]="cities" />
+        <agl-listbox [formField]="f.places" [options]="places" [multiple]="true" />
 
         <agl-autocomplete [formField]="f.city" [suggestions]="cities" />
         <agl-autocomplete [formField]="f.place" [suggestions]="places" optionLabel="label" />

@@ -1,18 +1,18 @@
 name: Module promotion (attic → shipped)
-description: Ask for one of the 4 unported modules to be built and published, or claim it to do yourself.
+description: Ask for the 1 unported module to be built and published, or claim it to do yourself.
 title: 'feat(attic): promote '
 labels: ['attic-promotion', 'needs triage']
 body:
     - type: markdown
       attributes:
           value: |
-              angulux ships **113 of PrimeNG's 117 modules**. The other 4 are carried
+              angulux ships **116 of PrimeNG's 117 modules**. The other 1 is carried
               **verbatim, MIT, unmodified** in
               [`packages/angulux/attic/`](https://github.com/anguless-com/angulux/tree/main/packages/angulux/attic)
               — present in the repository, but not built and not published.
 
               This is deliberate: every shipped module is inside the closure that the gates
-              cover. "113 modules with a warranty" is the offer; "117 modules nobody checks"
+              cover. "116 modules with a warranty" is the offer; "117 modules nobody checks"
               is not.
 
               **The best outcome of this issue is that you promote it yourself.**
@@ -26,7 +26,7 @@ body:
       attributes:
           label: Which module
           description: Directory name as it appears under `attic/`.
-          placeholder: tree, editor, listbox, orderlist, picklist, organizationchart, ...
+          placeholder: editor
       validations:
           required: true
 
@@ -83,7 +83,6 @@ body:
               6. If the module carries a risk-flagged decorator, extend the browser gate —
                  otherwise `check:risk-coverage` fails, correctly.
 
-              Watch for dependencies: some attic modules pull in others (`picklist` and
-              `orderlist` both want `listbox`), and a few needed `@angular/cdk`, which this
-              project deliberately dropped as a peer. Say so in the pull request if you hit
-              that — it is a design decision, not a blocker to route around quietly.
+              Watch for dependencies: `editor` loads a third-party engine at run time, which no
+              manifest here declares. Say in the pull request how you would ship that — it is a
+              design decision, not a blocker to route around quietly.

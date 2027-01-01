@@ -121,9 +121,9 @@ const notesFor = (r) => {
 const md = [
     '# Promoting a module out of `attic/`',
     '',
-    `This library ships **${inSrc.size}** of PrimeNG's 117 modules. The other **${mods.length}** are inherited verbatim`,
-    'from PrimeNG 21.1.9 and live in [`packages/angulux/attic/`](../packages/angulux/attic/):',
-    'the source is kept, the build excludes them. That is documented behaviour rather than a gap —',
+    `This library ships **${inSrc.size}** of PrimeNG's 117 modules. The other **${mods.length}** is inherited verbatim`,
+    'from PrimeNG 21.1.9 and lives in [`packages/angulux/attic/`](../packages/angulux/attic/):',
+    'the source is kept, the build leaves it out. That is documented behaviour rather than a gap —',
     'the warranted set is the transitive closure of what a real application actually imported, and',
     'everything outside it was cut so that the guarantee could mean something.',
     '',
@@ -191,9 +191,12 @@ md.push(
     '- **' + clean.length + ' of ' + mods.length + '** drag nothing, need no external dependency, and arrive with an',
     '  inherited spec suite. Those are move-rename-regenerate jobs.',
     ...(noSpec.length ? ['- **' + noSpec.length + '** have no inherited spec — ' + noSpec.map((r) => BT + r.m + BT).join(', ') + '. Budget for writing tests.'] : []),
-    '- **' + needCdk.length + '** need `@angular/cdk`, a peer this project dropped deliberately' +
-        ' (' + needCdk.map((r) => BT + r.m + BT).join(', ') + '). Reinstating it is a scope decision,',
-    '  not a promotion.',
+    ...(needCdk.length
+        ? [
+              '- **' + needCdk.length + '** need `@angular/cdk`, a peer this project dropped deliberately' + ' (' + needCdk.map((r) => BT + r.m + BT).join(', ') + ').',
+              '  Reinstating it is a scope decision, not a promotion: `listbox` drags with code of its own.'
+          ]
+        : []),
     '- **' + runtimeDyn.length + '** carry a runtime dependency loaded by dynamic `import()`, which',
     '  no static scan and no manifest declares. `editor` is the case: it does `import(\'quill\')`,',
     '  and nothing in this workspace mentions Quill — promoting it without adding a peer dependency',

@@ -1,6 +1,6 @@
 {
     "_comment": "A FIXED benchmark set, derived once from corpus/corpus.json and then committed. questions.test.mjs re-verifies every expectation against the corpus on each run, so a library change turns the suite red instead of letting the benchmark quietly measure nothing.",
-    "corpusSourceHash": "af451eb0868b3fc0b1447636b7361d218d455208652125e85f1df5c7060d811e",
+    "corpusSourceHash": "b5073a8b6456db51af459d03326dce5a58dd825e6d99768c04b97bba1e022fd7",
     "count": 24,
     "questions": [
         {
@@ -94,24 +94,24 @@
         {
             "id": "Q12",
             "kind": "supported",
-            "module": "listbox",
-            "ask": "Is the listbox module supported in angulux? Answer yes or no.",
+            "module": "dropdown",
+            "ask": "Is the dropdown module supported in angulux? Answer yes or no.",
             "expect": "no",
             "primeNgWrongAnswer": "yes"
         },
         {
             "id": "Q13",
             "kind": "supported",
-            "module": "orderlist",
-            "ask": "Is the orderlist module supported in angulux? Answer yes or no.",
+            "module": "calendar",
+            "ask": "Is the calendar module supported in angulux? Answer yes or no.",
             "expect": "no",
             "primeNgWrongAnswer": "yes"
         },
         {
             "id": "Q14",
             "kind": "supported",
-            "module": "picklist",
-            "ask": "Is the picklist module supported in angulux? Answer yes or no.",
+            "module": "sidebar",
+            "ask": "Is the sidebar module supported in angulux? Answer yes or no.",
             "expect": "no",
             "primeNgWrongAnswer": "yes"
         },
