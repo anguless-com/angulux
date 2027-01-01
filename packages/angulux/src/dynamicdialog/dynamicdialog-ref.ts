@@ -26,7 +26,7 @@ export class DynamicDialogRef<ComponentType = unknown> {
 
     private readonly resizeEnded = new Subject<MouseEvent>();
 
-    private readonly maximized = new Subject<unknown>();
+    private readonly maximized = new Subject<{ maximized: boolean }>();
 
     /**
      * Emits once, when the dialog is closed, with what `close` was given.
@@ -63,10 +63,10 @@ export class DynamicDialogRef<ComponentType = unknown> {
     readonly onResizeEnd: Observable<MouseEvent> = this.resizeEnded.asObservable();
     /**
      * Emits when the dialog takes the whole screen, and when it does not any more.
-     * @param {*} value - Size of the dialog.
+     * @param {*} value - Whether it does.
      * @group Emits
      */
-    readonly onMaximize: Observable<unknown> = this.maximized.asObservable();
+    readonly onMaximize: Observable<{ maximized: boolean }> = this.maximized.asObservable();
     /**
      * Emits the component in the dialog, once it is there.
      * @param {*} value - The component.
@@ -109,7 +109,7 @@ export class DynamicDialogRef<ComponentType = unknown> {
         this.resizeEnded.next(event);
     }
 
-    maximize(value: unknown): void {
+    maximize(value: { maximized: boolean }): void {
         this.maximized.next(value);
     }
 }

@@ -351,7 +351,11 @@ export class ConfirmPopup extends BaseComponent<ConfirmPopupPassThrough> {
         this.asked.set(false);
     }
 
-    protected onAccept(): void {
+    /**
+     * Accepts the question, as its button does.
+     * @group Method
+     */
+    onAccept(): void {
         const confirmation = this.confirmation();
 
         // Closed before it is answered: the answer may ask the next question, or move the focus.
@@ -360,7 +364,11 @@ export class ConfirmPopup extends BaseComponent<ConfirmPopupPassThrough> {
         confirmation?.acceptEvent?.emit();
     }
 
-    protected onReject(type = ConfirmEventType.REJECT): void {
+    /**
+     * Rejects the question, as its button does.
+     * @group Method
+     */
+    onReject(type = ConfirmEventType.REJECT): void {
         const confirmation = this.confirmation();
 
         this.hide();

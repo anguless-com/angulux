@@ -1,4 +1,4 @@
-import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
+import { Component, provideZonelessChangeDetection, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { settled, waitUntil } from '../spec-helpers';
 import { Galleria } from './galleria';
@@ -36,6 +36,7 @@ class Host {
     fullScreen = signal(false);
     circular = signal(false);
     autoPlay = signal(false);
+    galleria = viewChild.required(Galleria);
 }
 
 describe('Galleria', () => {
@@ -72,6 +73,12 @@ describe('Galleria', () => {
         await click(button('on'));
         expect(shown()).toBe('two');
         expect(host.index()).toBe(1);
+    });
+
+    it('gives its element, for an application that puts it on the full screen', async () => {
+        const { host, all } = await setup();
+
+        expect(host.galleria().element.nativeElement).toBe(all('agl-galleria')[0]);
     });
 
     it('comes to the first item after the last when it goes round', async () => {

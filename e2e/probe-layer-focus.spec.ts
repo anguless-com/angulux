@@ -17,7 +17,12 @@ const LAYERS = [
     { name: 'popover', layer: '.p-popover' }
 ];
 
-const COMPONENTS = ['select', 'editable', 'multiselect', 'datepicker', 'inputnumber', 'password', 'checkbox', 'radiobutton', 'toggleswitch', 'togglebutton', 'selectbutton', 'colorpicker', 'splitbutton', 'button', 'group'];
+/** In groups of five, a test each: the drawer opens and closes in about 2s here, and all fifteen in one test took 28 to 31s of its 30. */
+const COMPONENTS = [
+    ['select', 'editable', 'multiselect', 'datepicker', 'inputnumber'],
+    ['password', 'checkbox', 'radiobutton', 'toggleswitch', 'togglebutton'],
+    ['selectbutton', 'colorpicker', 'splitbutton', 'button', 'group']
+];
 
 /** Whether the element, or one in it, has focus. */
 const holdsFocus = (page: Page, selector: string) => expect.poll(() => page.evaluate((s) => !!document.activeElement?.closest(s), selector), { message: `focus is in ${selector}` }).toBe(true);
@@ -28,23 +33,25 @@ async function openWithKey(page: Page, opener: string): Promise<void> {
 }
 
 for (const { name, layer } of LAYERS) {
-    test(`a ${name} opens with focus in the component that initialFocus names`, async ({ page }) => {
-        await page.goto('/layer-focus');
-        for (const id of COMPONENTS) {
-            await page.locator('#named').fill(`#${id}`);
-            await openWithKey(page, `#${name}`);
-            await holdsFocus(page, `${layer} #${id}`);
-            if (id === 'datepicker') {
-                // It opens its calendar on focus, and the first Escape is for the calendar.
-                await expect(page.locator('.p-datepicker-panel')).toBeVisible();
+    for (const ids of COMPONENTS) {
+        test(`a ${name} opens with focus in the component that initialFocus names: ${ids.join(', ')}`, async ({ page }) => {
+            await page.goto('/layer-focus');
+            for (const id of ids) {
+                await page.locator('#named').fill(`#${id}`);
+                await openWithKey(page, `#${name}`);
+                await holdsFocus(page, `${layer} #${id}`);
+                if (id === 'datepicker') {
+                    // It opens its calendar on focus, and the first Escape is for the calendar.
+                    await expect(page.locator('.p-datepicker-panel')).toBeVisible();
+                    await page.keyboard.press('Escape');
+                    await expect(page.locator('.p-datepicker-panel')).toHaveCount(0);
+                }
                 await page.keyboard.press('Escape');
-                await expect(page.locator('.p-datepicker-panel')).toHaveCount(0);
+                await expect(page.locator(layer), id).toHaveCount(0);
+                await expect(page.locator(`#${name}`), id).toBeFocused();
             }
-            await page.keyboard.press('Escape');
-            await expect(page.locator(layer), id).toHaveCount(0);
-            await expect(page.locator(`#${name}`), id).toBeFocused();
-        }
-    });
+        });
+    }
 
     test(`a ${name} opens with focus on a heading that initialFocus names, and on its first field when what it names has no control`, async ({ page }) => {
         await page.goto('/layer-focus');

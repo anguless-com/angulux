@@ -194,6 +194,11 @@ export class Galleria extends BaseComponent<GalleriaPassThrough> {
 
     bindDirectiveInstance = inject(Bind, { self: true });
 
+    /** The element of the gallery, for one that an application puts on the full screen. */
+    get element() {
+        return this.el;
+    }
+
     onAfterViewChecked(): void {
         this.bindDirectiveInstance.setAttrs(this.ptm('host'));
     }

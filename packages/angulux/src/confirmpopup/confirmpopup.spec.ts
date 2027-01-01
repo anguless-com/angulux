@@ -1,4 +1,4 @@
-import { Component, inject, provideZonelessChangeDetection, signal } from '@angular/core';
+import { Component, inject, provideZonelessChangeDetection, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Confirmation, ConfirmationService, ConfirmEventType } from '@anguless/angulux/api';
 import { waitUntil } from '../spec-helpers';
@@ -22,6 +22,7 @@ import { ConfirmPopup } from './confirmpopup';
 })
 class Host {
     service = inject(ConfirmationService);
+    popup = viewChild.required(ConfirmPopup);
     key = signal<string | undefined>(undefined);
     focus = signal('accept');
     headless = signal(false);
@@ -171,6 +172,17 @@ describe('ConfirmPopup', () => {
         find('.mine').click();
         await gone();
         expect(host.log).toEqual(['yes']);
+    });
+
+    it('is answered by the application, through the component', async () => {
+        const { host, open, gone } = await setup();
+
+        for (const answer of [() => host.popup().onAccept(), () => host.popup().onReject()]) {
+            await open();
+            answer();
+            await gone();
+        }
+        expect(host.log).toEqual(['yes', 'no']);
     });
 
     it('leaves nothing on the page when it goes', async () => {
