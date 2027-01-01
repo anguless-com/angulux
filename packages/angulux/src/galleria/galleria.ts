@@ -5,7 +5,7 @@ import { isRTL, uuid } from '@anguless/angulux-utils';
 import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
-import { blockBodyScroll, unblockBodyScroll, ɵwatchBreakpoints } from '@anguless/angulux/dom';
+import { blockBodyScroll, unblockBodyScroll, ɵstyleOf, ɵwatchBreakpoints } from '@anguless/angulux/dom';
 import { FocusTrap } from '@anguless/angulux/focustrap';
 import { ChevronDownIcon } from '@anguless/angulux/icons/chevrondown';
 import { ChevronLeftIcon } from '@anguless/angulux/icons/chevronleft';
@@ -360,7 +360,7 @@ export class Galleria extends BaseComponent<GalleriaPassThrough> {
      * Inline style of the component.
      * @group Props
      */
-    @Input() containerStyle: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) containerStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Transition as it opens.
      * @deprecated Use `motionOptions` instead.

@@ -4,6 +4,7 @@ import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { Dialog } from '@anguless/angulux/dialog';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import type { DialogPassThrough } from '@anguless/angulux/types/dialog';
 import { DynamicDialogConfig } from './dynamicdialog-config';
 import { DynamicDialogRef } from './dynamicdialog-ref';
@@ -120,7 +121,7 @@ export class DynamicDialog extends BaseComponent<DialogPassThrough> implements A
     protected get style(): { [name: string]: unknown } {
         const { style, width, height } = this.ddconfig;
 
-        return { ...style, ...(width && { width }), ...(height && { height }) };
+        return { ...ɵstyleOf(style), ...(width && { width }), ...(height && { height }) };
     }
 
     /** Closed by a user. */

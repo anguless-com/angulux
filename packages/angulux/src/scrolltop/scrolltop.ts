@@ -5,6 +5,7 @@ import { SharedModule, TranslationKeys } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { Button } from '@anguless/angulux/button';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import { ChevronUpIcon } from '@anguless/angulux/icons';
 import { MotionDirective } from '@anguless/angulux/motion';
 import type { ButtonProps } from '@anguless/angulux/types/button';
@@ -74,7 +75,7 @@ export class ScrollTop extends BaseComponent<ScrollTopPassThrough> {
      * Inline style of the button.
      * @group Props
      */
-    @Input() style: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) style: { [klass: string]: unknown } | null | undefined;
     /**
      * What it scrolls: the page, or the element around it.
      * @defaultValue window

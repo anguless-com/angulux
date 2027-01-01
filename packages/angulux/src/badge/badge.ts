@@ -4,6 +4,7 @@ import { addClass, createElement, hasClass, isNotEmpty, removeClass, uuid } from
 import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import type { BadgePassThrough } from '@anguless/angulux/types/badge';
 import { BadgeStyle } from './style/badgestyle';
 
@@ -79,7 +80,7 @@ export class BadgeDirective extends BaseComponent {
      * Inline style of the element.
      * @group Props
      */
-    @Input() badgeStyle: { [klass: string]: any } | null | undefined;
+    @Input({ transform: ɵstyleOf }) badgeStyle: { [klass: string]: any } | null | undefined;
     /**
      * Class of the element.
      * @group Props

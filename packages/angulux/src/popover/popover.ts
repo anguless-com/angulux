@@ -25,7 +25,7 @@ import { absolutePosition, addClass, appendChild, getOffset, isIOS, isTouchDevic
 import { OverlayService, SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
-import { ConnectedOverlayScrollHandler, ɵfocusFirst, ɵgetFocusableElements } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler, ɵfocusFirst, ɵgetFocusableElements, ɵstyleOf } from '@anguless/angulux/dom';
 import { MotionModule } from '@anguless/angulux/motion';
 import { Nullable, VoidListener } from '@anguless/angulux/ts-helpers';
 import { PopoverContentTemplateContext, PopoverPassThrough } from '@anguless/angulux/types/popover';
@@ -104,7 +104,7 @@ export class Popover extends BaseComponent<PopoverPassThrough> {
      * Inline style of the component.
      * @group Props
      */
-    @Input() style: { [klass: string]: any } | null | undefined;
+    @Input({ transform: ɵstyleOf }) style: { [klass: string]: any } | null | undefined;
     /**
      * Style class of the component.
      * @group Props

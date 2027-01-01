@@ -6,7 +6,7 @@ import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { Button, ButtonProps } from '@anguless/angulux/button';
-import { ɵwatchBreakpoints } from '@anguless/angulux/dom';
+import { ɵstyleOf, ɵwatchBreakpoints } from '@anguless/angulux/dom';
 import { AngleDoubleDownIcon } from '@anguless/angulux/icons/angledoubledown';
 import { AngleDoubleUpIcon } from '@anguless/angulux/icons/angledoubleup';
 import { AngleDownIcon } from '@anguless/angulux/icons/angledown';
@@ -165,7 +165,7 @@ export class OrderList<T = unknown> extends BaseComponent<OrderListPassThrough> 
      * Inline style of the element that scrolls the items.
      * @group Props
      */
-    @Input() listStyle: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) listStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Whether the buttons are over the list on a screen that is narrower than `breakpoint`. On a phone they always are.
      * @group Props

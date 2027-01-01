@@ -26,6 +26,7 @@ import { SharedModule } from '@anguless/angulux/api';
 import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseEditableHolder } from '@anguless/angulux/baseeditableholder';
 import { Bind, BindModule } from '@anguless/angulux/bind';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import { CheckIcon } from '@anguless/angulux/icons/check';
 import { MinusIcon } from '@anguless/angulux/icons/minus';
 import { Nullable } from '@anguless/angulux/ts-helpers';
@@ -134,7 +135,7 @@ export class Checkbox extends BaseEditableHolder<CheckboxPassThrough> {
      * Inline style of the input element.
      * @group Props
      */
-    @Input() inputStyle: { [klass: string]: any } | null | undefined;
+    @Input({ transform: ɵstyleOf }) inputStyle: { [klass: string]: any } | null | undefined;
     /**
      * Style class of the component.
      * @deprecated since v20.0.0, use `class` instead.

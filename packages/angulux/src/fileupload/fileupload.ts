@@ -27,6 +27,7 @@ import { Badge } from '@anguless/angulux/badge';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { Button, ButtonProps } from '@anguless/angulux/button';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import { PlusIcon, TimesIcon, UploadIcon } from '@anguless/angulux/icons';
 import { Message } from '@anguless/angulux/message';
 import { ProgressBar } from '@anguless/angulux/progressbar';
@@ -444,7 +445,7 @@ export class FileUpload extends BaseComponent<FileUploadPassThrough> implements 
      * Inline style of the element.
      * @group Props
      */
-    @Input() style: { [klass: string]: any } | null | undefined;
+    @Input({ transform: ɵstyleOf }) style: { [klass: string]: any } | null | undefined;
     /**
      * Class of the element.
      * @group Props

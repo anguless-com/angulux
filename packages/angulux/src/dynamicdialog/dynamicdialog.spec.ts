@@ -55,6 +55,18 @@ describe('DynamicDialog', () => {
         expect(service.getInstance(ref)).toBeUndefined();
     });
 
+    it('takes the styles of the dialog as a string or as an object', async () => {
+        const { dialog, open, gone } = await setup();
+        for (const style of ['min-height: 200px; width: 1px', { minHeight: '200px', width: '1px' }]) {
+            const ref = await open({ width: '300px', style, contentStyle: style });
+            const content = dialog().querySelector<HTMLElement>('[data-pc-section=content]')!;
+
+            expect([dialog().style.minHeight, dialog().offsetWidth, content.style.minHeight]).toEqual(['200px', 300, '200px']);
+            ref.close();
+            await gone();
+        }
+    });
+
     it('says once what it was closed with, and when it is off the page', async () => {
         const { dialog, open, gone } = await setup();
         const ref = await open();

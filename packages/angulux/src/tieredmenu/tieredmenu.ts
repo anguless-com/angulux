@@ -30,7 +30,7 @@ import { absolutePosition, addStyle, appendChild, findLastIndex, findSingle, foc
 import { MenuItem, OverlayService, SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
-import { ConnectedOverlayScrollHandler, ɵisKeyboardFocus, ɵnestedPosition, ɵwhenPointerMoves } from '@anguless/angulux/dom';
+import { ConnectedOverlayScrollHandler, ɵisKeyboardFocus, ɵnestedPosition, ɵstyleOf, ɵwhenPointerMoves } from '@anguless/angulux/dom';
 import { AngleRightIcon } from '@anguless/angulux/icons';
 import { MotionModule } from '@anguless/angulux/motion';
 import { Ripple } from '@anguless/angulux/ripple';
@@ -341,7 +341,9 @@ export class TieredMenuSub extends BaseComponent<TieredMenuPassThrough> {
     }
 
     getItemProp(processedItem: any, name: string, params: any | null = null): any {
-        return processedItem && processedItem.item ? resolve(processedItem.item[name], params) : undefined;
+        const value = processedItem?.item ? resolve(processedItem.item[name], params) : undefined;
+
+        return /style$/i.test(name) ? ɵstyleOf(value as string) : value;
     }
 
     getItemId(processedItem: any): string {
@@ -524,7 +526,7 @@ export class TieredMenu extends BaseComponent<TieredMenuPassThrough> {
      * Inline style of the component.
      * @group Props
      */
-    @Input() style: { [klass: string]: any } | null | undefined;
+    @Input({ transform: ɵstyleOf }) style: { [klass: string]: any } | null | undefined;
     /**
      * Style class of the component.
      * @group Props

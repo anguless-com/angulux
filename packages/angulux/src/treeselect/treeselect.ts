@@ -9,6 +9,7 @@ import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseEditableHolder } from '@anguless/angulux/baseeditableholder';
 import { Bind } from '@anguless/angulux/bind';
 import { Chip } from '@anguless/angulux/chip';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import { Fluid } from '@anguless/angulux/fluid';
 import { ChevronDownIcon } from '@anguless/angulux/icons/chevrondown';
 import { TimesIcon } from '@anguless/angulux/icons/times';
@@ -253,7 +254,7 @@ export class TreeSelect extends BaseEditableHolder<TreeSelectPassThrough> {
      * Inline style of the panel.
      * @group Props
      */
-    @Input() panelStyle: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) panelStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the panel.
      * @group Props
@@ -263,7 +264,7 @@ export class TreeSelect extends BaseEditableHolder<TreeSelectPassThrough> {
      * Inline style of the field.
      * @group Props
      */
-    @Input() containerStyle: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) containerStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the field.
      * @group Props
@@ -273,7 +274,7 @@ export class TreeSelect extends BaseEditableHolder<TreeSelectPassThrough> {
      * Inline style of the value.
      * @group Props
      */
-    @Input() labelStyle: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) labelStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the value.
      * @group Props

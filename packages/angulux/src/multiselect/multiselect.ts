@@ -32,7 +32,7 @@ import { BaseEditableHolder } from '@anguless/angulux/baseeditableholder';
 import { Bind, BindModule } from '@anguless/angulux/bind';
 import { Checkbox } from '@anguless/angulux/checkbox';
 import { Chip } from '@anguless/angulux/chip';
-import { unblockBodyScroll, ɵfocus, ɵgetFocusableElements, ɵwhenPointerMoves } from '@anguless/angulux/dom';
+import { unblockBodyScroll, ɵfocus, ɵgetFocusableElements, ɵstyleOf, ɵwhenPointerMoves } from '@anguless/angulux/dom';
 import { Fluid } from '@anguless/angulux/fluid';
 import { IconField } from '@anguless/angulux/iconfield';
 import { CheckIcon, ChevronDownIcon, SearchIcon, SpinnerIcon, TimesIcon } from '@anguless/angulux/icons';
@@ -541,7 +541,7 @@ export class MultiSelect extends BaseEditableHolder<MultiSelectPassThrough> {
      * Inline style of the overlay panel.
      * @group Props
      */
-    @Input() panelStyle: any;
+    @Input({ transform: ɵstyleOf }) panelStyle: any;
     /**
      * Style class of the overlay panel element.
      * @group Props

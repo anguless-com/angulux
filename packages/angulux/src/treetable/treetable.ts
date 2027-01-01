@@ -53,7 +53,7 @@ import { BadgeModule } from '@anguless/angulux/badge';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
 import { Checkbox } from '@anguless/angulux/checkbox';
-import { ɵindexWithinGroup, ɵkeepScrollReachable } from '@anguless/angulux/dom';
+import { ɵindexWithinGroup, ɵkeepScrollReachable, ɵstyleOf } from '@anguless/angulux/dom';
 import { ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, ChevronRightIcon, SortAltIcon, SortAmountDownIcon, SortAmountUpAltIcon, SpinnerIcon } from '@anguless/angulux/icons';
 import { PaginatorModule } from '@anguless/angulux/paginator';
 import { Ripple } from '@anguless/angulux/ripple';
@@ -308,7 +308,7 @@ export class TreeTable extends BaseComponent<TreeTablePassThrough> implements Bl
      * Inline style of the table.
      * @group Props
      */
-    @Input() tableStyle: { [klass: string]: any } | null | undefined;
+    @Input({ transform: ɵstyleOf }) tableStyle: { [klass: string]: any } | null | undefined;
     /**
      * Style class of the table.
      * @group Props

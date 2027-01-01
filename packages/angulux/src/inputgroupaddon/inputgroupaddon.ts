@@ -2,6 +2,7 @@ import { Component, inject, Input, NgModule, ViewEncapsulation } from '@angular/
 import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import { InputGroupAddonPassThrough } from '@anguless/angulux/types/inputgroupaddon';
 import { InputGroupAddonStyle } from './style/inputgroupaddonstyle';
 
@@ -35,7 +36,7 @@ export class InputGroupAddon extends BaseComponent<InputGroupAddonPassThrough> {
      * Inline style of the element.
      * @group Props
      */
-    @Input() style: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) style: { [klass: string]: unknown } | null | undefined;
     /**
      * Class of the element.
      * @deprecated since v20.0.0, use `class` instead.

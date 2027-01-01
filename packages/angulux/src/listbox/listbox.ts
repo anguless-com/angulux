@@ -7,7 +7,7 @@ import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseEditableHolder } from '@anguless/angulux/baseeditableholder';
 import { Bind } from '@anguless/angulux/bind';
 import { Checkbox } from '@anguless/angulux/checkbox';
-import { ɵwhenPointerMoves } from '@anguless/angulux/dom';
+import { ɵstyleOf, ɵwhenPointerMoves } from '@anguless/angulux/dom';
 import { IconField } from '@anguless/angulux/iconfield';
 import { BlankIcon } from '@anguless/angulux/icons/blank';
 import { CheckIcon } from '@anguless/angulux/icons/check';
@@ -386,7 +386,7 @@ export class Listbox<T = unknown> extends BaseEditableHolder<ListBoxPassThrough>
      * Inline style of the element that scrolls the options.
      * @group Props
      */
-    @Input() listStyle: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) listStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the element that scrolls the options.
      * @group Props

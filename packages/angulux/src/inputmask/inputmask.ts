@@ -6,6 +6,7 @@ import { AutoFocus } from '@anguless/angulux/autofocus';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseInput } from '@anguless/angulux/baseinput';
 import { Bind } from '@anguless/angulux/bind';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import { TimesIcon } from '@anguless/angulux/icons/times';
 import { InputText } from '@anguless/angulux/inputtext';
 import type { InputMaskPassThrough } from '@anguless/angulux/types/inputmask';
@@ -229,7 +230,7 @@ export class InputMask extends BaseInput<InputMaskPassThrough> {
      * Inline style of the field.
      * @group Props
      */
-    @Input() style: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) style: { [klass: string]: unknown } | null | undefined;
     /**
      * Id of the field, for a label.
      * @group Props

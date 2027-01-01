@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/router';
 import { MenuItem, SharedModule } from '@anguless/angulux/api';
 import { BaseComponent } from '@anguless/angulux/basecomponent';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import { TooltipModule } from '@anguless/angulux/tooltip';
 import { StepsStyle } from './style/stepsstyle';
 
@@ -101,7 +102,7 @@ export class Steps extends BaseComponent {
      * Inline style of the component.
      * @group Props
      */
-    @Input() style: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) style: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the component.
      * @group Props

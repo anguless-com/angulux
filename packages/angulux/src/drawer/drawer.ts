@@ -23,7 +23,7 @@ import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { Button, ButtonProps } from '@anguless/angulux/button';
-import { blockBodyScroll, unblockBodyScroll, ɵfocusedOrPressed, ɵfocusFirst, ɵfocusText, ɵgetFocusableElements } from '@anguless/angulux/dom';
+import { blockBodyScroll, unblockBodyScroll, ɵfocusedOrPressed, ɵfocusFirst, ɵfocusText, ɵgetFocusableElements, ɵstyleOf } from '@anguless/angulux/dom';
 import { FocusTrapModule, ɵholdPressesBehind } from '@anguless/angulux/focustrap';
 import { TimesIcon } from '@anguless/angulux/icons';
 import { MotionModule } from '@anguless/angulux/motion';
@@ -155,7 +155,7 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
      * Inline style of the component.
      * @group Props
      */
-    @Input() style: { [klass: string]: any } | null | undefined;
+    @Input({ transform: ɵstyleOf }) style: { [klass: string]: any } | null | undefined;
     /**
      * Style class of the component.
      * @group Props
@@ -284,7 +284,7 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
      * Style of the mask.
      * @group Props
      */
-    @Input() maskStyle: { [klass: string]: any } | null | undefined;
+    @Input({ transform: ɵstyleOf }) maskStyle: { [klass: string]: any } | null | undefined;
     /**
      * Whether to display close button.
      * @group Props

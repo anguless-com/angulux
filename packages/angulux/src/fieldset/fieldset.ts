@@ -5,6 +5,7 @@ import { uuid } from '@anguless/angulux-utils';
 import { BlockableUI, SharedModule, TranslationKeys } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind, BindModule } from '@anguless/angulux/bind';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import { MinusIcon, PlusIcon } from '@anguless/angulux/icons';
 import { MotionModule } from '@anguless/angulux/motion';
 import type { FieldsetAfterToggleEvent, FieldsetBeforeToggleEvent, FieldsetPassThrough } from '@anguless/angulux/types/fieldset';
@@ -112,7 +113,7 @@ export class Fieldset extends BaseComponent<FieldsetPassThrough> implements Bloc
      * Inline style of the `fieldset`.
      * @group Props
      */
-    @Input() style: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) style: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the `fieldset`.
      * @group Props

@@ -5,6 +5,7 @@ import { MenuItem, SharedModule, TranslationKeys } from '@anguless/angulux/api';
 import { Badge } from '@anguless/angulux/badge';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
+import { ɵstyleOf } from '@anguless/angulux/dom';
 import { ChevronRightIcon, HomeIcon } from '@anguless/angulux/icons';
 import { Tooltip } from '@anguless/angulux/tooltip';
 import { BreadcrumbItemClickEvent, BreadcrumbItemTemplateContext, BreadcrumbPassThrough } from '@anguless/angulux/types/breadcrumb';
@@ -139,7 +140,7 @@ export class Breadcrumb extends BaseComponent<BreadcrumbPassThrough> {
      * @defaultValue undefined
      * @group Props
      */
-    @Input() style: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) style: { [klass: string]: unknown } | null | undefined;
     /**
      * Style class of the element that holds the trail.
      * @defaultValue undefined

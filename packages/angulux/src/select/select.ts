@@ -32,7 +32,7 @@ import { AutoFocus } from '@anguless/angulux/autofocus';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { BaseInput } from '@anguless/angulux/baseinput';
 import { Bind, BindModule } from '@anguless/angulux/bind';
-import { unblockBodyScroll, ɵgetFocusableElements, ɵwhenPointerMoves } from '@anguless/angulux/dom';
+import { unblockBodyScroll, ɵgetFocusableElements, ɵstyleOf, ɵwhenPointerMoves } from '@anguless/angulux/dom';
 import { IconField } from '@anguless/angulux/iconfield';
 import { BlankIcon, CheckIcon, ChevronDownIcon, SearchIcon, SpinnerIcon, TimesIcon } from '@anguless/angulux/icons';
 import { InputIcon } from '@anguless/angulux/inputicon';
@@ -478,7 +478,7 @@ export class Select extends BaseInput<SelectPassThrough> implements AfterViewIni
      * Inline style of the overlay panel element.
      * @group Props
      */
-    @Input() panelStyle: { [klass: string]: any } | null | undefined;
+    @Input({ transform: ɵstyleOf }) panelStyle: { [klass: string]: any } | null | undefined;
     /**
      * Style class of the element.
      * @deprecated since v20.0.0, use `class` instead.

@@ -6,7 +6,7 @@ import { SharedModule } from '@anguless/angulux/api';
 import { BaseComponent, PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
 import { Bind } from '@anguless/angulux/bind';
 import { Button, ButtonProps } from '@anguless/angulux/button';
-import { ɵwatchBreakpoints } from '@anguless/angulux/dom';
+import { ɵstyleOf, ɵwatchBreakpoints } from '@anguless/angulux/dom';
 import { AngleDoubleDownIcon } from '@anguless/angulux/icons/angledoubledown';
 import { AngleDoubleLeftIcon } from '@anguless/angulux/icons/angledoubleleft';
 import { AngleDoubleRightIcon } from '@anguless/angulux/icons/angledoubleright';
@@ -340,12 +340,12 @@ export class PickList<T = unknown> extends BaseComponent<PickListPassThrough> {
      * Inline style of the element that scrolls the items of the first list.
      * @group Props
      */
-    @Input() sourceStyle: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) sourceStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Inline style of the element that scrolls the items of the second list.
      * @group Props
      */
-    @Input() targetStyle: { [klass: string]: unknown } | null | undefined;
+    @Input({ transform: ɵstyleOf }) targetStyle: { [klass: string]: unknown } | null | undefined;
     /**
      * Whether there are buttons for the order of the first list.
      * @defaultValue true

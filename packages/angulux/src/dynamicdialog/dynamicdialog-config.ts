@@ -1,4 +1,5 @@
 import { Type } from '@angular/core';
+import type { Dialog } from '@anguless/angulux/dialog';
 import type { DialogPassThrough } from '@anguless/angulux/types/dialog';
 
 /**
@@ -85,12 +86,12 @@ export class DynamicDialogConfig<DataType = unknown, InputValuesType extends Rec
      * Inline style of the component.
      * @group Props
      */
-    style?: { [klass: string]: unknown } | null | undefined;
+    style?: Dialog['style'];
     /**
      * Inline style of the content.
      * @group Props
      */
-    contentStyle?: { [klass: string]: unknown } | null | undefined;
+    contentStyle?: Dialog['contentStyle'];
     /**
      * Style class of the component.
      * @group Props
