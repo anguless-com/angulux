@@ -1,5 +1,6 @@
 export const style = /*css*/ `
     .p-imagecompare {
+        display: block;
         position: relative;
         overflow: hidden;
         width: 100%;
@@ -10,6 +11,7 @@ export const style = /*css*/ `
         width: 100%;
         height: 100%;
         position: absolute;
+        inset: 0;
     }
 
     .p-imagecompare img + img {
@@ -21,10 +23,12 @@ export const style = /*css*/ `
     }
 
     .p-imagecompare-slider {
+        display: block;
         position: relative;
         -webkit-appearance: none;
         width: calc(100% + dt('imagecompare.handle.size'));
         height: 100%;
+        margin: 0;
         margin-inline-start: calc(-1 * calc(dt('imagecompare.handle.size') / 2));
         background-color: transparent;
         outline: none;

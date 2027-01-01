@@ -117,6 +117,9 @@ test('tools — the handle of two images uncovers the one on top', async ({ page
     await page.keyboard.press('ArrowRight');
     await expect(over).toHaveCSS('clip-path', /51%/);
     const { x, y, width, height } = await box(page.locator('#images'));
+    // The size it is given, and the height that goes with it: it was as high as a line of text. The pictures fill it.
+    expect([width, height]).toEqual([320, 180]);
+    expect(await box(over)).toMatchObject({ x, y, width, height });
     await page.mouse.click(x + width * 0.8, y + height / 2);
     await expect.poll(async () => +(await handle.inputValue())).toBeGreaterThan(75);
 });
