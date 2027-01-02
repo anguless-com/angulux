@@ -668,6 +668,7 @@ export const style = /*css*/ `
         cursor: pointer;
     }
     .p-editor-content .ql-tooltip .ql-preview {
+        flex: 1 1 60px;
         max-width: 200px;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -733,9 +734,6 @@ export const style = /*css*/ `
         }
         .p-editor-content .ql-tooltip {
             line-height: 32px;
-        }
-        .p-editor-content .ql-tooltip .ql-preview {
-            max-width: 150px;
         }
     }
 `;
