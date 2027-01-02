@@ -4936,3 +4936,67 @@ describe('TreeTable: Escape in a cell editor cancels the edit', () => {
         expect(input()).toBeNull();
     });
 });
+
+@Component({
+    imports: [TreeTableModule],
+    template: `
+        <agl-treeTable [value]="nodes()" [columns]="['name']" [dataKey]="key()" selectionMode="checkbox" [selectionKeys]="picked()">
+            <ng-template #body let-rowNode let-rowData="rowData">
+                <tr [ttRow]="rowNode">
+                    <td><agl-treeTableToggler [rowNode]="rowNode" /><agl-treeTableCheckbox [value]="rowNode" />{{ rowData.name }}</td>
+                </tr>
+            </ng-template>
+        </agl-treeTable>
+    `
+})
+class TreeReadAgainHost {
+    key = signal<string | undefined>('key');
+    nodes = signal<TreeNode[]>([]);
+    picked = signal<Record<string, { checked?: boolean; partialChecked?: boolean }>>({});
+}
+
+describe('TreeTable, rows followed by dataKey', () => {
+    let fixture: ComponentFixture<TreeReadAgainHost>;
+    const tree = (expanded: boolean): TreeNode[] => [
+        { key: 'a', data: { id: 1, name: 'Documents' }, expanded, children: [{ key: 'a-1', data: { id: 2, name: 'Work' } }] },
+        { key: 'b', data: { id: 3, name: 'Pictures' } }
+    ];
+    const rows = () => Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('tbody tr'));
+    const read = () => rows().map((row) => `${row.textContent!.trim()} ${row.getAttribute('aria-expanded')} ${row.querySelector<HTMLInputElement>('input')!.checked}`);
+    const show = async (nodes: TreeNode[]) => {
+        fixture.componentInstance.nodes.set(nodes);
+        await fixture.whenStable();
+        return rows();
+    };
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [TreeReadAgainHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(TreeReadAgainHost);
+    });
+
+    for (const key of ['key', 'id']) {
+        it(`keeps the rows of a tree that is read again, by ${key}, and says what they are now`, async () => {
+            fixture.componentInstance.key.set(key);
+            const before = await show(tree(false));
+            expect(read()).toEqual(['Documents false false', 'Pictures null false']);
+
+            const after = await show(tree(true));
+            expect([after[0], after[2]]).toEqual(before);
+            expect(read()).toEqual(['Documents true false', 'Work null false', 'Pictures null false']);
+        });
+    }
+
+    it('keeps the rows around a node that opens, and their checks', async () => {
+        fixture.componentInstance.picked.set({ b: { checked: true } });
+        const before = await show(tree(false));
+        before[0].querySelector('button')!.click();
+        await fixture.whenStable();
+
+        expect([rows()[0], rows()[2]]).toEqual(before);
+        expect(read()).toEqual(['Documents true false', 'Work null false', 'Pictures null true']);
+        before[0].querySelector('button')!.click();
+        await fixture.whenStable();
+        expect(rows()).toEqual(before);
+        expect(read()).toEqual(['Documents false false', 'Pictures null true']);
+    });
+});

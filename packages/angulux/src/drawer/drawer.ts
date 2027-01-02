@@ -539,8 +539,11 @@ export class Drawer extends BaseComponent<DrawerPassThrough> {
             // mask that stays takes every click of the page. Where a browser cannot say, there is nothing to wait for. One
             // that never ends is not waited for either.
             const playing = (mask.getAnimations?.() ?? []).filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity);
+            // The browser tells of the end with the next frame it paints, and a busy one may paint none for most of a
+            // second, with the drawer long gone: the length of the fade counts too.
+            const ends = playing.map((animation) => Promise.race([animation.finished, new Promise((end) => setTimeout(end, Number(animation.effect?.getComputedTiming().endTime) + 50))]));
 
-            Promise.allSettled(playing.map((animation) => animation.finished)).then(() => this.mask === mask && this.destroyModal());
+            Promise.allSettled(ends).then(() => this.mask === mask && this.destroyModal());
         }
     }
 
