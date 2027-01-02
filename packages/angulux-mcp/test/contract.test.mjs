@@ -50,7 +50,7 @@ test('ok:true must carry no problems — the two cannot disagree', () => {
 });
 
 test('a miss is an explicit found:false, never an empty success', () => {
-    // An attic module must not come back as `{found: true, module: null}` or as a bare empty
+    // A module that does not ship must not come back as `{found: true, module: null}` or as a bare empty
     // object — a reader cannot tell that from "this module exists and declares nothing".
     assert.deepEqual(validateToolResult('get_module', { found: false, reason: 'not in the warranted closure' }), []);
     assert.match(validateToolResult('get_module', { found: true }).join('\n'), /module/);

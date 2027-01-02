@@ -64,8 +64,6 @@ otherwise. Moving to angulux 23 from PrimeNG? Pass `--target 23`, so the names a
 - **Templates**: `<ng-template pTemplate="header">` → `<ng-template #header>`, and `<p-header>` in a
   dialog the same. angulux reads a template by its name alone. Where a name differs, it is the one the
   component reads: `left` of a toolbar becomes `#start`.
-- **A style written as text on the components that take an object**: `<p-steps style="width: 20rem">` →
-  `<agl-steps [style]="{ width: '20rem' }">`
 - **The names in TypeScript with the old brand in them**, in a file that imports them: `providePrimeNG`
   → `provideAngulux`, `PrimeNG` → `AnguluxConfig`, `PrimeNGConfigType` → `AnguluxConfigType`,
   `PRIME_NG_CONFIG` → `ANGULUX_CONFIG`, `PrimeIcons` → `AglIcons`. `PrimeTemplate` leaves the imports.
@@ -95,7 +93,7 @@ done is finished, such as `aglTemplate="header"`, which nothing in angulux reads
 What the tool cannot decide is listed under **needs a hand**, with its line and what to write, and is
 left as it was:
 
-- `primeng/editor`: the one module of PrimeNG 21 that angulux does not have.
+- Quill 1 in your `package.json`: the editor of angulux takes Quill 2.
 - A `pTemplate` whose name is an expression, one on a component of your own, and one that angulux has no
   place for, such as `frozenheader` of a table.
 - Several templates by the type of a node in a tree or an organization chart. angulux draws every node

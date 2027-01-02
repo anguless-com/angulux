@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
-import { style } from '@primeuix/styles/editor';
-import { BaseStyle } from 'primeng/base';
+import { style } from '@anguless/angulux-styles/editor';
+import { BaseStyle } from '@anguless/angulux/base';
 
 const classes = {
     root: ({ instance }) => [
         'p-editor',
         {
-            'p-invalid': instance.invalid()
+            'p-disabled': instance.$disabled(),
+            'p-invalid': instance.$invalid()
         }
     ],
     toolbar: 'p-editor-toolbar',
@@ -24,9 +25,7 @@ export class EditorStyle extends BaseStyle {
 
 /**
  *
- * Editor groups a collection of contents in tabs.
- *
- * [Live Demo](https://www.primeng.org/editor/)
+ * Editor is a field for text with formats, built on Quill.
  *
  * @module editorstyle
  *

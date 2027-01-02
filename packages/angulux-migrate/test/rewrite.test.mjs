@@ -107,18 +107,9 @@ test('an input that angulux does not have is listed', () => {
     assert.deepEqual(byHand('<p-select [baseZIndex]="5" />'), []);
 });
 
-test('a style that angulux takes as an object is written as one', () => {
-    assert.equal(
-        html('<p-confirmpopup style="width: 20rem; --gap: 1px; margin-top:calc(1px + 2px) !important;" /><p-treeselect class="a" panelStyle="color:red" />'),
-        `<agl-confirmpopup [style]="{ width: '20rem', '--gap': '1px', 'margin-top': 'calc(1px + 2px) !important' }" /><agl-treeselect class="a" [panelStyle]="{ color: 'red' }" />`
-    );
-    assert.equal(html('<p-button style="width: 1rem" /><p-rating [iconOnStyle]="a" /><p-steps style="" />'), '<agl-button style="width: 1rem" /><agl-rating [iconOnStyle]="a" /><agl-steps style="" />');
-    assert.equal(code('template: `<p-steps style="width: 1rem" />`'), 'template: `<agl-steps [style]="{ width: \'1rem\' }" />`');
-
-    for (const [text, options] of [[`<p-steps style="width: {{ w }}px" />`], [`<p-steps style="font-family: 'A'" />`], [`template: '<p-steps style="width: 1rem" />'`, { code: true }]]) {
-        assert.equal(rewrite(text, options).text, text.replace('p-steps', 'agl-steps'));
-        assert.match(byHand(text, options)[0], /p-steps of angulux takes an object here: \[style\]="\{ width: '10rem' \}"$/);
-    }
+test('a style that is written as text stays as it is, for angulux takes it', () => {
+    assert.equal(html('<p-steps style="width: {{ w }}px" /><p-treeselect panelStyle="color:red" />'), '<agl-steps style="width: {{ w }}px" /><agl-treeselect panelStyle="color:red" />');
+    assert.deepEqual(byHand('<p-steps style="width: {{ w }}px" />'), []);
 });
 
 test('the word primeng is a module only where a module is named', () => {
@@ -130,11 +121,10 @@ test('the word primeng is a module only where a module is named', () => {
 });
 
 test('a module that angulux does not have keeps its name, and is listed', () => {
-    const text = "import { Editor } from 'primeng/editor';\nimport { Calendar } from 'primeng/calendar';\n";
+    const text = "import { Calendar } from 'primeng/calendar';\n";
 
     assert.equal(code(text), text);
-    assert.match(byHand(text, { code: true })[0], /^1 primeng\/editor: angulux has no editor/);
-    assert.match(byHand(text, { code: true })[1], /^2 primeng\/calendar: neither PrimeNG 21 nor angulux has this module/);
+    assert.match(byHand(text, { code: true })[0], /^1 primeng\/calendar: neither PrimeNG 21 nor angulux has this module/);
 });
 
 test('the names with the old brand are renamed in the code that imports them, and not in its strings and comments', () => {
@@ -204,17 +194,17 @@ test('the functions of a theme move to the package whose theme the components re
     const manifest = '{\n  "dependencies": {\n    "@primeuix/themes": "latest",\n    "primeng": "^21.1.9"\n  }\n}\n';
     const { text, findings } = rewriteManifestFile(manifest, { themes: true });
 
-    assert.equal(text, '{\n  "dependencies": {\n    "@primeuix/themes": "latest",\n    "@anguless/angulux": "^22.11.0",\n    "@anguless/angulux-themes": "^1.7.0"\n  }\n}\n');
+    assert.equal(text, '{\n  "dependencies": {\n    "@primeuix/themes": "latest",\n    "@anguless/angulux": "^22.13.0",\n    "@anguless/angulux-themes": "^1.7.0"\n  }\n}\n');
     assert.match(findings[0].to, /first release of it under a commercial licence: write \^2\.0\.3/);
     assert.equal(rewriteManifestFile(text, { themes: true }).text, text, 'once');
-    assert.deepEqual(JSON.parse(rewriteManifestFile('{"dependencies":{"primeng":"21.1.9","rxjs":"7"}}', { themes: true }).text).dependencies, { '@anguless/angulux': '^22.11.0', '@anguless/angulux-themes': '^1.7.0', rxjs: '7' });
+    assert.deepEqual(JSON.parse(rewriteManifestFile('{"dependencies":{"primeng":"21.1.9","rxjs":"7"}}', { themes: true }).text).dependencies, { '@anguless/angulux': '^22.13.0', '@anguless/angulux-themes': '^1.7.0', rxjs: '7' });
 });
 
 test('the dependency gets a version that exists, and the Angular it needs is named', () => {
     // "@anguless/angulux": "^21.1.9" is a version no registry has: the next npm install failed.
     const { text, findings } = rewriteManifestFile('{\n  "dependencies": {\n    "@angular/core": "^21.2.0",\n    "primeng": "^21.1.9",\n    "primeng-extra": "1.0.0"\n  }\n}\n');
 
-    assert.equal(text, '{\n  "dependencies": {\n    "@angular/core": "^21.2.0",\n    "@anguless/angulux": "^22.11.0",\n    "primeng-extra": "1.0.0"\n  }\n}\n');
+    assert.equal(text, '{\n  "dependencies": {\n    "@angular/core": "^21.2.0",\n    "@anguless/angulux": "^22.13.0",\n    "primeng-extra": "1.0.0"\n  }\n}\n');
     assert.deepEqual(findings.map(({ category, line }) => `${category} ${line}`), ['manual 3', 'dependency 4']);
     assert.match(findings[0].to, /angulux 22 needs Angular 22\. Update it before --write: npx ng update @angular\/core@22 @angular\/cli@22 --force/);
     assert.match(rewriteManifestFile('{"dependencies":{"primeng":"~21.1.0"}}', { target: 23 }).text, /"@anguless\/angulux":"\^23\.0\.0"/);
@@ -224,5 +214,14 @@ test('the dependency gets a version that exists, and the Angular it needs is nam
     const workspace = rewriteManifestFile('{"dependencies":{"primeng":"catalog:ui"}}');
 
     assert.equal(workspace.text, '{"dependencies":{"@anguless/angulux":"catalog:ui"}}');
-    assert.match(workspace.findings[1].to, /write the version of angulux, \^22\.11\.0, where yours is kept/);
+    assert.match(workspace.findings[1].to, /write the version of angulux, \^22\.13\.0, where yours is kept/);
+});
+
+test('the editor goes along, and Quill 1 is listed', () => {
+    const manifest = (quill) => rewriteManifestFile(`{"dependencies":{"primeng":"21.1.9","quill":"${quill}"}}`).findings.filter(({ category }) => category === 'manual');
+
+    assert.equal(code("import { Editor } from 'primeng/editor';"), "import { Editor } from '@anguless/angulux/editor';");
+    assert.equal(html('<p-editor [(ngModel)]="text"><ng-template pTemplate="header"></ng-template></p-editor>'), '<agl-editor [(ngModel)]="text"><ng-template #header></ng-template></agl-editor>');
+    for (const old of ['1.3.7', '^1.3.7', '~1.3', '^1']) assert.match(manifest(old)[0]?.to, /takes Quill 2/, old);
+    for (const fine of ['2.0.3', '^2.0.2', 'latest', '10.0.0']) assert.deepEqual(manifest(fine), [], fine);
 });

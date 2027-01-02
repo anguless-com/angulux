@@ -1,7 +1,7 @@
 /**
- * The two questions check-module-counts asks, separated from the file list it asks them about.
+ * The question check-module-counts asks, separated from the file list it asks it about.
  *
- * They live here so they can be tested against fixture strings instead of against the
+ * It lives here so it can be tested against fixture strings instead of against the
  * repository — a test that mutates README.md to prove a gate bites is a test that leaves the
  * working tree dirty when it fails halfway.
  */
@@ -34,25 +34,6 @@ export function auditSite(text, rx, expected, fact) {
         if (found !== expected) {
             problems.push(`"${m[0].trim()}" says ${found}, but ${fact} is ${expected}`);
         }
-    }
-    return problems;
-}
-
-/**
- * The question counting cannot ask: does the cost table list the modules the attic holds?
- *
- * Both directions matter and they fail differently. A promoted module left in the table sends
- * the next contributor to pick something already shipped. A new attic module with no row is
- * invisible to anyone choosing work. Every count on the page can be correct while either is
- * true, which is why this is a set comparison and not a length check.
- */
-export function auditTable(atticModules, tabled) {
-    const problems = [];
-    for (const m of atticModules.filter((m) => !tabled.includes(m))) {
-        problems.push(`no row for \`${m}\`, which is in attic/`);
-    }
-    for (const m of tabled.filter((m) => !atticModules.includes(m))) {
-        problems.push(`lists \`${m}\`, which is not in attic/ — promoted, or renamed`);
     }
     return problems;
 }

@@ -52,6 +52,7 @@
         "@angular/platform-browser": "catalog:angular22",
         "rxjs": "^6.0.0 || ^7.8.1",
         "chart.js": "^4.0.0",
+        "quill": "^2.0.2",
         "@primeuix/themes": "^2.0.0"
     },
     "dependencies": {
@@ -70,6 +71,9 @@
     },
     "peerDependenciesMeta": {
         "chart.js": {
+            "optional": true
+        },
+        "quill": {
             "optional": true
         },
         "@primeuix/themes": {

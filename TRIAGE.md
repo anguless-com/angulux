@@ -18,7 +18,7 @@ Work is picked in this order, and it does not bend for how loudly something is a
 3. **A red gate on `main`.** A broken gate means the guarantees are unverified right now.
 4. **Regressions against PrimeNG 21.1.9.** Something this fork broke that used to work.
 5. **Bugs with a reproduction.**
-6. **Attic promotions with a pull request attached.**
+6. **Pull requests that add something.**
 7. **Everything else**, including bugs without a reproduction.
 
 ## Response targets
@@ -45,7 +45,6 @@ pull request has gone quiet, the same. There is no queue you are jumping.
 | `licensing` | Touches provenance, the MIT boundary, or trademark. Always P0. |
 | `P0` | Being worked on now, ahead of everything else. |
 | `angular-compat` | The nightly build against a future Angular is failing. |
-| `attic-promotion` | Bringing the 1 unbuilt module into the shipped set. |
 | `good first issue` | Well-defined, no hidden context needed. |
 | `api-v23` | A breaking API proposal, parked until the Angular 23 window. |
 | `gates` | Touches `tools/` — the checks the project's guarantees rest on. |
@@ -62,7 +61,7 @@ An issue is closed for one of these reasons, and the reason is always stated:
 - **Not reproducible** — after a request for a reproduction went unanswered for 30 days.
   Closing is not a verdict; comment and it reopens.
 - **Working as intended** — with a pointer to where that intent is documented. Most often:
-  a missing component that is in `attic/`, or a renamed selector.
+  a component that PrimeNG added after 21.1.9, or a renamed selector.
 - **Out of scope** — see [GOVERNANCE.md](GOVERNANCE.md). Feature parity with current
   PrimeNG, anything derived from a post-MIT release, and weakening a gate are the standing
   ones.

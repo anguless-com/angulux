@@ -11,8 +11,8 @@ body:
               - **`p-button` does not work** → selectors were renamed to `agl-*` / `agl*`
                 (`agl-button`, `[aglTooltip]`). CSS class names `p-*` were kept deliberately;
                 [NOTICE](https://github.com/anguless-com/angulux/blob/main/NOTICE) explains why.
-              - **A component is missing** → 1 module sits unbuilt in `attic/`. Use the
-                *Module promotion* form instead.
+              - **A component of a later PrimeNG is missing** → angulux has the modules of 21.1.9,
+                the last MIT release, and writes its own from there. Use the *Feature request* form.
               - **A security issue** → do not file it here. See
                 [SECURITY.md](https://github.com/anguless-com/angulux/blob/main/SECURITY.md).
 
@@ -25,7 +25,7 @@ body:
                 required: true
               - label: This is not a security vulnerability (those go to SECURITY.md).
                 required: true
-              - label: This is about a **published** package, not about code in `attic/` (attic modules are not built or published, so they cannot affect a user).
+              - label: This is about a **published** package, and not only about the code on `main`.
                 required: true
 
     - type: input

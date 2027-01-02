@@ -32,12 +32,12 @@ export const SYMBOLS = {
 /** Exports of `primeng/api` that only the old templates needed. */
 export const RETIRED = ['PrimeTemplate', 'Header', 'Footer'];
 
-/** The entry points that both have, by their first segment. `primeng/editor` is not among them. */
+/** The entry points that both have, by their first segment. */
 export const ENTRIES = new Set([
     'accordion', 'animateonscroll', 'api', 'autocomplete', 'autofocus', 'avatar', 'avatargroup', 'badge', 'base', 'basecomponent', 'baseeditableholder',
     'baseinput', 'basemodelholder', 'bind', 'blockui', 'breadcrumb', 'button', 'buttongroup', 'card', 'carousel', 'cascadeselect', 'chart', 'checkbox',
     'chip', 'classnames', 'colorpicker', 'config', 'confirmdialog', 'confirmpopup', 'contextmenu', 'dataview', 'datepicker', 'dialog', 'divider', 'dock',
-    'dom', 'dragdrop', 'drawer', 'dynamicdialog', 'fieldset', 'fileupload', 'floatlabel', 'fluid', 'focustrap', 'galleria', 'iconfield', 'icons',
+    'dom', 'dragdrop', 'drawer', 'dynamicdialog', 'editor', 'fieldset', 'fileupload', 'floatlabel', 'fluid', 'focustrap', 'galleria', 'iconfield', 'icons',
     'iftalabel', 'image', 'imagecompare', 'inplace', 'inputgroup', 'inputgroupaddon', 'inputicon', 'inputmask', 'inputnumber', 'inputotp', 'inputtext',
     'keyfilter', 'knob', 'listbox', 'megamenu', 'menu', 'menubar', 'message', 'metergroup', 'motion', 'multiselect', 'orderlist', 'organizationchart',
     'overlay', 'overlaybadge', 'paginator', 'panel', 'panelmenu', 'passthrough', 'password', 'picklist', 'popover', 'progressbar', 'progressspinner',
@@ -74,6 +74,7 @@ export const SLOTS = {
     pdialog: ['header', 'content', 'footer', 'closeicon', 'maximizeicon', 'minimizeicon', 'headless'],
     pdock: ['item'],
     pdrawer: ['header', 'footer', 'content', 'closeicon', 'headless'],
+    peditor: ['header'],
     pfieldset: ['header', 'expandicon', 'collapseicon', 'content'],
     pfileupload: ['file', 'header', 'content', 'toolbar', 'chooseicon', 'filelabel', 'uploadicon', 'cancelicon', 'empty'],
     pgalleria: [
@@ -194,29 +195,4 @@ export const GONE_INPUTS = {
     pconfirmpopup: ['hideTransitionOptions', 'showTransitionOptions'],
     pdataview: ['gridStyleClass', 'trackBy'],
     pimage: ['hideTransitionOptions', 'modalEnterAnimation', 'modalLeaveAnimation', 'showTransitionOptions']
-};
-
-/** Styles that angulux takes as an object only, where PrimeNG 21.1.9 took a string too. */
-export const OBJECT_STYLES = {
-    pautocomplete: ['inputStyle', 'panelStyle'],
-    pbreadcrumb: ['style'],
-    pcarousel: ['indicatorStyle', 'indicatorsContentStyle'],
-    pcascadeselect: ['panelStyle'],
-    pconfirmpopup: ['style'],
-    pcontextmenu: ['style'],
-    pfieldset: ['style'],
-    pgalleria: ['containerStyle'],
-    pimage: ['imageStyle'],
-    pinputgroupaddon: ['style'],
-    pinputmask: ['style'],
-    plistbox: ['listStyle'],
-    porderlist: ['listStyle'],
-    poverlaybadge: ['style'],
-    ppicklist: ['sourceStyle', 'targetStyle'],
-    prating: ['iconOffStyle', 'iconOnStyle'],
-    pscrolltop: ['style'],
-    pspeeddial: ['buttonStyle', 'maskStyle', 'style'],
-    psplitter: ['panelStyle'],
-    psteps: ['style'],
-    ptreeselect: ['containerStyle', 'labelStyle', 'panelStyle']
 };

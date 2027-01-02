@@ -48,7 +48,7 @@ jobs:
                       chore
                       revert
                   # Scopes are free-form on purpose: they are mostly module names, and a
-                  # fixed list would need editing every time an attic module is promoted.
+                  # fixed list would need editing every time a module is added.
                   requireScope: false
                   subjectPattern: ^(?![A-Z])(?!.*\.$).{6,}$
                   subjectPatternError: |
@@ -59,7 +59,7 @@ jobs:
 
                           feat(table): add virtual scroll to the frozen column layout
                           fix(datepicker): stop the overlay closing on a same-day reselect
-                          feat(attic): promote tree out of the attic
+                          feat(tree): open a node with a click on its label
 
                       A breaking change is marked with `!` after the scope — but read the
                       API freeze in GOVERNANCE.md first: 22.x is frozen, and API redesign

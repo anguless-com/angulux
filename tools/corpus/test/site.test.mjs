@@ -17,15 +17,14 @@ const site = renderSite(corpus);
 test('the site is llms.txt, llms-full.txt and exactly one page per warranted module', () => {
     const pages = [...site.keys()].filter((p) => p.endsWith('.md'));
 
-    assert.equal(pages.length, 116);
+    assert.equal(pages.length, 117);
     assert.deepEqual(pages.map((p) => p.replace(/\.md$/, '')).sort(), [...closure].sort());
     assert.ok(site.has('llms.txt'));
     assert.ok(site.has('llms-full.txt'));
 });
 
-test('no page exists for an attic module', () => {
-    // The 1 out-of-scope module is unsupported. A page for it would advertise a surface
-    // the project does not warrant, and an assistant cannot tell the difference.
+test('no page exists for a module that does not ship', () => {
+    // A page for one would advertise a surface the project does not warrant, and an assistant cannot tell the difference.
     for (const path of site.keys()) {
         const name = path.replace(/\.md$/, '');
         if (path.endsWith('.md')) assert.ok(closure.includes(name), `${name} is not warranted`);
@@ -172,7 +171,7 @@ test('the index states the one way a slot is filled, since the retired ways fail
     // warning, an empty slot. A reader who never learns that spends the debugging session
     // looking at the component instead of at their own markup.
     assert.match(site.get('llms.txt'), /<ng-template #name>/);
-    assert.match(site.get('llms.txt'), /367 template slots/);
+    assert.match(site.get('llms.txt'), /368 template slots/);
 });
 
 test('a type containing a pipe cannot break the table it sits in', () => {
@@ -362,8 +361,7 @@ test('the migration page offers the options that are not this project', () => {
 test('the migration page counts modules from the corpus, never by hand', () => {
     // Same rule as every other generated page: a hand-typed count is a number that starts
     // drifting the day it is written. 117 is the exception and is allowed to be a literal only
-    // because 21.1.9 is frozen for ever — so the unported count must be the difference, and a
-    // corpus that grew by one module must move both numbers on the page.
+    // because 21.1.9 is frozen for ever, and a corpus that grew by one module must move the other.
     const grown = { ...corpus, modules: [...corpus.modules, { ...corpus.modules[0], name: 'zzz-extra' }] };
 
     const before = site.get('primeng-21-to-angular-22/index.html');
@@ -371,16 +369,10 @@ test('the migration page counts modules from the corpus, never by hand', () => {
 
     assert.match(before, new RegExp(`${corpus.modules.length} of PrimeNG's 117 modules`));
     assert.match(after, new RegExp(`${corpus.modules.length + 1} of PrimeNG's 117 modules`));
-    // 117 - 116 = 1 unported; one more shipped module means one fewer unported.
-    // String.raw, because `\b` inside a plain template literal is a BACKSPACE character, not a
-    // word boundary — the regex then cannot match anything and the test fails for a reason that
-    // has nothing to do with the page. Caught exactly that way while writing this.
-    assert.match(before, new RegExp(String.raw`\b${117 - corpus.modules.length}\b`));
-    assert.match(after, new RegExp(String.raw`\b${117 - corpus.modules.length - 1}\b`));
 });
 
 test('the migration page never claims feature parity', () => {
-    // The project ships 116 of 117 modules. "Drop-in replacement" and friends are the exact
+    // The project ships 117 of 117 modules of 21.1.9, and none of a later one. "Drop-in replacement" and friends are the exact
     // phrases that would turn an honest page into a support burden, so they are banned outright
     // rather than left to whoever edits this next.
     const page = site.get('primeng-21-to-angular-22/index.html');

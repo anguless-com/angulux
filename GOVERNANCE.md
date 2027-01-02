@@ -49,8 +49,8 @@ Things that always require an issue and a written decision, never a drive-by pul
 
 ## The API freeze, and its expiry date
 
-The public API is **frozen for the `22.x` line**. Bug fixes, performance work, and attic
-promotions are in scope; redesigning existing component APIs is not. Pull requests that
+The public API is **frozen for the `22.x` line**. Bug fixes, performance work, and new
+components are in scope; redesigning existing component APIs is not. Pull requests that
 change public API on `22.x` will be asked to wait.
 
 Security fixes are in scope even when they change what an existing input does, as long as they
@@ -93,7 +93,7 @@ is visible to you at the same moment it is visible to the maintainer — which i
 
 ## Scope: what will not be accepted
 
-- **Feature parity with current PrimeNG as a goal.** angulux ships 116 warranted modules.
+- **Feature parity with current PrimeNG as a goal.** angulux ships 117 warranted modules.
   Full parity is [Optimus UI](https://github.com/openng-org/optimus-ui)'s aim, not this
   project's, and duplicating it would be worse for everyone than pointing at it.
 - **Any code derived from a post-MIT PrimeNG release.** See the provenance clause in

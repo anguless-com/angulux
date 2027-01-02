@@ -50,9 +50,8 @@ its own. It works in any project; it does not require angulux.
 angulux is **not** a drop-in replacement for PrimeNG, and it is **not** trying to be the
 community's continuation of it. Three facts decide whether you should keep reading:
 
-1. **It ships 116 of PrimeNG's 117 modules.** Editor is not ported: the 1
-   that is left is in [`packages/angulux/attic/`](packages/angulux/attic/). See
-   [What angulux is NOT](#what-angulux-is-not).
+1. **It ships 117 of PrimeNG's 117 modules**, those of 21.1.9. What PrimeNG added after that
+   is not here. See [What angulux is NOT](#what-angulux-is-not).
 2. **Selectors were renamed.** `p-button` is `agl-button`, `pTooltip` is `aglTooltip`.
    CSS class names (`p-*`) were deliberately kept — see [NOTICE](NOTICE) for why.
 3. **Bus factor is 1.** One maintainer, a permanent obligation of two Angular majors per
@@ -82,7 +81,7 @@ closes a class of failure that has already happened in this repository.
 | Gate | What it refuses to let through |
 |---|---|
 | `check:catalog` | a dependency version drifting off the pinned catalog, or an installed dependency or override declared as a range in any package manifest |
-| `check:scope` | the transitive closure drifting off the 116 warranted modules |
+| `check:scope` | the transitive closure drifting off the 117 warranted modules |
 | `check:license` | any PrimeTek package from a post-MIT release entering the tree — and, separately, any licence-flagged material sitting in `ref/` that `PROVENANCE.md` does not declare, and either evidence clone in `ref/` being modified or moved off the commit `PROVENANCE.md` records |
 | `check:names` | PrimeNG names surviving in selector, API or **trademark** positions — including inside bare strings, JSDoc links and DOM attributes |
 | `check:risk-coverage` | the browser gate's scope drifting off the risky decorators computed from source |
@@ -102,7 +101,7 @@ closes a class of failure that has already happened in this repository.
 | `check:demo-code` | the documentation site claiming something the library does not do — a demo whose shown code stopped matching the demo that ran, a page entry pointing at a different file than it names, or a module documented on the public web that no release contains |
 | `check:peer-licence` | angulux's own manifest telling a **consumer's** package manager to install a commercially-licensed PrimeTek package — `check:license` proves the tree installed *here* is clean, which is a different question from what the published version ranges admit |
 | `check:install-scripts` | a dependency running arbitrary code during `pnpm install` without anyone deciding it should — the release job installs while holding `id-token: write`, so one compromised transitive package could mint an npm credential and publish as this project with a valid attestation |
-| `check:module-counts` | the project's central claim — "116 of PrimeNG's 117 modules" — going stale in the fifty-odd places it is written down, including the MCP tool descriptions that leave the repository; the three counts are re-derived from the closure and the attic directory, and the attic cost table is compared as a **set**, so a promoted module cannot linger in it while every number on the page stays right |
+| `check:module-counts` | the project's central claim — "117 of PrimeNG's 117 modules" — going stale in the places it is written down, including the MCP tool descriptions that leave the repository; the counts are re-derived from the closure |
 | `check:gate-count` | this list going stale — the count and the gate names are re-derived from `package.json` and checked against every place they are written down |
 
 ```bash
@@ -174,17 +173,15 @@ The commitment is **a green build within 14 days of every Angular major RC**, ve
 nightly job that builds against `@angular/core@next` and reports publicly. angulux's major
 version is locked to Angular's major, so `angulux@22.x` targets Angular 22 and nothing else.
 
-### 3. 116 warranted modules instead of 117 unverified ones
+### 3. All 117 modules, warranted
 
-Every shipped module is inside the closure that the gates cover. The other 1 lives in
-[`packages/angulux/attic/`](packages/angulux/attic/) — verbatim upstream source, not built,
-not published, kept in the open as a roadmap. Promoting one is a well-defined contribution; see
-[CONTRIBUTING.md](CONTRIBUTING.md).
+Every shipped module is inside the closure that the gates cover: it builds with strict templates,
+has specs of its own, and its pages are drawn in a browser and read by axe on every change.
 
 ## What angulux is NOT
 
 - **Not a drop-in replacement.** Selectors changed. A migration codemod is planned, not shipped.
-- **Not feature-parity with PrimeNG.** 116 of 117 modules. Missing: Editor.
+- **Not feature-parity with PrimeNG.** 117 of 117 modules of 21.1.9, and none of what came after.
 - **Not affiliated with PrimeTek or Google.** See [NOTICE](NOTICE).
 - **Not a supported product.** MIT, best-effort, no SLA, no response-time promise.
 - **Not a fork made in anger.** PrimeTek gave the community ten years of MIT work and
@@ -200,7 +197,8 @@ not published, kept in the open as a roadmap. Promoting one is a well-defined co
 | Node | `>=22` |
 | Package manager | pnpm 9.6.0 (via corepack) for development; any manager to consume |
 
-`chart.js` is an optional peer, needed only by the chart module. There is no
+`chart.js` is an optional peer, needed only by the chart module, and `quill`, 2.0.2 or later, only
+by the editor. There is no
 `@angular/cdk` peer — it was dropped on purpose; nothing in the warranted closure needs it.
 
 **Angular's default bundle budget.** A new `ng new` app warns once its initial bundle passes
@@ -264,7 +262,7 @@ npx playwright test --config e2e/webkit.config.ts       # the same tests in Safa
 ## Documentation
 
 <https://angulux.anguless.com> is the documentation site: a page per module with runnable
-demos, and an API reference for all 116 modules generated from `corpus/corpus.json` — the same
+demos, and an API reference for all 117 modules generated from `corpus/corpus.json` — the same
 corpus that produces the files in the next section, so the two cannot say different things
 about the same API.
 

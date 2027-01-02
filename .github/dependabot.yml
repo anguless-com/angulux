@@ -77,6 +77,7 @@ updates:
           - dependency-name: 'rxjs'
           - dependency-name: 'tslib'
           - dependency-name: 'chart.js'
+          - dependency-name: 'quill'
           # typescript MUST stay on 6.0.x: @angular/compiler-cli@22 requires ">=6.0 <6.1"
           # while typescript@latest is already 7.x. check-catalog enforces the floor; this
           # keeps the proposal from being opened in the first place.

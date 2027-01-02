@@ -25,6 +25,9 @@ catalog:
     # no highlighter is in the bundle. Also a devDependency of the private app only.
     'shiki': 4.8.2
     'chart.js': 4.5.1
+    # The text editor behind `editor`. BSD-3-Clause, and so are its own packages or MIT. An optional
+    # peer of the library: installed here for the tests and the showcase, never bundled into a package.
+    'quill': 2.0.3
     # Used only by the private, unpublished angulux-mcp package. Pinned here rather than as a
     # literal in that package's manifest so check-catalog can see it: a version nothing gates
     # is a version that drifts.

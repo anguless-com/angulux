@@ -1,7 +1,7 @@
 {
     "$comment": "Minified bytes of every entry point of @anguless/angulux, bundled the way an application build bundles it (tools/measure-size.mjs). Checked by `npm run check:size` after the build: an entry point more than 1 % (at least 512 bytes) over its number fails, and so does one that far under it, until `node tools/measure-size.mjs --prune` lowers the number. Pruning never raises anything. Raising a number is a decision: edit it by hand and say why in the pull request.",
     "entryPoints": {
-        "(all components)": 2235126,
+        "(all components)": 2266665,
         "accordion": 75792,
         "animateonscroll": 39621,
         "api": 23567,
@@ -41,6 +41,7 @@
         "dragdrop": 3052,
         "drawer": 128599,
         "dynamicdialog": 160300,
+        "editor": 75217,
         "fieldset": 74089,
         "fileupload": 161948,
         "floatlabel": 45213,

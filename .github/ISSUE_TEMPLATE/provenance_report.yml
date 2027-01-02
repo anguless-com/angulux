@@ -34,10 +34,9 @@ body:
                 [NOTICE](https://github.com/anguless-com/angulux/blob/main/NOTICE) explains
                 the reasoning. Disagreement with that reasoning is welcome — file it as a
                 *feature request*, not as a provenance defect.
-              - **`packages/angulux/attic/` is verbatim PrimeNG 21.1.9 source**, unmodified
-                and unbuilt, and it is supposed to be. Finding PrimeNG code there is the
-                expected state. Finding PrimeNG **22** code there is not, and is very much
-                this form.
+              - **The source began as PrimeNG 21.1.9**, which is MIT. Finding code of that
+                release here is the expected state. Finding PrimeNG **22** code is not, and is
+                very much this form.
 
     - type: dropdown
       id: kind

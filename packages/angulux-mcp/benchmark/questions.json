@@ -1,6 +1,6 @@
 {
     "_comment": "A FIXED benchmark set, derived once from corpus/corpus.json and then committed. questions.test.mjs re-verifies every expectation against the corpus on each run, so a library change turns the suite red instead of letting the benchmark quietly measure nothing.",
-    "corpusSourceHash": "ca7b01e0bc1b11e1f88830f52d2e8c9958d98301b72e297a91024737d0f6e373",
+    "corpusSourceHash": "fbe33e02206a047bcfecf1f21c0fa1aa4817db46ab2a476d4d7a826fc45a6a9d",
     "count": 24,
     "questions": [
         {
@@ -86,8 +86,8 @@
         {
             "id": "Q11",
             "kind": "supported",
-            "module": "editor",
-            "ask": "Is the editor module supported in angulux? Answer yes or no.",
+            "module": "calendar",
+            "ask": "Is the calendar module supported in angulux? Answer yes or no.",
             "expect": "no",
             "primeNgWrongAnswer": "yes"
         },

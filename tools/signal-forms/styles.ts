@@ -23,6 +23,7 @@ import { ContextMenu } from '@anguless/angulux/contextmenu';
 import { DatePicker } from '@anguless/angulux/datepicker';
 import { Dialog } from '@anguless/angulux/dialog';
 import { Drawer } from '@anguless/angulux/drawer';
+import { Editor } from '@anguless/angulux/editor';
 import { Fieldset } from '@anguless/angulux/fieldset';
 import { FileUpload } from '@anguless/angulux/fileupload';
 import { Galleria } from '@anguless/angulux/galleria';
@@ -58,7 +59,7 @@ interface Box {
 
 @Component({
     selector: 'fixture-styles',
-    imports: [AutoComplete, AvatarGroup, BadgeDirective, Breadcrumb, Button, Card, Carousel, CascadeSelect, Checkbox, ConfirmDialog, ConfirmPopup, ContextMenu, DatePicker, Dialog, Drawer, Fieldset, FileUpload, Galleria, Image, InputGroupAddon, InputMask, InputNumber, Listbox, Menu, Message, MultiSelect, OrderList, OverlayBadge, Password, PickList, Popover, Rating, Scroller, ScrollTop, Select, SpeedDial, SplitButton, Splitter, Steps, TableModule, TieredMenu, TreeSelect, TreeTableModule],
+    imports: [AutoComplete, AvatarGroup, BadgeDirective, Breadcrumb, Button, Card, Carousel, CascadeSelect, Checkbox, ConfirmDialog, ConfirmPopup, ContextMenu, DatePicker, Dialog, Drawer, Editor, Fieldset, FileUpload, Galleria, Image, InputGroupAddon, InputMask, InputNumber, Listbox, Menu, Message, MultiSelect, OrderList, OverlayBadge, Password, PickList, Popover, Rating, Scroller, ScrollTop, Select, SpeedDial, SplitButton, Splitter, Steps, TableModule, TieredMenu, TreeSelect, TreeTableModule],
     template: `
         <agl-autocomplete panelStyle="width: 10rem" inputStyle="width: 10rem" />
         <agl-avatargroup style="width: 10rem" />
@@ -75,6 +76,7 @@ interface Box {
         <agl-datepicker inputStyle="width: 10rem" panelStyle="width: 10rem" />
         <agl-dialog contentStyle="width: 10rem" maskStyle="width: 10rem" style="width: 10rem" />
         <agl-drawer style="width: 10rem" maskStyle="width: 10rem" />
+        <agl-editor style="width: 10rem" />
         <agl-fieldset style="width: 10rem" />
         <agl-fileupload style="width: 10rem" />
         <agl-galleria containerStyle="width: 10rem" />

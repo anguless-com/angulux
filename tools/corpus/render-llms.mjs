@@ -395,8 +395,7 @@ forked from PrimeNG 21.1.9, the last MIT release
  *
  * Safe to hold as a literal precisely because 21.1.9 is frozen: it is the last MIT release and
  * no further one will ever be cut, so this count cannot drift the way a number describing
- * living code would. Everything else on the migration page is derived from the corpus, and the
- * count of unported modules is derived from this minus that — never typed twice.
+ * living code would. Everything else on the migration page is derived from the corpus.
  */
 const UPSTREAM_MODULE_COUNT = 117;
 
@@ -428,8 +427,6 @@ const UPSTREAM_MODULE_COUNT = 117;
  */
 export function renderMigratePage(corpus) {
     const declarations = corpus.modules.reduce((n, m) => n + m.declarations.length, 0);
-    const unported = UPSTREAM_MODULE_COUNT - corpus.modules.length;
-    const one = unported === 1;
 
     const options = [
         [
@@ -451,7 +448,7 @@ export function renderMigratePage(corpus) {
         [
             `Move to angulux`,
             'A codemod run, then fix what it reports',
-            `${unported} ${one ? 'module that is' : 'modules that are'} not ported, and the <code>p-*</code> element names.`
+            `The <code>p-*</code> element names, and whatever PrimeNG adds after 21.`
         ]
     ]
         .map(([what, cost, gives]) => `<tr><td>${what}</td><td>${cost}</td><td>${gives}</td></tr>`)
@@ -530,8 +527,7 @@ npm view @anguless/angulux peerDependencies</code></pre>
 <h2>What Angulux is</h2>
 <p>A fork of PrimeNG 21.1.9 — the last MIT release — brought up on Angular 22 and kept MIT. It
 ships ${corpus.modules.length} of PrimeNG's ${UPSTREAM_MODULE_COUNT} modules,
-${declarations} components and directives in total. The other ${unported} ${one ? 'is' : 'are'} kept in the
-repository, unported and unpublished, rather than deleted.</p>
+${declarations} components and directives in total. What PrimeNG added after 21.1.9 is not among them.</p>
 
 <h2>What it costs you, concretely</h2>
 <table>
@@ -539,7 +535,7 @@ repository, unported and unpublished, rather than deleted.</p>
     <tbody>
             <tr><td>Element names: <code>p-table</code> → <code>agl-table</code></td><td><strong>CSS class names stay <code>p-*</code></strong> — your theme and every style override survive untouched</td></tr>
             <tr><td>Imports: <code>primeng/table</code> → <code>@anguless/angulux/table</code></td><td>Inputs, outputs and component behaviour — the 22.x API is frozen deliberately</td></tr>
-            <tr><td>${unported} ${one ? 'module is' : 'modules are'} not available</td><td>Your existing templates, apart from the renames above</td></tr>
+            <tr><td>The editor takes Quill 2, and no longer Quill 1</td><td>Your existing templates, apart from the renames above</td></tr>
     </tbody>
 </table>
 
@@ -559,7 +555,7 @@ every commit.</p>
 <ul>
 <li>It is young, and small. Judge it on the gates and the provenance record, not on a logo wall.</li>
 <li>The 22.x API is frozen on purpose. Redesign is queued behind the Angular 23 release.</li>
-<li>If you depend on ${one ? 'the 1 unported module' : `one of the ${unported} unported modules`}, this is not ready for you today.</li>
+<li>If you depend on a component that PrimeNG added after 21.1.9, this is not ready for you today.</li>
 </ul>
 
 <h2>Install</h2>

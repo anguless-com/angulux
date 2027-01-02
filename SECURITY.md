@@ -60,9 +60,6 @@ part of your decision to adopt this library, and it is stated here so it can be.
 - Vulnerabilities in **upstream PrimeNG or PrimeTek products**. If a flaw exists in code
   inherited from PrimeNG 21.1.9 and also affects current PrimeNG, please tell us **and**
   PrimeTek; we will not disclose in a way that leaves their users exposed.
-- Anything in [`packages/angulux/attic/`](packages/angulux/attic/). Attic modules are
-  verbatim upstream source that is **not built and not published** — they cannot reach a
-  user through this project. A report there is a roadmap note, not a vulnerability.
 - Findings from an automated scanner with no demonstrated impact.
 - Missing hardening headers, or anything about a website — this repository ships a library.
 - **Advisories against transitive build-tooling dependencies** that cannot reach a consumer
@@ -120,7 +117,7 @@ zero.
 | `angulux-utils` | *(none)* |
 
 That is the entire tree. Outside the first-party packages, the only third-party runtime
-dependency anywhere in it is `tslib`. Angular, RxJS and `chart.js` are peers — supplied by
+dependency anywhere in it is `tslib`. Angular, RxJS, `chart.js` and `quill` are peers — supplied by
 your application, never installed by us. So a vulnerability in a bundler or a dev server is
 a risk to *contributors' machines*, not to anything you install.
 
@@ -129,7 +126,7 @@ tries, fails, and reports that it could not perform the update. Those are not be
 
 There is also one deliberate gap worth knowing about, because it is a trade-off rather than
 an oversight. `.github/dependabot.yml` does **not** let the bot propose bumps for the pinned
-catalog — Angular, TypeScript, rxjs, zone.js, tslib, chart.js — because Dependabot does not
+catalog — Angular, TypeScript, rxjs, zone.js, tslib, chart.js, quill — because Dependabot does not
 model pnpm catalogs and flattens the `catalog:` link when it edits one, which breaks
 `--frozen-lockfile` for every gate downstream. Those move by hand, in one reviewed commit.
 Alerts against them still fire; only the automatic pull request is suppressed, and the daily

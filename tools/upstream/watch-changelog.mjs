@@ -66,13 +66,10 @@ const CHECK = has('--check');
 const JSON_OUT = has('--json');
 const FROM = valueOf('--from');
 
-/** The 64 shipped modules and the 53 parked ones, read from the tree rather than restated. */
+/** The shipped modules, read from the tree rather than restated. */
 function readTree() {
     const closure = JSON.parse(readFileSync(resolve(root, 'tools/scope/closure.json'), 'utf8')).closure;
-    const attic = readdirSync(resolve(root, 'packages/angulux/attic'), { withFileTypes: true })
-        .filter((d) => d.isDirectory())
-        .map((d) => d.name);
-    return { closure, attic };
+    return { closure };
 }
 
 /**
@@ -124,12 +121,11 @@ function readSeen() {
     }
 }
 
-const ORDER = [VERDICTS.follow, VERDICTS.crossCutting, VERDICTS.attic, VERDICTS.outOfReach, VERDICTS.upstreamOnly];
+const ORDER = [VERDICTS.follow, VERDICTS.crossCutting, VERDICTS.outOfReach, VERDICTS.upstreamOnly];
 
 const LEGEND = {
     [VERDICTS.follow]: 'reproduce against angulux, then fix it our way if it reproduces',
     [VERDICTS.crossCutting]: 'framework-level — read the sentence and decide',
-    [VERDICTS.attic]: 'parked module — matters only if it is promoted',
     [VERDICTS.outOfReach]: 'nothing of that name here — upstream-only, or a rename we did not follow',
     [VERDICTS.upstreamOnly]: 'their site, not our library'
 };

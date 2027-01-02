@@ -1830,6 +1830,32 @@ export const DEMO_SECTIONS: Record<string, DemoSection[]> = {
             load: () => import('./treeselect/checkbox-doc').then((m) => m.CheckboxDoc)
         }
     ],
+    editor: [
+        {
+            id: 'editor-basic',
+            label: 'Basic',
+            description: 'A field for text with formats, built on Quill, which the application installs: npm install quill. The value is HTML, and null when it is empty.',
+            load: () => import('./editor/basic-doc').then((m) => m.BasicDoc)
+        },
+        {
+            id: 'editor-toolbar',
+            label: 'Toolbar',
+            description: 'The template header has the controls that Quill knows by their class, each with a name. formats says what the text may have: what is pasted loses the rest.',
+            load: () => import('./editor/toolbar-doc').then((m) => m.ToolbarDoc)
+        },
+        {
+            id: 'editor-form',
+            label: 'Form',
+            description: 'In a form it is a field like the others: touched when focus leaves it, and marked when it is invalid.',
+            load: () => import('./editor/form-doc').then((m) => m.FormDoc)
+        },
+        {
+            id: 'editor-readonly',
+            label: 'Read only',
+            description: 'With readonly the text is shown and cannot be changed. modules has the options of Quill, and toolbar: false leaves the toolbar out.',
+            load: () => import('./editor/readonly-doc').then((m) => m.ReadonlyDoc)
+        }
+    ],
     listbox: [
         {
             id: 'listbox-basic',

@@ -120,17 +120,11 @@ test("a section that declares more entries than it yields is a parse failure, no
 // The triage rule
 // ---------------------------------------------------------------------------------------
 
-const triage = createTriage({ closure: ['table', 'api', 'select'], attic: ['tree', 'inputmask'] });
+const triage = createTriage({ closure: ['table', 'api', 'select'] });
 
 test('only a module angulux actually ships can produce work', () => {
     assert.equal(triage({ scope: 'Table', text: '' }).verdict, VERDICTS.follow);
     assert.equal(triage({ scope: 'Table', text: '' }).module, 'table');
-});
-
-test('a parked module is recorded, not scheduled', () => {
-    const verdict = triage({ scope: 'Tree', text: '' });
-    assert.equal(verdict.verdict, VERDICTS.attic);
-    assert.match(verdict.reason, /attic/);
 });
 
 test('a name this tree does not have is out of reach, and does not guess at a substitute', () => {
@@ -170,10 +164,9 @@ test('the command reads a saved page, triages it against the real module tree, a
     const byVerdict = {};
     for (const entry of out.entries) byVerdict[entry.verdict] = (byVerdict[entry.verdict] ?? 0) + 1;
 
-    // Read against the live closure and attic, so this also fails if `table` leaves the
-    // shipped set or `editor` leaves the attic without anyone revisiting the watch.
-    assert.equal(byVerdict[VERDICTS.follow], 2, 'Table and FilterService');
-    assert.equal(byVerdict[VERDICTS.attic], 1, 'Editor');
+    // Read against the live closure, so this also fails if `table` leaves the shipped set
+    // without anyone revisiting the watch.
+    assert.equal(byVerdict[VERDICTS.follow], 3, 'Table, FilterService and Editor');
     assert.equal(byVerdict[VERDICTS.outOfReach], 1, 'Widgetron');
     assert.equal(byVerdict[VERDICTS.upstreamOnly], 1, 'Docs');
 });
