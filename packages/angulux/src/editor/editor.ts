@@ -12,9 +12,6 @@ import { htmlOf } from './html';
 import { EditorStyle } from './style/editorstyle';
 import { wireContent, wireToolbar } from './toolbar';
 
-/** What a style says of the text box alone. */
-const HEIGHTS = ['height', 'min-height', 'max-height'];
-
 export const EDITOR_VALUE_ACCESSOR: Provider = {
     provide: NG_VALUE_ACCESSOR,
     useExisting: forwardRef(() => Editor),
@@ -107,8 +104,8 @@ export class Editor extends BaseEditableHolder<EditorPassThrough> {
     }
 
     /**
-     * Inline style of the box that the text is in, its height for example. Of a style that is written as text in the
-     * template, that box gets the height, and the editor as a whole gets the rest.
+     * Inline style of the box that the text is in, its height for example. Written as text in the template, a height is that
+     * of the text, and a width or a margin that of the editor as a whole.
      * @group Props
      */
     @Input({ transform: ɵstyleOf }) style: { [klass: string]: unknown } | null | undefined;
@@ -229,7 +226,7 @@ export class Editor extends BaseEditableHolder<EditorPassThrough> {
         const tasks = inject(PendingTasks);
 
         // On the element the height would be that of the toolbar and the text together, and the text would lie over what comes next.
-        if (this.written) HEIGHTS.forEach((name) => (this.el.nativeElement as HTMLElement).style.removeProperty(name));
+        if (this.written) ['height', 'min-height', 'max-height'].forEach((name) => (this.el.nativeElement as HTMLElement).style.removeProperty(name));
 
         // Quill needs a document, so it is asked for in the browser alone, and only where there is an editor. A test that
         // waits until the page is stable waits for it too.
@@ -278,7 +275,7 @@ export class Editor extends BaseEditableHolder<EditorPassThrough> {
     protected get contentStyle() {
         const { style } = this;
 
-        return this.written && style ? Object.fromEntries(HEIGHTS.map((name) => [name, style[name]])) : style;
+        return this.written && style ? Object.fromEntries(Object.entries(style).filter(([name]) => !/^(width|margin)/.test(name))) : style;
     }
 
     protected onFocusOut(event: FocusEvent) {

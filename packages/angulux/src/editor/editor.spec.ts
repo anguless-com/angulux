@@ -304,7 +304,7 @@ describe('Editor', () => {
             expect(host.querySelector('agl-editor')!.classList).toContain('p-invalid');
         });
 
-        it('gives the height to the text, and the rest of a style that is text in the template to the editor', async () => {
+        it('gives the height of a style that is text in the template to the text, and its width to the editor', async () => {
             await open(StyledComponent);
             const [text, object] = Array.from(host.querySelectorAll<HTMLElement>('agl-editor')).map((editor) => [editor, editor.querySelector<HTMLElement>('.ql-container')!].map(({ style: { width, height } }) => ({ width, height })));
 

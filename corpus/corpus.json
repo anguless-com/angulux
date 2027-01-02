@@ -1,7 +1,7 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "cf34df57cb24cdbbac993f78c25e74644a3413ef9975d34a81071771232785ac",
+        "sourceHash": "c3c21faefa551709410c931dad33f6b1dd3d03320028be4498401c696d6451ac",
         "closureCount": 117
     },
     "modules": [
@@ -7995,7 +7995,7 @@
                             "name": "style",
                             "field": "style",
                             "type": "{ [klass: string]: unknown } | null | undefined",
-                            "description": "Inline style of the box that the text is in, its height for example. Of a style that is written as text in the\ntemplate, that box gets the height, and the editor as a whole gets the rest.",
+                            "description": "Inline style of the box that the text is in, its height for example. Written as text in the template, a height is that\nof the text, and a width or a margin that of the editor as a whole.",
                             "group": "Props",
                             "default": null,
                             "defaultDeclared": false,
