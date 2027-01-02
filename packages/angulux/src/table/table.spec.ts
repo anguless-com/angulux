@@ -3349,3 +3349,117 @@ describe('Table, the classes of the parts around the rows', () => {
         expect(root.querySelector('tfoot')).toHaveClass('p-datatable-tfoot');
     });
 });
+
+@Component({
+    imports: [TableModule, FormsModule],
+    template: `
+        <agl-table [value]="items()" [dataKey]="key()" selectionMode="multiple" [selection]="picked()">
+            <ng-template #body let-item let-index="rowIndex">
+                <tr [aglSelectableRow]="item" [aglSelectableRowIndex]="index">
+                    <td><agl-tableCheckbox [value]="item" /></td>
+                    <td class="name">{{ item?.name }}</td>
+                    <td><input [attr.aria-label]="item?.name" /></td>
+                </tr>
+            </ng-template>
+        </agl-table>
+        <agl-table class="own" [value]="items()" dataKey="id" [rowTrackBy]="byPlace">
+            <ng-template #body let-item>
+                <tr>
+                    <td class="name">{{ item?.name }}</td>
+                </tr>
+            </ng-template>
+        </agl-table>
+    `
+})
+class ReadAgainHost {
+    key = signal<string | undefined>('id');
+    items = signal<unknown[]>([]);
+    picked = signal<unknown[]>([]);
+    byPlace = (index: number) => index;
+}
+
+// A list that is read again brings new objects for the rows that are there.
+describe('Table, a list that is read again', () => {
+    let fixture: ComponentFixture<ReadAgainHost>;
+    const list = (...ids: unknown[]) => ids.map((id) => ({ id, of: { code: `c${id}` }, name: `Row ${id}` }));
+    const rows = (table = 'agl-table') => Array.from((fixture.nativeElement as HTMLElement).querySelector(table)!.querySelectorAll<HTMLElement>('tbody tr'));
+    const names = () => rows().map((row) => row.querySelector('.name')!.textContent);
+    const show = async (items: unknown[]) => {
+        fixture.componentInstance.items.set(items);
+        await fixture.whenStable();
+        return rows();
+    };
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({ imports: [ReadAgainHost], providers: [provideZonelessChangeDetection()] }).compileComponents();
+        fixture = TestBed.createComponent(ReadAgainHost);
+    });
+
+    it('keeps the rows that dataKey knows, with the focus in them, and shows what is new in them', async () => {
+        const [first, second, third] = await show(list(1, 2, 3));
+        const input = second.querySelector<HTMLInputElement>('td:last-child input')!;
+        document.body.append(fixture.nativeElement);
+        input.value = 'typed';
+        input.focus();
+
+        const after = await show([...list(4, 1), { ...(list(2)[0] as object), name: 'Renamed' }]);
+
+        expect(after.slice(1)).toEqual([first, second]);
+        expect(names()).toEqual(['Row 4', 'Row 1', 'Renamed']);
+        expect(document.activeElement).toBe(input);
+        expect(input.value).toBe('typed');
+        expect(third.isConnected).toBeFalse();
+    });
+
+    it('follows a key inside an object too', async () => {
+        fixture.componentInstance.key.set('of.code');
+        const before = await show(list(1, 2));
+
+        expect(await show(list(2, 1))).toEqual([before[1], before[0]]);
+    });
+
+    it('follows a row by its object without dataKey, and where the key is missing', async () => {
+        fixture.componentInstance.key.set(undefined);
+        const before = await show(list(1, 2));
+        expect((await show(list(1, 2))).some((row) => before.includes(row))).toBeFalse();
+
+        fixture.componentInstance.key.set('id');
+        await show(list(null, undefined, 1));
+        expect(names()).toEqual(['Row null', 'Row undefined', 'Row 1']);
+        const unsaved = list(null, undefined);
+        const [one, two] = await show(unsaved);
+        expect(await show([...unsaved].reverse())).toEqual([two, one]);
+    });
+
+    it('draws every row when two of them say the same key', async () => {
+        await show(list(1, 1, 2));
+        await show([{ id: 1, name: 'A' }, { id: 1, name: 'B' }, { id: 1, name: 'C' }, { id: 2, name: 'D' }]);
+
+        expect(names()).toEqual(['A', 'B', 'C', 'D']);
+    });
+
+    it('leaves the rows to the rowTrackBy of the application', async () => {
+        await show(list(1, 2));
+        const before = rows('.own');
+        await show(list(7, 8));
+
+        expect(rows('.own')).toEqual(before);
+        expect(rows('.own').map((row) => row.textContent!.trim())).toEqual(['Row 7', 'Row 8']);
+    });
+
+    it('marks the rows that are selected after it, in the rows that stay', async () => {
+        const marked = () => rows().map((row) => `${row.getAttribute('aria-selected')} ${row.querySelector<HTMLInputElement>('input[type=checkbox]')!.checked}`);
+        const first = list(1, 2);
+        fixture.componentInstance.picked.set([first[0]]);
+        await show(first);
+        expect(marked()).toEqual(['true true', 'false false']);
+
+        await show(list(1, 2, 3));
+        expect(marked()).toEqual(['true true', 'false false', 'false false']);
+
+        const next = list(1, 2, 3);
+        fixture.componentInstance.picked.set([next[1]]);
+        await show(next);
+        expect(marked()).toEqual(['false false', 'true true', 'false false']);
+    });
+});

@@ -584,10 +584,11 @@ export class Table<RowData = any> extends BaseComponent<TablePassThrough> implem
      */
     @Input() rowSelectable: (row: { data: any; index: number }) => boolean | undefined;
     /**
-     * Function to optimize the dom operations by delegating to ngForTrackBy, default algorithm checks for object identity.
+     * Function to optimize the dom operations by delegating to ngForTrackBy. Unset, a row is followed by the value of
+     * `dataKey`, so a list that is read again keeps its rows, with their focus and state; without `dataKey`, by object identity.
      * @group Props
      */
-    @Input() rowTrackBy: Function = (index: number, item: any) => item;
+    @Input() rowTrackBy: Function = (index: number, item: any) => ɵresolveFieldData(item, this.dataKey) ?? item;
     /**
      * Defines if data is loaded and interacted with in lazy manner.
      * @group Props

@@ -537,10 +537,12 @@ export class TreeTable extends BaseComponent<TreeTablePassThrough> implements Bl
      */
     @Input() contextMenu: any;
     /**
-     * Function to optimize the dom operations by delegating to ngForTrackBy, default algorithm checks for object identity.
+     * Function to optimize the dom operations by delegating to ngForTrackBy. Unset, a row is followed by the value of
+     * `dataKey`, so a node that opens, or a tree that is read again, keeps the rows, with their focus and state; without
+     * `dataKey`, by object identity.
      * @group Props
      */
-    @Input() rowTrackBy: Function = (index: number, item: any) => item;
+    @Input() rowTrackBy: Function = (index: number, item: any) => this.nodeKey(item?.node) || item;
     /**
      * An array of FilterMetadata objects to provide external filters.
      * @group Props
