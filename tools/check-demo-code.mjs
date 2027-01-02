@@ -20,8 +20,8 @@
  *                   invisible to readers while still costing maintenance, and nothing else
  *                   would ever report it.
  *   5. SCOPE      — every documented module is a module the corpus says the library ships.
- *                   This is what stops `attic/` — 1 unported module kept verbatim — from
- *                   being documented on the public web as though it were released.
+ *                   This is what stops a module that does not ship from being documented on
+ *                   the public web as though it were released.
  *
  * Checks 1-4 are structural. Check 5 is the one with teeth: the corpus is the same source
  * `check:corpus` holds to the built library, so "documented" and "shipped" are compared

@@ -1,8 +1,8 @@
 {
     "_comment": "GENERATED — do not edit by hand. Source: tools/scope/gen-closure.mjs",
     "generatedFrom": "packages/angulux/src",
-    "seedCount": 95,
-    "closureCount": 116,
+    "seedCount": 96,
+    "closureCount": 117,
     "outOfScopeCount": 0,
     "seeds": [
         "api",
@@ -63,6 +63,7 @@
         "dock",
         "dragdrop",
         "dynamicdialog",
+        "editor",
         "fieldset",
         "floatlabel",
         "galleria",
@@ -164,6 +165,7 @@
         "dragdrop",
         "drawer",
         "dynamicdialog",
+        "editor",
         "fieldset",
         "fileupload",
         "floatlabel",

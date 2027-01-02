@@ -2,17 +2,10 @@ name: angulux CodeQL config
 
 # What is deliberately NOT scanned, and why.
 #
-# attic/ holds 1 module of verbatim upstream PrimeNG 21.1.9 source. It is not built
-# and not published, so nothing in it can reach a user through this project — SECURITY.md
-# says the same thing to reporters. Scanning it would produce findings nobody can act on,
-# in code we have deliberately not modified, and a results list that is mostly noise is a
-# results list nobody reads carefully.
-#
 # ref/ and provenance/tarballs/ are gitignored and never present in CI; listed anyway so
 # the intent survives a future change to the ignore rules.
 
 paths-ignore:
-    - packages/angulux/attic
     - '**/dist'
     - '**/node_modules'
     - ref

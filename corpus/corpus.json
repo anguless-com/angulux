@@ -1,8 +1,8 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "d0bdb5a77a8b858a934b7d42a699bed7edbe4de7d7651f8d61aac762168f373c",
-        "closureCount": 116
+        "sourceHash": "fd680e51a19d037dfcdd955426cdff42a73f844f2c398f7e6c023ab89c420704",
+        "closureCount": 117
     },
     "modules": [
         {
@@ -7973,6 +7973,210 @@
                     "inputs": [],
                     "outputs": [],
                     "slots": []
+                }
+            ]
+        },
+        {
+            "name": "editor",
+            "entrypoint": "@anguless/angulux/editor",
+            "description": "",
+            "ngModules": [
+                "EditorModule"
+            ],
+            "declarations": [
+                {
+                    "name": "Editor",
+                    "kind": "component",
+                    "selector": "agl-editor",
+                    "extends": "BaseEditableHolder",
+                    "description": "Editor is a field for text with formats: bold, lists, links, pictures. Its value is HTML, and `null` when it is empty.\n\nIt is built on [Quill](https://quilljs.com), which the application installs: `npm install quill`.\n\nThe HTML is what somebody wrote or pasted. Show it with `[innerHTML]`, which Angular makes safe, and never through\n`bypassSecurityTrustHtml` before the server has cleaned it.\n\nWith the keyboard: Tab goes from the toolbar to the text and on to the next field, and the arrow keys go through the\ntoolbar. At the start of a line in a list, and in code, Tab moves the line to the right: there Escape and then Tab leaves.",
+                    "inputs": [
+                        {
+                            "name": "style",
+                            "field": "style",
+                            "type": "{ [klass: string]: unknown } | null | undefined",
+                            "description": "Inline style of the box that the text is in, its height for example. Written as text in the template, a height is that\nof the text, and a width or a margin that of the editor as a whole.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "styleClass",
+                            "field": "styleClass",
+                            "type": "string | undefined",
+                            "description": "Style class of the editor.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": "since v20.0.0, use `class` instead.",
+                            "signal": false
+                        },
+                        {
+                            "name": "placeholder",
+                            "field": "placeholder",
+                            "type": "string | undefined",
+                            "description": "Text that is shown while the editor is empty.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "formats",
+                            "field": "formats",
+                            "type": "string[] | undefined",
+                            "description": "Names of the formats that the text may have, all of them when it is not set. Read once, when the editor is made.\nSee [the formats of Quill](https://quilljs.com/docs/formats).",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "modules",
+                            "field": "modules",
+                            "type": "object | undefined",
+                            "description": "Options of the modules of Quill, read once, when the editor is made. `toolbar` may be the controls of the toolbar,\n`{ handlers }` for what the controls that are there do, or `false` for none.\nSee [the modules of Quill](https://quilljs.com/docs/modules).",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "bounds",
+                            "field": "bounds",
+                            "type": "HTMLElement | string | undefined",
+                            "description": "Element, or a selector of it, that the tooltip of a link stays inside, to its left and its right: the editor, when\nit is not set.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "scrollingContainer",
+                            "field": "scrollingContainer",
+                            "type": "HTMLElement | string | undefined",
+                            "description": "Element that scrolls. Quill 2 finds it by itself.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "debug",
+                            "field": "debug",
+                            "type": "string | undefined",
+                            "description": "What Quill writes to the console: 'error', 'warn', 'log' or 'info'. It holds for every editor of the page.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "readonly",
+                            "field": "readonly",
+                            "type": "boolean",
+                            "description": "Whether the text is shown and cannot be changed.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabel",
+                            "field": "ariaLabel",
+                            "type": "string | undefined",
+                            "description": "Name of the field for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "ariaLabelledBy",
+                            "field": "ariaLabelledBy",
+                            "type": "string | undefined",
+                            "description": "Id of the element that names the field for a screen reader.",
+                            "group": "Props",
+                            "default": null,
+                            "defaultDeclared": false,
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "outputs": [
+                        {
+                            "name": "onInit",
+                            "field": "onEditorInit",
+                            "type": "EventEmitter<EditorInitEvent>",
+                            "description": "Emitted when Quill is there, with its instance.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onTextChange",
+                            "field": "onTextChange",
+                            "type": "EventEmitter<EditorTextChangeEvent>",
+                            "description": "Emitted when the reader changes the text.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onSelectionChange",
+                            "field": "onSelectionChange",
+                            "type": "EventEmitter<EditorSelectionChangeEvent>",
+                            "description": "Emitted when the selection changes, or the caret moves.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onEditorChange",
+                            "field": "onEditorChange",
+                            "type": "EventEmitter<EditorChangeEvent>",
+                            "description": "Emitted when the text or the selection changes, by the reader or by code.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onFocus",
+                            "field": "onFocus",
+                            "type": "EventEmitter<EditorFocusEvent>",
+                            "description": "Emitted when the text receives focus.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        },
+                        {
+                            "name": "onBlur",
+                            "field": "onBlur",
+                            "type": "EventEmitter<EditorBlurEvent>",
+                            "description": "Emitted when the text loses focus.",
+                            "group": "Emits",
+                            "deprecated": null,
+                            "signal": false
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "header",
+                            "field": "headerTemplate",
+                            "description": "Controls of the toolbar, in place of those that are there. A control is a `<button>` or a `<select>` with the class\nthat Quill knows it by, `ql-bold` for example, and an `aria-label`.",
+                            "deprecated": null
+                        }
+                    ]
                 }
             ]
         },

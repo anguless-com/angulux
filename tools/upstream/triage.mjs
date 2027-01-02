@@ -26,8 +26,6 @@
 export const VERDICTS = {
     /** Names a module angulux ships. Reproduce it here; fix it our way if it reproduces. */
     follow: 'follow',
-    /** Names one of the parked modules. Real, but nothing ships it — revisit on promotion. */
-    attic: 'attic',
     /** Scoped to the framework itself. The sentence names the affected parts; a human reads it. */
     crossCutting: 'cross-cutting',
     /** Names nothing in this tree: a component that only exists upstream, or a rename we did not follow. */
@@ -61,14 +59,12 @@ const SCOPE_VERDICT = {
 const normalise = (scope) => (scope ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /**
- * @param {{closure: string[], attic: string[]}} tree
- *        `closure` — the 64 modules the package ships (tools/scope/closure.json).
- *        `attic`   — the parked modules (packages/angulux/attic).
+ * @param {{closure: string[]}} tree
+ *        `closure` — the modules the package ships (tools/scope/closure.json).
  * @returns {(entry: {scope: string|null, text: string}) => {module: string|null, verdict: string, reason: string}}
  */
-export function createTriage({ closure, attic }) {
+export function createTriage({ closure }) {
     const shipped = new Set(closure);
-    const parked = new Set(attic);
 
     return function triage(entry) {
         const key = normalise(entry.scope);
@@ -95,18 +91,10 @@ export function createTriage({ closure, attic }) {
             };
         }
 
-        if (parked.has(module)) {
-            return {
-                module,
-                verdict: VERDICTS.attic,
-                reason: `${module} is parked in attic/ — nothing ships it`
-            };
-        }
-
         return {
             module: null,
             verdict: VERDICTS.outOfReach,
-            reason: `no module named "${module}" in the closure or the attic — upstream-only, or a rename we did not follow`
+            reason: `no module named "${module}" in the closure — upstream-only, or a rename we did not follow`
         };
     };
 }

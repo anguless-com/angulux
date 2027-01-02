@@ -10,7 +10,7 @@
 // So each file goes through the same transformer `@angular/build` runs over `node_modules`
 // (the Angular linker, then the passes that mark top-level calls pure and wrap static
 // members), and the result is bundled and minified by esbuild with the application builder's
-// production defines. `@angular/*`, `rxjs`, `chart.js` and the theme presets stay external:
+// production defines. `@angular/*`, `rxjs`, `chart.js`, `quill` and the theme presets stay external:
 // the application pays for those once, whichever components it uses.
 //
 // The entry is `export * from '<entry point>'`, so nothing the entry point itself exports is
@@ -20,7 +20,7 @@
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 
 /** Packages the consumer installs once, whatever they import from the library. */
-export const EXTERNAL = ['@angular/*', 'rxjs', 'rxjs/*', 'chart.js', 'chart.js/*', '@primeuix/*'];
+export const EXTERNAL = ['@angular/*', 'rxjs', 'rxjs/*', 'chart.js', 'chart.js/*', 'quill', '@primeuix/*'];
 
 /** The production defines of `@angular/build:application`. */
 export const DEFINE = { ngDevMode: 'false', ngJitMode: 'false', ngServerMode: 'false', ngHmrMode: 'false', ngI18nClosureMode: 'false' };

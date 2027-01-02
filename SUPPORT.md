@@ -20,7 +20,7 @@ If your organisation needs a guaranteed response, angulux is not the right depen
 |---|---|
 | "How do I do X?" | [Discussions → Q&A](https://github.com/anguless-com/angulux/discussions) |
 | A reproducible bug | [Issues → Bug report](https://github.com/anguless-com/angulux/issues/new/choose) |
-| A missing component | Check [`attic/`](packages/angulux/attic/) first, then open a **Module promotion** issue |
+| A missing component | Look on [the site](https://angulux.anguless.com) first, then open a **Feature request** |
 | A security vulnerability | **Not an issue** — see [SECURITY.md](SECURITY.md) |
 | To report suspected non-MIT code | [Issues → Provenance concern](https://github.com/anguless-com/angulux/issues/new/choose) — treated as P0 |
 | A licensing or provenance *question* | [Discussions](https://github.com/anguless-com/angulux/discussions), and read [PROVENANCE.md](PROVENANCE.md) first |
@@ -33,11 +33,9 @@ costs everyone a week.
 
 ## Before you open an issue
 
-**"Component X is missing."** It may be in
-[`packages/angulux/attic/`](packages/angulux/attic/) — 1 of PrimeNG's modules is carried
-verbatim there but not built or published. That is documented, not a bug. Open a **Module
-promotion** issue, or better, promote it yourself: [CONTRIBUTING.md](CONTRIBUTING.md)
-describes exactly what "done" means.
+**"Component X is missing."** angulux has the modules of PrimeNG 21.1.9, the last MIT release.
+What PrimeNG added after that is not here, and nothing can be copied from there. Open a **Feature
+request** that says what you are building.
 
 **"`p-button` doesn't work."** Selectors were renamed to `agl-*` / `agl*`. CSS class names
 (`p-*`) were kept deliberately — [NOTICE](NOTICE) explains why the two were treated
@@ -63,6 +61,6 @@ code come from and how do I verify that myself".
 ## Helping
 
 The fastest way to improve support here is to reduce how much of it one person has to give:
-answer a question in Discussions, promote an attic module, or turn a vague issue into a
+answer a question in Discussions, send a fix with a test, or turn a vague issue into a
 reproduction. Bus factor is 1 and stated as a risk in the [README](README.md#read-this-part-first);
 contributions that change that are the most valuable thing this project can receive.

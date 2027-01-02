@@ -65,9 +65,8 @@ paste the relevant output here
       (`feat(table): …`, `fix(datepicker): …`) — releases are generated from it.
 - [ ] Everything is in **English**, including test names (they appear in public CI logs).
 - [ ] No unrelated cleanup in this diff — it must revert cleanly on its own.
-- [ ] If this **promotes a module out of `attic/`**: selectors renamed to `agl-*` / `agl*`
-      (CSS `p-*` class names stay), and the regenerated `tools/scope/closure.json` is
-      included in this diff.
+- [ ] If this **adds a module**: its selectors are `agl-*` / `agl*`, and the regenerated
+      `tools/scope/closure.json` is included in this diff.
 - [ ] If this changes **public API**: I have read the API freeze in `GOVERNANCE.md`.
       `22.x` is frozen; API redesign is queued for the Angular 23 release.
 - [ ] If this adds a **runtime dependency**: there is an issue with a written decision.

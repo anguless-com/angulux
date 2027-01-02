@@ -37,18 +37,17 @@ const SEEDS = [
     'multiselect', 'password', 'popover', 'progressbar', 'progressspinner', 'radiobutton',
     'ripple', 'select', 'selectbutton', 'skeleton', 'splitbutton', 'table', 'tabs', 'tag',
     'textarea', 'timeline', 'toast', 'toggleswitch', 'tooltip', 'treetable',
-    // Promoted out of attic/ (iftalabel on 2026-08-31, slider, accordion and breadcrumb on 2026-12-30,
-    // panel, inputgroup, inputgroupaddon and stepper on 2026-12-31). Not measured app
-    // imports like the rest: they are here because the library now ships them, and the closure
-    // is what the library warrants.
+    // Ported after the first release, from 2026-08-31 (iftalabel) to 2027-01-02 (editor). Not
+    // measured app imports like the rest: they are here because the library now ships them, and the
+    // closure is what the library warrants.
     'accordion', 'animateonscroll', 'autocomplete', 'blockui', 'breadcrumb', 'buttongroup',
     'carousel', 'cascadeselect', 'classnames', 'confirmpopup', 'contextmenu', 'dataview',
-    'dock', 'dragdrop', 'dynamicdialog', 'fieldset', 'floatlabel', 'galleria', 'iftalabel',
-    'image', 'imagecompare', 'inplace', 'inputgroup', 'inputgroupaddon', 'inputmask',
-    'inputotp', 'keyfilter', 'knob', 'listbox', 'megamenu', 'menubar', 'metergroup',
-    'orderlist', 'organizationchart', 'overlaybadge', 'panel', 'panelmenu', 'passthrough',
-    'picklist', 'rating', 'scrollpanel', 'scrolltop', 'slider', 'speeddial', 'splitter',
-    'stepper', 'steps', 'styleclass', 'terminal', 'toolbar', 'tree', 'treeselect'
+    'dock', 'dragdrop', 'dynamicdialog', 'editor', 'fieldset', 'floatlabel', 'galleria',
+    'iftalabel', 'image', 'imagecompare', 'inplace', 'inputgroup', 'inputgroupaddon',
+    'inputmask', 'inputotp', 'keyfilter', 'knob', 'listbox', 'megamenu', 'menubar',
+    'metergroup', 'orderlist', 'organizationchart', 'overlaybadge', 'panel', 'panelmenu',
+    'passthrough', 'picklist', 'rating', 'scrollpanel', 'scrolltop', 'slider', 'speeddial',
+    'splitter', 'stepper', 'steps', 'styleclass', 'terminal', 'toolbar', 'tree', 'treeselect'
 ];
 
 function resolveSrc() {

@@ -101,6 +101,7 @@
         "glob": "15.0.14",
         "jasmine-core": "7.1.0",
         "ng-packagr": "catalog:angular22",
+        "quill": "catalog:",
         "rxjs": "catalog:angular22",
         "tslib": "catalog:angular22",
         "tsup": "9.0.0",

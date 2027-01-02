@@ -1,5 +1,5 @@
 import { ELEMENTS, ATTRIBUTES, IMPORT_FROM, IMPORT_TO } from './selector-map.mjs';
-import { BY_NODE_TYPE, DEFAULT_SLOT, ENTRIES, GONE_INPUTS, GONE_SLOTS, INPUTS, OBJECT_STYLES, RETIRED, SLOTS, SLOT_NAMES, SYMBOLS, componentOf } from './template-map.mjs';
+import { BY_NODE_TYPE, DEFAULT_SLOT, ENTRIES, GONE_INPUTS, GONE_SLOTS, INPUTS, RETIRED, SLOTS, SLOT_NAMES, SYMBOLS, componentOf } from './template-map.mjs';
 
 /**
  * The rewrite of one file, for the report and for `--write` alike: one pass finds the edits, so what is
@@ -92,32 +92,6 @@ function library(element) {
     return own(ELEMENTS, name) ? componentOf(name) : '';
 }
 
-/** The declarations of a style as the text of an object, or nothing where they are not plain: an interpolation, a quote, a comment. */
-function styleObject(css, quote) {
-    if (/['"`{}\\]|\/\*/.test(css)) return '';
-
-    const declarations = css
-        .split(/;(?![^(]*\))/)
-        .map((declaration) => declaration.trim())
-        .filter(Boolean)
-        .map((declaration) => /^(-{0,2}[a-zA-Z][\w-]*)\s*:\s*(\S[^]*)$/.exec(declaration));
-
-    return declarations.includes(null) ? '' : `{ ${declarations.map(([, name, value]) => `${/^[a-z]+$/.test(name) ? name : quote + name + quote}: ${quote}${value.replace(/\s+/g, ' ')}${quote}`).join(', ')} }`;
-}
-
-/** Whether a place in code is in a string that began with ' on its line. */
-function inSingleQuotes(text, at) {
-    let open = '';
-
-    for (let i = text.lastIndexOf('\n', at - 1) + 1; i < at; i++) {
-        if (text[i] === '\\') i++;
-        else if (open) open = text[i] === open ? '' : open;
-        else if (/['"`]/.test(text[i])) open = text[i];
-    }
-
-    return open === "'";
-}
-
 function templates(text, add, hand, code) {
     /** The elements that are open, those without a hyphen left out: none of them is a component of either library. */
     const open = [];
@@ -176,10 +150,6 @@ function templates(text, add, hand, code) {
                 slot(tag, attribute, before, around, parent);
                 continue;
             }
-            if (!before && attribute.value?.trim() && own(OBJECT_STYLES, component)?.includes(name)) {
-                style(tag, attribute);
-                continue;
-            }
             if (gone?.includes(name)) hand(attribute.at, attribute.name, `${tag.name} of angulux has no such input`);
 
             const renamed = own(ATTRIBUTES, name) ?? own(INPUTS, name);
@@ -188,16 +158,6 @@ function templates(text, add, hand, code) {
         }
     }
     closeTo(0);
-
-    /** `style="width: 10rem"` on a component that takes its style as an object: `[style]="{ width: '10rem' }"`. */
-    function style(tag, attribute) {
-        const object = styleObject(attribute.value, attribute.quote?.includes('"') ? "'" : '"');
-        const from = text.slice(attribute.at, attribute.end);
-
-        // In a template that is a string between ' itself, the quotes of the object would end it.
-        if (!object || (code && inSingleQuotes(text, attribute.at))) return hand(attribute.at, from, `${tag.name} of angulux takes an object here: [${attribute.name}]="{ width: '10rem' }"`);
-        add('attribute', attribute.at, attribute.end, `[${attribute.name}]=${attribute.quote}${object}${attribute.quote}`);
-    }
 
     /** Gives a template its name in the place of its `pTemplate`, or takes that out where the name is there already. */
     function name(tag, attribute, slotName) {
@@ -242,8 +202,8 @@ function modules(text, add, hand) {
 
         // The word alone is as often the name of a CSS layer or a key of a translation.
         if (!entry && !named(m.index)) continue;
-        if (entry && (!ENTRIES.has(entry) || path === '/types/editor')) {
-            hand(m.index, from, entry === 'editor' || path === '/types/editor' ? 'angulux has no editor, for it needs Quill: use Quill itself, or another editor, here' : 'neither PrimeNG 21 nor angulux has this module');
+        if (entry && !ENTRIES.has(entry)) {
+            hand(m.index, from, 'neither PrimeNG 21 nor angulux has this module');
             continue;
         }
         add('import', m.index, m.index + whole.length, `${quote}${IMPORT_TO}${path}${quote}`, from, `${IMPORT_TO}${path}`);
@@ -425,7 +385,7 @@ export function rewrite(text, { code = false } = {}) {
     return { text: code ? out.replace(EMPTY_IMPORT, '') : out, findings: list };
 }
 
-const VERSION = { 22: '^22.11.0', 23: '^23.0.0' };
+const VERSION = { 22: '^22.13.0', 23: '^23.0.0' };
 const THEMES_VERSION = { 22: '^1.7.0', 23: '^2.0.0' };
 
 /** A version that npm can look up, not `workspace:*`, `catalog:` or a path. */
@@ -469,6 +429,10 @@ export function rewriteManifestFile(text, { target = 22, themes = false } = {}) 
     if (edits.length && angular && Number(angular[1]) < target) {
         hand(angular.index, `@angular/core ${angular[1]}`, `angulux ${target} needs Angular ${target}. Update it before --write: npx ng update @angular/core@${target} @angular/cli@${target} --force. Or after it: npm install --force, commit, and the same without --force`);
     }
+
+    const quill = /"quill"\s*:\s*"([~^]?[01](?:\.[^"]*)?)"/.exec(text);
+
+    if (edits.length && quill) hand(quill.index, `quill ${quill[1]}`, 'the editor of angulux takes Quill 2, for 1.3.7 lets scripts through and is mended no more: write ^2.0.3');
 
     const presets = /"@primeuix\/themes"\s*:\s*"(latest|\*|>[^"<]*)"/.exec(text);
 

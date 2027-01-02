@@ -26,9 +26,8 @@ documentation, test fixtures, or generated output derived from:
 Coding assistants have post-MIT PrimeNG in their training data and will reproduce it on
 request without saying so. If you used an assistant, you are responsible for the output as
 if you had typed it. Do not prompt one with "port this from PrimeNG 22" or paste
-commercially-licensed source into it. Derive from
-[`packages/angulux/attic/`](packages/angulux/attic/) or from upstream 21.1.9, both of which
-are MIT and already in this repository.
+commercially-licensed source into it. Derive from what is in this repository, or from upstream
+21.1.9, which is MIT: [PROVENANCE.md](PROVENANCE.md) says where to find it.
 
 Two things to know before you assume this is theatre:
 
@@ -130,41 +129,20 @@ should take and what silence means.
 **A report of something that does not work is the most useful contribution**, with the page and
 the browser it was seen in, and a fix with a test that fails without it the next one.
 
-One module can still be promoted. The 1 unported module sits verbatim in
-[`packages/angulux/attic/`](packages/angulux/attic/) — MIT source, not built, not published.
-It has an issue labelled `attic-promotion`, sized:
+Every module of PrimeNG 21.1.9 ships since 2027-01, so nothing is left to port. A change that adds a
+module of its own, or takes one away, is complete when:
 
-```bash
-node tools/community/seed-attic-issues.mjs      # see the list and the sizes locally
-```
-
-[`docs/attic-promotion.md`](docs/attic-promotion.md) is the same 1 with what a promotion
-actually costs — what it drags in, whether it arrives with an inherited spec suite, and the
-costs that are invisible until you are halfway through.
-
-It is not a beginner's task, and waits for a decision about the scope of the library: `editor`
-wraps a third-party engine, which it reaches through a dynamic `import()` that no manifest
-declares. Say in the issue which way you would go before you write the code.
-
-A promotion is complete when:
-
-1. the module moves from `attic/<name>/` to `src/<name>/`;
-2. selectors are renamed to the `agl-*` / `agl*` convention (`p-*` **CSS class names stay**
-   — see [NOTICE](NOTICE) for why that distinction exists);
-3. `npm run check` is green, including `check:scope` — promoting a module changes the
-   warranted closure, so the closure file is regenerated with
-   `node tools/scope/gen-closure.mjs` and the diff is part of your pull request;
-4. the inherited specs for that module pass;
-5. if the module carries a risk-flagged decorator, the browser gate covers it — otherwise
-   `check:risk-coverage` fails, and it is right to;
-6. every counted claim moves with it. The shipped set goes up by one and the attic goes
-   down by one, which reaches further than it looks: the module-count assertions under
+1. its selectors follow the `agl-*` / `agl*` convention (`p-*` **CSS class names stay** — see
+   [NOTICE](NOTICE) for why that distinction exists);
+2. `npm run check` is green, including `check:scope`: the closure file is regenerated with
+   `node tools/scope/gen-closure.mjs`, and the diff is part of your pull request;
+3. its specs pass, and if it carries a risk-flagged decorator, the browser gate covers it —
+   otherwise `check:risk-coverage` fails, and it is right to;
+4. every counted claim moves with it: the module-count assertions under
    `packages/angulux-mcp/test/` and `tools/corpus/test/`, the `corpusSourceHash` stamp in
-   `packages/angulux-mcp/benchmark/questions.json`, `docs/attic-promotion.md` (regenerate
-   with `node tools/community/survey-attic.mjs`, never by hand), and the prose counts in
-   the README, the issue templates and elsewhere. `npm run test:tools` catches the
-   assertions and the stamp, and `check:module-counts` names every sentence that still says
-   the old number.
+   `packages/angulux-mcp/benchmark/questions.json`, and the prose counts in the README, the issue
+   templates and elsewhere. `npm run test:tools` catches the assertions and the stamp, and
+   `check:module-counts` names every sentence that still says the old number.
 
 Bug fixes and Angular-compatibility work are equally welcome. **New API design is currently
 out of scope**: the public API is frozen until the next Angular major. See

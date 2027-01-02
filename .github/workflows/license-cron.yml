@@ -183,7 +183,7 @@ jobs:
                               'Never force the remediation: `--force` crosses declared version ranges. Preview it, read',
                               'the changelogs, and take one dependency per commit with a green suite before and after.',
                               '',
-                              'If it is a catalog package (Angular, TypeScript, rxjs, zone.js, tslib, chart.js) there is',
+                              'If it is a catalog package (Angular, TypeScript, rxjs, zone.js, tslib, chart.js, quill) there is',
                               'no bot pull request by design — see .github/dependabot.yml. It moves by hand, in one',
                               'reviewed commit.'
                           ].join('\n')

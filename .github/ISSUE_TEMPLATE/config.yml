@@ -12,11 +12,11 @@ contact_links:
       about: Usage questions belong in Discussions. Issues are for defects and tracked work.
 
     - name: Component X is missing
-      url: https://github.com/anguless-com/angulux/tree/main/packages/angulux/attic
+      url: https://angulux.anguless.com
       about: >-
-          angulux ships 116 of PrimeNG's 117 modules. The other 1 is carried verbatim in
-          attic/ — not built, not published. That is documented, not a bug. Check here
-          first, then open a "Module promotion" issue.
+          angulux ships 117 of PrimeNG's 117 modules, those of 21.1.9, the last MIT release.
+          What PrimeNG added after that is not here and cannot be copied from there. Look for
+          yours on the site first, then open a "Feature request".
 
     - name: Security vulnerability
       url: https://github.com/anguless-com/angulux/security/advisories/new

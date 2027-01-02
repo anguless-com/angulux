@@ -72,7 +72,7 @@ inventing tools for data that does not exist would produce confident empty answe
 
 | Tool | Use it when |
 | --- | --- |
-| `list_modules` | you need the supported module list, or just an import specifier — all 116 for a fraction of what one large module costs |
+| `list_modules` | you need the supported module list, or just an import specifier — all 117 for a fraction of what one large module costs |
 | `get_module` | you are about to write markup. Pass `summary: true` first for an unfamiliar module, then `declaration` for the one you need |
 | `search_api` | you know the input, output or slot name but not which component declares it |
 | `check_usage` | **before recommending angulux code you did not read out of the corpus** |
@@ -154,8 +154,8 @@ from a trimmed one.
 
 ## What it does not know
 
-- **Only the 116 warranted modules.** The other 1 lives in the repository's `attic/` and are not
-  supported. `get_module` returns an explicit miss for them rather than an empty success,
+- **Only the 117 warranted modules.** For a name that is not one of them, a module of a later
+  PrimeNG for example, `get_module` returns an explicit miss rather than an empty success,
   because "unsupported" and "supported but declares nothing" must not look the same.
 - **Defaults are mostly undocumented.** Only 127 of 1205 inputs declare `@defaultValue`. The
   corpus marks the rest as undeclared rather than omitting the field, so the gap stays visible

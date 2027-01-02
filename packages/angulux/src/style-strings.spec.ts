@@ -18,6 +18,7 @@ import { DatePicker } from '@anguless/angulux/datepicker';
 import { Dialog } from '@anguless/angulux/dialog';
 import { Dock } from '@anguless/angulux/dock';
 import { Drawer } from '@anguless/angulux/drawer';
+import { Editor } from '@anguless/angulux/editor';
 import { Fieldset } from '@anguless/angulux/fieldset';
 import { FileUpload } from '@anguless/angulux/fileupload';
 import { Galleria } from '@anguless/angulux/galleria';
@@ -80,6 +81,7 @@ const INPUTS: [name: string, type: Type<unknown>, markup: string, open?: (c: Ope
     ['style', Dialog, '<agl-dialog [visible]="true" *>a</agl-dialog>'],
     ['style', Drawer, '<agl-drawer [visible]="true" *>a</agl-drawer>'],
     ['maskStyle', Drawer, '<agl-drawer [visible]="true" *>a</agl-drawer>'],
+    ['style', Editor, '<agl-editor * />'],
     ['style', Fieldset, '<agl-fieldset *>a</agl-fieldset>'],
     ['style', FileUpload, '<agl-fileupload * />'],
     ['style', FileUpload, '<agl-fileupload mode="basic" * />'],

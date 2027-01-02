@@ -19,6 +19,7 @@
         "@angular/router": "catalog:angular22",
         "@anguless/angulux-themes": "workspace:^",
         "chart.js": "catalog:",
+        "quill": "catalog:",
         "primeicons": "catalog:",
         "rxjs": "catalog:angular22",
         "tslib": "catalog:angular22",

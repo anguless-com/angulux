@@ -40,8 +40,8 @@ jobs:
               with:
                   node-version: '22'
 
-            # No install step on purpose: the watch reads closure.json and the attic directory
-            # off the checkout and uses nothing but Node built-ins. Installing would put the
+            # No install step on purpose: the watch reads closure.json off the checkout and
+            # uses nothing but Node built-ins. Installing would put the
             # dependency tree between this job and a page it can already read.
             # The exit code is the whole signal here, and it is the thing a pipeline throws
             # away: `node … | tee report.txt` reports TEE's status, so a red run would look

@@ -13,6 +13,12 @@ Exact upstream commit SHAs, plus SHA-256 checksums and registry publish timestam
 for every archived MIT artifact, are recorded in PROVENANCE.md. You can verify them
 yourself; see that file for the command.
 
+The style sheet of the editor, in @anguless/angulux-styles, follows that of Quill
+(https://quilljs.com), BSD-3-Clause: Copyright (c) 2017-2024, Slab; (c) 2014, Jason
+Chen; (c) 2013, salesforce.com. Its license is retained in packages/angulux-styles/LICENSE.
+Quill itself is not in any package of angulux: an application that uses the editor
+installs it.
+
 
 TRADEMARKS
 ----------

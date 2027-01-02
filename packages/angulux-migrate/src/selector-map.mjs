@@ -77,6 +77,7 @@ export const ELEMENTS = {
     'p-dynamic-dialog': 'agl-dynamic-dialog',
     'p-dynamicDialog': 'agl-dynamicDialog',
     'p-dynamicdialog': 'agl-dynamicdialog',
+    'p-editor': 'agl-editor',
     'p-fieldset': 'agl-fieldset',
     'p-fileUpload': 'agl-fileUpload',
     'p-fileupload': 'agl-fileupload',

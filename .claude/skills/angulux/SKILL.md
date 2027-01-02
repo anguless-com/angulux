@@ -41,7 +41,7 @@ from the field that reads them. Ask `check_usage` for the slot list; never infer
 
 ### Not every module exists
 
-Only the warranted closure ships; the rest sit unbuilt in `packages/angulux/attic/`. Confirm
+The modules are those of PrimeNG 21.1.9, and none of a later one. Confirm
 with `list_modules` before promising a component. Do not write module counts into new files —
 `check:module-counts` re-derives them, and a hand-typed number is a claim that goes stale.
 

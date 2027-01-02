@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { site, auditSite, auditTable } from '../module-counts-lib.mjs';
+import { site, auditSite } from '../module-counts-lib.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const at = (p) => join(repoRoot, p);
@@ -74,30 +74,6 @@ test('a neighbouring number in the same sentence is not mistaken for the one bei
     const text = "It ships 65 of PrimeNG's 117 modules.";
     assert.deepEqual(auditSite(text, site("ships %N% of PrimeNG's \\d+ modules"), 65, 'shipped'), []);
     assert.deepEqual(auditSite(text, site("ships \\d+ of PrimeNG's %N% modules"), 117, 'total'), []);
-});
-
-test('the cost table is compared as a set: a promoted module left listed is caught', () => {
-    const problems = auditTable(['accordion', 'carousel'], ['accordion', 'carousel', 'iftalabel']);
-    assert.equal(problems.length, 1);
-    assert.match(problems[0], /lists `iftalabel`/);
-    assert.match(problems[0], /promoted, or renamed/);
-});
-
-test('and a new attic module with no row is caught the other way', () => {
-    const problems = auditTable(['accordion', 'carousel', 'tree'], ['accordion', 'carousel']);
-    assert.equal(problems.length, 1);
-    assert.match(problems[0], /no row for `tree`/);
-});
-
-test('a table that matches the attic exactly produces nothing', () => {
-    assert.deepEqual(auditTable(['accordion', 'tree'], ['accordion', 'tree']), []);
-});
-
-test('the counts a length check would accept are still caught by the set comparison', () => {
-    // Same size, different membership — every number on the page can be right while the table
-    // sends a contributor at a module that already shipped.
-    const problems = auditTable(['accordion', 'tree'], ['accordion', 'iftalabel']);
-    assert.equal(problems.length, 2);
 });
 
 test('the gate runs clean against the repository as it stands', () => {

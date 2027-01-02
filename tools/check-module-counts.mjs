@@ -18,8 +18,8 @@
  * correct BY ACCIDENT. A number that becomes right on its own is the same defect as one that
  * becomes wrong on its own — neither was ever being checked.
  *
- * So the counts are DERIVED here, from the closure the build actually warrants and the
- * directories the attic actually holds, and every documented copy is checked against them.
+ * So the count is DERIVED here, from the closure the build actually warrants, and every
+ * documented copy is checked against it.
  *
  * ---
  *
@@ -48,38 +48,29 @@
  * Usage: node tools/check-module-counts.mjs
  */
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { site, auditSite, auditTable } from './module-counts-lib.mjs';
+import { site, auditSite } from './module-counts-lib.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(resolve(repoRoot, f), 'utf8');
-const dirs = (d) =>
-    readdirSync(resolve(repoRoot, d), { withFileTypes: true })
-        .filter((e) => e.isDirectory())
-        .map((e) => e.name)
-        .sort();
 
 /**
- * The authoritative sources. SHIPPED comes from the closure file the build warrants and
- * `check:scope` already holds to the source tree; ATTIC is counted off the filesystem.
+ * SHIPPED comes from the closure file the build warrants, which `check:scope` already holds to
+ * the source tree.
  *
- * TOTAL is derived rather than hardcoded to 117. That is deliberate: 117 is a fact about
- * upstream PrimeNG 21.1.9, and the only reason we may still claim it is that every module is
- * either shipped or kept in the attic. Delete an attic module instead of promoting it and the
- * sum stops being 117 — which is exactly when every "of 117" sentence in the repository
- * quietly becomes a false claim about someone else's software.
+ * TOTAL is a fact about PrimeNG 21.1.9, the last MIT release, and cannot move: it is how many
+ * module directories that release has. Until 2027-01 it was derived from what was shipped and
+ * what waited in `attic/`, which is empty now that the last one, `editor`, has come out of it.
  */
 const SHIPPED = JSON.parse(read('tools/scope/closure.json')).closure.length;
-const ATTIC_MODULES = dirs('packages/angulux/attic');
-const ATTIC = ATTIC_MODULES.length;
-const TOTAL = SHIPPED + ATTIC;
+const TOTAL = 117;
 
-const FACTS = { shipped: SHIPPED, attic: ATTIC, total: TOTAL };
+const FACTS = { shipped: SHIPPED, total: TOTAL };
 
-// `site`, `auditSite` and `auditTable` live in module-counts-lib.mjs so they can be tested
+// `site` and `auditSite` live in module-counts-lib.mjs so they can be tested
 // against fixture strings instead of against this repository — see tools/test/.
 
 /**
@@ -91,26 +82,10 @@ const FACTS = { shipped: SHIPPED, attic: ATTIC, total: TOTAL };
  */
 const SITES = [
     // ── the offer, as told to anyone opening an issue ──
-    ['.github/ISSUE_TEMPLATE/bug_report.yml', site('%N% module sits unbuilt'), 'attic'],
     ['.github/ISSUE_TEMPLATE/config.yml', site("ships %N% of PrimeNG's \\d+ modules"), 'shipped'],
     ['.github/ISSUE_TEMPLATE/config.yml', site("ships \\d+ of PrimeNG's %N% modules"), 'total'],
-    ['.github/ISSUE_TEMPLATE/config.yml', site('The other %N% is carried'), 'attic'],
-    ['.github/ISSUE_TEMPLATE/feature_request.yml', site('%N% module is already in the repository'), 'attic'],
-    ['.github/ISSUE_TEMPLATE/module_promotion.yml', site('the %N% unported module'), 'attic'],
-    ['.github/ISSUE_TEMPLATE/module_promotion.yml', site("\\*\\*%N% of PrimeNG's \\d+ modules\\*\\*"), 'shipped'],
-    ['.github/ISSUE_TEMPLATE/module_promotion.yml', site("\\*\\*\\d+ of PrimeNG's %N% modules\\*\\*"), 'total'],
-    ['.github/ISSUE_TEMPLATE/module_promotion.yml', site('The other %N% is carried'), 'attic'],
-    ['.github/ISSUE_TEMPLATE/module_promotion.yml', site('"%N% modules with a warranty"'), 'shipped'],
-    ['.github/ISSUE_TEMPLATE/module_promotion.yml', site('"%N% modules nobody checks"'), 'total'],
-
-    // ── the two workflow comments that justify excluding attic/ from scanning ──
-    ['.github/codeql/codeql-config.yml', site('attic/ holds %N% module'), 'attic'],
-    ['.github/workflows/codeql.yml', site('that %N% module is verbatim'), 'attic'],
-    ['.github/workflows/triage.yml', site('it may be the %N% module'), 'attic'],
 
     // ── the documents a reader decides on ──
-    ['CONTRIBUTING.md', site('The %N% unported module'), 'attic'],
-    ['CONTRIBUTING.md', site('is the same %N% with'), 'attic'],
     // Added 2026-09-05, and it was already wrong: GOVERNANCE said 64 while the closure had
     // been 65 since `9d8a613`. The gate stayed green for five days because a site nobody
     // listed is a site nobody checks — which is the whole premise of this file, and this is
@@ -118,31 +93,17 @@ const SITES = [
     // miss a place; the remedy is to add the place, not to trust the list.
     ['GOVERNANCE.md', site('angulux ships %N% warranted modules'), 'shipped'],
     ['PROVENANCE.md', site('the %N% modules in the transitive closure'), 'shipped'],
-    ['PROVENANCE.md', site('\\| %N% module outside the closure'), 'attic'],
     ['PROVENANCE.md', site('drifting from the agreed %N% modules'), 'shipped'],
     ['README.md', site("It ships %N% of PrimeNG's \\d+ modules"), 'shipped'],
     ['README.md', site("It ships \\d+ of PrimeNG's %N% modules"), 'total'],
-    ['README.md', site('is not ported: the %N%\\s+that is left'), 'attic'],
     ['README.md', site('drifting off the %N% warranted modules'), 'shipped'],
-    ['README.md', site('### 3\\. %N% warranted modules instead of \\d+'), 'shipped'],
-    ['README.md', site('### 3\\. \\d+ warranted modules instead of %N%'), 'total'],
-    ['README.md', site('The other %N% lives in'), 'attic'],
-    ['README.md', site('%N% of \\d+ modules\\. Missing'), 'shipped'],
-    ['README.md', site('\\d+ of %N% modules\\. Missing'), 'total'],
+    ['README.md', site('### 3\\. All %N% modules, warranted'), 'shipped'],
+    ['README.md', site('%N% of \\d+ modules of 21'), 'shipped'],
+    ['README.md', site('\\d+ of %N% modules of 21'), 'total'],
     ['README.md', site('for all %N% modules generated'), 'shipped'],
     ['README.md', site("central claim — \"%N% of PrimeNG's \\d+ modules"), 'shipped'],
-    ['SUPPORT.md', site("%N% of PrimeNG's modules is carried"), 'attic'],
-    ['TRIAGE.md', site('the %N% unbuilt module'), 'attic'],
 
     ['packages/angulux/attic/README.md', site("angulux ships %N% of PrimeNG's \\d+ modules"), 'shipped'],
-    ['packages/angulux/attic/README.md', site('Hiding the other %N% would'), 'attic'],
-
-    // ── the generated cost table. Regenerate it with tools/community/survey-attic.mjs. ──
-    ['docs/attic-promotion.md', site("ships \\*\\*%N%\\*\\* of PrimeNG's \\d+ modules"), 'shipped'],
-    ['docs/attic-promotion.md', site("ships \\*\\*\\d+\\*\\* of PrimeNG's %N% modules"), 'total'],
-    ['docs/attic-promotion.md', site('The other \\*\\*%N%\\*\\* is inherited'), 'attic'],
-    ['docs/attic-promotion.md', site('## All %N%, cheapest first'), 'attic'],
-    ['docs/attic-promotion.md', site('\\*\\*\\d+ of %N%\\*\\* drag nothing'), 'attic'],
 
     // ── the showcase. app.ts and data.ts are the pair that were wrong for weeks. ──
     ['apps/showcase/src/app.routes.ts', site('One route for all %N% modules'), 'shipped'],
@@ -154,20 +115,13 @@ const SITES = [
     //    agent reads, so a stale count here is published on our behalf, not merely written down.
     ['packages/angulux-mcp/README.md', site('all %N% for a fraction of what one large module costs'), 'shipped'],
     ['packages/angulux-mcp/README.md', site('\\*\\*Only the %N% warranted modules\\.\\*\\*'), 'shipped'],
-    ['packages/angulux-mcp/README.md', site('The other %N% lives in the repository'), 'attic'],
     ['packages/angulux-mcp/src/tools.mjs', site('this returns all %N% modules for a fraction'), 'shipped'],
     ['packages/angulux-mcp/src/tools.mjs', site('it returns all %N% for less than one large'), 'shipped'],
 
     // ── prose inside tooling and tests. The ASSERTIONS beside these are test:tools' job; the
     //    comments are nobody's, which is the only reason they are listed here.
-    ['tools/check-demo-code.mjs', site('%N% unported module kept verbatim'), 'attic'],
-    ['tools/community/seed-attic-issues.mjs', site('The %N% module left only becomes contributable'), 'attic'],
-    ['tools/corpus/test/generate.test.mjs', site('// %N% attic module must not appear'), 'attic'],
     ['tools/corpus/test/module.test.mjs', site('it describes all %N% modules'), 'shipped'],
     ['tools/corpus/test/module.test.mjs', site('declares, across all %N%'), 'shipped'],
-    ['tools/corpus/test/site.test.mjs', site('The %N% out-of-scope module'), 'attic'],
-    ['tools/corpus/test/site.test.mjs', site('// \\d+ - %N% = \\d+ unported'), 'shipped'],
-    ['tools/corpus/test/site.test.mjs', site('// \\d+ - \\d+ = %N% unported'), 'attic'],
     ['tools/corpus/test/site.test.mjs', site('The project ships %N% of \\d+ modules'), 'shipped'],
     ['tools/corpus/test/site.test.mjs', site('The project ships \\d+ of %N% modules'), 'total']
 ];
@@ -185,19 +139,9 @@ for (const [file, rx, fact] of SITES) {
     for (const msg of auditSite(text, rx, expected, fact)) problems.push([file, msg]);
 }
 
-/**
- * The stronger question, and the one counting cannot ask: does the cost table list the modules
- * the attic actually holds? A promoted module left in that table sends the next contributor to
- * pick something already shipped, and every count on the page can be right while it happens.
- */
-const TABLE_ROW = /^\|\s*`([a-z0-9-]+)`\s*\|/gm;
-const tabled = [...read('docs/attic-promotion.md').matchAll(TABLE_ROW)].map((m) => m[1]).sort();
-
-for (const msg of auditTable(ATTIC_MODULES, tabled)) problems.push(['docs/attic-promotion.md', msg]);
-
 if (problems.length) {
     console.error(`\n✗ the documented module counts are out of sync\n`);
-    console.error(`  shipped ${SHIPPED} · attic ${ATTIC} · upstream total ${TOTAL}\n`);
+    console.error(`  shipped ${SHIPPED} · upstream total ${TOTAL}\n`);
     let last = null;
     for (const [file, msg] of problems) {
         if (file !== last) {
@@ -207,13 +151,11 @@ if (problems.length) {
         console.error(`      ${msg}`);
     }
     console.error(
-        `\n  Fix each, and regenerate the cost table with \`node tools/community/survey-attic.mjs\`.\n` +
-            `  If a figure here is one the reader could compute from another, delete it instead.\n`
+        `\n  Fix each. If a figure here is one the reader could compute from another, delete it instead.\n`
     );
     process.exit(1);
 }
 
 console.log(
-    `✓ check-module-counts: all ${SITES.length} documented sites agree — ${SHIPPED} shipped, ` +
-        `${ATTIC} in attic, ${TOTAL} upstream — and the cost table lists exactly the ${ATTIC} attic module(s).`
+    `✓ check-module-counts: all ${SITES.length} documented sites agree — ${SHIPPED} shipped, ${TOTAL} upstream.`
 );

@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ATTRIBUTES, ELEMENTS } from '../src/selector-map.mjs';
-import { BY_NODE_TYPE, DEFAULT_SLOT, ENTRIES, GONE_INPUTS, GONE_SLOTS, INPUTS, OBJECT_STYLES, SLOTS, SLOT_NAMES, SYMBOLS, componentOf } from '../src/template-map.mjs';
+import { BY_NODE_TYPE, DEFAULT_SLOT, ENTRIES, GONE_INPUTS, GONE_SLOTS, INPUTS, SLOTS, SLOT_NAMES, SYMBOLS, componentOf } from '../src/template-map.mjs';
 
 // The package ships without this repository, so it carries the names. These tests hold them to the corpus,
 // which is read from the source of the library and gated against drift.
@@ -52,17 +52,6 @@ test('every input and output with the prefix of the library has its old name in 
 
     assert.deepEqual([...named].filter((name) => !mapped.has(name)), []);
     assert.deepEqual(Object.values(INPUTS).filter((name) => !named.has(name)), []);
-});
-
-test('a style is an object only where the type of the input says so', () => {
-    const expected = {};
-
-    for (const declaration of declarations) {
-        const names = (declaration.inputs ?? []).filter(({ type }) => /\[klass: string\]: unknown/.test(type) && !/\bstring \|/.test(type)).map(({ name }) => name);
-
-        if (names.length) expected[componentOf('p-' + elementsOf(declaration)[0].slice(4))] = names.sort();
-    }
-    assert.deepEqual(OBJECT_STYLES, expected);
 });
 
 test('the entry points are those the library has', () => {

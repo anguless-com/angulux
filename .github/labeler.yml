@@ -39,14 +39,6 @@ dependencies:
                 - pnpm-workspace.yaml
                 - packages/*/package.json
 
-# A module leaving the attic changes the warranted closure, so it is never a small diff
-# even when it looks like one.
-attic-promotion:
-    - changed-files:
-          - any-glob-to-any-file:
-                - packages/angulux/attic/**
-                - tools/scope/closure.json
-
 library:
     - changed-files:
           - any-glob-to-any-file:

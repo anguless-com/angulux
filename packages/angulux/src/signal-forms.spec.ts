@@ -16,6 +16,7 @@ import { InputNumber } from '@anguless/angulux/inputnumber';
 import { InputOtp } from '@anguless/angulux/inputotp';
 import { InputText } from '@anguless/angulux/inputtext';
 import { Knob } from '@anguless/angulux/knob';
+import { Editor } from '@anguless/angulux/editor';
 import { Listbox } from '@anguless/angulux/listbox';
 import { MultiSelect } from '@anguless/angulux/multiselect';
 import { Password, PasswordDirective } from '@anguless/angulux/password';
@@ -394,6 +395,20 @@ class SliderHost implements FieldHost {
 })
 class ListboxHost implements FieldHost {
     options = OPTIONS;
+    off = signal(false);
+    model = signal({ answer: null as string | null });
+    f = form(this.model, (p) => {
+        required(p.answer);
+        disabled(p.answer, { when: () => this.off() });
+    });
+}
+
+@Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [FormField, Editor],
+    template: `<agl-editor [formField]="f.answer" />`
+})
+class EditorHost implements FieldHost {
     off = signal(false);
     model = signal({ answer: null as string | null });
     f = form(this.model, (p) => {
@@ -904,6 +919,23 @@ const CASES: Case[] = [
         commit: async (root) => {
             root.querySelectorAll<HTMLElement>('agl-listbox [role=option]')[1].click();
             return OPTIONS[1];
+        }
+    },
+    {
+        name: 'Editor',
+        host: EditorHost,
+        styled: (root) => el(root, 'agl-editor'),
+        focusable: (root) => el(root, 'agl-editor [role=textbox]'),
+        renders: { name: false, required: false, disabled: false },
+        showsDisabled: (root) => el(root, 'agl-editor [role=textbox]').getAttribute('aria-disabled') === 'true',
+        touch: 'leave',
+        valid: '<p>One</p>',
+        shows: (root) => expect(el(root, 'agl-editor [role=textbox]').textContent).toBe('One'),
+        commit: async (root, fixture) => {
+            // Quill takes what the browser has written into the text.
+            el(root, 'agl-editor [role=textbox] p').textContent = 'Two';
+            await stable(fixture);
+            return '<p>Two</p>';
         }
     }
 ];

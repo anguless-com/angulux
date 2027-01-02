@@ -61,10 +61,9 @@ jobs:
                         normal outcome rather than a brush-off. [SUPPORT.md](https://github.com/anguless-com/angulux/blob/main/SUPPORT.md)
                         says what to expect, and [TRIAGE.md](https://github.com/anguless-com/angulux/blob/main/TRIAGE.md)
                         says what happens to this issue next.
-                      - **If a component seems missing**, it may be the 1 module
-                        sitting unbuilt in [`packages/angulux/attic/`](https://github.com/anguless-com/angulux/tree/main/packages/angulux/attic).
-                        That is documented behaviour, not a bug — and promoting one is the most
-                        useful contribution this project can receive.
+                      - **If a component seems missing**, it may be one that PrimeNG added after
+                        21.1.9, its last MIT release. angulux has the modules of that release, and
+                        nothing can be copied from a later one.
 
                   pr_message: |
                       Thanks for the first pull request.
