@@ -1,7 +1,7 @@
 {
     "generator": {
         "version": "4",
-        "sourceHash": "ca7b01e0bc1b11e1f88830f52d2e8c9958d98301b72e297a91024737d0f6e373",
+        "sourceHash": "d0bdb5a77a8b858a934b7d42a699bed7edbe4de7d7651f8d61aac762168f373c",
         "closureCount": 116
     },
     "modules": [
@@ -22975,7 +22975,7 @@
                             "name": "rowTrackBy",
                             "field": "rowTrackBy",
                             "type": "Function",
-                            "description": "Function to optimize the dom operations by delegating to ngForTrackBy, default algorithm checks for object identity.",
+                            "description": "Function to optimize the dom operations by delegating to ngForTrackBy. Unset, a row is followed by the value of\n`dataKey`, so a list that is read again keeps its rows, with their focus and state; without `dataKey`, by object identity.",
                             "group": "Props",
                             "default": null,
                             "defaultDeclared": false,
@@ -29245,7 +29245,7 @@
                             "name": "rowTrackBy",
                             "field": "rowTrackBy",
                             "type": "Function",
-                            "description": "Function to optimize the dom operations by delegating to ngForTrackBy, default algorithm checks for object identity.",
+                            "description": "Function to optimize the dom operations by delegating to ngForTrackBy. Unset, a row is followed by the value of\n`dataKey`, so a node that opens, or a tree that is read again, keeps the rows, with their focus and state; without\n`dataKey`, by object identity.",
                             "group": "Props",
                             "default": null,
                             "defaultDeclared": false,

@@ -717,6 +717,19 @@ describe('Drawer', () => {
             host.destroy();
         });
 
+        // A browser that paints no frame for a while does not say that an animation has ended.
+        it('takes its mask away when the fade is over, whether or not the browser says so', async () => {
+            const silent = { effect: { getComputedTiming: () => ({ endTime: 100 }) }, finished: new Promise(() => {}) };
+            document.querySelector('body > .p-drawer-mask')!.getAnimations = () => [silent as unknown as Animation];
+            host.componentInstance.visible = false;
+            host.changeDetectorRef.markForCheck();
+            await waitUntil(() => leaving() === 1, host, 3000);
+            await waitUntil(() => masks() === 0, host, 3000);
+
+            expect(scrollBlocked()).withContext('page scroll still blocked').toBe(false);
+            host.destroy();
+        });
+
         it('has a mask of its own when it opens again while the last one fades out', async () => {
             host.componentInstance.visible = false;
             host.changeDetectorRef.markForCheck();
