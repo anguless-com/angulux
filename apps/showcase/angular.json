@@ -24,7 +24,10 @@
                             }
                         ],
                         "server": "src/main.server.ts",
-                        "outputMode": "static"
+                        "outputMode": "static",
+                        "allowedCommonJsDependencies": [
+                            "quill-delta"
+                        ]
                     },
                     "configurations": {
                         "production": {

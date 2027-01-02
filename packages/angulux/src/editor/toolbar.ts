@@ -10,6 +10,9 @@ interface Picker {
     close(): void;
 }
 
+/** The words that the style sheet draws in an element, which is where they are translated too. */
+const drawn = (element: HTMLElement, at: '::before' | '::after') => getComputedStyle(element, at).content.match(/^"(.+)"$/)?.[1];
+
 const step = (items: HTMLElement[], from: Element | null, by: number) => items[(items.indexOf(from as HTMLElement) + by + items.length) % items.length];
 
 /**
@@ -42,7 +45,7 @@ export function wireToolbar(quill: Quill, toolbar: HTMLElement): void {
 
         for (const option of Array.from(options.children) as HTMLElement[]) {
             option.tabIndex = -1;
-            if (!container.matches('.ql-header, .ql-font, .ql-size')) option.ariaLabel = option.dataset['label'] || option.dataset['value'] || 'Default';
+            option.ariaLabel = option.dataset['label'] || drawn(option, '::before') || option.dataset['value'] || 'Default';
         }
 
         container.addEventListener('focusout', (event) => {
@@ -113,11 +116,17 @@ export function wireContent(content: HTMLElement): void {
     const tooltip = content.querySelector<HTMLElement>('.ql-tooltip');
     let leaving = false;
 
-    tooltip?.querySelector('input')?.setAttribute('aria-label', 'Link');
-    tooltip?.querySelectorAll<HTMLElement>('.ql-action, .ql-remove').forEach((action) => {
-        action.role = 'button';
-        action.tabIndex = 0;
-    });
+    if (tooltip) {
+        const actions = Array.from(tooltip.querySelectorAll<HTMLElement>('.ql-action, .ql-remove'));
+
+        tooltip.querySelector('input')?.setAttribute('aria-label', 'Link');
+        for (const action of actions) {
+            action.role = 'button';
+            action.tabIndex = 0;
+        }
+        // Each time it opens, and when Edit becomes Save.
+        new MutationObserver(() => actions.forEach((action) => (action.ariaLabel = drawn(action, '::after') || drawn(action, '::before') || null))).observe(tooltip, { attributeFilter: ['class'] });
+    }
 
     content.addEventListener(
         'keydown',

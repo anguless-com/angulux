@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { afterNextRender, booleanAttribute, Component, contentChild, DestroyRef, effect, ElementRef, EventEmitter, forwardRef, inject, Input, NgModule, Output, PendingTasks, Provider, signal, TemplateRef, viewChild, ViewEncapsulation } from '@angular/core';
+import { afterNextRender, booleanAttribute, Component, contentChild, DestroyRef, effect, ElementRef, EventEmitter, forwardRef, HostAttributeToken, inject, Input, NgModule, Output, PendingTasks, Provider, signal, TemplateRef, viewChild, ViewEncapsulation } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { SharedModule } from '@anguless/angulux/api';
 import { PARENT_INSTANCE } from '@anguless/angulux/basecomponent';
@@ -11,6 +11,9 @@ import type Quill from 'quill';
 import { htmlOf } from './html';
 import { EditorStyle } from './style/editorstyle';
 import { wireContent, wireToolbar } from './toolbar';
+
+/** What a style says of the text box alone. */
+const HEIGHTS = ['height', 'min-height', 'max-height'];
 
 export const EDITOR_VALUE_ACCESSOR: Provider = {
     provide: NG_VALUE_ACCESSOR,
@@ -81,7 +84,7 @@ export const EDITOR_VALUE_ACCESSOR: Provider = {
                 }
             </div>
         }
-        <div #content [class]="cx('content')" [style]="style" [aglBind]="ptm('content')"></div>
+        <div #content [class]="cx('content')" [style]="contentStyle" [aglBind]="ptm('content')"></div>
     `,
     providers: [EDITOR_VALUE_ACCESSOR, EditorStyle, { provide: PARENT_INSTANCE, useExisting: Editor }],
     encapsulation: ViewEncapsulation.None,
@@ -104,7 +107,8 @@ export class Editor extends BaseEditableHolder<EditorPassThrough> {
     }
 
     /**
-     * Inline style of the box that the text is in, its height for example.
+     * Inline style of the box that the text is in, its height for example. Of a style that is written as text in the
+     * template, that box gets the height, and the editor as a whole gets the rest.
      * @group Props
      */
     @Input({ transform: ɵstyleOf }) style: { [klass: string]: unknown } | null | undefined;
@@ -210,6 +214,9 @@ export class Editor extends BaseEditableHolder<EditorPassThrough> {
 
     private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
 
+    /** The style that is text in the template. Angular leaves it on the element, and gives it to the input. */
+    private readonly written = inject(new HostAttributeToken('style'), { optional: true });
+
     private readonly instance = signal<Quill | undefined>(undefined);
 
     /** The value that the text on the screen stands for, so that a form that says it again does not move the caret. */
@@ -220,6 +227,9 @@ export class Editor extends BaseEditableHolder<EditorPassThrough> {
 
         const destroyRef = inject(DestroyRef);
         const tasks = inject(PendingTasks);
+
+        // On the element the height would be that of the toolbar and the text together, and the text would lie over what comes next.
+        if (this.written) HEIGHTS.forEach((name) => (this.el.nativeElement as HTMLElement).style.removeProperty(name));
 
         // Quill needs a document, so it is asked for in the browser alone, and only where there is an editor. A test that
         // waits until the page is stable waits for it too.
@@ -263,6 +273,12 @@ export class Editor extends BaseEditableHolder<EditorPassThrough> {
         const { toolbar = true } = this.ownModules;
 
         return toolbar === true || (toolbar?.constructor === Object && !Object.hasOwn(toolbar, 'container'));
+    }
+
+    protected get contentStyle() {
+        const { style } = this;
+
+        return this.written && style ? Object.fromEntries(HEIGHTS.map((name) => [name, style[name]])) : style;
     }
 
     protected onFocusOut(event: FocusEvent) {

@@ -51,6 +51,12 @@ class FormComponent {
 
 @Component({
     imports: [EditorModule],
+    template: `<agl-editor style="width: 50%; height: 120px" /><agl-editor [style]="{ width: '50%', height: '120px' }" />`
+})
+class StyledComponent {}
+
+@Component({
+    imports: [EditorModule],
     template: `
         <agl-editor>
             <ng-template #header>
@@ -298,6 +304,20 @@ describe('Editor', () => {
             expect(host.querySelector('agl-editor')!.classList).toContain('p-invalid');
         });
 
+        it('gives the height to the text, and the rest of a style that is text in the template to the editor', async () => {
+            await open(StyledComponent);
+            const [text, object] = Array.from(host.querySelectorAll<HTMLElement>('agl-editor')).map((editor) => [editor, editor.querySelector<HTMLElement>('.ql-container')!].map(({ style: { width, height } }) => ({ width, height })));
+
+            expect(text).toEqual([
+                { width: '50%', height: '' },
+                { width: '', height: '120px' }
+            ]);
+            expect(object).toEqual([
+                { width: '', height: '' },
+                { width: '50%', height: '120px' }
+            ]);
+        });
+
         it('says when the text receives focus and loses it', async () => {
             await notes();
             area().focus();
@@ -330,6 +350,29 @@ describe('Editor', () => {
                 'Insert Code Block',
                 'Remove Styles'
             ]);
+        });
+
+        it('names the choices of its lists, those that the style sheet draws too', async () => {
+            await notes((each) => (each.modules = { toolbar: [[{ header: [1, false] }, { size: ['small', false] }, { align: [] }]] }));
+
+            expect(Array.from(bar().querySelectorAll('.ql-picker-item')).map(({ ariaLabel }) => ariaLabel)).toEqual(['Heading 1', 'Normal', 'Small', 'Normal', 'Default', 'center', 'right', 'justify']);
+        });
+
+        it('names what the tooltip of a link offers', async () => {
+            await notes();
+            page.value.set('<p><a href="https://example.com/map">a map</a></p>');
+            await fixture.whenStable();
+            const names = () => Array.from(host.querySelectorAll('.ql-action, .ql-remove')).map(({ ariaLabel }) => ariaLabel);
+
+            quill.setSelection(2, 0, 'user');
+            await Promise.resolve();
+
+            expect(names()).toEqual(['Edit', 'Remove']);
+
+            host.querySelector<HTMLElement>('.ql-action')!.click();
+            await Promise.resolve();
+
+            expect(names()[0]).toBe('Save');
         });
 
         it('is gone through with the arrow keys', async () => {

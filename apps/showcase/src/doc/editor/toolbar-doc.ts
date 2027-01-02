@@ -7,7 +7,7 @@ import { EditorModule } from '@anguless/angulux/editor';
     imports: [FormsModule, EditorModule],
     template: `
         <div class="card">
-            <agl-editor ariaLabel="Comment" [(ngModel)]="text" [formats]="formats" placeholder="Write a comment" style="height: 8rem">
+            <agl-editor class="w-full" ariaLabel="Comment" [(ngModel)]="text" [formats]="formats" placeholder="Write a comment" style="height: 8rem">
                 <ng-template #header>
                     <span class="ql-formats">
                         <button type="button" class="ql-bold" aria-label="Bold"></button>

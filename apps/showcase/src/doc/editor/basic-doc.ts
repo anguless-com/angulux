@@ -7,7 +7,7 @@ import { EditorModule } from '@anguless/angulux/editor';
     imports: [FormsModule, EditorModule],
     template: `
         <div class="card">
-            <agl-editor ariaLabel="Description" [(ngModel)]="text" placeholder="What is it about?" style="height: 16rem" />
+            <agl-editor class="w-full" ariaLabel="Description" [(ngModel)]="text" placeholder="What is it about?" style="height: 16rem" />
         </div>
     `
 })

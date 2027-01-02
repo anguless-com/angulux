@@ -198,8 +198,9 @@ has specs of its own, and its pages are drawn in a browser and read by axe on ev
 | Package manager | pnpm 9.6.0 (via corepack) for development; any manager to consume |
 
 `chart.js` is an optional peer, needed only by the chart module, and `quill`, 2.0.2 or later, only
-by the editor. There is no
-`@angular/cdk` peer — it was dropped on purpose; nothing in the warranted closure needs it.
+by the editor. `ng build` warns that `quill-delta`, which Quill brings along, is not ESM; list it under
+`allowedCommonJsDependencies` in `angular.json` and the warning goes. There is no `@angular/cdk`
+peer — it was dropped on purpose; nothing in the warranted closure needs it.
 
 **Angular's default bundle budget.** A new `ng new` app warns once its initial bundle passes
 500 kB and fails `ng build` once it passes 1 MB, and Table and TreeTable are large. Measured

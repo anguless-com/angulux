@@ -59,6 +59,14 @@ const press = (demo: string, name: string) => (page: Page) => page.locator(demo)
 
 const CASES: Case[] = [
     {
+        // The words of these choices are drawn by the style sheet: axe, and not every reader, takes them for a name.
+        name: 'Editor, a list of its toolbar',
+        path: '/editor',
+        open: (page) => page.locator('agl-editor-basic-doc .ql-header .ql-picker-label').click(),
+        panel: '.ql-expanded .ql-picker-options',
+        holds: { selector: '.ql-picker-item', count: 3 }
+    },
+    {
         // Icon-only buttons: they had no name, since it was bound to the agl-button host.
         name: 'DatePicker with a time picker',
         path: '/datepicker',
